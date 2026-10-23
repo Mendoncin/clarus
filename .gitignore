@@ -1,0 +1,186 @@
+# =============================================================================
+# Python
+# =============================================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# =============================================================================
+# Environment variables / secrets
+# =============================================================================
+
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Local secrets
+*.pem
+*.key
+*.p12
+*.pfx
+
+# =============================================================================
+# Testing / coverage
+# =============================================================================
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.tox/
+.nox/
+
+# =============================================================================
+# Type checking / linting / tooling caches
+# =============================================================================
+
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# =============================================================================
+# Framework / local databases
+# =============================================================================
+
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+
+# Local runtime files
+*.pid
+*.log
+
+# =============================================================================
+# Application-generated files
+# =============================================================================
+
+media/
+uploads/
+tmp/
+temp/
+
+# =============================================================================
+# AI / RAG / local data
+# =============================================================================
+
+# Local vector databases / indexes
+chroma/
+chroma_db/
+.vectorstore/
+vectorstore/
+
+# Locally ingested documents or generated indexes
+data/local/
+data/uploads/
+data/indexes/
+
+# =============================================================================
+# Celery / background jobs
+# =============================================================================
+
+celerybeat-schedule
+celerybeat.pid
+
+# =============================================================================
+# Jupyter
+# =============================================================================
+
+.ipynb_checkpoints/
+
+# =============================================================================
+# IDEs / editors
+# =============================================================================
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Operating systems
+# =============================================================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+.directory
+.Trash-*
+
+# =============================================================================
+# Docker
+# =============================================================================
+
+docker-compose.override.yml
+
+# =============================================================================
+# Frontend / Node.js
+# Keep these because Clarus may eventually contain a web UI or widget.
+# =============================================================================
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+.next/
+.nuxt/
+.svelte-kit/
+.vite/
+.parcel-cache/
+
+# Frontend build output
+out/
+
+# =============================================================================
+# Miscellaneous
+# =============================================================================
+
+.cache/
+.cache-loader/
+
+*.bak
+*.tmp
+
+# Local profiling / debug output
+.prof/
+.debug/
