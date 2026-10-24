@@ -27,6 +27,7 @@ load_dotenv(BASE_DIR.parent / ".env")
 # Application definition
 
 INSTALLED_APPS = [
+    "apps.institutions.apps.InstitutionsConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
