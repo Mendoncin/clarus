@@ -1,0 +1,93 @@
+# Institutional ownership
+
+Institution is the fundamental ownership boundary of Clarus. Data belonging to
+one institution must never be accessible from another institution.
+
+## Model classification and ownership
+
+Every future domain model must be consciously classified as global to Clarus or
+owned by an institution. A resource logically belonging to a customer/institution
+is institutional.
+
+Institution-owned models should normally declare a direct, required relationship:
+
+```python
+institution = models.ForeignKey(Institution, on_delete=models.PROTECT)
+```
+
+The relationship must not be nullable. Do not infer ownership solely through a
+chain of unrelated parent relationships unless a future design explicitly
+justifies that exception. Relationships between institutional resources must
+reference resources belonging to the same institution; reject cross-institution
+references.
+
+Values unique only within an institution should use institution-scoped uniqueness,
+for example `UniqueConstraint(fields=["institution", "slug"], name=...)`, rather
+than global uniqueness. Institution itself has a globally unique, non-empty,
+lowercase slug intended as its stable human-readable identifier.
+
+## Scoped access and trusted context
+
+Queries retrieving institutional resources must include the institution in the
+query itself, for example `filter(institution=current_institution, ...)` or
+`get_object_or_404(Resource, institution=current_institution, pk=...)`.
+Do not fetch globally by primary key and check ownership afterward. For HTTP
+resources, access to another institution's object should normally return 404
+without revealing that the object exists.
+
+The current institution must come from trusted authenticated context. An
+institution identifier supplied in a request body, query string, or path must
+never establish ownership by itself. Authentication and the user-to-institution
+mechanism are outside BK-002; no User coupling is introduced here.
+
+## Administration and inactive institutions
+
+Django Admin remains a Clarus internal operational surface with global visibility.
+Institution/customer users must not receive Django staff/admin access merely to
+use the product. In particular, `is_staff=True` must not be granted as the
+mechanism for normal product access.
+BK-002 does not introduce institution-level admin scoping or future
+staff/user authorization. Physical deletion is disabled through normal admin
+permissions. The bulk deactivate action preserves records and sets `is_active`
+to false and `updated_at` to the current Django timezone-aware time in the same
+bulk update.
+
+Inactive institutions must remain preserved rather than deleted. Once trusted
+institution context exists, inactive institutions must not resolve as an active
+tenant context. Exact runtime behavior belongs to future authentication/access
+work. BK-002 does not override model deletion or introduce soft deletion.
+
+## Abstraction threshold
+
+Do not introduce an abstract institutional model, scoped manager, middleware,
+thread/context local, repository abstraction, or similar infrastructure now.
+Reconsider these only when actual institution-owned models exist, the mechanism
+determining the current institution is known, and meaningful repetition appears.
+
+## Mandatory isolation tests for the first institutional resource
+
+BK-002 tests database-enforced Institution invariants and admin deletion protection
+and deactivation. There is no institution-owned resource yet, so genuine runtime
+cross-institution resource isolation cannot be tested at this stage. No fake
+production model or API should be added to claim that coverage.
+
+The first EPIC introducing a real institution-owned resource must include explicit
+executable cross-institution isolation tests covering:
+
+1. Listing in institution A returns only A's resources, and vice versa.
+2. Direct access from A to B's resource returns 404; attempted modification or
+   deletion does not change or delete B's object.
+3. When a create request operating in institution A supplies B's `institution_id`
+   as ownership input, B's identifier is ignored or rejected. The client cannot
+   make the new resource belong to B; if creation succeeds, it belongs to A.
+4. Relationships between resources from different institutions are rejected.
+5. Institution-unique values may coexist in A and B, while duplicates within the
+   same institution are rejected.
+6. Inactive institutions cannot operate as active tenant contexts once that
+   concept exists.
+
+7. Once multiple institution-owned models exist, an optional registry/introspection
+   test may be useful to verify ownership conventions across the model set. If
+   introduced, it must explicitly assert that the inspected institutional-model
+   collection is not empty before checking the models, preventing a vacuous pass.
+   Do not implement this machinery or create fake institutional models now.
