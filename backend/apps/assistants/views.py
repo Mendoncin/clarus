@@ -1,10 +1,18 @@
+from django.db.models.deletion import ProtectedError
 from rest_framework import mixins, viewsets
+from rest_framework.exceptions import APIException
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 
 from .models import Assistant
 from .serializers import AssistantSerializer
+
+
+class AssistantDeletionConflict(APIException):
+    status_code = 409
+    default_detail = "Assistant cannot be deleted while protected references remain."
+    default_code = "assistant_deletion_conflict"
 
 
 class AssistantViewSet(
@@ -32,3 +40,9 @@ class AssistantViewSet(
 
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution)
+
+    def perform_destroy(self, instance):
+        try:
+            super().perform_destroy(instance)
+        except ProtectedError:
+            raise AssistantDeletionConflict() from None

@@ -129,8 +129,20 @@ returns only generic endpoint metadata, identical for own, foreign and nonexiste
 IDs; it exposes no object data or existence. Both methods require authentication
 and active institutional context, with focused regression coverage.
 
-Item 4 is not applicable to Assistant yet: it has no relationship to another
-institution-owned business resource. Item 5 is not applicable because Assistant
-has no institution-scoped unique business value. Model tests explicitly allow
-duplicate names both within and across institutions. Both matrix requirements
-remain mandatory for future resources where applicable.
+BK-005 adds Document as the second institutional resource and exercises matrix
+item 4 through Document-to-Assistant ownership. Cross-tenant Assistant assignment
+on POST and reassignment on PATCH are rejected with the same invalid-PK semantics
+as nonexistent IDs. Relationship querysets and browsable API choices are scoped
+to the authenticated Institution. Model/admin validation rejects mismatched
+Institution/Assistant pairs; this is model validation, not a cross-table database
+constraint. Direct internal ORM callers must preserve this invariant.
+
+Document tests also verify items 1, 2, 3 and 6: scoped lists, foreign retrieval and
+mutations denied with unchanged records, ignored supplied Institution ownership,
+and blocked CRUD after Institution deactivation. HEAD is scoped; OPTIONS exposes
+only generic metadata, independent of object existence.
+
+Item 5 is not applicable to Assistant or Document because neither has an
+institution-scoped unique business value. Model tests explicitly allow duplicate
+names within and across institutions. The requirement remains mandatory for future
+resources where applicable.

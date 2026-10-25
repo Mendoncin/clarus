@@ -16,7 +16,12 @@ reversible through PATCH. DELETE physically removes an Assistant. Provider, mode
 runtime parameters and other AI integration settings are intentionally absent.
 
 Hard deletion is currently permitted in the product API and internal Django
-Admin. Future Documents, Conversations and knowledge/history resources referencing
+Admin when retention rules permit. BK-005 Documents reference Assistant with
+PROTECT: an Assistant with Documents cannot be deleted, and its API returns 409
+Conflict instead of 500. Both Assistant and Documents remain intact. It becomes
+deletable again when no protected Documents remain, unless future retention rules
+change that behavior. Deactivation remains operational state, never soft delete.
+Future Conversations and other knowledge/history resources referencing
 Assistant must deliberately define retention and deletion semantics. An accidental
 `ForeignKey(Assistant, on_delete=CASCADE)` must not silently erase institutional
 history when an Assistant is deleted. Each future domain must choose an appropriate
