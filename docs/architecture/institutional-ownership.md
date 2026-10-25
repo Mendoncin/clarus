@@ -64,7 +64,7 @@ superuser privileges. These are distinct authorities. Internal users have a blan
 institutional role and do not become institutional administrators through Django
 privileges. Institutional roles are explicitly `admin` or `member`.
 BK-002 does not introduce institution-level admin scoping or future
-staff/user authorization. Physical deletion is disabled through normal admin
+staff/user authorization. Physical Institution deletion is disabled through normal admin
 permissions. The bulk deactivate action preserves records and sets `is_active`
 to false and `updated_at` to the current Django timezone-aware time in the same
 bulk update.
@@ -85,19 +85,19 @@ thread/context local, repository abstraction, or similar infrastructure now.
 Reconsider these only when actual institution-owned models exist, the mechanism
 determining the current institution is known, and meaningful repetition appears.
 
-## Mandatory isolation tests for the first institutional resource
+## Mandatory isolation tests for institutional resources
 
 BK-002 tests database-enforced Institution invariants and admin deletion protection
-and deactivation. There is no institution-owned resource yet, so genuine runtime
-cross-institution resource isolation cannot be tested at this stage. No fake
-production model or API should be added to claim that coverage.
+and deactivation. BK-004 introduces Assistant as the first real institution-owned
+business resource. No fake production model or API should be added to claim
+isolation coverage.
 BK-003 tests authenticated institutional context through the read-only `/api/me/`
 endpoint, including ignored client-supplied institution identifiers and denied
 write methods. These tests do not establish resource-level cross-tenant isolation;
-the following matrix remains mandatory for the first real institutional resource.
+BK-004 now tests resource-level isolation through the Assistant API.
 
-The first EPIC introducing a real institution-owned resource must include explicit
-executable cross-institution isolation tests covering:
+Institution-owned resources must include explicit executable cross-institution
+isolation tests covering the following matrix wherever applicable:
 
 1. Listing in institution A returns only A's resources, and vice versa.
 2. Direct access from A to B's resource returns 404; attempted modification or
@@ -116,3 +116,21 @@ executable cross-institution isolation tests covering:
    introduced, it must explicitly assert that the inspected institutional-model
    collection is not empty before checking the models, preventing a vacuous pass.
    Do not implement this machinery or create fake institutional models now.
+
+BK-004 coverage in `backend/tests/test_assistants_api.py` verifies items 1, 2, 3
+and 6: exact scoped lists in both institutions; foreign detail returning 404;
+foreign update/delete returning 404 with unchanged database snapshots; ignored
+client-supplied Institution on creation and patch; and denial of all CRUD
+operations after Institution deactivation with an existing token. Role permissions
+are separate: members can read but receive 403 for writes before object lookup,
+regardless of whether the object is local, foreign or nonexistent.
+Detail HEAD follows scoped retrieval (foreign IDs return 404). Normal DRF OPTIONS
+returns only generic endpoint metadata, identical for own, foreign and nonexistent
+IDs; it exposes no object data or existence. Both methods require authentication
+and active institutional context, with focused regression coverage.
+
+Item 4 is not applicable to Assistant yet: it has no relationship to another
+institution-owned business resource. Item 5 is not applicable because Assistant
+has no institution-scoped unique business value. Model tests explicitly allow
+duplicate names both within and across institutions. Both matrix requirements
+remain mandatory for future resources where applicable.
