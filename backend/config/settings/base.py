@@ -29,6 +29,7 @@ load_dotenv(BASE_DIR.parent / ".env")
 INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.assistants.apps.AssistantsConfig",
+    "apps.documents.apps.DocumentsConfig",
     "apps.institutions.apps.InstitutionsConfig",
     "rest_framework",
     "rest_framework.authtoken",
