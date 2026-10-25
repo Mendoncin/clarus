@@ -80,8 +80,10 @@ def test_relationships_protect_deletion(assistant, target):
     document = Document.objects.create(
         institution=assistant.institution, assistant=assistant, name="Guide"
     )
-    with pytest.raises(ProtectedError):
+    with pytest.raises(ProtectedError) as error:
         getattr(document, target).delete()
+    # Prove the direct Document FK protects deletion, not just Assistant's FK.
+    assert document in error.value.protected_objects
     assert Document.objects.filter(pk=document.pk).exists()
     assert Assistant.objects.filter(pk=assistant.pk).exists()
     assert Institution.objects.filter(pk=assistant.institution_id).exists()

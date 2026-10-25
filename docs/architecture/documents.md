@@ -6,11 +6,24 @@ and jobs belong to later EPICs; chunking, embeddings and RAG are later concerns.
 
 Every Document belongs directly to one Institution and one Assistant, both required
 with PROTECT. Assistant currently defines its knowledge scope; there is no shared
-KnowledgeBase abstraction. The two relationships must refer to the same Institution.
-The API scopes Assistant choices to the authenticated Institution, including
-browsable forms. Model `clean()` enforces the same invariant during model/admin
-validation. This is not a PostgreSQL cross-table constraint: direct internal ORM
-callers must preserve the invariant, including when changing related ownership.
+KnowledgeBase abstraction. The fundamental tenant invariant is
+`document.institution_id == document.assistant.institution_id`.
+The API enforces it through trusted ownership assignment and tenant-scoped
+Assistant choices, including browsable forms. Django Admin enforces it through
+model/form validation using `Document.clean()`.
+
+`Document.clean()` supports model/admin validation; it is not a PostgreSQL
+cross-table constraint, and ORM writes do not automatically guarantee it runs.
+`objects.create()`, direct `save()` without explicit validation, `QuerySet.update()`
+and bulk operations must not be assumed to enforce this cross-model invariant.
+Internal callers must also preserve it when changing related ownership.
+
+Before introducing the first new internal Document writer, including
+Jobs/processors, importers, management commands, services or background workers,
+Clarus must define and apply an explicit shared write boundary or equivalent
+enforcement strategy for Institution ↔ Assistant ↔ Document. No such writer may
+be introduced without addressing this requirement. Choose the strategy when the
+first writer and its write patterns are known; BK-005 does not prescribe one.
 
 Members may read; institutional admins may create, patch and hard-delete within
 an active Institution. Ownership comes from `request.user.institution` and is
