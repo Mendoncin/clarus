@@ -36,9 +36,20 @@ resources, access to another institution's object should normally return 404
 without revealing that the object exists.
 
 The current institution must come from trusted authenticated context. An
-institution identifier supplied in a request body, query string, or path must
-never establish ownership by itself. Authentication and the user-to-institution
-mechanism are outside BK-002; no User coupling is introduced here.
+institution identifier supplied in a request body, query string, header, or path
+must never establish ownership by itself. BK-003 establishes
+`request.user.institution` as the trusted current institution for authenticated
+product requests. User has a nullable, protected Institution relationship: internal
+Clarus users may have no institution; institutional users belong to exactly one.
+This intentional exception does not make future business-resource ownership nullable.
+
+Future DRF institutional resources must filter list/query querysets by this
+institution before object lookup. Retrieve objects within the filtered queryset,
+so cross-institution IDs resolve as 404. Queryset scoping, not
+`has_object_permission()`, enforces tenant isolation. Creation assigns institution
+from the authenticated context; serializers must not trust writable `institution`
+input. Validate related foreign keys against the same institution and reject
+cross-institution relationships. Role permissions remain separate from scoping.
 
 ## Administration and inactive institutions
 
@@ -46,6 +57,12 @@ Django Admin remains a Clarus internal operational surface with global visibilit
 Institution/customer users must not receive Django staff/admin access merely to
 use the product. In particular, `is_staff=True` must not be granted as the
 mechanism for normal product access.
+BK-003 enforces that users with an institution have neither `is_staff` nor
+`is_superuser`. Institutional `role="admin"` grants authority within one institution;
+`is_staff` controls access to global Django Admin; `is_superuser` grants Django
+superuser privileges. These are distinct authorities. Internal users have a blank
+institutional role and do not become institutional administrators through Django
+privileges. Institutional roles are explicitly `admin` or `member`.
 BK-002 does not introduce institution-level admin scoping or future
 staff/user authorization. Physical deletion is disabled through normal admin
 permissions. The bulk deactivate action preserves records and sets `is_active`
@@ -54,8 +71,12 @@ bulk update.
 
 Inactive institutions must remain preserved rather than deleted. Once trusted
 institution context exists, inactive institutions must not resolve as an active
-tenant context. Exact runtime behavior belongs to future authentication/access
-work. BK-002 does not override model deletion or introduce soft deletion.
+tenant context. BK-003 requires token authentication and `HasActiveInstitution`
+for institution APIs: authenticated users with no institution or an inactive
+institution receive 403. `IsInstitutionAdmin` performs separate role authorization
+and must be combined with the required institutional context. Django Admin retains
+session authentication; product APIs use DRF TokenAuthentication, not sessions.
+BK-002 does not override model deletion or introduce soft deletion.
 
 ## Abstraction threshold
 
@@ -70,6 +91,10 @@ BK-002 tests database-enforced Institution invariants and admin deletion protect
 and deactivation. There is no institution-owned resource yet, so genuine runtime
 cross-institution resource isolation cannot be tested at this stage. No fake
 production model or API should be added to claim that coverage.
+BK-003 tests authenticated institutional context through the read-only `/api/me/`
+endpoint, including ignored client-supplied institution identifiers and denied
+write methods. These tests do not establish resource-level cross-tenant isolation;
+the following matrix remains mandatory for the first real institutional resource.
 
 The first EPIC introducing a real institution-owned resource must include explicit
 executable cross-institution isolation tests covering:
