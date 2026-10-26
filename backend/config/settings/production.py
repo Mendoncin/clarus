@@ -12,9 +12,9 @@ if not os.environ.get("MEDIA_ROOT"):
     raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
 MEDIA_ROOT = os.environ["MEDIA_ROOT"]
 
-if not os.environ.get("CELERY_BROKER_URL", "").strip():
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
+if not CELERY_BROKER_URL:
     raise ImproperlyConfigured("CELERY_BROKER_URL is required in production.")
-CELERY_BROKER_URL = os.environ["CELERY_BROKER_URL"]
 
 ALLOWED_HOSTS = [
     host.strip()

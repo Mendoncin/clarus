@@ -12,14 +12,16 @@ from django.core.exceptions import ImproperlyConfigured
 from kombu.exceptions import EncodeError
 
 
-def test_ambient_broker_isolated_at_startup():
+@pytest.mark.parametrize(
+    "broker_variable",
+    ["CELERY_BROKER_URL", "CELERY_BROKER_READ_URL", "CELERY_BROKER_WRITE_URL"],
+)
+def test_ambient_broker_isolated_at_startup(broker_variable):
     # A fresh interpreter exercises config.__init__, .env loading and settings
     # initialization independently of pytest collection and earlier tests.
     environment = os.environ.copy()
-    environment.update(
-        DJANGO_SETTINGS_MODULE="config.settings.test",
-        CELERY_BROKER_URL="redis://localhost:6379/0",
-    )
+    environment["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+    environment[broker_variable] = "redis://localhost:6379/0"
     result = subprocess.run(
         [
             sys.executable,
@@ -33,6 +35,10 @@ from django.conf import settings
 from kombu.exceptions import EncodeError
 
 assert celery_app.conf.broker_url == 'memory://'
+assert celery_app.conf.broker_read_url == 'memory://'
+assert celery_app.conf.broker_write_url == 'memory://'
+with celery_app.connection_for_read() as connection:
+    assert connection.transport.driver_type == 'memory'
 with celery_app.connection_for_write() as connection:
     assert connection.transport.driver_type == 'memory'
 settings.CELERY_TASK_ALWAYS_EAGER = False
@@ -176,9 +182,12 @@ def test_production_requires_broker(monkeypatch, broker):
         runpy.run_module("config.settings.production")
 
 
-def test_production_uses_explicit_broker(monkeypatch):
+@pytest.mark.parametrize(
+    "broker", ["redis://broker.example:6379/4", "  redis://broker.example:6379/4  "]
+)
+def test_production_uses_explicit_broker(monkeypatch, broker):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", str(Path("private-media").resolve()))
-    monkeypatch.setenv("CELERY_BROKER_URL", "redis://broker.example:6379/4")
+    monkeypatch.setenv("CELERY_BROKER_URL", broker)
     config = runpy.run_module("config.settings.production")
     assert config["CELERY_BROKER_URL"] == "redis://broker.example:6379/4"
