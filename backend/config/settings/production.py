@@ -1,10 +1,16 @@
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F403
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 DEBUG = False
+
+if not os.environ.get("MEDIA_ROOT"):
+    raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
+MEDIA_ROOT = os.environ["MEDIA_ROOT"]
 
 ALLOWED_HOSTS = [
     host.strip()

@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -55,3 +57,30 @@ class Document(models.Model):
 
     def __str__(self):
         return self.name
+
+
+def document_file_upload_to(instance, filename):
+    extension = instance.original_name.rsplit(".", 1)[-1].lower()
+    return f"documents/{uuid4()}.{extension}"
+
+
+class DocumentFile(models.Model):
+    document = models.OneToOneField(
+        Document, on_delete=models.CASCADE, related_name="file"
+    )
+    file = models.FileField(upload_to=document_file_upload_to)
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100)
+    size = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(original_name=""),
+                name="document_files_original_name_not_empty",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(size__gt=0), name="document_files_size_positive"
+            ),
+        ]
