@@ -60,14 +60,16 @@ def normalize_text(raw: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
-def dispatch_after_commit(document_id: int, document_file_id: int):
+def dispatch_after_commit(
+    document_id: int, document_file_id: int, processing_generation: int
+):
     """Publication failure leaves committed pending state recoverable via /process/."""
 
     def publish():
         from .tasks import process_document
 
         try:
-            process_document.delay(document_id, document_file_id)
+            process_document.delay(document_id, document_file_id, processing_generation)
         except Exception:
             logger.exception(
                 "Processing publication failed: document_id=%s document_file_id=%s",
@@ -85,41 +87,32 @@ def dispatch_after_commit(document_id: int, document_file_id: int):
 
 def reset_for_processing(document_id: int):
     with transaction.atomic():
-        document = Document.objects.select_for_update().only("pk").get(pk=document_id)
+        document = (
+            Document.objects.select_for_update()
+            .only("pk", "processing_generation")
+            .get(pk=document_id)
+        )
         attached = DocumentFile.objects.filter(document=document).first()
         if attached is None:
             return None
+        generation = document.processing_generation + 1
         Document.objects.filter(pk=document.pk).update(
             status=Document.Status.PENDING,
             processed_text="",
             processing_error="",
             processed_at=None,
+            processing_generation=generation,
             updated_at=timezone.now(),
         )
-        dispatch_after_commit(document.pk, attached.pk)
-        return attached.pk
+        dispatch_after_commit(document.pk, attached.pk, generation)
+        return attached.pk, generation
 
 
-def dispatch_after_metadata_update(document_id: int):
-    """Call in the metadata-save transaction, while its UPDATE holds the row lock.
-
-    Metadata's updated_at change invalidates an in-flight claim snapshot. Ensure
-    a fresh attempt can finish without weakening the guard against reset races.
-    """
-    file_id = (
-        Document.objects.filter(pk=document_id, status=Document.Status.PROCESSING)
-        .values_list("file__pk", flat=True)
-        .first()
-    )
-    if file_id is not None:
-        dispatch_after_commit(document_id, file_id)
-
-
-def _claim(document_id, document_file_id):
+def _claim(document_id, document_file_id, processing_generation):
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
-            .only("pk", "status")
+            .only("pk", "status", "processing_generation", "processing_attempt")
             .filter(pk=document_id)
             .first()
         )
@@ -129,16 +122,19 @@ def _claim(document_id, document_file_id):
         if (
             document is None
             or attached is None
+            or document.processing_generation != processing_generation
             or document.status
             not in (Document.Status.PENDING, Document.Status.PROCESSING)
         ):
             _obsolete(document_id, document_file_id)
             return None
-        claimed_at = timezone.now()
+        attempt = document.processing_attempt + 1
         Document.objects.filter(pk=document_id).update(
-            status=Document.Status.PROCESSING, updated_at=claimed_at
+            status=Document.Status.PROCESSING,
+            processing_attempt=attempt,
+            updated_at=timezone.now(),
         )
-        return attached, claimed_at
+        return attached, attempt
 
 
 def _obsolete(document_id, document_file_id):
@@ -150,19 +146,23 @@ def _obsolete(document_id, document_file_id):
     )
 
 
-def _current(document_id, document_file_id, claimed_at):
-    # updated_at fences an in-flight result across reset + another claim of the
-    # SAME file, without introducing a run model/counter or changing task payloads.
+def _current(document_id, document_file_id, processing_generation, processing_attempt):
+    # Generation rejects old dispatches/retries; attempt rejects superseded claims.
     return Document.objects.filter(
         pk=document_id,
         file__pk=document_file_id,
         status=Document.Status.PROCESSING,
-        updated_at=claimed_at,
+        processing_generation=processing_generation,
+        processing_attempt=processing_attempt,
     )
 
 
-def mark_failed(document_id, document_file_id, code, *, claimed_at):
-    changed = _current(document_id, document_file_id, claimed_at).update(
+def mark_failed(
+    document_id, document_file_id, processing_generation, processing_attempt, code
+):
+    changed = _current(
+        document_id, document_file_id, processing_generation, processing_attempt
+    ).update(
         status=Document.Status.FAILED,
         processed_text="",
         processing_error=code,
@@ -174,9 +174,13 @@ def mark_failed(document_id, document_file_id, code, *, claimed_at):
     return changed
 
 
-def _finalize(document_id, document_file_id, claimed_at, text):
+def _finalize(
+    document_id, document_file_id, processing_generation, processing_attempt, text
+):
     now = timezone.now()
-    changed = _current(document_id, document_file_id, claimed_at).update(
+    changed = _current(
+        document_id, document_file_id, processing_generation, processing_attempt
+    ).update(
         status=Document.Status.READY,
         processed_text=text,
         processing_error="",
@@ -259,22 +263,26 @@ def _extract(data, content_type):
     raise DocumentProcessingError("unsupported_format")
 
 
-def process_document(document_id: int, document_file_id: int):
-    claim = _claim(document_id, document_file_id)
+def process_document(
+    document_id: int, document_file_id: int, processing_generation: int
+):
+    claim = _claim(document_id, document_file_id, processing_generation)
     if claim is None:
         return
-    attached, claimed_at = claim
+    attached, attempt = claim
     try:
         text = normalize_text(_extract(_read_file(attached), attached.content_type))
         if not text:
             raise DocumentProcessingError("no_extractable_text")
-        _finalize(document_id, document_file_id, claimed_at, text)
+        _finalize(document_id, document_file_id, processing_generation, attempt, text)
     except TransientProcessingError as error:
         # Internal attempt context only; never passed through the Celery payload.
-        error.claimed_at = claimed_at
+        error.processing_attempt = attempt
         raise
     except DocumentProcessingError as error:
-        mark_failed(document_id, document_file_id, error.code, claimed_at=claimed_at)
+        mark_failed(
+            document_id, document_file_id, processing_generation, attempt, error.code
+        )
         logger.warning(
             "Document processing failed: document_id=%s document_file_id=%s code=%s",
             document_id,
@@ -290,7 +298,11 @@ def process_document(document_id: int, document_file_id: int):
     except Exception:
         try:
             mark_failed(
-                document_id, document_file_id, "internal_error", claimed_at=claimed_at
+                document_id,
+                document_file_id,
+                processing_generation,
+                attempt,
+                "internal_error",
             )
         except Exception:
             logger.exception(

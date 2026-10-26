@@ -13,17 +13,22 @@ logger = logging.getLogger(__name__)
 @shared_task(
     bind=True, autoretry_for=(processing.TransientProcessingError,), **RETRY_POLICY
 )
-def process_document(self, document_id: int, document_file_id: int):
+def process_document(
+    self, document_id: int, document_file_id: int, processing_generation: int
+):
     try:
-        processing.process_document(document_id, document_file_id)
+        processing.process_document(
+            document_id, document_file_id, processing_generation
+        )
     except processing.TransientProcessingError as error:
         if self.request.retries >= self.max_retries:
             try:
                 processing.mark_failed(
                     document_id,
                     document_file_id,
+                    processing_generation,
+                    error.processing_attempt,
                     "storage_unavailable",
-                    claimed_at=error.claimed_at,
                 )
             except Exception:
                 logger.exception(

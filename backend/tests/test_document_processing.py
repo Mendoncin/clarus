@@ -8,6 +8,7 @@ from apps.documents.models import Document, DocumentFile
 from config.jobs import RETRY_POLICY
 from django.core.files.base import ContentFile
 from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
 from docx import Document as DocxDocument
 from pypdf import PdfWriter
 from pypdf.errors import DependencyError
@@ -112,7 +113,9 @@ def test_normalization(raw, expected):
 )
 def test_supported_extraction(document, data, mime, expected):
     attached = attach(document, data, mime)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     document.refresh_from_db()
     assert document.status == "ready"
     assert document.processed_text == expected
@@ -144,7 +147,9 @@ def test_supported_extraction(document, data, mime, expected):
 def test_permanent_failures(document, data, mime, code, caplog):
     attached = attach(document, data, mime)
     with patch.object(processing, "_read_file", wraps=processing._read_file) as read:
-        tasks.process_document.delay(document.pk, attached.pk)
+        tasks.process_document.delay(
+            document.pk, attached.pk, document.processing_generation
+        )
     read.assert_called_once()
     document.refresh_from_db()
     assert (
@@ -168,7 +173,9 @@ def test_invalid_docx_package(document, kind):
         if kind == "xml":
             archive.writestr("[Content_Types].xml", "<broken")
     attached = attach(document, output.getvalue(), DOCX_MIME)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     document.refresh_from_db()
     assert document.processing_error == "corrupted_file"
 
@@ -178,7 +185,9 @@ def test_pdf_crypto_dependency_failure(document):
     with patch.object(
         processing, "PdfReader", side_effect=DependencyError("AES unavailable")
     ):
-        processing.process_document(document.pk, attached.pk)
+        processing.process_document(
+            document.pk, attached.pk, document.processing_generation
+        )
     document.refresh_from_db()
     assert document.processing_error == "encrypted_file"
 
@@ -186,7 +195,9 @@ def test_pdf_crypto_dependency_failure(document):
 def test_missing_blob(document):
     attached = attach(document)
     attached.file.storage.delete(attached.file.name)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     document.refresh_from_db()
     assert document.status == "failed" and document.processing_error == "file_missing"
     assert not document.processed_text and document.processed_at is None
@@ -210,7 +221,9 @@ def test_success_claim_and_storage_independence(document):
         return original_read(current)
 
     with patch.object(processing, "_read_file", side_effect=read):
-        processing.process_document(document.pk, attached.pk)
+        processing.process_document(
+            document.pk, attached.pk, document.processing_generation
+        )
     claimed_at = document.updated_at
     attached.file.storage.delete(attached.file.name)
     document.refresh_from_db()
@@ -235,7 +248,9 @@ def test_no_transaction_during_extraction(document):
         return original(*args)
 
     with patch.object(processing, "_extract", side_effect=extract):
-        processing.process_document(document.pk, attached.pk)
+        processing.process_document(
+            document.pk, attached.pk, document.processing_generation
+        )
 
 
 @pytest.mark.parametrize(
@@ -269,7 +284,9 @@ def test_unexpected_failure_is_visible(document, error):
     attached = attach(document)
     with patch.object(processing, "_extract", side_effect=error):
         with pytest.raises(type(error)) as caught:
-            tasks.process_document.delay(document.pk, attached.pk)
+            tasks.process_document.delay(
+                document.pk, attached.pk, document.processing_generation
+            )
     assert caught.value is error
     document.refresh_from_db()
     assert document.status == "failed" and document.processing_error == "internal_error"
@@ -284,7 +301,9 @@ def test_internal_failure_marking_preserves_original(document):
         patch.object(processing, "mark_failed", side_effect=RuntimeError("secondary")),
     ):
         with pytest.raises(RuntimeError) as caught:
-            processing.process_document(document.pk, attached.pk)
+            processing.process_document(
+                document.pk, attached.pk, document.processing_generation
+            )
     assert caught.value is error
 
 
@@ -308,7 +327,7 @@ def test_storage_retries(document, failures, attempts, expected, settings):
 
     with patch.object(storage, "open", side_effect=open_file):
         result = tasks.process_document.apply(
-            args=[document.pk, attached.pk], throw=False
+            args=[document.pk, attached.pk, document.processing_generation], throw=False
         )
     assert len(seen) == attempts
     assert tasks.process_document.max_retries == RETRY_POLICY["max_retries"]
@@ -335,7 +354,7 @@ def test_exhausted_failure_marking_preserves_transient(document, settings):
         ),
     ):
         result = tasks.process_document.apply(
-            args=[document.pk, attached.pk], throw=False
+            args=[document.pk, attached.pk, document.processing_generation], throw=False
         )
     with pytest.raises(processing.TransientProcessingError):
         result.get(propagate=True)
@@ -355,7 +374,7 @@ def test_obsolete_claim(document, kind):
             attach(document, b"new")
     before = list(Document.objects.values())
     with patch.object(processing, "_read_file") as read:
-        processing.process_document(document_id, file_id)
+        processing.process_document(document_id, file_id, 0)
     read.assert_not_called()
     assert list(Document.objects.values()) == before
 
@@ -366,26 +385,23 @@ def test_obsolete_claim(document, kind):
 def test_conditional_finalization(document, state):
     attached = attach(document)
     document_id, file_id = document.pk, attached.pk
-    _, claimed_at = processing._claim(document_id, file_id)
+    _, attempt = processing._claim(document_id, file_id, 0)
     if state == "replaced":
         attached.delete()
         attach(document, b"replacement")
     elif state == "deleted":
         document.delete()
     elif state == "reset_claimed":
-        processing.reset_for_processing(document_id)
-        processing._claim(document_id, file_id)
+        _, generation = processing.reset_for_processing(document_id)
+        processing._claim(document_id, file_id, generation)
     else:
         Document.objects.filter(pk=document_id).update(
             status=state, processed_text="new content" if state == "ready" else ""
         )
     before = list(Document.objects.values())
-    assert processing._finalize(document_id, file_id, claimed_at, "stale") == 0
+    assert processing._finalize(document_id, file_id, 0, attempt, "stale") == 0
     assert (
-        processing.mark_failed(
-            document_id, file_id, "internal_error", claimed_at=claimed_at
-        )
-        == 0
+        processing.mark_failed(document_id, file_id, 0, attempt, "internal_error") == 0
     )
     assert list(Document.objects.values()) == before
 
@@ -398,15 +414,21 @@ def test_duplicate_execution_converges(document):
     def extract(*args):
         calls.append(1)
         if len(calls) == 1:
-            processing.process_document(document.pk, attached.pk)
+            processing.process_document(
+                document.pk, attached.pk, document.processing_generation
+            )
         return original(*args)
 
     with patch.object(processing, "_extract", side_effect=extract):
-        processing.process_document(document.pk, attached.pk)
+        processing.process_document(
+            document.pk, attached.pk, document.processing_generation
+        )
     document.refresh_from_db()
     assert document.status == "ready"
     before = Document.objects.values().get(pk=document.pk)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     assert Document.objects.values().get(pk=document.pk) == before
     assert len(calls) == 2
 
@@ -419,6 +441,57 @@ def test_reset_during_extraction_discards_result(document):
         return "stale"
 
     with patch.object(processing, "_extract", side_effect=extract):
-        processing.process_document(document.pk, attached.pk)
+        processing.process_document(
+            document.pk, attached.pk, document.processing_generation
+        )
     document.refresh_from_db()
     assert document.status == "pending" and document.processed_text == ""
+
+
+def test_identical_timestamps_do_not_identify_claims(document):
+    attached = attach(document)
+    same_time = timezone.now()
+    with patch.object(processing.timezone, "now", return_value=same_time):
+        _, attempt_a = processing._claim(document.pk, attached.pk, 0)
+        file_id, generation = processing.reset_for_processing(document.pk)
+        _, attempt_b = processing._claim(document.pk, file_id, generation)
+        assert generation == 1 and (attempt_a, attempt_b) == (1, 2)
+        document.refresh_from_db()
+        assert document.updated_at == same_time
+        before = Document.objects.values().get(pk=document.pk)
+        assert processing._finalize(document.pk, file_id, 0, attempt_a, "obsolete") == 0
+        assert (
+            processing.mark_failed(document.pk, file_id, 0, attempt_a, "internal_error")
+            == 0
+        )
+        assert Document.objects.values().get(pk=document.pk) == before
+        assert (
+            processing._finalize(document.pk, file_id, generation, attempt_b, "current")
+            == 1
+        )
+
+
+@pytest.mark.parametrize("fence", ["generation", "attempt"])
+def test_each_identity_fence_rejects_success_and_failure(document, fence):
+    attached = attach(document)
+    _, first_attempt = processing._claim(document.pk, attached.pk, 0)
+    _, current_attempt = processing._claim(document.pk, attached.pk, 0)
+    # Isolate each equality condition so either fence's removal is detected.
+    generation = 1 if fence == "generation" else 0
+    attempt = current_attempt if fence == "generation" else first_attempt
+    before = Document.objects.values().get(pk=document.pk)
+    assert (
+        processing._finalize(document.pk, attached.pk, generation, attempt, "stale")
+        == 0
+    )
+    assert (
+        processing.mark_failed(
+            document.pk, attached.pk, generation, attempt, "internal_error"
+        )
+        == 0
+    )
+    assert Document.objects.values().get(pk=document.pk) == before
+    assert (
+        processing._finalize(document.pk, attached.pk, 0, current_attempt, "current")
+        == 1
+    )

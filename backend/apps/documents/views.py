@@ -62,10 +62,10 @@ class DocumentViewSet(
     def process(self, request, pk=None):
         document = self.get_object()
         try:
-            file_id = reset_for_processing(document.pk)
+            identity = reset_for_processing(document.pk)
         except Document.DoesNotExist:
             raise NotFound() from None
-        if file_id is None:
+        if identity is None:
             return self.no_file()
         return Response(self.get_serializer(self.get_object()).data, status=202)
 
@@ -167,7 +167,9 @@ class DocumentViewSet(
                 ):
                     raise IntegrityError("File lifecycle conflict")
                 attached.save(force_insert=True)
-                dispatch_after_commit(document.pk, attached.pk)
+                dispatch_after_commit(
+                    document.pk, attached.pk, locked.processing_generation
+                )
         except Exception as error:
             delete_blob(storage, stored_name, document_id=document.pk)
             if isinstance(error, IntegrityError):

@@ -31,6 +31,8 @@ def test_reprocess_resets_and_dispatches(
     attached = attach(document)
     Document.objects.filter(pk=document.pk).update(
         status=status,
+        processing_generation=3,
+        processing_attempt=4,
         processed_text="old content" if status == "ready" else "",
         processing_error="corrupted_file" if status == "failed" else "",
         processed_at=timezone.now() if status == "ready" else None,
@@ -43,12 +45,18 @@ def test_reprocess_resets_and_dispatches(
             assert response.json()["processing_error"] == ""
             assert response.json()["processed_at"] is None
             assert "processed_text" not in response.json()
+            assert "processing_generation" not in response.json()
+            assert "processing_attempt" not in response.json()
             delay.assert_not_called()
             document.refresh_from_db()
+            assert document.processing_generation == 4
+            assert document.processing_attempt == 4
             assert document.processed_text == ""
             assert document.updated_at > document.created_at
         assert len(callbacks) == 1
-        delay.assert_called_once_with(document.pk, attached.pk)
+        delay.assert_called_once_with(
+            document.pk, attached.pk, document.processing_generation
+        )
 
 
 @pytest.mark.parametrize("target", ["own", "foreign", "missing"])
@@ -101,16 +109,21 @@ def test_missing_blob_reset_does_not_read_storage(tenants):
         attached.file.storage, "open", side_effect=AssertionError("no sync IO")
     ):
         assert a.api.post(url(document)).status_code == 202
-    processing.process_document(document.pk, attached.pk)
+    document.refresh_from_db()
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     document.refresh_from_db()
     assert document.processing_error == "file_missing"
 
 
+@pytest.mark.parametrize("generation", [0, 7])
 def test_upload_dispatch_after_commit_and_eager_processing(
-    tenants, django_capture_on_commit_callbacks
+    tenants, django_capture_on_commit_callbacks, generation
 ):
     a, _ = tenants
     document = a.documents[0]
+    Document.objects.filter(pk=document.pk).update(processing_generation=generation)
     with patch.object(
         tasks.process_document, "delay", wraps=tasks.process_document.delay
     ) as delay:
@@ -124,7 +137,9 @@ def test_upload_dispatch_after_commit_and_eager_processing(
             assert document.status == "pending"
             delay.assert_not_called()
         assert len(callbacks) == 1
-        delay.assert_called_once_with(document.pk, attached.pk)
+        delay.assert_called_once_with(
+            document.pk, attached.pk, document.processing_generation
+        )
     document.refresh_from_db()
     assert document.status == "ready" and document.processed_text == "Hello world"
 
@@ -150,7 +165,7 @@ def test_dispatch_registration_rolled_back(tenants, django_capture_on_commit_cal
     with patch.object(tasks.process_document, "delay") as delay:
         with django_capture_on_commit_callbacks(execute=True) as callbacks:
             with transaction.atomic():
-                processing.dispatch_after_commit(a.documents[0].pk, attached.pk)
+                processing.dispatch_after_commit(a.documents[0].pk, attached.pk, 0)
                 transaction.set_rollback(True)
         assert not callbacks
         delay.assert_not_called()
@@ -161,7 +176,7 @@ def test_broker_failure_preserves_upload(tenants, caplog):
     a, _ = tenants
     document = a.documents[0]
 
-    def publication(document_id, file_id):
+    def publication(document_id, file_id, generation):
         assert not connection.in_atomic_block
         assert DocumentFile.objects.filter(pk=file_id, document_id=document_id).exists()
         raise RuntimeError("broker unavailable")
@@ -189,8 +204,8 @@ def test_insert_rollback_after_dispatch_registration(
 ):
     a, _ = tenants
 
-    def register_then_fail(document_id, file_id):
-        processing.dispatch_after_commit(document_id, file_id)
+    def register_then_fail(document_id, file_id, generation):
+        processing.dispatch_after_commit(document_id, file_id, generation)
         raise IntegrityError("transaction rolled back")
 
     with patch.object(tasks.process_document, "delay") as delay:
@@ -210,7 +225,9 @@ def test_api_queries_defer_processed_text(tenants):
     a, _ = tenants
     document = a.documents[0]
     attached = attach(document)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     with CaptureQueriesContext(connection) as queries:
         listing = a.api.get("/api/documents/")
         detail = a.api.get(f"/api/documents/{document.pk}/")
@@ -224,7 +241,7 @@ def test_worker_wins_delete_locked_recheck(tenants):
     document = a.documents[0]
     attached = attach(document)
     stale = Document.objects.select_related("file").get(pk=document.pk)
-    processing._claim(document.pk, attached.pk)
+    processing._claim(document.pk, attached.pk, document.processing_generation)
     with patch("apps.documents.views.DocumentViewSet.get_object", return_value=stale):
         assert a.api.delete(file_url(document)).status_code == 409
     assert DocumentFile.objects.filter(pk=attached.pk).exists()
@@ -235,7 +252,9 @@ def test_delete_wins_old_task_noop(tenants):
     document = a.documents[0]
     attached = attach(document)
     assert a.api.delete(file_url(document)).status_code == 204
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     document.refresh_from_db()
     assert document.status == "pending" and document.processing_error == ""
 
@@ -254,7 +273,9 @@ def test_upload_locked_recheck_cleans_only_loser(
                 "apps.documents.views.DocumentViewSet.get_object", return_value=stale
             ):
                 assert upload(a.api, document).status_code == 409
-        delay.assert_called_once_with(document.pk, winner.pk)
+        delay.assert_called_once_with(
+            document.pk, winner.pk, document.processing_generation
+        )
     assert len([path for path in tmp_path.rglob("*") if path.is_file()]) == 1
     assert DocumentFile.objects.get(document=document).pk == winner.pk
 
@@ -280,6 +301,8 @@ def test_serializer_cannot_write_processing_fields(tenants):
             "processed_text": "injected",
             "processing_error": "injected",
             "processed_at": "2000-01-01T00:00:00Z",
+            "processing_generation": 999,
+            "processing_attempt": 999,
         },
         format="json",
     )
@@ -287,6 +310,7 @@ def test_serializer_cannot_write_processing_fields(tenants):
     document.refresh_from_db()
     assert document.status == "pending" and document.processed_text == ""
     assert document.processing_error == "" and document.processed_at is None
+    assert document.processing_generation == document.processing_attempt == 0
 
 
 def test_metadata_update_cannot_overwrite_worker_result(tenants):
@@ -295,25 +319,117 @@ def test_metadata_update_cannot_overwrite_worker_result(tenants):
     attached = attach(document)
     serializer = DocumentSerializer(document, data={"name": "Renamed"}, partial=True)
     serializer.is_valid(raise_exception=True)
-    processing.process_document(document.pk, attached.pk)
+    processing.process_document(
+        document.pk, attached.pk, document.processing_generation
+    )
     serializer.save()
     document.refresh_from_db()
     assert document.status == "ready" and document.processed_text == "Hello\nworld"
 
 
-def test_metadata_edit_during_processing_reschedules(
-    tenants, django_capture_on_commit_callbacks
+@pytest.mark.parametrize("edit", ["name", "description", "assistant", "empty"])
+def test_metadata_edit_during_processing_is_independent(
+    tenants, django_capture_on_commit_callbacks, edit
 ):
     a, _ = tenants
     document = a.documents[0]
     attached = attach(document)
-    _, claimed_at = processing._claim(document.pk, attached.pk)
-    with django_capture_on_commit_callbacks(execute=True) as callbacks:
-        response = a.api.patch(f"/api/documents/{document.pk}/", {"name": "Renamed"})
-        assert response.status_code == 200
-        assert response.json()["status"] == "processing"
-        assert processing._finalize(document.pk, attached.pk, claimed_at, "old") == 0
-    assert len(callbacks) == 1
+    _, attempt = processing._claim(
+        document.pk, attached.pk, document.processing_generation
+    )
+    payload = {
+        "name": {"name": "Renamed"},
+        "description": {"description": "New description"},
+        "assistant": {"assistant": a.assistants[1].pk},
+        "empty": {},
+    }[edit]
+    with patch.object(
+        tasks.process_document, "delay", side_effect=RuntimeError("broker down")
+    ) as publish:
+        with django_capture_on_commit_callbacks(execute=True) as callbacks:
+            response = a.api.patch(
+                f"/api/documents/{document.pk}/", payload, format="json"
+            )
+            assert response.status_code == 200
+            assert response.json()["status"] == "processing"
+            assert (
+                processing._finalize(
+                    document.pk, attached.pk, 0, attempt, "Hello\nworld"
+                )
+                == 1
+            )
+        assert callbacks == []
+        publish.assert_not_called()
     document.refresh_from_db()
-    assert document.name == "Renamed" and document.status == "ready"
+    assert document.status == "ready"
     assert document.processed_text == "Hello\nworld"
+    assert (
+        document.processing_generation == 0 and document.processing_attempt == attempt
+    )
+    for field, value in payload.items():
+        assert (
+            getattr(document, "assistant_id" if field == "assistant" else field)
+            == value
+        )
+
+
+@pytest.mark.parametrize("retries", [0, tasks.process_document.max_retries])
+def test_old_storage_failure_and_retry_cannot_preempt_reset(tenants, settings, retries):
+    settings.CELERY_TASK_EAGER_PROPAGATES = False
+    a, _ = tenants
+    document = a.documents[0]
+    attached = attach(document)
+    original_read = processing._read_file
+    current = {}
+
+    def fail_then_reset(file):
+        try:
+            return original_read(file)
+        except processing.TransientProcessingError as error:
+            current["error"] = error
+            assert a.api.post(url(document)).status_code == 202
+            document.refresh_from_db()
+            current["generation"] = document.processing_generation
+            _, current["attempt"] = processing._claim(
+                document.pk, attached.pk, current["generation"]
+            )
+            current["row"] = Document.objects.values().get(pk=document.pk)
+            raise
+
+    with patch.object(attached.file.storage, "open", side_effect=OSError("offline")):
+        with patch.object(
+            processing, "_read_file", side_effect=fail_then_reset
+        ) as read:
+            result = tasks.process_document.apply(
+                args=[document.pk, attached.pk, 0], retries=retries, throw=False
+            )
+    read.assert_called_once()
+    assert current["generation"] == 1 and current["attempt"] == 2
+    assert Document.objects.values().get(pk=document.pk) == current["row"]
+    if retries:
+        assert result.failed()
+        with pytest.raises(processing.TransientProcessingError) as caught:
+            result.get(propagate=True)
+        assert caught.value is current["error"]
+    else:
+        # Celery performed the old retry, which became a successful obsolete no-op.
+        assert result.successful()
+    with patch.object(processing, "_read_file") as read:
+        exhausted_old_retry = tasks.process_document.apply(
+            args=[document.pk, attached.pk, 0],
+            retries=tasks.process_document.max_retries,
+            throw=False,
+        )
+    read.assert_not_called()
+    assert exhausted_old_retry.successful()
+    assert Document.objects.values().get(pk=document.pk) == current["row"]
+    assert (
+        processing._finalize(
+            document.pk,
+            attached.pk,
+            current["generation"],
+            current["attempt"],
+            "new content",
+        )
+        == 1
+    )

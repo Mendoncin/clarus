@@ -29,6 +29,8 @@ class Document(models.Model):
     processed_text = models.TextField(blank=True, default="")
     processing_error = models.CharField(max_length=32, blank=True, default="")
     processed_at = models.DateTimeField(null=True, blank=True)
+    processing_generation = models.PositiveBigIntegerField(default=0, editable=False)
+    processing_attempt = models.PositiveBigIntegerField(default=0, editable=False)
 
     class Meta:
         constraints = [

@@ -2,8 +2,9 @@
 
 BK-008 introduces asynchronous processing on the [BK-007 infrastructure](jobs.md).
 `apps.documents.processing` is the explicit shared internal write boundary required
-by BK-005. It writes only status, processed_text, processing_error, processed_at
-and lifecycle updated_at. It never changes Institution, Assistant, ownership,
+by BK-005. It writes only status, processed_text, processing_error, processed_at,
+processing_generation, processing_attempt and lifecycle updated_at. It never
+changes Institution, Assistant, ownership,
 name/description or DocumentFile ownership. Tasks and HTTP processing actions
 delegate to it. Future jobs, importers, commands and processors must use this
 boundary or an explicitly reviewed successor, rather than duplicate these writes.
@@ -142,10 +143,11 @@ outside BK-006.
 
 ## Processing and ingestion (BK-008)
 
-`processing.process_document(document_id, document_file_id)` claims a current pair
+`processing.process_document(document_id, document_file_id, processing_generation)`
+claims a current pair
 in a short transaction, locking only the Document row. Pending and processing are
 claimable (including redelivery after worker failure). Missing Documents, missing
-relations, obsolete File IDs and terminal states are logged no-ops. Claim sets
+relations, obsolete File IDs/generations and terminal states are logged no-ops. Claim sets
 processing and explicitly updates updated_at. FileField.open("rb"), reading,
 extraction and normalization run outside the transaction, without local paths.
 
@@ -157,6 +159,22 @@ dependencies) fails with encrypted_file. No OCR or layout reconstruction exists.
 python-docx 1.2.0 provides Document.iter_inner_content(), preserving body paragraph
 and table order; table cells contribute text in row order. Headers, footers,
 comments, tracked-change semantics, floating layout and images are not extracted.
+
+### Accepted parser resource risks
+
+DOCX is ZIP-based. The 20 MB upload limit applies to the compressed upload, not
+the expanded contents. BK-008 enforces no expanded/uncompressed ZIP size limit;
+a pathological ZIP/DOCX can expand substantially in memory during parsing. This
+architecture does not assume python-docx supplies decompression-bomb protection.
+Dedicated decompression limits are deferred until product/runtime needs justify
+that hardening.
+
+BK-008 has no parser CPU/time limit. Pathological PDFs may consume substantial
+CPU/time. In particular, Windows development with Celery's solo pool has no hard
+task time-limit protection from this EPIC. Worker/process resource isolation and
+time limits belong to later operational hardening; no Celery time limit is added.
+
+### Normalized content
 
 Normalization applies NFC (never NFKC), standardizes CRLF/CR/Unicode separators,
 vertical tab and form feed to newline, removes Cc except newline/tab and removes
@@ -201,16 +219,35 @@ fields. Unexpected parser/programming failures are not successful task outcomes.
 
 ### File identity, concurrency and recovery
 
-DocumentFile.pk identifies the physical File generation. Final success/failure
-requires the current Document ID, current File ID and processing status. A claim's
-updated_at snapshot additionally prevents a result crossing a reset followed by
-another claim of the same File. A later claim invalidates an older in-flight
-attempt; only a valid conditional finalize changes state. A concurrent API/Admin
-metadata edit also changes updated_at, so its save transaction asks the processing
-boundary to schedule a fresh attempt if the Document is still processing. This
-prevents a rename from stranding an invalidated claim. Publication has the same
-robust semantics; /process/ remains recovery if publication fails. No run IDs, history models,
-generation counters or distributed locks exist. At-least-once delivery is retained.
+DocumentFile.pk identifies the physical File generation. Two internal non-negative
+integer counters on Document provide processing identity, independently of clocks:
+
+- processing_generation starts at zero. Upload dispatch uses its persisted value
+  without incrementing it. Each successful explicit /process/ reset increments it
+  under the Document row lock and publishes that new generation after commit.
+- processing_attempt starts at zero and increments under the row lock on every
+  successful claim. It remains monotonic across resets; it is never reset.
+
+Tasks carry exactly three primitive integers: Document ID, DocumentFile ID and
+processing_generation. They never carry an attempt token. Claim validates the
+current File, expected generation and pending/processing status before mutation.
+An old-generation retry returns without reading the blob, allocating an attempt,
+changing lifecycle state or retrying again. Redelivery within the current generation
+may claim a new attempt.
+
+Every success and failure UPDATE requires Document ID, current File ID, processing
+status, expected generation and claimed attempt. A newer claim invalidates older
+in-flight workers, including terminal storage_unavailable/internal_error writes.
+File identity fences physical replacement; generation fences logical reprocessing
+of the same File; attempt fences overlapping executions within a generation.
+No distributed locks or history/run models are introduced. At-least-once delivery
+is retained.
+
+updated_at is ordinary record metadata, never a processing token. Name, description,
+same-tenant Assistant changes and empty PATCHes may update it without invalidating
+a claim, changing either counter, resetting processing or publishing tasks. API
+and Admin metadata saves retain restricted update_fields so stale instances cannot
+write processing fields. Both counters are hidden from REST and Admin editing.
 
 File POST saves its new blob, then locks the scoped Document and rechecks pending
 and absence of a File before INSERT. A losing upload cleans only its newly saved
@@ -221,7 +258,8 @@ job obsolete. Whole-Document hard deletion is still allowed in every state.
 
 Institutional admins may POST `/api/documents/{id}/process/` from any lifecycle
 state. The boundary locks the Document, requires File metadata (404 file_not_found
-if absent), clears the old representation, and registers robust post-commit
+if absent), clears the old representation, increments processing_generation while
+preserving processing_attempt, and registers robust post-commit
 dispatch. No synchronous blob access occurs. Response is 202 with the current
 Document representation. Members receive 403 before lookup; authorized foreign
 tenant lookups return 404. Authentication and an active Institution are required.
@@ -233,6 +271,23 @@ transaction. A rollback publishes nothing. Broker failure logs Document/File IDs
 leaves the committed File attached and Document pending, and does not turn the
 successful upload into HTTP 500. Admin /process/ is the recovery path. This is
 best-effort publication, not an outbox or guaranteed dispatch.
+
+### File replacement after processing
+
+File DELETE remains pending-only. For READY/FAILED Documents, the currently
+available sequence toward replacement is /process/ -> DELETE current File -> POST
+replacement File. This is inherently racy: /process/ resets to pending but also
+queues processing of the current File. If that job claims before DELETE, status
+becomes processing and DELETE returns 409; the caller cannot complete that
+replacement sequence. Retrying manually may encounter the same race.
+
+BK-008 does not provide a first-class reliable replacement operation for a
+READY/FAILED Document. The sequence above is neither atomic nor guaranteed.
+When replacement is mandatory, the reliable alternative under current product
+behavior is to create a new Document, or delete and recreate the Document.
+A future EPIC should define a dedicated replacement/reset operation if reliable
+post-processing replacement is required. No replacement API is added here and
+the pending-only File mutation policy is unchanged.
 
 ### BK-009 contract
 

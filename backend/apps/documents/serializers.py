@@ -1,10 +1,8 @@
-from django.db import transaction
 from rest_framework import serializers
 
 from apps.assistants.models import Assistant
 
 from .models import Document, DocumentFile
-from .processing import dispatch_after_metadata_update
 
 
 class DocumentFileSerializer(serializers.ModelSerializer):
@@ -46,9 +44,7 @@ class DocumentSerializer(serializers.ModelSerializer):
         # lifecycle snapshot back while updating editable Document metadata.
         for field, value in validated_data.items():
             setattr(instance, field, value)
-        with transaction.atomic():
-            instance.save(update_fields=[*validated_data, "updated_at"])
-            dispatch_after_metadata_update(instance.pk)
+        instance.save(update_fields=[*validated_data, "updated_at"])
         instance.refresh_from_db()
         return instance
 

@@ -1,8 +1,6 @@
 from django.contrib import admin
-from django.db import transaction
 
 from .models import Document, DocumentFile
-from .processing import dispatch_after_metadata_update
 
 
 class DocumentFileInline(admin.StackedInline):
@@ -32,18 +30,14 @@ class DocumentAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
-    exclude = ("processed_text",)
+    exclude = ("processed_text", "processing_generation", "processing_attempt")
 
     def get_queryset(self, request):
         return super().get_queryset(request).defer("processed_text")
 
     def save_model(self, request, obj, form, change):
         if change:
-            with transaction.atomic():
-                obj.save(
-                    update_fields=["name", "description", "assistant", "updated_at"]
-                )
-                dispatch_after_metadata_update(obj.pk)
+            obj.save(update_fields=["name", "description", "assistant", "updated_at"])
         else:
             super().save_model(request, obj, form, change)
 

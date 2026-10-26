@@ -107,11 +107,16 @@ tenant ownership through persisted relationships. An arbitrary client-supplied
 
 BK-008 resolves the BK-005 shared write boundary in `apps.documents.processing`;
 see [Documents](documents.md). The thin domain task delegates all lifecycle and
-content writes to it, receiving only integer Document and DocumentFile IDs, never
+content writes to it, receiving exactly three integers through
+`process_document(document_id, document_file_id, processing_generation)`, never
 tenant context, models, storage keys or extracted text. It opts into RETRY_POLICY
 with autoretry_for=(TransientProcessingError,), explicitly covering transient
-storage reads. Intermediate retries leave processing state intact. At exhaustion
-the boundary conditionally writes failed/storage_unavailable; the original
+storage reads. Intermediate retries leave processing state intact. A retry keeps
+its original generation: after a newer /process/ reset it becomes an obsolete
+no-op before storage access or claim allocation. Attempts are allocated under the
+Document row lock, not passed through Celery. At exhaustion the boundary writes
+failed/storage_unavailable only if File, generation, attempt and processing status
+still match; the original
 exception remains the terminal task failure even if failure marking itself fails.
 Known invalid documents are permanent domain outcomes; unexpected bugs are
 best-effort marked failed/internal_error and re-raised.

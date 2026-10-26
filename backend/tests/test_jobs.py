@@ -61,10 +61,33 @@ else:
 
 
 def test_worker_registration():
-    # Do not import ping here: exercise the same imports as worker startup.
-    celery_app.loader.import_default_modules()
-    assert "config.tasks.ping" in celery_app.tasks
-    assert "apps.documents.tasks.process_document" in celery_app.tasks
+    environment = os.environ.copy()
+    environment["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import sys
+import django
+django.setup()
+from config import celery_app
+
+# Test collection in the parent must not provide registration as a side effect.
+assert 'apps.documents.tasks' not in sys.modules
+celery_app.loader.import_default_modules()
+assert 'config.tasks.ping' in celery_app.tasks
+assert 'apps.documents.tasks.process_document' in celery_app.tasks
+assert celery_app.conf.broker_url == 'memory://'
+""",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_configuration():
