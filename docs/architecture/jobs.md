@@ -115,6 +115,10 @@ pytest
 ```
 
 Normal tests use `memory://`, eager execution and eager exception propagation;
+test settings remove the development `CELERY_BROKER_URL` environment override
+after loading `.env`. Real Redis tests use only `CLARUS_INTEGRATION_BROKER_URL`,
+with the ambient development override temporarily removed. These broker
+configurations are intentionally separate.
 Redis is unnecessary. Retry tests temporarily disable eager propagation to exercise
 the full eager retry loop, then explicitly propagate the final failure. The serializer
 test disables eager execution while keeping the memory transport.

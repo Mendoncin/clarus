@@ -1,4 +1,7 @@
+import os
 import runpy
+import subprocess
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,6 +10,48 @@ from config import celery_app
 from config.jobs import RETRY_POLICY
 from django.core.exceptions import ImproperlyConfigured
 from kombu.exceptions import EncodeError
+
+
+def test_ambient_broker_isolated_at_startup():
+    # A fresh interpreter exercises config.__init__, .env loading and settings
+    # initialization independently of pytest collection and earlier tests.
+    environment = os.environ.copy()
+    environment.update(
+        DJANGO_SETTINGS_MODULE="config.settings.test",
+        CELERY_BROKER_URL="redis://localhost:6379/0",
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import django
+django.setup()
+from config import celery_app
+from config.tasks import ping
+from django.conf import settings
+from kombu.exceptions import EncodeError
+
+assert celery_app.conf.broker_url == 'memory://'
+with celery_app.connection_for_write() as connection:
+    assert connection.transport.driver_type == 'memory'
+settings.CELERY_TASK_ALWAYS_EAGER = False
+ping.typing = False
+try:
+    ping.apply_async(args=[object()])
+except EncodeError:
+    pass
+else:
+    raise AssertionError('Non-JSON payload was accepted')
+""",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_worker_registration():
