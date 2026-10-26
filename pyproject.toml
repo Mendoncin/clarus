@@ -10,3 +10,5 @@ DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py", "*_test.py", "tests.py"]
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
+addopts = "-m 'not integration'"
+markers = ["integration: opt-in tests requiring a dedicated Redis broker"]

@@ -1,0 +1,178 @@
+# Jobs / asynchronous infrastructure (BK-007)
+
+BK-007 provides Celery 5.6 with Redis as broker and only one production task:
+`config.tasks.ping`, which returns `"pong"` without side effects or database access.
+It performs no Document processing. HTTP `/health/` remains independent of Redis.
+
+## Configuration and worker
+
+Install root `requirements-dev.txt` in the project virtual environment. Settings
+use the existing root `.env` convention. Base/development default
+`CELERY_BROKER_URL` to `redis://localhost:6379/0`. Production rejects missing,
+empty or whitespace-only values. Credentials and TLS belong in environment URLs,
+never source code. Production workers load normal Django settings and need all
+existing application configuration (including database, secret and MEDIA_ROOT)
+plus the explicit broker URL; there is no separate worker configuration system.
+
+From `backend/`, with the virtual environment activated:
+
+```powershell
+# Windows native development; prefork is not supported on Windows.
+celery -A config worker -l info --pool=solo
+```
+
+```sh
+# Linux / WSL development
+celery -A config worker -l info
+# Linux production (with all required environment variables supplied)
+DJANGO_SETTINGS_MODULE=config.settings.production celery -A config worker -l info
+```
+
+Windows is a development convenience, not an officially supported Celery
+platform; use Linux/WSL for deployment. The default settings module is
+`config.settings.development`. Domain tasks are autodiscovered; `CELERY_IMPORTS`
+explicitly loads `config.tasks` because config is not an installed domain app.
+Worker logging uses Celery's normal logging, including tracebacks for failures.
+
+## Task and dispatch contract
+
+Future domain tasks live in `apps/<domain>/tasks.py` and use `@shared_task`,
+without importing the Celery application. Infrastructure tasks live in
+`config/tasks.py`. Accept JSON-serializable primitives only: prefer integer IDs,
+strings and booleans; use simple lists/dicts only where needed. Never pass model
+instances, QuerySets, requests, uploaded files or Python-only complex objects.
+The task serializer and accepted content are JSON only.
+
+A domain job receives an ID, reloads current database state, delegates business
+rules to the domain boundary, and explicitly identifies transient failures.
+Preferred direction: `Job → domain/service boundary → models/side effects`.
+No service layer is introduced before a real operation requires one; jobs should
+not accumulate large domain workflows.
+
+For work unrelated to a transaction, `task.delay(...)` is acceptable. Jobs tied
+to a database write must publish only after successful commit, normally through
+`task.delay_on_commit(...)` or, where more control is needed,
+`transaction.on_commit(...)`. `delay_on_commit` does not return a task ID.
+A normal/non-robust callback can surface broker publish errors after the business
+transaction has already committed; `transaction.on_commit(..., robust=True)`
+logs and swallows callback failures after commit. Neither rolls back committed
+data or guarantees publication. The first real dispatcher must choose this
+trade-off explicitly. BK-007 wires no dispatcher into file uploads.
+
+## Retry and failure contract
+
+`config.jobs.RETRY_POLICY` supplies exponential backoff, jitter, a 300-second
+maximum backoff and `max_retries=3` (at most four attempts including the original).
+Each task opts in with an explicit transient exception tuple, for example
+`@shared_task(autoretry_for=(SpecificTransientError,), **RETRY_POLICY)`.
+The preset deliberately has no `autoretry_for`; no global catch-all retry exists.
+Never use `autoretry_for=(Exception,)` or unlimited `max_retries=None`.
+
+Retry only recognized transient failures. Permanent validation/business errors
+and unexpected exceptions surface immediately. Exhausted retries retain the
+original failure. Do not swallow exceptions or turn failures into successes;
+catch only to convert a known transient error to retry or enrich context and
+re-raise. Backoff stays well below Redis's usual one-hour visibility timeout;
+very long ETA/countdown retries are outside this EPIC.
+
+Final failures remain failures and produce normal worker error logs with
+tracebacks. No result backend or persistent result storage exists;
+`CELERY_TASK_IGNORE_RESULT=True`. Future product state belongs in domain models.
+
+## Delivery, idempotency and tenant security
+
+`CELERY_TASK_ACKS_LATE=True` acknowledges after execution;
+`CELERY_WORKER_PREFETCH_MULTIPLIER=1` reduces unnecessary reservations.
+Broker connection retry on startup is enabled. Worker-lost rejection retains
+Celery's default, avoiding aggressive poison-message requeue loops.
+
+The practical model is at-least-once execution in retry/redelivery scenarios,
+not an exactly-once guarantee. Lost acknowledgements, crashes and retries can
+cause duplicates. Late acknowledgements do not guarantee redelivery for every
+failure: Celery can still acknowledge tasks on child-process loss by default.
+
+**Every job with side effects must be safe to execute more than once, including
+possible concurrent executions.** Future domain services own this property,
+using appropriate conditional database transitions, uniqueness constraints,
+`get_or_create`, atomic transactions or checks for existing derived artifacts.
+No locks or deduplication infrastructure are introduced here.
+
+Workers have no `request.user`. Reload authoritative objects by ID and resolve
+tenant ownership through persisted relationships. An arbitrary client-supplied
+`institution_id` in a payload never establishes ownership.
+
+Before the first asynchronous job writes Document state, the shared Document
+write boundary required by BK-005 must be defined and applied. See
+[Documents](documents.md). No BK-007 task writes Documents.
+
+## Automated verification
+
+From the repository root with the virtual environment activated:
+
+```sh
+pytest backend/tests/test_jobs.py
+pytest
+```
+
+Normal tests use `memory://`, eager execution and eager exception propagation;
+Redis is unnecessary. Retry tests temporarily disable eager propagation to exercise
+the full eager retry loop, then explicitly propagate the final failure. The serializer
+test disables eager execution while keeping the memory transport.
+
+Integration tests are excluded by default. Use a dedicated disposable Redis
+broker/database with no production traffic, then explicitly run:
+
+```powershell
+$env:CLARUS_INTEGRATION_BROKER_URL = "redis://localhost:6379/15"
+pytest -m integration
+```
+
+```sh
+CLARUS_INTEGRATION_BROKER_URL=redis://localhost:6379/15 pytest -m integration
+```
+
+Absent this variable, the test skips; it never falls back to another broker.
+A configured but unavailable broker causes failure. The test uses an isolated
+Celery app and unique temporary queue, a framework test worker with `pool="solo"`,
+and success/failure signals instead of result-backend reads. Its app/settings
+and signal hooks are isolated/restored; it deletes only its own queue.
+
+## Reproducible manual smoke
+
+1. Start a temporary Redis container bound only to localhost (Docker required):
+
+   ```sh
+   docker run --rm -d --name clarus-bk007-redis -p 127.0.0.1:6379:6379 redis:7.4.11
+   docker exec clarus-bk007-redis redis-cli ping
+   ```
+
+   Expect `PONG`. Alternatively use an existing WSL Redis installation. Redis is
+   not a Windows-native project dependency. Set `CELERY_BROKER_URL` to this broker
+   in the root `.env` or both shells; ensure port 6379 is available first.
+2. From `backend/`, start the worker with the Windows solo or Linux/WSL command
+   above. Confirm `config.tasks.ping` appears in the startup registered task list.
+3. In another activated shell, also from `backend/`, publish:
+
+   ```sh
+   python manage.py shell -c "from config.tasks import ping; ping.delay()"
+   ```
+
+4. Verify the worker logs receipt and successful execution of `config.tasks.ping`
+   returning `pong`. Do not call asynchronous result `.get()`; no backend exists.
+5. Stop the worker with Ctrl+C, then stop/remove the temporary Redis container:
+
+   ```sh
+   docker stop clarus-bk007-redis
+   ```
+
+## Out of scope
+
+Document processing, file parsing/extraction/OCR, lifecycle transitions, chunks,
+embeddings, RAG/LLM work, result persistence, Job/task-status models, Beat,
+scheduled jobs, dashboards/Flower, queue priorities/routing, autoscaling,
+locks/leases, Docker Compose/containerization, CI and broker health endpoints.
+
+References: [Celery Django integration](https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html),
+[task semantics](https://docs.celeryq.dev/en/stable/userguide/tasks.html),
+[testing](https://docs.celeryq.dev/en/stable/userguide/testing.html),
+[official Redis image](https://hub.docker.com/_/redis).

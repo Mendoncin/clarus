@@ -1,5 +1,10 @@
 # Documents
 
+BK-007 introduces [asynchronous infrastructure](jobs.md) only. No BK-007 task
+writes Documents. The internal-write boundary remains intentionally unresolved;
+the first real Document-processing EPIC must define and apply the BK-005 shared
+write boundary before modifying Document state.
+
 Document is a logical knowledge-source record. DocumentFile is its physical stored
 object, introduced in BK-006. Extracted content, processing execution/state details
 and jobs belong to later EPICs; chunking, embeddings and RAG are later concerns.
