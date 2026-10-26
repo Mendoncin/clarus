@@ -185,9 +185,47 @@ def test_production_requires_broker(monkeypatch, broker):
 @pytest.mark.parametrize(
     "broker", ["redis://broker.example:6379/4", "  redis://broker.example:6379/4  "]
 )
-def test_production_uses_explicit_broker(monkeypatch, broker):
-    monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
-    monkeypatch.setenv("MEDIA_ROOT", str(Path("private-media").resolve()))
-    monkeypatch.setenv("CELERY_BROKER_URL", broker)
-    config = runpy.run_module("config.settings.production")
-    assert config["CELERY_BROKER_URL"] == "redis://broker.example:6379/4"
+def test_production_uses_explicit_broker(broker, tmp_path):
+    environment = os.environ.copy()
+    environment.update(
+        DJANGO_SETTINGS_MODULE="config.settings.production",
+        DJANGO_SECRET_KEY="test-only",
+        MEDIA_ROOT=str(tmp_path),
+        CELERY_BROKER_URL=broker,
+        # Keep local .env values from reintroducing read/write overrides.
+        PYTHON_DOTENV_DISABLED="1",
+        DB_NAME="configuration_only",
+        DB_USER="configuration_only",
+        DB_PASSWORD="configuration_only",
+        DB_HOST="localhost",
+        DB_PORT="5432",
+    )
+    environment.pop("CELERY_BROKER_READ_URL", None)
+    environment.pop("CELERY_BROKER_WRITE_URL", None)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import os
+import django
+django.setup()
+from django.conf import settings
+from config import celery_app
+
+expected = 'redis://broker.example:6379/4'
+assert settings.SETTINGS_MODULE == 'config.settings.production'
+assert settings.CELERY_BROKER_URL == expected
+assert os.environ['CELERY_BROKER_URL'] == expected
+assert celery_app.conf.broker_url == expected
+assert celery_app.conf.broker_read_url == expected
+assert celery_app.conf.broker_write_url == expected
+""",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
