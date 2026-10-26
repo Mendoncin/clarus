@@ -1,8 +1,9 @@
 # Jobs / asynchronous infrastructure (BK-007)
 
-BK-007 provides Celery 5.6 with Redis as broker and only one production task:
-`config.tasks.ping`, which returns `"pong"` without side effects or database access.
-It performs no Document processing. HTTP `/health/` remains independent of Redis.
+BK-007 provides Celery 5.6 with Redis as broker and the infrastructure task
+`config.tasks.ping`, returning `"pong"` without side effects or database access.
+BK-008 adds the first production domain task, `apps.documents.tasks.process_document`.
+HTTP `/health/` remains independent of Redis.
 
 ## Configuration and worker
 
@@ -57,7 +58,10 @@ A normal/non-robust callback can surface broker publish errors after the busines
 transaction has already committed; `transaction.on_commit(..., robust=True)`
 logs and swallows callback failures after commit. Neither rolls back committed
 data or guarantees publication. The first real dispatcher must choose this
-trade-off explicitly. BK-007 wires no dispatcher into file uploads.
+trade-off explicitly. BK-008 chooses robust post-commit publication for upload and
+manual processing dispatch. Broker publication failure logs Document/File IDs and
+can leave a committed pending Document needing admin `/process/` recovery, without
+turning the successful upload into HTTP 500. Rollback cancels publication.
 
 ## Retry and failure contract
 
@@ -101,9 +105,21 @@ Workers have no `request.user`. Reload authoritative objects by ID and resolve
 tenant ownership through persisted relationships. An arbitrary client-supplied
 `institution_id` in a payload never establishes ownership.
 
-Before the first asynchronous job writes Document state, the shared Document
-write boundary required by BK-005 must be defined and applied. See
-[Documents](documents.md). No BK-007 task writes Documents.
+BK-008 resolves the BK-005 shared write boundary in `apps.documents.processing`;
+see [Documents](documents.md). The thin domain task delegates all lifecycle and
+content writes to it, receiving exactly three integers through
+`process_document(document_id, document_file_id, processing_generation)`, never
+tenant context, models, storage keys or extracted text. It opts into RETRY_POLICY
+with autoretry_for=(TransientProcessingError,), explicitly covering transient
+storage reads. Intermediate retries leave processing state intact. A retry keeps
+its original generation: after a newer /process/ reset it becomes an obsolete
+no-op before storage access or claim allocation. Attempts are allocated under the
+Document row lock, not passed through Celery. At exhaustion the boundary writes
+failed/storage_unavailable only if File, generation, attempt and processing status
+still match; the original
+exception remains the terminal task failure even if failure marking itself fails.
+Known invalid documents are permanent domain outcomes; unexpected bugs are
+best-effort marked failed/internal_error and re-raised.
 
 ## Automated verification
 
@@ -171,8 +187,8 @@ and signal hooks are isolated/restored; it deletes only its own queue.
 
 ## Out of scope
 
-Document processing, file parsing/extraction/OCR, lifecycle transitions, chunks,
-embeddings, RAG/LLM work, result persistence, Job/task-status models, Beat,
+OCR, chunks, embeddings, RAG/LLM work, Celery result-backend persistence,
+Job/task-status models, Beat,
 scheduled jobs, dashboards/Flower, queue priorities/routing, autoscaling,
 locks/leases, Docker Compose/containerization, CI and broker health endpoints.
 

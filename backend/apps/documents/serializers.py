@@ -24,11 +24,29 @@ class DocumentSerializer(serializers.ModelSerializer):
             "description",
             "assistant",
             "status",
+            "processing_error",
+            "processed_at",
             "created_at",
             "updated_at",
             "file",
         )
-        read_only_fields = ("id", "status", "created_at", "updated_at")
+        read_only_fields = (
+            "id",
+            "status",
+            "processing_error",
+            "processed_at",
+            "created_at",
+            "updated_at",
+        )
+
+    def update(self, instance, validated_data):
+        # A worker may have finalized since retrieval: never write the loaded
+        # lifecycle snapshot back while updating editable Document metadata.
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save(update_fields=[*validated_data, "updated_at"])
+        instance.refresh_from_db()
+        return instance
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

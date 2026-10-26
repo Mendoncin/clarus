@@ -62,6 +62,7 @@ def test_internal_code_can_persist_lifecycle_vocabulary(assistant, status):
         assistant=assistant,
         name="Guide",
         status=status,
+        processed_text="Valid content" if status == "ready" else "",
     )
     document.refresh_from_db()
     assert document.status == status

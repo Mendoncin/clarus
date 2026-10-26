@@ -26,6 +26,11 @@ class Document(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    processed_text = models.TextField(blank=True, default="")
+    processing_error = models.CharField(max_length=32, blank=True, default="")
+    processed_at = models.DateTimeField(null=True, blank=True)
+    processing_generation = models.PositiveBigIntegerField(default=0, editable=False)
+    processing_attempt = models.PositiveBigIntegerField(default=0, editable=False)
 
     class Meta:
         constraints = [
@@ -37,6 +42,18 @@ class Document(models.Model):
                     status__in=["pending", "processing", "ready", "failed"]
                 ),
                 name="documents_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="ready") | models.Q(processed_text=""),
+                name="documents_text_only_ready",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(status="ready") | ~models.Q(processed_text=""),
+                name="documents_ready_requires_text",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="failed") | models.Q(processing_error=""),
+                name="documents_error_only_failed",
             ),
         ]
 
