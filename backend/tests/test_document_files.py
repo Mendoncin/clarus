@@ -4,7 +4,8 @@ from urllib.parse import quote
 import pytest
 from apps.accounts.models import User
 from apps.documents.models import Document, DocumentFile
-from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import InMemoryUploadedFile, SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -261,7 +262,7 @@ def test_remove_and_reupload(tenants, django_capture_on_commit_callbacks):
 
 
 @pytest.mark.parametrize("status", ["processing", "ready", "failed"])
-def test_lifecycle_conflict(tenants, status):
+def test_lifecycle_conflict(tenants, status, django_capture_on_commit_callbacks):
     a, _ = tenants
     attached = attach(a)
     Document.objects.filter(pk=a.documents[0].pk).update(status=status)
@@ -273,6 +274,12 @@ def test_lifecycle_conflict(tenants, status):
     Document.objects.filter(pk=a.documents[1].pk).update(status=status)
     assert upload(a.api, a.documents[1]).status_code == 409
     assert Document.objects.values().get(pk=a.documents[0].pk) == before
+    with django_capture_on_commit_callbacks(execute=True):
+        assert a.api.delete(f"/api/documents/{a.documents[0].pk}/").status_code == 204
+        assert not Document.objects.filter(pk=a.documents[0].pk).exists()
+        assert not DocumentFile.objects.filter(pk=attached.pk).exists()
+        assert attached.file.storage.exists(attached.file.name)
+    assert not attached.file.storage.exists(attached.file.name)
 
 
 @pytest.mark.parametrize("path", ["api", "orm", "queryset", "admin"])
@@ -350,8 +357,75 @@ def test_post_commit_delete_failure(
         with django_capture_on_commit_callbacks(execute=True):
             assert a.api.delete(url(a.documents[0])).status_code == 204
     assert not DocumentFile.objects.exists()
-    assert "cleanup failed" in caplog.text
+    record = next(
+        record for record in caplog.records if record.name == "apps.documents.signals"
+    )
+    assert record.levelname == "ERROR"
+    assert record.document_id == a.documents[0].pk
+    assert record.document_file_id == attached.pk
+    assert record.storage_key == attached.file.name
+    assert record.exc_info[0] is OSError
+    assert str(record.exc_info[1]) == "failure"
+    assert record.exc_info[2] is not None
     assert attached.file.storage.exists(attached.file.name)
+
+
+@pytest.mark.parametrize("cleanup_fails", [False, True])
+def test_partial_storage_write_cleanup(tenants, caplog, cleanup_fails):
+    a, _ = tenants
+    document = a.documents[0]
+    before = Document.objects.values().get(pk=document.pk)
+    storage = DocumentFile._meta.get_field("file").storage
+    unrelated_name = storage.save("documents/unrelated.pdf", ContentFile(PDF))
+
+    def failing_chunks(self, chunk_size=None):
+        yield PDF[:5]
+        raise OSError("simulated partial write failure")
+
+    real_delete = storage.delete
+
+    def cleanup(name):
+        # The real FileSystemStorage.save has left an actual partial blob.
+        assert name != unrelated_name
+        with storage.open(name, "rb") as stream:
+            assert stream.read() == PDF[:5]
+        if cleanup_fails:
+            raise OSError("simulated cleanup failure")
+        real_delete(name)
+
+    with (
+        patch.object(InMemoryUploadedFile, "chunks", failing_chunks),
+        patch.object(storage, "delete", side_effect=cleanup) as delete,
+    ):
+        response = upload(a.api, document)
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": "File storage is unavailable.",
+        "code": "storage_unavailable",
+    }
+    assert not DocumentFile.objects.exists()
+    assert Document.objects.values().get(pk=document.pk) == before
+    delete.assert_called_once()
+    attempted_name = delete.call_args.args[0]
+    assert storage.exists(attempted_name) is cleanup_fails
+    with storage.open(unrelated_name, "rb") as stream:
+        assert stream.read() == PDF
+    records = [
+        record for record in caplog.records if record.name.startswith("apps.documents.")
+    ]
+    assert len(records) == (2 if cleanup_fails else 1)
+    assert records[0].name == "apps.documents.views"
+    assert str(records[0].exc_info[1]) == "simulated partial write failure"
+    for record in records:
+        assert record.levelname == "ERROR"
+        assert record.document_id == document.pk
+        assert record.storage_key == attempted_name
+        assert record.exc_info[0] is OSError
+        assert record.exc_info[2] is not None
+    if cleanup_fails:
+        assert records[1].name == "apps.documents.signals"
+        assert str(records[1].exc_info[1]) == "simulated cleanup failure"
 
 
 @pytest.mark.parametrize(

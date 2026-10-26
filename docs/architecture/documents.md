@@ -66,6 +66,14 @@ Document status, timestamps, ownership, Assistant or metadata. No internal write
 of Document itself exists yet: BK-006 does not satisfy or replace BK-005's future
 shared writer-boundary requirement. No extraction or processing occurs here.
 
+The pending restriction applies only to adding or removing the File sub-resource
+(`POST`/`DELETE /api/documents/{id}/file/`), not to deleting Document itself.
+Whole-Document hard deletion (`DELETE /api/documents/{id}/`) remains permitted in
+every current lifecycle state: pending, processing, ready and failed. It cascades
+DocumentFile metadata deletion and post-commit blob cleanup. Processing/ready do
+not imply a retention lock; any future retention/history restrictions belong to
+a later EPIC.
+
 Downloads stream through FileField.open and FileResponse with the original name,
 canonical MIME, attachment disposition and `Cache-Control: private, no-store`.
 Action-specific GET/HEAD negotiation allows physical-file Accept headers while
@@ -88,12 +96,17 @@ Tests isolate MEDIA_ROOT in a fresh temporary directory for each test.
 
 PostgreSQL and storage are not atomically transactional. Upload first saves the
 blob without saving the model, then inserts DocumentFile in an atomic database
-block. An insert failure explicitly removes only that new blob; integrity conflicts
+block. The upload path knows the generated storage key before the physical write;
+a failed write attempts best-effort deletion of that key and still returns the
+controlled 503 if cleanup also fails. Write and cleanup errors log the Document ID,
+storage key and exception information internally, without exposing them to clients.
+An insert failure explicitly removes only that new blob; integrity conflicts
 return 409. A DocumentFile post_delete signal captures storage/name and schedules
 storage.delete with transaction.on_commit(robust=True), using the deletion's database
 alias. This covers direct deletion and parent cascades through API, ORM, QuerySets
 and Admin; rollbacks keep the blob. No premature physical removal occurs.
-Post-commit storage deletion failure is logged and does not undo successful database
+Post-commit storage deletion failure is logged with captured Document/DocumentFile
+IDs, storage key and exception information, and does not undo successful database
 deletion or turn a successful DELETE into 500. An inaccessible orphan can remain;
 future cleanup/outbox/orphan sweeping should be introduced only if needed.
 

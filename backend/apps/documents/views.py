@@ -106,10 +106,26 @@ class DocumentViewSet(
             content_type=serializer.canonical_content_type,
             size=upload.size,
         )
+        field = attached.file.field
+        storage = attached.file.storage
+        # Own the UUID key before writing: FieldFile.save() only exposes the
+        # stored name after success. Resolve existing names before attempting IO.
+        attempted_name = storage.get_available_name(
+            field.generate_filename(attached, attached.original_name),
+            max_length=field.max_length,
+        )
         try:
-            attached.file.save(attached.original_name, upload, save=False)
+            stored_name = storage.save(
+                attempted_name, upload, max_length=field.max_length
+            )
         except OSError:
-            logger.error("Document file storage write failed.")
+            logger.exception(
+                "Document file storage write failed: document_id=%s storage_key=%s",
+                document.pk,
+                attempted_name,
+                extra={"document_id": document.pk, "storage_key": attempted_name},
+            )
+            delete_blob(storage, attempted_name, document_id=document.pk)
             return Response(
                 {
                     "detail": "File storage is unavailable.",
@@ -117,11 +133,14 @@ class DocumentViewSet(
                 },
                 status=503,
             )
+        # Assign the returned key as an already stored file, avoiding a second
+        # physical write when inserting the model. It may differ after a collision.
+        attached.file = stored_name
         try:
             with transaction.atomic():
                 attached.save(force_insert=True)
         except Exception as error:
-            delete_blob(attached.file.storage, attached.file.name)
+            delete_blob(storage, stored_name, document_id=document.pk)
             if isinstance(error, IntegrityError):
                 return self.file_conflict()
             raise
