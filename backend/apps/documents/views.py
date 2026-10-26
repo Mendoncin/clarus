@@ -2,8 +2,10 @@ import logging
 
 from django.db import IntegrityError, transaction
 from django.http import FileResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.negotiation import DefaultContentNegotiation
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
@@ -13,6 +15,7 @@ from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 
 from .file_validation import DocumentFileUploadSerializer, FilenameLengthHandler
 from .models import Document, DocumentFile
+from .processing import dispatch_after_commit, reset_for_processing
 from .serializers import DocumentFileSerializer, DocumentSerializer
 from .signals import delete_blob
 
@@ -47,12 +50,31 @@ class DocumentViewSet(
     def get_queryset(self):
         return (
             Document.objects.select_related("file")
+            .defer("processed_text")
             .filter(institution_id=self.request.user.institution_id)
             .order_by("id")
         )
 
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution)
+
+    @action(detail=True, methods=["post"])
+    def process(self, request, pk=None):
+        document = self.get_object()
+        try:
+            file_id = reset_for_processing(document.pk)
+        except Document.DoesNotExist:
+            raise NotFound() from None
+        if file_id is None:
+            return self.no_file()
+        return Response(self.get_serializer(self.get_object()).data, status=202)
+
+    def locked_document(self, document):
+        # Drop the nullable file join before locking (PostgreSQL cannot lock
+        # the nullable side of an outer join). Preserve institutional scoping.
+        return get_object_or_404(
+            self.get_queryset().select_related(None).select_for_update(), pk=document.pk
+        )
 
     def initialize_request(self, request, *args, **kwargs):
         if self.action_map.get(request.method.lower()) == "upload_file":
@@ -138,7 +160,14 @@ class DocumentViewSet(
         attached.file = stored_name
         try:
             with transaction.atomic():
+                locked = self.locked_document(document)
+                if (
+                    locked.status != Document.Status.PENDING
+                    or DocumentFile.objects.filter(document=locked).exists()
+                ):
+                    raise IntegrityError("File lifecycle conflict")
                 attached.save(force_insert=True)
+                dispatch_after_commit(document.pk, attached.pk)
         except Exception as error:
             delete_blob(storage, stored_name, document_id=document.pk)
             if isinstance(error, IntegrityError):
@@ -149,12 +178,14 @@ class DocumentViewSet(
     @file.mapping.delete
     def delete_file(self, request, pk=None):
         document = self.get_object()
-        if document.status != Document.Status.PENDING:
-            return self.file_conflict()
-        attached = getattr(document, "file", None)
-        if attached is None:
-            return self.no_file()
-        attached.delete()
+        with transaction.atomic():
+            document = self.locked_document(document)
+            if document.status != Document.Status.PENDING:
+                return self.file_conflict()
+            attached = getattr(document, "file", None)
+            if attached is None:
+                return self.no_file()
+            attached.delete()
         return Response(status=204)
 
     @staticmethod

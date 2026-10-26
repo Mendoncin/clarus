@@ -84,6 +84,8 @@ def test_scoped_reads_for_both_tenants(tenants, role):
                 "description": "",
                 "assistant": doc.assistant_id,
                 "status": "pending",
+                "processing_error": "",
+                "processed_at": None,
                 "file": None,
                 "created_at": doc.created_at.isoformat().replace("+00:00", "Z"),
                 "updated_at": doc.updated_at.isoformat().replace("+00:00", "Z"),

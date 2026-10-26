@@ -34,8 +34,24 @@ def test_admin_pages_and_readonly_fields(admin_client, scope):
         )
         assert response.status_code == 200
         adminform = response.context["adminform"]
-        assert {"status", "created_at", "updated_at"} <= set(adminform.readonly_fields)
-        assert not {"status", "created_at", "updated_at"} & adminform.form.fields.keys()
+        assert {
+            "status",
+            "processing_error",
+            "processed_at",
+            "created_at",
+            "updated_at",
+        } <= set(adminform.readonly_fields)
+        assert (
+            not {
+                "status",
+                "processing_error",
+                "processed_at",
+                "processed_text",
+                "created_at",
+                "updated_at",
+            }
+            & adminform.form.fields.keys()
+        )
         assert "assistant" in adminform.form.fields
         assert ("institution" in adminform.form.fields) is (name == "add")
 

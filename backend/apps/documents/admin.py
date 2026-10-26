@@ -1,6 +1,8 @@
 from django.contrib import admin
+from django.db import transaction
 
 from .models import Document, DocumentFile
+from .processing import dispatch_after_metadata_update
 
 
 class DocumentFileInline(admin.StackedInline):
@@ -23,7 +25,27 @@ class DocumentAdmin(admin.ModelAdmin):
     list_display = ("name", "institution", "assistant", "status", "created_at")
     list_filter = ("institution", "assistant", "status")
     search_fields = ("name",)
-    readonly_fields = ("status", "created_at", "updated_at")
+    readonly_fields = (
+        "status",
+        "processing_error",
+        "processed_at",
+        "created_at",
+        "updated_at",
+    )
+    exclude = ("processed_text",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).defer("processed_text")
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            with transaction.atomic():
+                obj.save(
+                    update_fields=["name", "description", "assistant", "updated_at"]
+                )
+                dispatch_after_metadata_update(obj.pk)
+        else:
+            super().save_model(request, obj, form, change)
 
     def get_inline_instances(self, request, obj=None):
         if obj is None or not hasattr(obj, "file"):

@@ -265,13 +265,17 @@ def test_remove_and_reupload(tenants, django_capture_on_commit_callbacks):
 def test_lifecycle_conflict(tenants, status, django_capture_on_commit_callbacks):
     a, _ = tenants
     attached = attach(a)
-    Document.objects.filter(pk=a.documents[0].pk).update(status=status)
+    Document.objects.filter(pk=a.documents[0].pk).update(
+        status=status, processed_text="Valid content" if status == "ready" else ""
+    )
     before = Document.objects.values().get(pk=a.documents[0].pk)
     assert a.api.delete(url(a.documents[0])).status_code == 409
     assert upload(a.api, a.documents[0]).status_code == 409
     assert DocumentFile.objects.filter(pk=attached.pk).exists()
     assert attached.file.storage.exists(attached.file.name)
-    Document.objects.filter(pk=a.documents[1].pk).update(status=status)
+    Document.objects.filter(pk=a.documents[1].pk).update(
+        status=status, processed_text="Valid content" if status == "ready" else ""
+    )
     assert upload(a.api, a.documents[1]).status_code == 409
     assert Document.objects.values().get(pk=a.documents[0].pk) == before
     with django_capture_on_commit_callbacks(execute=True):

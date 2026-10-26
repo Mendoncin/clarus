@@ -64,6 +64,7 @@ def test_worker_registration():
     # Do not import ping here: exercise the same imports as worker startup.
     celery_app.loader.import_default_modules()
     assert "config.tasks.ping" in celery_app.tasks
+    assert "apps.documents.tasks.process_document" in celery_app.tasks
 
 
 def test_configuration():
