@@ -131,6 +131,20 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT") or BASE_DIR.parent / "media")
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+CLARUS_DOCUMENT_FILE_FORMATS = {
+    ".pdf": ("application/pdf",),
+    ".docx": (
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ),
+    ".txt": ("text/plain",),
+}
+CLARUS_DOCUMENT_FILE_MAX_SIZE = 20 * 1024 * 1024
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

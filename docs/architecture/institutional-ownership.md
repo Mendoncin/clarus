@@ -28,6 +28,15 @@ lowercase slug intended as its stable human-readable identifier.
 
 ## Scoped access and trusted context
 
+BK-006 introduces a narrow, explicit exception: DocumentFile has no direct
+Institution FK. Its required, strict 1:1 Document relationship determines ownership;
+it cannot exist without that Document, is never independently addressed, and has
+no global File endpoint. Every file API lookup begins with a tenant-scoped Document.
+Duplicating Institution here would add a cross-table equality invariant without
+current value. This is not a precedent for other institutional models: the default
+direct, required Institution FK rule remains. Revisit this decision if stored
+objects ever become independently queryable or addressable.
+
 Queries retrieving institutional resources must include the institution in the
 query itself, for example `filter(institution=current_institution, ...)` or
 `get_object_or_404(Resource, institution=current_institution, pk=...)`.
