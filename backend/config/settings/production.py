@@ -12,6 +12,12 @@ if not os.environ.get("MEDIA_ROOT"):
     raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
 MEDIA_ROOT = os.environ["MEDIA_ROOT"]
 
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
+if not CELERY_BROKER_URL:
+    raise ImproperlyConfigured("CELERY_BROKER_URL is required in production.")
+# Celery resolves this environment override ahead of the Django setting.
+os.environ["CELERY_BROKER_URL"] = CELERY_BROKER_URL
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
