@@ -1,13 +1,19 @@
-"""ID-only Celery adapter for the shared processing boundary."""
+"""ID-only Celery adapters for processing and indexing boundaries."""
 
 import logging
 
 from celery import shared_task
 from config.jobs import RETRY_POLICY
 
-from . import processing
+from . import indexing, processing
+from .embeddings import TransientEmbeddingError
 
 logger = logging.getLogger(__name__)
+
+
+@shared_task(autoretry_for=(TransientEmbeddingError,), **RETRY_POLICY)
+def index_document(document_id: int, processing_attempt: int):
+    indexing.index_document(document_id, processing_attempt)
 
 
 @shared_task(

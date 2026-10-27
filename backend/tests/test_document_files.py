@@ -15,7 +15,7 @@ from .test_documents_api import tenants as tenant_fixture
 
 tenants = tenant_fixture
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("mock_index_publication")]
 PDF = b"%PDF-1.7\nexample"
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 

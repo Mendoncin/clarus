@@ -16,7 +16,10 @@ from .test_document_processing import attach
 from .test_documents_api import tenants as tenant_fixture
 
 tenants = tenant_fixture
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("mock_index_publication"),
+]
 
 
 def _start(operation):

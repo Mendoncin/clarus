@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from pgvector.django import VectorField
 
 from apps.assistants.models import Assistant
 
@@ -79,6 +80,30 @@ class Document(models.Model):
 def document_file_upload_to(instance, filename):
     extension = instance.original_name.rsplit(".", 1)[-1].lower()
     return f"documents/{uuid4()}.{extension}"
+
+
+class Chunk(models.Model):
+    document = models.ForeignKey(
+        Document, on_delete=models.CASCADE, related_name="chunks"
+    )
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT, related_name="chunks"
+    )
+    position = models.PositiveIntegerField()
+    text = models.TextField()
+    embedding = VectorField(dimensions=1536)
+    embedding_model = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document", "position"], name="chunks_document_position_unique"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(text=""), name="chunks_text_not_empty"
+            ),
+        ]
 
 
 class DocumentFile(models.Model):

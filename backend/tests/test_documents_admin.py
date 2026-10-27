@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from .test_document_processing import attach
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("mock_index_publication")]
 
 
 @pytest.fixture

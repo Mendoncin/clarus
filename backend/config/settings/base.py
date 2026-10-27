@@ -19,6 +19,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR.parent / ".env")
 
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+CLARUS_EMBEDDING_MODEL = "text-embedding-3-small"
+CLARUS_EMBEDDING_DIMENSIONS = 1536
+CLARUS_EMBEDDING_BATCH_SIZE = 96
+
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL") or "redis://localhost:6379/0"
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
