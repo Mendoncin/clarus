@@ -433,7 +433,10 @@ silently skipped or replaced by mock distance SQL when the extension is absent.
 `apps.documents.rag.answer_question(*, assistant, question, temperature=None,
 max_output_tokens=None)` synchronously orchestrates BK-009 `search_chunks()` and
 BK-010 `generate_text()`. It has no direct provider, embedding or vector SQL path.
-No endpoint, persistence, model, migration or background job is added.
+BK-011 itself adds no endpoint, persistence, model, migration or background job.
+BK-012 wraps this stateless boundary with conversation persistence for the current
+user question, RAG answer and historical source snapshot; it does not feed history
+back into RAG or change its retrieval/generation contracts.
 
 ### Scope and trusted context
 
@@ -525,6 +528,7 @@ and context size. Normal message text includes `top_score` (highest selected sco
 and `lowest_selected_score`, formatted to four decimal places, as well as structured
 metadata. With no selected evidence both are None. Logs never contain questions,
 document/chunk text, names, system prompts, generated answers, secrets or provider
-bodies. Questions, answers, sources, scores, usage and model metadata are not
-persisted. The existing offline provider guard remains active in tests; retrieval
+bodies. BK-011 itself does not persist results. BK-012's conversation service
+persists questions, answers and source snapshots; scores, usage and model metadata
+remain unpersisted. The existing offline provider guard remains active in tests; retrieval
 integration tests require real PostgreSQL with pgvector.

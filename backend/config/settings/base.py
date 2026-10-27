@@ -49,6 +49,7 @@ CELERY_IMPORTS = ("config.tasks",)
 INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.assistants.apps.AssistantsConfig",
+    "apps.conversations.apps.ConversationsConfig",
     "apps.documents.apps.DocumentsConfig",
     "apps.institutions.apps.InstitutionsConfig",
     "rest_framework",
