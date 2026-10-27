@@ -51,9 +51,13 @@ def ask(*, user: User, conversation_id: int, question: str) -> tuple[Message, Me
         pk=conversation_id, institution_id=user.institution_id, user=user
     )
     _require_active(conversation.assistant)
-    user_message = Message.objects.create(
-        conversation=conversation, role=Message.Role.USER, content=question
-    )
+    with transaction.atomic():
+        user_message = Message.objects.create(
+            conversation=conversation, role=Message.Role.USER, content=question
+        )
+        Conversation.objects.filter(pk=conversation.pk).update(
+            updated_at=timezone.now()
+        )
     result = answer_question(assistant=conversation.assistant, question=question)
     sources = [
         {

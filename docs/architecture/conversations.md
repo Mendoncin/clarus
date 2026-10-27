@@ -38,20 +38,29 @@ missing Assistant IDs have the same DoesNotExist behavior.
 1. Validates a saved institutional User and a string question that is not blank
    after stripping for validation only. Loads the Conversation through both User
    and Institution scope, with its Assistant, and checks Assistant activity.
-2. Persists the literal USER question in autocommit.
+2. In a short atomic block, persists the literal USER question and updates
+   Conversation.updated_at, committing both before RAG.
 3. Calls BK-011 `answer_question(assistant=..., question=...)` outside a transaction.
 4. In one short atomic block, persists the literal ASSISTANT answer and copied
    source snapshot, then explicitly updates Conversation.updated_at.
 
+`Conversation.updated_at` is the activity timestamp of the most recently persisted
+Message. It is initialized normally on Conversation creation. USER persistence
+advances it; successful ASSISTANT persistence advances it again. Conversation list
+ordering uses this timestamp, so durable USER activity makes a Conversation recently
+active even when RAG subsequently fails.
+
 Call this service from trusted authenticated context outside an enclosing
 transaction. There is no ATOMIC_REQUESTS. No provider operation holds a transaction
 or row lock. Invalid questions, missing/foreign/other-user Conversations and known
-inactive Assistants fail before any Message write. A failed USER insert invokes
-no RAG. After a successful USER insert, technical retrieval/generation failures
-propagate unchanged and leave that committed USER event without a response. No
+inactive Assistants fail before any Message write. A failed USER insert or activity
+update rolls back the entire USER transaction and invokes no RAG. After a successful
+USER transaction, technical retrieval/generation failures propagate unchanged and
+leave that committed USER event and its activity timestamp without a response. No
 fake response or technical-error message is created. An Assistant insert or
 timestamp-update failure rolls back the entire short response transaction, leaving
-USER history and the previous activity timestamp intact.
+USER history and its USER-phase activity timestamp intact. Failed ASSISTANT
+persistence does not advance activity.
 
 Every normal RAGResult produces an Assistant Message, including the canonical
 deterministic insufficient-context answer with empty sources. No arbitrary local
@@ -106,7 +115,9 @@ payloads may require a dedicated paginated message endpoint in a later EPIC.
 
 Concurrent calls may interleave USER A, USER B, ASSISTANT B, ASSISTANT A. PK order
 records insertion chronology; there is no pairing/turn identifier or long-running
-serialization lock. The chat EPIC may design pairing/serialization if needed.
+serialization lock. Whichever Message activity update commits last determines
+updated_at; no long-lived Conversation lock is introduced. The chat EPIC may design
+pairing/serialization if needed.
 
 There is no retry/idempotency key: repeated ask calls may record another USER
 event. Future chat/API design may add idempotency and deliberate request-size

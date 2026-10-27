@@ -18,6 +18,7 @@ from django.db import DatabaseError, IntegrityError, connection
 
 from .test_conversations import conversation as conversation_fixture
 from .test_conversations import people as people_fixture
+from .test_documents_api import authenticated_client
 
 # Actual commits, not pytest's enclosing rollback transaction.
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -96,10 +97,13 @@ def test_ask_literal_commit_and_snapshot(conversation, rag):
     question = "  Olá\npergunta?  "
     result = rag.return_value
     before = conversation.updated_at
+    user_activity = []
 
     def answer(**kwargs):
         assert not connection.in_atomic_block
         assert connection.get_autocommit()
+        user_activity.append(Conversation.objects.get(pk=conversation.pk).updated_at)
+        assert user_activity[0] > before
         assert list(conversation.messages.values_list("role", "content")) == [
             ("user", question)
         ]
@@ -128,7 +132,7 @@ def test_ask_literal_commit_and_snapshot(conversation, rag):
         "created_at",
     }
     conversation.refresh_from_db()
-    assert conversation.updated_at > before
+    assert conversation.updated_at > user_activity[0]
 
 
 def test_insufficient_context(conversation, rag):
@@ -168,8 +172,26 @@ def test_rag_failure_keeps_committed_user(conversation, rag, error_type):
         ("user", "attempt")
     ]
     conversation.refresh_from_db()
-    assert conversation.updated_at == before
+    assert conversation.updated_at > before
     assert not connection.in_atomic_block
+
+
+def test_failed_rag_moves_conversation_to_top(conversation, rag):
+    newer = turns.start_conversation(
+        user=conversation.user, assistant_id=conversation.assistant_id
+    )
+    api = authenticated_client(conversation.user)
+    assert [row["id"] for row in api.get("/api/conversations/").json()] == [
+        newer.pk,
+        conversation.pk,
+    ]
+    rag.side_effect = GenerationError("failure")
+    with pytest.raises(GenerationError):
+        turns.ask(user=conversation.user, conversation_id=conversation.pk, question="q")
+    assert list(conversation.messages.values_list("role", flat=True)) == ["user"]
+    response = api.get("/api/conversations/")
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()] == [conversation.pk, newer.pk]
 
 
 @pytest.mark.parametrize("question", ["", " \n\t", None, 12, [], {}])
@@ -222,6 +244,14 @@ def test_sequential_turns_and_large_question(conversation, rag):
 def test_insert_failure(conversation, rag, failed_role):
     before = conversation.updated_at
     create = Message.objects.create
+    user_activity = []
+    result = rag.return_value
+
+    def answer(**kwargs):
+        user_activity.append(Conversation.objects.get(pk=conversation.pk).updated_at)
+        return result
+
+    rag.side_effect = answer
 
     def insert(**kwargs):
         if kwargs["role"] == failed_role:
@@ -239,18 +269,48 @@ def test_insert_failure(conversation, rag, failed_role):
     )
     assert rag.call_count == (0 if failed_role == "user" else 1)
     conversation.refresh_from_db()
-    assert conversation.updated_at == before
+    if failed_role == "user":
+        assert conversation.updated_at == before
+    else:
+        assert conversation.updated_at == user_activity[0] > before
 
 
-def test_activity_failure_rolls_back_assistant(conversation, rag):
+@pytest.mark.parametrize("failed_phase", ["user", "assistant"])
+def test_activity_failure_rolls_back_message(conversation, rag, failed_phase):
     from django.db.models.query import QuerySet
 
     before = conversation.updated_at
-    with patch.object(QuerySet, "update", side_effect=DatabaseError("update failed")):
-        with pytest.raises(DatabaseError):
+    update = QuerySet.update
+    user_activity = []
+    result = rag.return_value
+    error = DatabaseError("update failed")
+
+    def answer(**kwargs):
+        assert not connection.in_atomic_block
+        user_activity.append(Conversation.objects.get(pk=conversation.pk).updated_at)
+        return result
+
+    def activity_update(queryset, **kwargs):
+        count = update(queryset, **kwargs)
+        # Fail after the actual UPDATE to prove both writes roll back together.
+        if failed_phase == "user" or user_activity:
+            raise error
+        return count
+
+    rag.side_effect = answer
+    with patch.object(QuerySet, "update", autospec=True, side_effect=activity_update):
+        with pytest.raises(DatabaseError) as caught:
             turns.ask(
                 user=conversation.user, conversation_id=conversation.pk, question="q"
             )
-    assert list(conversation.messages.values_list("role", flat=True)) == ["user"]
+    assert caught.value is error
+    assert list(conversation.messages.values_list("role", flat=True)) == (
+        [] if failed_phase == "user" else ["user"]
+    )
     conversation.refresh_from_db()
-    assert conversation.updated_at == before
+    if failed_phase == "user":
+        rag.assert_not_called()
+        assert conversation.updated_at == before
+    else:
+        rag.assert_called_once()
+        assert conversation.updated_at == user_activity[0] > before
