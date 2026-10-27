@@ -54,9 +54,18 @@ calling generation. The boundary does not implement tenant authorization.
 Inactive Assistants cannot generate.
 
 Nonblank `system_prompt` is sent literally through Responses `instructions`,
-preserving all whitespace. Blank prompts omit instructions. The prompt is never
+preserving all whitespace. Blank prompts omit Assistant instructions. The prompt is never
 exposed by this boundary, and no default prompt or context is injected. Input must
 be a nonblank string and is also preserved literally, without truncation.
+
+The optional keyword-only `platform_instructions: str | None` accepts generic
+application/platform rules. Non-string values raise ValueError before client
+construction; None and whitespace-only strings are absent. Nonblank platform rules
+come first, followed by exactly two newlines and the literal nonblank Assistant
+system prompt. If only one is nonblank, it is sent alone; if neither is nonblank,
+`instructions` is omitted. Both nonblank strings preserve their original contents.
+This ordering expresses application intent, not an absolute instruction-following
+guarantee. Generation remains unaware of Documents, retrieval and RAG.
 
 The provider is synchronous OpenAI Responses, using the existing OPENAI_API_KEY.
 Code-level settings select `gpt-4.1-mini`, a 60-second timeout, and a 1024-token

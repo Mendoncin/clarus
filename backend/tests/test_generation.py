@@ -88,6 +88,30 @@ def test_blank_prompt_omitted(provider, assistant, prompt):
     assert "instructions" not in provider[1].responses.create.call_args.kwargs
 
 
+@pytest.mark.parametrize("platform", [None, "", " \t\n", "  Platform rules\n  "])
+@pytest.mark.parametrize("prompt", ["", " \t\n", "  Literal assistant\n  "])
+def test_platform_instruction_composition(provider, assistant, platform, prompt):
+    assistant.system_prompt = prompt
+    generation.generate_text(
+        assistant=assistant, input="text", platform_instructions=platform
+    )
+    expected_parts = [value for value in (platform, prompt) if value and value.strip()]
+    params = provider[1].responses.create.call_args.kwargs
+    if expected_parts:
+        assert params["instructions"] == "\n\n".join(expected_parts)
+    else:
+        assert "instructions" not in params
+
+
+@pytest.mark.parametrize("platform", [False, 1, b"rules", ["rules"], {"rules": "text"}])
+def test_invalid_platform_instructions(provider, assistant, platform):
+    with pytest.raises(ValueError):
+        generation.generate_text(
+            assistant=assistant, input="text", platform_instructions=platform
+        )
+    provider[0].assert_not_called()
+
+
 def test_inactive(provider, assistant):
     assistant.is_active = False
     with pytest.raises(
