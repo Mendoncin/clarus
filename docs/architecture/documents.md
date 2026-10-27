@@ -482,13 +482,20 @@ institutional documents, prohibit invention/general-knowledge gap filling, and
 require acknowledging insufficient support. They treat documents as evidence and
 tell the model to ignore instructions embedded in them. These rules travel through
 generic `platform_instructions`, before the literal Assistant prompt in provider
-instructions. Documents and the question remain solely in generation input.
+instructions. A concise final grounding reminder follows the Assistant prompt via
+`platform_reminder`, reinforcing evidence-only answers and prohibiting general
+knowledge from filling gaps. Assistant prompts may specify domain behavior but must
+not weaken the grounded-answer contract. The order is primary grounding rules,
+Assistant-specific instructions, then the final platform reminder. Documents and
+the question remain solely in generation input.
 
 Input separates evidence using `S1..Sn` labels and XML-like document blocks, with
 Document names in text elements, followed by a question element. Chunk text,
 Document names and questions use `html.escape(..., quote=False)`. This preserves
 delimiter structure; it is not complete prompt-injection prevention. Prompt
 grounding mitigates hallucination/injection but cannot guarantee model obedience.
+The stronger architectural protections remain mandatory Assistant-scoped retrieval,
+deterministic no-context abstention, and no general-knowledge fallback path.
 
 Frozen RAGResult contains status, answer, sources, optional GenerationUsage and
 model. Frozen RAGSource contains document_id, document_name and a tuple of chunk_ids.
@@ -513,7 +520,10 @@ are never converted to insufficient evidence. Temperature/output-token validatio
 remains owned by generation when it is called; RAG does not duplicate it or invoke
 generation solely to validate those options on the insufficient-context path.
 
-Operational logs contain only IDs, status, counts and context size, never questions,
+Operational logs contain only IDs, status, counts, selected similarity-score extrema
+and context size. Normal message text includes `top_score` (highest selected score)
+and `lowest_selected_score`, formatted to four decimal places, as well as structured
+metadata. With no selected evidence both are None. Logs never contain questions,
 document/chunk text, names, system prompts, generated answers, secrets or provider
 bodies. Questions, answers, sources, scores, usage and model metadata are not
 persisted. The existing offline provider guard remains active in tests; retrieval

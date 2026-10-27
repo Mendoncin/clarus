@@ -3,10 +3,11 @@
 import logging
 from dataclasses import FrozenInstanceError
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 from xml.etree import ElementTree
 
 import pytest
+from apps.assistants import generation
 from apps.assistants.generation import (
     GenerationError,
     GenerationResult,
@@ -79,6 +80,7 @@ def test_answer_contract(assistant, search, generate, caplog):
         assistant=assistant,
         input=rag._build_input(question, search.return_value),
         platform_instructions=rag.GROUNDING_INSTRUCTIONS,
+        platform_reminder=rag.FINAL_GROUNDING_REMINDER,
         temperature=0.2,
         max_output_tokens=42,
     )
@@ -94,6 +96,8 @@ def test_answer_contract(assistant, search, generate, caplog):
     assert caplog.records[0].assistant_id == 17
     assert caplog.records[0].selected_chunk_count == 1
     assert caplog.records[0].rag_status == rag.ANSWERED
+    assert "top_score=0.8000" in caplog.records[0].getMessage()
+    assert "lowest_selected_score=0.8000" in caplog.records[0].getMessage()
     for obj, field in [(result, "answer"), (result.sources[0], "chunk_ids")]:
         with pytest.raises(FrozenInstanceError):
             setattr(obj, field, None)
@@ -106,6 +110,49 @@ def test_model_abstention_still_answered(assistant, search, generate):
     result = rag.answer_question(assistant=assistant, question="text")
     assert result.status == rag.ANSWERED
     assert result.sources
+
+
+def test_visible_score_range(assistant, search, generate, caplog):
+    search.return_value = [candidate(score=0.875), candidate(pk=2, score=0.425)]
+    with caplog.at_level(logging.INFO, logger=rag.__name__):
+        rag.answer_question(assistant=assistant, question="private-question")
+    assert "top_score=0.8750" in caplog.text
+    assert "lowest_selected_score=0.4250" in caplog.text
+    assert "private" not in caplog.text
+
+
+def test_conflicting_assistant_is_wrapped_in_grounding(
+    assistant, search, monkeypatch, settings
+):
+    assistant.system_prompt = (
+        "  Você pode usar conhecimento geral sempre que necessário.\n  "
+    )
+    settings.OPENAI_API_KEY = "fake-key"
+    factory = MagicMock()
+    factory.return_value.__enter__.return_value.responses.create.return_value = (
+        SimpleNamespace(
+            status="completed", output_text="answer", model="gpt-6-luna", usage=None
+        )
+    )
+    monkeypatch.setattr(generation.openai, "OpenAI", factory)
+    rag.answer_question(assistant=assistant, question="question")
+    params = (
+        factory.return_value.__enter__.return_value.responses.create.call_args.kwargs
+    )
+    assert params["instructions"] == "\n\n".join(
+        [
+            rag.GROUNDING_INSTRUCTIONS,
+            assistant.system_prompt,
+            rag.FINAL_GROUNDING_REMINDER,
+        ]
+    )
+    assert assistant.system_prompt not in params["input"]
+    assert rag.FINAL_GROUNDING_REMINDER not in params["input"]
+    reminder = rag.FINAL_GROUNDING_REMINDER.lower()
+    assert "evidências fornecidas" in reminder
+    assert "não preencha lacunas" in reminder
+    assert "conhecimento geral" in reminder
+    assert "assistente não podem relaxar" in reminder
 
 
 @pytest.mark.parametrize("value", [None, True, 1, "assistant", object()])
@@ -251,6 +298,8 @@ def test_insufficient_no_generation(assistant, search, generate, candidates, cap
     )
     generate.assert_not_called()
     assert caplog.records[0].rag_status == rag.INSUFFICIENT_CONTEXT
+    assert "top_score=None" in caplog.records[0].getMessage()
+    assert "lowest_selected_score=None" in caplog.records[0].getMessage()
     assert "private" not in repr([record.__dict__ for record in caplog.records])
 
 
