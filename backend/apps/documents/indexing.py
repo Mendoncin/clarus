@@ -89,6 +89,7 @@ def search_chunks(*, institution_id: int, query: str, limit=5, assistant_id=None
     vector = embed_texts([query])[0]
     chunks = Chunk.objects.filter(
         institution_id=institution_id,
+        document__institution_id=institution_id,
         embedding_model=settings.CLARUS_EMBEDDING_MODEL,
         document__status=Document.Status.READY,
     )

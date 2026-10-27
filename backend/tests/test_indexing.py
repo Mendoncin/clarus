@@ -183,20 +183,25 @@ def test_reset_reprocess_reindex_removes_old_rows(
 
 
 @pytest.mark.parametrize("owner", [0, 1])
-def test_adversarial_tenant_isolation(tenants, fake_embeddings, owner):
+@pytest.mark.parametrize("limit", [1, 10000])
+def test_adversarial_tenant_isolation(tenants, fake_embeddings, owner, limit):
     tenant, foreign = tenants[owner], tenants[1 - owner]
     own = chunk(ready(tenant.documents[0]), embedding=vector(0.5, 0.5))
     other = chunk(ready(foreign.documents[0]), embedding=vector())
     with CaptureQueriesContext(connection) as queries:
         results = indexing.search_chunks(
-            institution_id=tenant.institution.pk, query="query", limit=10000
+            institution_id=tenant.institution.pk, query="query", limit=limit
         )
     assert [row.pk for row in results] == [own.pk]
     assert results[0].score < 1
     assert other.pk not in [row.pk for row in results]
     sql = queries.captured_queries[-1]["sql"]
     assert f'"documents_chunk"."institution_id" = {tenant.institution.pk}' in sql
-    assert "LIMIT 50" in sql
+    assert f'"documents_document"."institution_id" = {tenant.institution.pk}' in sql
+    assert f"LIMIT {min(limit, 50)}" in sql
+    where = sql.split(" WHERE ", 1)[1].split(" ORDER BY ", 1)[0]
+    assert '"documents_chunk"."institution_id"' in where
+    assert '"documents_document"."institution_id"' in where
     assert "processed_text" not in sql
     assert results[0].document.assistant_id == tenant.assistants[0].pk
     assert (
@@ -210,6 +215,34 @@ def test_adversarial_tenant_isolation(tenants, fake_embeddings, owner):
     own.delete()
     assert (
         indexing.search_chunks(institution_id=tenant.institution.pk, query="query")
+        == []
+    )
+
+
+def test_inconsistent_chunk_ownership_is_excluded(tenants, fake_embeddings):
+    tenant, foreign = tenants
+    own = chunk(ready(tenant.documents[0]), embedding=vector(0.5, 0.5))
+    malformed = chunk(ready(foreign.documents[0]), embedding=vector())
+    # Deliberately bypass the production writer to test defense in depth.
+    Chunk.objects.filter(pk=malformed.pk).update(institution_id=tenant.institution.pk)
+    for limit in (1, 50):
+        results = indexing.search_chunks(
+            institution_id=tenant.institution.pk, query="query", limit=limit
+        )
+        assert [row.pk for row in results] == [own.pk]
+        assert results[0].score < 1
+    own.delete()
+    assert (
+        indexing.search_chunks(
+            institution_id=tenant.institution.pk, query="query", limit=1
+        )
+        == []
+    )
+    # The direct Chunk predicate must also exclude it from its Document's tenant.
+    assert (
+        indexing.search_chunks(
+            institution_id=foreign.institution.pk, query="query", limit=1
+        )
         == []
     )
 
