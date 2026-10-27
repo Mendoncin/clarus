@@ -21,7 +21,7 @@ def response(text="  Resposta Unicode: olá!\n", status="completed"):
     return Response.model_construct(
         id="resp_fake",
         status=status,
-        model="gpt-4.1-mini-snapshot",
+        model="gpt-6-luna-snapshot",
         output=[
             ResponseOutputMessage.model_construct(
                 type="message",
@@ -53,6 +53,7 @@ def provider(monkeypatch, settings):
 
 def test_success(provider, assistant, settings, caplog):
     factory, client = provider
+    assert settings.CLARUS_GENERATION_MODEL == "gpt-6-luna"
     with caplog.at_level(logging.INFO):
         result = generation.generate_text(
             assistant=assistant, input="  private-input olá\n"
@@ -61,7 +62,8 @@ def test_success(provider, assistant, settings, caplog):
         api_key="fake-key", timeout=settings.CLARUS_GENERATION_TIMEOUT, max_retries=0
     )
     client.responses.create.assert_called_once_with(
-        model="gpt-4.1-mini",
+        model="gpt-6-luna",
+        reasoning={"effort": "none"},
         input="  private-input olá\n",
         max_output_tokens=1024,
         store=False,
@@ -71,7 +73,7 @@ def test_success(provider, assistant, settings, caplog):
     factory.return_value.__exit__.assert_called_once()
     assert result == generation.GenerationResult(
         "  Resposta Unicode: olá!\n",
-        "gpt-4.1-mini-snapshot",
+        "gpt-6-luna-snapshot",
         generation.GenerationUsage(10, 20, 35),
     )
     assert "private" not in caplog.text
@@ -86,6 +88,61 @@ def test_blank_prompt_omitted(provider, assistant, prompt):
     assistant.system_prompt = prompt
     generation.generate_text(assistant=assistant, input="text")
     assert "instructions" not in provider[1].responses.create.call_args.kwargs
+
+
+@pytest.mark.parametrize("platform", [None, "", " \t\n", "  Platform rules\n  "])
+@pytest.mark.parametrize("prompt", ["", " \t\n", "  Literal assistant\n  "])
+@pytest.mark.parametrize("reminder", [None, "", " \t\n", "  Final rules\n  "])
+def test_platform_instruction_composition(
+    provider, assistant, platform, prompt, reminder
+):
+    assistant.system_prompt = prompt
+    generation.generate_text(
+        assistant=assistant,
+        input="text",
+        platform_instructions=platform,
+        platform_reminder=reminder,
+    )
+    expected_parts = [
+        value for value in (platform, prompt, reminder) if value and value.strip()
+    ]
+    params = provider[1].responses.create.call_args.kwargs
+    if expected_parts:
+        assert params["instructions"] == "\n\n".join(expected_parts)
+    else:
+        assert "instructions" not in params
+
+
+@pytest.mark.parametrize("platform", [False, 1, b"rules", ["rules"], {"rules": "text"}])
+def test_invalid_platform_instructions(provider, assistant, platform):
+    with pytest.raises(ValueError):
+        generation.generate_text(
+            assistant=assistant, input="text", platform_instructions=platform
+        )
+    provider[0].assert_not_called()
+
+
+@pytest.mark.parametrize("reminder", [False, 1, b"rules", ["rules"], {"rules": "text"}])
+def test_invalid_platform_reminder(provider, assistant, reminder):
+    with pytest.raises(ValueError):
+        generation.generate_text(
+            assistant=assistant, input="text", platform_reminder=reminder
+        )
+    provider[0].assert_not_called()
+
+
+def test_three_instruction_layers(provider, assistant):
+    assistant.system_prompt = "ASSISTANT"
+    generation.generate_text(
+        assistant=assistant,
+        input="text",
+        platform_instructions="PLATFORM",
+        platform_reminder="FINAL",
+    )
+    assert (
+        provider[1].responses.create.call_args.kwargs["instructions"]
+        == "PLATFORM\n\nASSISTANT\n\nFINAL"
+    )
 
 
 def test_inactive(provider, assistant):
@@ -123,6 +180,8 @@ def test_invalid_input(provider, assistant, value):
 def test_temperature(provider, assistant, value):
     generation.generate_text(assistant=assistant, input="text", temperature=value)
     params = provider[1].responses.create.call_args.kwargs
+    assert params["reasoning"] == {"effort": "none"}
+    assert params["model"] == "gpt-6-luna"
     if value is None:
         assert "temperature" not in params
     else:
@@ -357,7 +416,12 @@ def test_offline_guard(assistant, settings):
         generation.generate_text(assistant=assistant, input="text")
 
 
-def test_unknown_keyword(provider, assistant):
+@pytest.mark.parametrize(
+    "keyword", ["tools", "reasoning", "reasoning_effort", "reasoning_mode", "model"]
+)
+def test_unknown_keyword(provider, assistant, keyword):
     with pytest.raises(TypeError):
-        generation.generate_text(assistant=assistant, input="text", tools=[])
+        generation.generate_text(
+            assistant=assistant, input="text", **{keyword: "value"}
+        )
     provider[0].assert_not_called()

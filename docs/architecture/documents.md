@@ -427,3 +427,104 @@ Accepted MVP limitations:
 
 Database tests require real PostgreSQL with pgvector. They intentionally are not
 silently skipped or replaced by mock distance SQL when the extension is absent.
+
+## BK-011 — Retrieval and Grounded Generation
+
+`apps.documents.rag.answer_question(*, assistant, question, temperature=None,
+max_output_tokens=None)` synchronously orchestrates BK-009 `search_chunks()` and
+BK-010 `generate_text()`. It has no direct provider, embedding or vector SQL path.
+No endpoint, persistence, model, migration or background job is added.
+
+### Scope and trusted context
+
+Assistant is the mandatory knowledge scope; there is no Institution-wide fallback.
+The caller must supply a saved, active Assistant with positive integer primary key
+and Institution ID. Scope/runtime fields must already be loaded; unsaved instances
+(even with a manually assigned ID), invalid IDs and deferred fields raise ValueError
+before retrieval. Inactive Assistants raise `generation_assistant_inactive`.
+Questions must be nonblank strings. Their literal contents are passed to search
+(which retains its existing query-trimming behavior) and preserved when escaped
+into generation input.
+
+A valid Assistant instance is not authorization. Future callers must obtain a
+current instance from trusted tenant-scoped authenticated context. RAG derives
+both scope IDs from that instance and accepts no caller-supplied tenant/Assistant
+IDs. It does not refresh stale instances or recheck authorization in the database.
+The existing search enforces Chunk Institution, Document Institution, Document
+Assistant, current embedding model and READY status in SQL before ranking/limit.
+Deleted/stale scope with no matching knowledge yields insufficient context, never
+a broader search. Callers remain responsible for current Assistant state.
+
+### Relevance and selection
+
+Code settings are `CLARUS_RAG_TOP_K=5`, `CLARUS_RAG_MIN_SCORE=0.30` and
+`CLARUS_RAG_MAX_CONTEXT_CHARS=8000`. They have no environment or tenant overrides.
+Before retrieval, TOP_K must be an exact integer in 1..50, MIN_SCORE a finite
+non-boolean number in -1..1, and the character budget an exact integer at least
+CHUNK_MAX_CHARS (1500). Invalid configuration raises ValueError, without clamping.
+
+`score = 1 - cosine_distance`: higher is better. Scores at or above the threshold
+survive; invalid/non-finite scores do not. The initial 0.30 floor is a heuristic
+requiring empirical calibration with real institutional queries, not a universal
+relevance guarantee or confidence probability.
+
+Selection preserves search relevance order and its deterministic PK tie-break.
+Only whole chunks enter context; selection stops at the first eligible chunk that
+would exceed the budget. The budget counts the sum of original Chunk text lengths
+in Python characters, excluding escaped expansion, labels, names, markup and the
+question. It is not a bound on total prompt length or tokens. Chunks are never
+split, merged, deduplicated for overlap or reconstructed into Documents.
+
+### Grounding and sources
+
+Concise Portuguese platform rules require answers supported only by supplied
+institutional documents, prohibit invention/general-knowledge gap filling, and
+require acknowledging insufficient support. They treat documents as evidence and
+tell the model to ignore instructions embedded in them. These rules travel through
+generic `platform_instructions`, before the literal Assistant prompt in provider
+instructions. A concise final grounding reminder follows the Assistant prompt via
+`platform_reminder`, reinforcing evidence-only answers and prohibiting general
+knowledge from filling gaps. Assistant prompts may specify domain behavior but must
+not weaken the grounded-answer contract. The order is primary grounding rules,
+Assistant-specific instructions, then the final platform reminder. Documents and
+the question remain solely in generation input.
+
+Input separates evidence using `S1..Sn` labels and XML-like document blocks, with
+Document names in text elements, followed by a question element. Chunk text,
+Document names and questions use `html.escape(..., quote=False)`. This preserves
+delimiter structure; it is not complete prompt-injection prevention. Prompt
+grounding mitigates hallucination/injection but cannot guarantee model obedience.
+The stronger architectural protections remain mandatory Assistant-scoped retrieval,
+deterministic no-context abstention, and no general-knowledge fallback path.
+
+Frozen RAGResult contains status, answer, sources, optional GenerationUsage and
+model. Frozen RAGSource contains document_id, document_name and a tuple of chunk_ids.
+Sources contain only chunks actually supplied to generation, deduplicated by
+Document in first-selected-occurrence order. Chunk IDs retain selection order.
+Scores/vectors are not exposed. No generated inline citations are required or
+parsed. Model-level abstention remains status `answered`: status describes the
+retrieval decision, not a classification of model prose.
+
+### Insufficient evidence and failures
+
+When no chunk survives selection, the deterministic result has status
+`insufficient_context`, answer
+`Não encontrei informação suficiente na documentação disponível.`, empty sources,
+and usage/model None. No generation call occurs, including to phrase this answer;
+there is no general-knowledge fallback. Query embedding may still be needed to
+determine that no evidence qualifies.
+
+Insufficient evidence is a normal result. Embedding, database and generation errors
+propagate unchanged; caller-contract errors raise ValueError. Technical failures
+are never converted to insufficient evidence. Temperature/output-token validation
+remains owned by generation when it is called; RAG does not duplicate it or invoke
+generation solely to validate those options on the insufficient-context path.
+
+Operational logs contain only IDs, status, counts, selected similarity-score extrema
+and context size. Normal message text includes `top_score` (highest selected score)
+and `lowest_selected_score`, formatted to four decimal places, as well as structured
+metadata. With no selected evidence both are None. Logs never contain questions,
+document/chunk text, names, system prompts, generated answers, secrets or provider
+bodies. Questions, answers, sources, scores, usage and model metadata are not
+persisted. The existing offline provider guard remains active in tests; retrieval
+integration tests require real PostgreSQL with pgvector.

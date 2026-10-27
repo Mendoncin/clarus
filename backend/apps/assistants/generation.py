@@ -91,7 +91,13 @@ def _result(response, assistant_id):
 
 
 def generate_text(
-    *, assistant: Assistant, input: str, temperature=None, max_output_tokens=None
+    *,
+    assistant: Assistant,
+    input: str,
+    temperature=None,
+    max_output_tokens=None,
+    platform_instructions: str | None = None,
+    platform_reminder: str | None = None,
 ) -> GenerationResult:
     """Generate text without persistence, retrieval, retries, or authorization.
 
@@ -104,6 +110,10 @@ def generate_text(
         raise ValueError("Assistant runtime fields must already be loaded")
     if not isinstance(input, str) or not input.strip():
         raise ValueError("input must be a nonblank string")
+    if platform_instructions is not None and not isinstance(platform_instructions, str):
+        raise ValueError("platform_instructions must be a string or None")
+    if platform_reminder is not None and not isinstance(platform_reminder, str):
+        raise ValueError("platform_reminder must be a string or None")
     if temperature is not None and (
         type(temperature) not in (int, float) or not 0 <= temperature <= 2
     ):
@@ -137,8 +147,18 @@ def generate_text(
         "max_output_tokens": max_output_tokens,
         "store": False,
     }
+    instructions = []
+    if model == "gpt-6-luna":
+        # Internal compatibility choice: preserve optional temperature support.
+        params["reasoning"] = {"effort": "none"}
+    if platform_instructions is not None and platform_instructions.strip():
+        instructions.append(platform_instructions)
     if assistant.system_prompt.strip():
-        params["instructions"] = assistant.system_prompt
+        instructions.append(assistant.system_prompt)
+    if platform_reminder is not None and platform_reminder.strip():
+        instructions.append(platform_reminder)
+    if instructions:
+        params["instructions"] = "\n\n".join(instructions)
     if temperature is not None:
         params["temperature"] = temperature
     assistant_id = assistant.__dict__.get("id")

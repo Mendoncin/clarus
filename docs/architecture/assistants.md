@@ -54,17 +54,31 @@ calling generation. The boundary does not implement tenant authorization.
 Inactive Assistants cannot generate.
 
 Nonblank `system_prompt` is sent literally through Responses `instructions`,
-preserving all whitespace. Blank prompts omit instructions. The prompt is never
+preserving all whitespace. Blank prompts omit Assistant instructions. The prompt is never
 exposed by this boundary, and no default prompt or context is injected. Input must
 be a nonblank string and is also preserved literally, without truncation.
 
+The optional keyword-only `platform_instructions: str | None` and
+`platform_reminder: str | None` accept generic application-controlled rules, not
+Assistant/provider configuration fields. Non-string values raise ValueError before
+client construction; None and whitespace-only strings are absent. Present sections
+are composed in order: platform instructions, literal Assistant system prompt,
+platform reminder, separated by exactly two newlines. All nonblank strings preserve
+their original contents. If none are present, `instructions` is omitted.
+This ordering expresses application intent, not an absolute instruction-following
+guarantee. Generation remains unaware of Documents, retrieval and RAG.
+
 The provider is synchronous OpenAI Responses, using the existing OPENAI_API_KEY.
-Code-level settings select `gpt-4.1-mini`, a 60-second timeout, and a 1024-token
+Code-level settings select GPT-6 Luna (`gpt-6-luna`), a 60-second timeout, and a 1024-token
 output ceiling. There are no environment overrides or per-Assistant provider/model
 settings. Only temperature (finite 0..2, omitted by default) and max output tokens
 (integer 1..ceiling, defaulting to the ceiling) are caller configurable. No arbitrary
 provider parameters pass through. Configuration and arguments are validated before
 client construction.
+
+For `gpt-6-luna`, Clarus explicitly requests `reasoning={"effort": "none"}` to
+preserve optional temperature support. This is an internal runtime decision;
+BK-010/BK-011 callers cannot override the model or reasoning effort.
 
 Every request explicitly sends `store=False`. This requests that Responses are not
 stored through the provider's normal response-storage mechanism; it is not a
