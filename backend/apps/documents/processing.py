@@ -1,6 +1,6 @@
 """Shared writer for Document processing fields; never writes ownership/metadata.
 
-BK-009 consumes READY processed_text and processed_at directly, without storage.
+BK-009 consumes READY processed_text fenced by processing_attempt, without storage.
 """
 
 import logging
@@ -23,7 +23,8 @@ from pypdf.errors import (
     PdfReadError,
 )
 
-from .models import Document, DocumentFile
+from . import indexing
+from .models import Chunk, Document, DocumentFile
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +97,7 @@ def reset_for_processing(document_id: int):
         if attached is None:
             return None
         generation = document.processing_generation + 1
+        Chunk.objects.filter(document_id=document.pk).delete()
         Document.objects.filter(pk=document.pk).update(
             status=Document.Status.PENDING,
             processed_text="",
@@ -174,6 +176,7 @@ def mark_failed(
     return changed
 
 
+@transaction.atomic
 def _finalize(
     document_id, document_file_id, processing_generation, processing_attempt, text
 ):
@@ -189,6 +192,8 @@ def _finalize(
     )
     if not changed:
         _obsolete(document_id, document_file_id)
+    else:
+        indexing.dispatch_after_commit(document_id, processing_attempt)
     return changed
 
 

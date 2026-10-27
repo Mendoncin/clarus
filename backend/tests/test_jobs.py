@@ -78,6 +78,7 @@ assert 'apps.documents.tasks' not in sys.modules
 celery_app.loader.import_default_modules()
 assert 'config.tasks.ping' in celery_app.tasks
 assert 'apps.documents.tasks.process_document' in celery_app.tasks
+assert 'apps.documents.tasks.index_document' in celery_app.tasks
 assert celery_app.conf.broker_url == 'memory://'
 """,
         ],
@@ -216,6 +217,7 @@ def test_production_uses_explicit_broker(broker, tmp_path):
         DJANGO_SECRET_KEY="test-only",
         MEDIA_ROOT=str(tmp_path),
         CELERY_BROKER_URL=broker,
+        OPENAI_API_KEY="test-only",
         # Keep local .env values from reintroducing read/write overrides.
         PYTHON_DOTENV_DISABLED="1",
         DB_NAME="configuration_only",

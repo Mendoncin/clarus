@@ -15,7 +15,7 @@ from .test_document_processing import attach
 from .test_documents_api import tenants as tenant_fixture
 
 tenants = tenant_fixture
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("mock_index_publication")]
 
 
 def url(document):
@@ -119,7 +119,7 @@ def test_missing_blob_reset_does_not_read_storage(tenants):
 
 @pytest.mark.parametrize("generation", [0, 7])
 def test_upload_dispatch_after_commit_and_eager_processing(
-    tenants, django_capture_on_commit_callbacks, generation
+    tenants, django_capture_on_commit_callbacks, generation, mock_index_publication
 ):
     a, _ = tenants
     document = a.documents[0]
@@ -136,12 +136,15 @@ def test_upload_dispatch_after_commit_and_eager_processing(
             document.refresh_from_db()
             assert document.status == "pending"
             delay.assert_not_called()
-        assert len(callbacks) == 1
+        assert len(callbacks) == 2  # Processing publication, then READY indexing.
         delay.assert_called_once_with(
             document.pk, attached.pk, document.processing_generation
         )
     document.refresh_from_db()
     assert document.status == "ready" and document.processed_text == "Hello world"
+    mock_index_publication.assert_called_once_with(
+        document.pk, document.processing_attempt
+    )
 
 
 def test_upload_insert_rollback_never_publishes(
@@ -329,7 +332,7 @@ def test_metadata_update_cannot_overwrite_worker_result(tenants):
 
 @pytest.mark.parametrize("edit", ["name", "description", "assistant", "empty"])
 def test_metadata_edit_during_processing_is_independent(
-    tenants, django_capture_on_commit_callbacks, edit
+    tenants, django_capture_on_commit_callbacks, edit, mock_index_publication
 ):
     a, _ = tenants
     document = a.documents[0]
@@ -347,18 +350,21 @@ def test_metadata_edit_during_processing_is_independent(
         tasks.process_document, "delay", side_effect=RuntimeError("broker down")
     ) as publish:
         with django_capture_on_commit_callbacks(execute=True) as callbacks:
-            response = a.api.patch(
-                f"/api/documents/{document.pk}/", payload, format="json"
-            )
+            with django_capture_on_commit_callbacks() as metadata_callbacks:
+                response = a.api.patch(
+                    f"/api/documents/{document.pk}/", payload, format="json"
+                )
             assert response.status_code == 200
             assert response.json()["status"] == "processing"
+            assert metadata_callbacks == []
             assert (
                 processing._finalize(
                     document.pk, attached.pk, 0, attempt, "Hello\nworld"
                 )
                 == 1
             )
-        assert callbacks == []
+        assert len(callbacks) == 1  # Only the explicit successful finalize publishes.
+        mock_index_publication.assert_called_once_with(document.pk, attempt)
         publish.assert_not_called()
     document.refresh_from_db()
     assert document.status == "ready"

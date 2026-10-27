@@ -3,6 +3,7 @@
 BK-007 provides Celery 5.6 with Redis as broker and the infrastructure task
 `config.tasks.ping`, returning `"pong"` without side effects or database access.
 BK-008 adds the first production domain task, `apps.documents.tasks.process_document`.
+BK-009 adds the second, `apps.documents.tasks.index_document`.
 HTTP `/health/` remains independent of Redis.
 
 ## Configuration and worker
@@ -123,6 +124,21 @@ best-effort marked failed/internal_error and re-raised.
 
 ## Automated verification
 
+BK-009 indexing carries two integers: Document ID and the successful processing
+attempt. Its thin adapter delegates to `apps.documents.indexing.index_document`.
+It uses RETRY_POLICY only for TransientEmbeddingError (provider connection,
+timeout, rate limit, 5xx); permanent provider failures and unexpected errors are
+not retried. The SDK has retries disabled. Exhaustion leaves the task failed and
+Document READY; final indexing state lives in Chunk rows, never Celery results.
+
+Successful processing finalize publishes indexing robustly after commit. Failed
+publication logs Document ID/attempt and leaves READY content recoverable through
+`python manage.py index_documents`, which calls the domain boundary synchronously
+without requiring Redis. Reset removes chunks synchronously in the lifecycle
+transaction. Indexing uses READY/attempt fencing and a Document row lock for
+atomic delete-and-rebuild; duplicate deliveries may embed twice but cannot leave
+mixed or duplicate chunk sets. Existing delivery/idempotency rules remain intact.
+
 From the repository root with the virtual environment activated:
 
 ```sh
@@ -187,7 +203,7 @@ and signal hooks are isolated/restored; it deletes only its own queue.
 
 ## Out of scope
 
-OCR, chunks, embeddings, RAG/LLM work, Celery result-backend persistence,
+OCR, conversational RAG/LLM work, Celery result-backend persistence,
 Job/task-status models, Beat,
 scheduled jobs, dashboards/Flower, queue priorities/routing, autoscaling,
 locks/leases, Docker Compose/containerization, CI and broker health endpoints.

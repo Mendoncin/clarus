@@ -11,7 +11,8 @@ boundary or an explicitly reviewed successor, rather than duplicate these writes
 
 Document is a logical knowledge-source record. DocumentFile is its physical stored
 object, introduced in BK-006. BK-008 persists normalized textual content directly
-on Document; chunking, embeddings and RAG remain later concerns.
+on Document; BK-009 adds chunking, embeddings and internal semantic search.
+Conversational RAG remains a later concern.
 
 Every Document belongs directly to one Institution and one Assistant, both required
 with PROTECT. Assistant currently defines its knowledge scope; there is no shared
@@ -289,12 +290,129 @@ A future EPIC should define a dedicated replacement/reset operation if reliable
 post-processing replacement is required. No replacement API is added here and
 the pending-only File mutation policy is unchanged.
 
-### BK-009 contract
+## Chunking, embeddings and indexing (BK-009)
 
 Indexing consumes Document.status == READY, normalized non-empty processed_text,
-processed_at identifying successful content generation, and the Institution and
-Assistant relationships on Document. It requires no knowledge of storage, MIME,
-parser selection, normalization or PDF/DOCX/TXT mechanics. Persisted content stays
-usable even if the source blob subsequently disappears. BK-009 must react to
-status/processed_at changes after reprocessing, including immediate content
-invalidation on reset; this EPIC does not implement indexing.
+and the successful **processing_attempt** as its content identity. Neither
+processed_at nor updated_at nor any other timestamp is a fencing token. Indexing
+does not need storage, MIME or parser knowledge; content remains usable if the
+source blob disappears. BK-008 remains the only writer of Document processing
+fields; BK-009 never changes lifecycle, text, errors, timestamps or counters.
+
+### Persisted ownership and vector store
+
+`apps.documents.Chunk` stores ID, Document (CASCADE), Institution (required,
+PROTECT), non-negative position, non-empty text, required vector(1536), embedding
+model and created_at. Document/position is unique. The indexing boundary is the
+sole production writer and copies Institution from the locked authoritative
+Document. No model save hook or client-supplied Institution is involved.
+
+The vector lives directly on Chunk in the same PostgreSQL database as its source
+relations. No separate vector service or metadata blob exists. Traceability is
+Chunk -> Document -> Institution/Assistant. Assistant is deliberately not copied:
+same-Institution Document reassignment takes effect through the current relation
+without re-embedding. No chunk/vector fields are exposed by REST.
+
+The Python `pgvector==0.5.1` package supplies VectorField, VectorExtension and
+CosineDistance. It **does not install the PostgreSQL server extension**. Migration
+0005 enables `vector`; 0006 creates Chunk. The server must already provide the
+extension and the configured migration role must have permission to enable it.
+Do not fake migrations or remediate PostgreSQL installations from application
+startup. No ANN index (HNSW/IVFFlat) exists; FK and uniqueness indexes support
+filtering, followed by exact cosine-distance ordering.
+
+### Chunking and provider contract
+
+`chunking.chunk_text` is pure and deterministic, using Python code-point lengths.
+Constants are 1500 maximum characters and up to 200 overlap characters. It greedily
+chooses the last usable boundary at the first available level: blank line,
+newline, sentence (`. `), space, then hard cut. Boundaries must advance past the
+previous chunk. Overlap starts at a whitespace boundary where possible; combining
+marks are avoided at new chunk starts where possible without grapheme machinery.
+Final pieces are stripped and empty pieces discarded. No tokenizer is used.
+
+`embeddings.embed_texts` uses the official `openai==3.39.0` SDK lazily, model
+`text-embedding-3-small`, 1536 dimensions, batches of 96, timeout 30 seconds and
+`max_retries=0`. It validates counts, unique response indices, dimensions and
+finite numeric values, restoring input order using response indices. SDK
+connection/timeouts, rate limiting and 5xx responses map to
+TransientEmbeddingError. Other SDK/configuration/malformed-response failures map
+to EmbeddingError. Unexpected programming errors propagate without retry.
+
+OPENAI_API_KEY may be empty in development; a non-empty request then fails with
+`embedding_not_configured` before creating a client. Production requires a
+non-empty stripped key using ImproperlyConfigured. Model and dimensions are code
+settings, not environment overrides. The test suite prohibits real OpenAI client
+construction; provider tests explicitly fake the client.
+
+**processed Document text/chunks are sent to the configured embedding provider.**
+The initial provider is OpenAI; query text is also sent for semantic search.
+Operators must account for institutional authorization and external data
+processing. Clarus does not enforce provider data residency, retention or privacy
+guarantees. Credentials and provider payloads are not printed by the recovery CLI.
+
+### Dispatch, atomic replacement and invalidation
+
+A successful BK-008 finalize registers a robust on-commit indexing publication
+only when its conditional UPDATE changes a row. The task carries Document ID and
+successful processing_attempt, never tenant context or text. Publication failure
+logs both IDs, leaves READY committed and is recoverable through reindexing.
+
+`indexing.index_document` snapshots only a matching READY attempt. It chunks and
+embeds outside transactions/row locks, then opens a short transaction, locks the
+Document and rechecks READY/attempt. Obsolete/deleted executions are logged no-ops,
+including changes during provider work. A current execution deletes all old chunks
+and bulk-inserts a complete set with contiguous positions from zero. Delete and
+insert commit together; failures roll back the entire replacement. Concurrent
+workers may duplicate provider work, but the Document lock serializes swaps.
+
+Reset deletes Chunk rows in the same transaction as the BK-008 lifecycle reset.
+A reset rollback restores both. Document deletion cascades chunks; no cleanup
+task is required. Future successful processing dispatches the new attempt.
+Provider failure never marks Document FAILED. Permanent/exhausted task failures
+remain worker failures; READY without current chunks is an accepted state.
+
+### Internal semantic search
+
+`search_chunks(*, institution_id, query, limit=5, assistant_id=None)` requires a
+positive integer Institution (bool is rejected). Empty stripped queries return
+[] without provider calls. Limits are clamped to 1..50; non-integers are rejected.
+The single query vector uses the shared embedding boundary.
+
+The SQL query filters Chunk.institution_id, current embedding_model and
+Document.status == READY **before ordering and limiting**. Optional Assistant
+scope uses document__assistant_id alongside the mandatory Institution filter.
+A foreign Assistant cannot widen the tenant scope. No activity/request.user
+semantics are imported here; that responsibility belongs to future callers.
+Results order by cosine distance then Chunk ID and return Chunk instances with
+transient score = 1 - distance and select_related Document. Large processed_text
+and stored embeddings are deferred. Assistant remains reachable through Document.
+There is no public semantic-search endpoint or conversational answer generation.
+
+### Operational recovery and accepted MVP limits
+
+From backend/, use `python manage.py index_documents`. It synchronously calls the
+domain boundary, requiring no Redis. By default it visits only READY Documents
+without any current-model chunks. `--document-id ID` forces that READY Document;
+`--all` forces every READY Document. These selectors are mutually exclusive.
+Missing/non-READY IDs do no work. An execution that becomes obsolete is a no-op.
+Provider failures print Document ID/attempt, continue with remaining Documents,
+then exit nonzero with a failure count. Unexpected bugs/DB errors abort immediately.
+The command itself does not retry; operators may rerun it safely.
+
+Old-model chunks are excluded from search; use reindexing to replace them.
+**After changing chunking semantics, run a full reindex** (`--all`). Changing
+embedding dimensions requires a schema migration plus full reindex. No automatic
+chunk-algorithm versioning or historical chunk sets are retained.
+
+Accepted MVP limitations:
+
+- Embedding retries may recompute all chunks; there is no embedding cache.
+- Exact search may eventually require ANN at larger scale.
+- A maximum-size text Document can generate many chunks and large in-memory
+  embedding requests/results, despite provider request batching.
+- READY without current chunks can follow broker/provider/index failure.
+  Recovery is `index_documents`, including exhausted indexing retries.
+
+Database tests require real PostgreSQL with pgvector. They intentionally are not
+silently skipped or replaced by mock distance SQL when the extension is absent.

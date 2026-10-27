@@ -1,6 +1,30 @@
+from unittest.mock import Mock
+
+import openai
 import pytest
 
 
 @pytest.fixture(autouse=True)
 def isolated_media(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
+
+
+@pytest.fixture(autouse=True)
+def forbid_real_embedding_client(monkeypatch, settings):
+    settings.OPENAI_API_KEY = ""
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Real OpenAI clients are forbidden in tests; use a fake")
+
+    monkeypatch.setattr(openai.OpenAI, "__init__", forbidden)
+    monkeypatch.setattr(openai.AsyncOpenAI, "__init__", forbidden)
+
+
+@pytest.fixture
+def mock_index_publication(monkeypatch):
+    """BK-008 tests exercise processing, with downstream publication isolated."""
+    from apps.documents.tasks import index_document
+
+    publish = Mock()
+    monkeypatch.setattr(index_document, "delay", publish)
+    return publish

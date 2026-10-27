@@ -18,6 +18,10 @@ if not CELERY_BROKER_URL:
 # Celery resolves this environment override ahead of the Django setting.
 os.environ["CELERY_BROKER_URL"] = CELERY_BROKER_URL
 
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+if not OPENAI_API_KEY:
+    raise ImproperlyConfigured("OPENAI_API_KEY is required in production.")
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
