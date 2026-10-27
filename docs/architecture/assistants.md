@@ -40,3 +40,46 @@ global, permits choosing Institution on creation, and makes it read-only afterwa
 
 There are no public/widget endpoints. Any future public/widget API must not expose
 `system_prompt` without an explicit architectural decision.
+
+## Generation (BK-010)
+
+`apps.assistants.generation.generate_text` is the synchronous internal generation
+boundary. It consumes an already authorized Assistant instance, including unsaved
+instances, without database access. Runtime fields (`is_active`, `system_prompt`)
+must already be loaded; deferred runtime fields are rejected with ValueError.
+
+Receiving a valid Assistant instance is not itself authorization. The caller must
+obtain the Assistant through trusted tenant-scoped/authenticated context before
+calling generation. The boundary does not implement tenant authorization.
+Inactive Assistants cannot generate.
+
+Nonblank `system_prompt` is sent literally through Responses `instructions`,
+preserving all whitespace. Blank prompts omit instructions. The prompt is never
+exposed by this boundary, and no default prompt or context is injected. Input must
+be a nonblank string and is also preserved literally, without truncation.
+
+The provider is synchronous OpenAI Responses, using the existing OPENAI_API_KEY.
+Code-level settings select `gpt-4.1-mini`, a 60-second timeout, and a 1024-token
+output ceiling. There are no environment overrides or per-Assistant provider/model
+settings. Only temperature (finite 0..2, omitted by default) and max output tokens
+(integer 1..ceiling, defaulting to the ceiling) are caller configurable. No arbitrary
+provider parameters pass through. Configuration and arguments are validated before
+client construction.
+
+Every request explicitly sends `store=False`. This requests that Responses are not
+stored through the provider's normal response-storage mechanism; it is not a
+general data-residency or zero-retention guarantee. OpenAI receives system prompts
+and generation input. SDK retries are disabled, and the service does not retry.
+Transient failures are classified for a future caller to decide whether to retry.
+Provider messages/bodies, keys, prompts, input and output are not logged or exposed
+in domain errors. Sanitized warnings carry operational identifiers and stable codes.
+
+Frozen GenerationResult returns completed, nonblank text, the provider-reported
+model, and optional frozen GenerationUsage (input_tokens, output_tokens,
+total_tokens). Missing or malformed usage becomes None; malformed usage logs a
+sanitized warning without failing valid text. Incomplete output is rejected.
+Usage and responses are not persisted.
+
+BK-010 adds no public API and performs no retrieval, chunk search, RAG composition,
+conversations, message persistence, streaming or tools. It has no documents-layer
+dependency and does not change Assistant models or migrations.
