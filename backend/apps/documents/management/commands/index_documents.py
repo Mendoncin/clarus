@@ -16,24 +16,40 @@ class Command(BaseCommand):
         selector.add_argument("--all", action="store_true", dest="all_documents")
 
     def handle(self, *args, **options):
-        documents = Document.objects.filter(status=Document.Status.READY)
-        if options["document_id"] is not None:
-            documents = documents.filter(pk=options["document_id"])
-        elif not options["all_documents"]:
-            documents = documents.filter(
-                ~Exists(
-                    Chunk.objects.filter(
-                        document_id=OuterRef("pk"),
-                        embedding_model=settings.CLARUS_EMBEDDING_MODEL,
+        document_id = options["document_id"]
+        if document_id is not None and options["all_documents"]:
+            raise CommandError("--document-id and --all cannot be used together.")
+        if document_id is not None:
+            document = (
+                Document.objects.filter(pk=document_id)
+                .values("status", "processing_attempt")
+                .first()
+            )
+            if document is None:
+                self.stdout.write(f"Document {document_id} skipped: not found")
+                return
+            if document["status"] != Document.Status.READY:
+                self.stdout.write(f"Document {document_id} skipped: not READY")
+                return
+            candidates = [(document_id, document["processing_attempt"])]
+        else:
+            documents = Document.objects.filter(status=Document.Status.READY)
+            if not options["all_documents"]:
+                documents = documents.filter(
+                    ~Exists(
+                        Chunk.objects.filter(
+                            document_id=OuterRef("pk"),
+                            embedding_model=settings.CLARUS_EMBEDDING_MODEL,
+                        )
                     )
                 )
+            candidates = (
+                documents.order_by("pk")
+                .values_list("pk", "processing_attempt")
+                .iterator(chunk_size=100)
             )
         failures = 0
-        for document_id, attempt in (
-            documents.order_by("pk")
-            .values_list("pk", "processing_attempt")
-            .iterator(chunk_size=100)
-        ):
+        for document_id, attempt in candidates:
             try:
                 indexing.index_document(document_id, attempt)
             except EmbeddingError:

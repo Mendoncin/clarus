@@ -73,7 +73,7 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     except (openai.APIConnectionError, openai.RateLimitError):
         raise TransientEmbeddingError("embedding_provider_unavailable") from None
     except openai.APIStatusError as error:
-        if error.status_code >= 500:
+        if error.status_code in (408, 409, 429) or 500 <= error.status_code < 600:
             raise TransientEmbeddingError("embedding_provider_unavailable") from None
         raise EmbeddingError("embedding_provider_rejected") from None
     except openai.OpenAIError:

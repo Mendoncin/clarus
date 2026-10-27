@@ -335,6 +335,40 @@ def test_vector_roundtrip_dimension_and_cascade(tenants):
     assert not Chunk.objects.filter(pk=row.pk).exists()
 
 
+@pytest.mark.parametrize("state", ["missing", "pending", "processing", "failed"])
+def test_reindex_command_explicit_skip(tenants, state):
+    document = tenants[0].documents[0]
+    document_id = document.pk
+    if state == "missing":
+        document.delete()
+    else:
+        Document.objects.filter(pk=document_id).update(status=state)
+    out = StringIO()
+    with patch.object(indexing, "index_document") as run:
+        call_command("index_documents", document_id=document_id, stdout=out)
+    run.assert_not_called()
+    assert str(document_id) in out.getvalue()
+    assert "skipped" in out.getvalue()
+    assert ("not found" if state == "missing" else "not READY") in out.getvalue()
+
+
+@pytest.mark.parametrize("document_id", [0, 42])
+def test_reindex_command_programmatic_selector_conflict(document_id):
+    with patch.object(indexing, "index_document") as run:
+        with pytest.raises(CommandError, match="--document-id.*--all"):
+            call_command("index_documents", document_id=document_id, all_documents=True)
+    run.assert_not_called()
+
+
+def test_reindex_command_default_skips_silently(tenants):
+    # All Documents are pending; bulk mode must not print per-Document skips.
+    out = StringIO()
+    with patch.object(indexing, "index_document") as run:
+        call_command("index_documents", stdout=out)
+    run.assert_not_called()
+    assert out.getvalue() == ""
+
+
 def test_reindex_command_selectors_and_failure(tenants, fake_embeddings):
     a = ready(tenants[0].documents[0])
     b = ready(tenants[0].documents[1])

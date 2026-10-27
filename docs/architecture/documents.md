@@ -335,7 +335,7 @@ Final pieces are stripped and empty pieces discarded. No tokenizer is used.
 `text-embedding-3-small`, 1536 dimensions, batches of 96, timeout 30 seconds and
 `max_retries=0`. It validates counts, unique response indices, dimensions and
 finite numeric values, restoring input order using response indices. SDK
-connection/timeouts, rate limiting and 5xx responses map to
+connection/timeouts, HTTP 408/409/429 and 5xx responses map to
 TransientEmbeddingError. Other SDK/configuration/malformed-response failures map
 to EmbeddingError. Unexpected programming errors propagate without retry.
 
@@ -379,7 +379,8 @@ positive integer Institution (bool is rejected). Empty stripped queries return
 [] without provider calls. Limits are clamped to 1..50; non-integers are rejected.
 The single query vector uses the shared embedding boundary.
 
-The SQL query filters Chunk.institution_id, current embedding_model and
+The SQL query filters both Chunk.institution_id and Document.institution_id,
+current embedding_model and
 Document.status == READY **before ordering and limiting**. Optional Assistant
 scope uses document__assistant_id alongside the mandatory Institution filter.
 A foreign Assistant cannot widen the tenant scope. No activity/request.user
@@ -389,13 +390,23 @@ transient score = 1 - distance and select_related Document. Large processed_text
 and stored embeddings are deferred. Assistant remains reachable through Document.
 There is no public semantic-search endpoint or conversational answer generation.
 
+`institution_id` is a security scope parameter, not an authorization credential.
+A syntactically valid ID does not prove access. Callers must derive it from trusted
+authenticated context or another authoritative server-side relationship, never
+treat an arbitrary client-supplied tenant ID as proof of ownership or access.
+`search_chunks()` guarantees isolation within the Institution it is given;
+authorization to choose that Institution belongs to the calling API/service.
+
 ### Operational recovery and accepted MVP limits
 
 From backend/, use `python manage.py index_documents`. It synchronously calls the
 domain boundary, requiring no Redis. By default it visits only READY Documents
 without any current-model chunks. `--document-id ID` forces that READY Document;
-`--all` forces every READY Document. These selectors are mutually exclusive.
-Missing/non-READY IDs do no work. An execution that becomes obsolete is a no-op.
+`--all` forces every READY Document. These selectors are mutually exclusive,
+including programmatic `call_command()` invocation. Explicit missing/non-READY
+IDs print a skipped message with the Document ID and reason, without indexing.
+Default bulk mode does not print per-Document skips. An execution that becomes
+obsolete is a no-op.
 Provider failures print Document ID/attempt, continue with remaining Documents,
 then exit nonzero with a failure count. Unexpected bugs/DB errors abort immediately.
 The command itself does not retry; operators may rerun it safely.
