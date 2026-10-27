@@ -23,6 +23,7 @@ from config.views import health_check
 urlpatterns = [
     path("api/", include("apps.accounts.urls")),
     path("api/", include("apps.assistants.urls")),
+    path("api/", include("apps.conversations.urls")),
     path("api/", include("apps.documents.urls")),
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health-check"),

@@ -28,6 +28,19 @@ lowercase slug intended as its stable human-readable identifier.
 
 ## Scoped access and trusted context
 
+BK-012 Conversation is a personal institutional resource with direct required
+Institution, User and Assistant relationships, all PROTECT. The User and Assistant
+must belong to that Institution. All history queries scope by both Institution and
+User; an institutional admin has no override to read another user's conversations.
+Ownership fields cannot be changed through any exposed Conversation surface.
+
+BK-012 Message is a separate narrow exception to the direct Institution rule.
+It has a strict child lifecycle under Conversation (CASCADE), is never independently
+addressed, and is always read through a tenant+user-scoped Conversation. There is no
+global Message endpoint. A duplicate tenant key would add an unused cross-table
+invariant without improving isolation. This is not a general precedent for
+arbitrary child models; direct Institution ownership remains the default.
+
 BK-006 introduces a narrow, explicit exception: DocumentFile has no direct
 Institution FK. Its required, strict 1:1 Document relationship determines ownership;
 it cannot exist without that Document, is never independently addressed, and has

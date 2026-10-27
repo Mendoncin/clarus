@@ -19,9 +19,12 @@ Hard deletion is currently permitted in the product API and internal Django
 Admin when retention rules permit. BK-005 Documents reference Assistant with
 PROTECT: an Assistant with Documents cannot be deleted, and its API returns 409
 Conflict instead of 500. Both Assistant and Documents remain intact. It becomes
-deletable again when no protected Documents remain, unless future retention rules
+deletable again when no protected references remain, unless future retention rules
 change that behavior. Deactivation remains operational state, never soft delete.
-Future Conversations and other knowledge/history resources referencing
+BK-012 Conversation references Assistant with PROTECT: retained conversation
+history blocks Assistant deletion and the existing API handler returns 409, even
+when no Documents remain. Deactivation leaves history readable but prevents new
+Conversations and turns. Other knowledge/history resources referencing
 Assistant must deliberately define retention and deletion semantics. An accidental
 `ForeignKey(Assistant, on_delete=CASCADE)` must not silently erase institutional
 history when an Assistant is deleted. Each future domain must choose an appropriate
@@ -92,7 +95,8 @@ Frozen GenerationResult returns completed, nonblank text, the provider-reported
 model, and optional frozen GenerationUsage (input_tokens, output_tokens,
 total_tokens). Missing or malformed usage becomes None; malformed usage logs a
 sanitized warning without failing valid text. Incomplete output is rejected.
-Usage and responses are not persisted.
+BK-010 itself does not persist usage or responses. BK-012 persists the RAG answer
+through its conversation service; usage and model metadata remain unpersisted.
 
 BK-010 adds no public API and performs no retrieval, chunk search, RAG composition,
 conversations, message persistence, streaming or tools. It has no documents-layer
