@@ -1,4 +1,4 @@
-# Conversations (BK-012)
+# Conversations (BK-012 / BK-013)
 
 ## Domain and ownership
 
@@ -92,11 +92,14 @@ exactly user/assistant roles and prohibit empty content. Assistant sources may b
 empty. No prompts, raw provider payloads, model, usage, scores, vectors or chunk
 text are persisted. The turn service adds no content-bearing logs.
 
-## Read API and isolation
+## HTTP API and isolation
 
-`GET /api/conversations/` and `GET /api/conversations/{id}/` expose list/retrieve
-only, plus HEAD/OPTIONS. POST/PUT/PATCH/DELETE return 405 for authorized callers.
-There is no independently addressable Message endpoint or message write API.
+`GET /api/conversations/` lists personal history and `POST /api/conversations/`
+creates through `turns.start_conversation` with an Assistant ID. Detail GET retains
+embedded messages. `GET /api/conversations/{id}/messages/` provides paginated
+history; POST on the same action sends literal content through `turns.ask`.
+The HTTP question boundary is 4000 characters; the internal service is unchanged.
+PUT/PATCH/DELETE remain unsupported. No standalone Message endpoint exists.
 Existing token authentication and HasActiveInstitution apply: unauthenticated
 requests return 401; internal users and inactive Institutions return 403.
 
@@ -108,8 +111,10 @@ List fields are id, Assistant summary (id/name), created_at and updated_at. Deta
 adds messages with id, role, literal content, created_at and sources containing only
 document_id/document_name. Conversation ordering is -updated_at, -id; Message
 ordering is ascending id, regardless of timestamps. Assistant joins and ordered
-Message prefetch avoid N+1 queries. No pagination is introduced; growing history
-payloads may require a dedicated paginated message endpoint in a later EPIC.
+Message prefetch avoid N+1 queries. Lists and the messages action use standard DRF pagination (20 default, 100 maximum,
+`page_size` parameter). Detail retains unpaginated nested history and may grow
+significantly. An optional `?assistant=` filters only scoped Conversation lists.
+See [API](api.md) for request/response contracts, failures and throttling.
 
 ## Concurrency, idempotency and memory
 
@@ -120,6 +125,7 @@ updated_at; no long-lived Conversation lock is introduced. The chat EPIC may des
 pairing/serialization if needed.
 
 There is no retry/idempotency key: repeated ask calls may record another USER
-event. Future chat/API design may add idempotency and deliberate request-size
-limits. Persisted history is not fed back into RAG; only the current question and
+event. HTTP client retries may duplicate USER events, including after a 503: USER persistence
+survives downstream failure. No idempotency guarantee is provided. Future work may
+add client request idempotency. Persisted history is not fed back into RAG; only the current question and
 Conversation Assistant are passed to BK-011. History-aware RAG is deferred.

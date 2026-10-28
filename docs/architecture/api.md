@@ -1,0 +1,146 @@
+# REST API (BK-013)
+
+Clarus exposes synchronous REST under `/api/`, with trailing slashes. JSON is the
+normal representation. Existing application namespaces and resource URLs remain.
+PUT is unsupported. Assistant/Document writes remain restricted to institutional
+admins; members and admins may create and use their own Conversations.
+
+## Authentication and workflow
+
+1. `POST /api/auth/token/` with `{"email":"member@example.com","password":"fictional-password"}`
+   returns `{"token":"<token>"}`. Login is public and IP throttled.
+2. Send `Authorization: Token <token>` on subsequent requests. This is Token
+   authentication, not Bearer/JWT or session authentication.
+3. `GET /api/me/` returns the current User. `POST /api/auth/logout/` invalidates the
+   token and returns 204.
+4. `GET /api/assistants/` lists institutional Assistants in the pagination envelope.
+5. `POST /api/conversations/` with `{"assistant":12}` returns 201:
+   `{"id":31,"assistant":{"id":12,"name":"Regimento"},"created_at":"...","updated_at":"..."}`.
+6. `POST /api/conversations/31/messages/` with `{"content":"Qual é o prazo?"}`
+   returns 201, for example:
+
+```json
+{
+  "status": "answered",
+  "user_message": {"id": 21, "role": "user", "content": "Qual é o prazo?", "created_at": "...", "sources": []},
+  "assistant_message": {
+    "id": 22, "role": "assistant", "content": "O prazo é de quinze dias.", "created_at": "...",
+    "sources": [{"document_id": 5, "document_name": "Regimento"}]
+  }
+}
+```
+
+Questions must be strings containing non-whitespace text, at most 4000 characters.
+The original text, including leading/trailing whitespace, is persisted literally.
+The HTTP limit does not change the internal BK-012 service contract.
+
+`GET /api/conversations/` lists personal history ordered by `-updated_at, -id`.
+`GET /api/conversations/31/` embeds the complete message history for compatibility.
+This detail response can grow significantly; use the paginated alternative
+`GET /api/conversations/31/messages/`, ordered by ascending message ID.
+Conversation collection supports GET/POST, detail supports GET, and messages support
+GET/POST, with HEAD/OPTIONS where applicable. No conversation or message edit/delete
+operations or standalone message resource exist.
+
+## Pagination and filtering
+
+Assistant, Document, Conversation and Conversation-message lists use:
+
+```json
+{"count": 42, "next": "http://localhost/api/conversations/?page=2", "previous": null, "results": []}
+```
+
+`page` starts at 1, the default page size is 20, and `page_size` can request up to
+100 (larger values are capped). Invalid pages use DRF's 404 response. Details,
+file downloads, processing actions and message-send responses are not paginated.
+This changes the previous raw-array list contract; clients must read `results`.
+Assistant and Document ordering remains ascending ID.
+
+`GET /api/conversations/?assistant=12` filters within the existing personal scope.
+Malformed integer input returns 400. A foreign Assistant ID yields an empty list.
+Unsupported `user`/`institution` query parameters cannot change ownership.
+
+## Isolation and metadata
+
+Token identity supplies User and Institution. Tenant headers, body ownership fields
+and query ownership parameters are never authorization sources. Both roles have
+personal Conversation access only; an admin cannot read another member's history.
+Missing, foreign-tenant and same-tenant other-user Conversations all return 404.
+Missing/invalid tokens and inactive Users return 401. Users without Institution or
+with inactive Institution receive 403.
+
+Sources expose only historical document ID/name snapshots. Chunk IDs, embeddings,
+scores, token usage, model/provider metadata and system prompts are hidden from
+Conversation responses. Existing Assistant API prompt visibility is unchanged.
+
+## Errors and functional results
+
+DRF's standard exception handler remains in use. Authentication/permission errors,
+404s, field validation errors and 429s retain their normal DRF representation.
+Existing Document error codes remain intact. New domain failures use
+`{"detail":"Safe explanation","code":"stable_machine_code"}`:
+
+| Failure | HTTP | Code | USER persistence |
+| --- | --- | --- | --- |
+| Missing/foreign Assistant on creation | 400 | `assistant` field error | None |
+| Inactive Assistant at entry | 409 | `assistant_inactive` | None |
+| Embedding/retrieval unavailable | 503 | `retrieval_unavailable` | Preserved |
+| Transient generation failure | 503 | `generation_unavailable` | Preserved |
+| Other expected generation failure | 502 | `generation_failed` | Preserved |
+
+Provider-private messages are never included. Unexpected technical exceptions
+propagate through Django/DRF rather than becoming fake Assistant responses.
+
+Insufficient context is a successful 201 with `status: "insufficient_context"`,
+empty sources and the canonical answer:
+`Não encontrei informação suficiente na documentação disponível.`
+An answered result has selected sources. The HTTP layer derives the status from
+this BK-011 invariant and the canonical constant; it does not classify arbitrary
+natural-language answers.
+
+## Persistence, retries and timeouts
+
+Sending delegates to `turns.ask`: USER and activity commit first, RAG runs outside
+transactions, then ASSISTANT and its sources commit atomically. Technical failure
+leaves USER without ASSISTANT. There is no enclosing request transaction.
+
+**There is no idempotency key or automatic HTTP retry.** Client retries may create
+duplicate USER messages. A failed request, including HTTP 503, does not mean the
+USER message was rolled back. Clients should retrieve history and communicate the
+uncertain outcome before retrying. Concurrent turns may interleave.
+
+The generation boundary has a finite timeout, and query embedding also adds latency.
+Reverse proxy and application-server timeouts must account for this synchronous
+path; no single timeout value is universally sufficient.
+
+## Rate limits and deployment
+
+Authenticated requests use DRF UserRateThrottle at 120/min per User. Login uses
+ScopedRateThrottle (`auth`) at 5/min per client IP. Message POST adds an independent
+10/min per-User `conversation_messages` counter; GET messages has only the normal
+user limit. Rejections return 429 with standard Retry-After when available and
+occur before handlers: no turn-service, RAG or Message write runs for rejected POST.
+
+`CLARUS_NUM_PROXIES` is a non-negative integer, default 0 for direct local access.
+At 0, DRF ignores untrusted X-Forwarded-For for client identity. Operators must set
+the exact trusted proxy count matching the deployment topology, and proxies must
+sanitize/overwrite untrusted forwarded headers. Wrong configuration can allow
+spoofing or group unrelated clients into one bucket. No custom IP parsing is used.
+
+Production requires nonblank `CACHE_URL`, using Django's native RedisCache and the
+existing Redis Python dependency. Use a separate Redis logical database/namespace
+from the Celery broker, e.g. cache DB 1 versus broker DB 0. Celery configuration is
+unchanged. Development and tests use LocMem; tests clear their isolated cache.
+
+These are initial application safeguards. DRF cache operations are not strict atomic
+distributed rate limiting and have concurrency races. They do not provide DDoS,
+distributed brute-force or coordinated multi-IP abuse protection.
+
+## OpenAPI
+
+With `API_DOCS_ENABLED`, `/api/schema/` serves OpenAPI and `/api/docs/` serves Swagger
+UI. Development/test settings enable both; production disables both by default.
+Swagger assets are served through the package's default CDN integration. Token
+security describes `Authorization: Token <token>`. File upload is multipart and
+file download is binary, while Document processing returns 202. Generate and validate
+with `python manage.py spectacular --file schema.yaml --validate --fail-on-warn`.

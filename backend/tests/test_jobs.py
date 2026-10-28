@@ -218,6 +218,7 @@ def test_production_uses_explicit_broker(broker, tmp_path):
         MEDIA_ROOT=str(tmp_path),
         CELERY_BROKER_URL=broker,
         OPENAI_API_KEY="test-only",
+        CACHE_URL="redis://localhost:6379/1",
         # Keep local .env values from reintroducing read/write overrides.
         PYTHON_DOTENV_DISABLED="1",
         DB_NAME="configuration_only",

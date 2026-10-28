@@ -181,7 +181,7 @@ def test_failed_rag_moves_conversation_to_top(conversation, rag):
         user=conversation.user, assistant_id=conversation.assistant_id
     )
     api = authenticated_client(conversation.user)
-    assert [row["id"] for row in api.get("/api/conversations/").json()] == [
+    assert [row["id"] for row in api.get("/api/conversations/").json()["results"]] == [
         newer.pk,
         conversation.pk,
     ]
@@ -191,7 +191,10 @@ def test_failed_rag_moves_conversation_to_top(conversation, rag):
     assert list(conversation.messages.values_list("role", flat=True)) == ["user"]
     response = api.get("/api/conversations/")
     assert response.status_code == 200
-    assert [row["id"] for row in response.json()] == [conversation.pk, newer.pk]
+    assert [row["id"] for row in response.json()["results"]] == [
+        conversation.pk,
+        newer.pk,
+    ]
 
 
 @pytest.mark.parametrize("question", ["", " \n\t", None, 12, [], {}])

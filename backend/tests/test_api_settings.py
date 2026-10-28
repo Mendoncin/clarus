@@ -1,0 +1,49 @@
+import runpy
+from pathlib import Path
+
+import pytest
+from django.core.exceptions import ImproperlyConfigured
+
+
+@pytest.mark.parametrize("value", ["bad", "-1", "1.5", ""])
+def test_invalid_proxy_count(monkeypatch, value):
+    monkeypatch.setenv("CLARUS_NUM_PROXIES", value)
+    with pytest.raises(ImproperlyConfigured, match="CLARUS_NUM_PROXIES"):
+        runpy.run_path(
+            str(Path(__file__).resolve().parents[1] / "config/settings/base.py")
+        )
+
+
+@pytest.mark.parametrize("value,expected", [("0", 0), ("2", 2)])
+def test_explicit_proxy_count(monkeypatch, value, expected):
+    monkeypatch.setenv("CLARUS_NUM_PROXIES", value)
+    assert (
+        runpy.run_path(
+            str(Path(__file__).resolve().parents[1] / "config/settings/base.py")
+        )["REST_FRAMEWORK"]["NUM_PROXIES"]
+        == expected
+    )
+
+
+@pytest.mark.parametrize("cache_url", [None, "", "   ", "redis://localhost:6379/1"])
+def test_production_cache_and_docs(monkeypatch, cache_url):
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
+    monkeypatch.setenv("MEDIA_ROOT", "/private/media")
+    monkeypatch.setenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    if cache_url is None:
+        monkeypatch.delenv("CACHE_URL", raising=False)
+    else:
+        monkeypatch.setenv("CACHE_URL", cache_url)
+    if not cache_url or not cache_url.strip():
+        with pytest.raises(ImproperlyConfigured, match="CACHE_URL"):
+            runpy.run_module("config.settings.production")
+    else:
+        config = runpy.run_module("config.settings.production")
+        assert (
+            config["CACHES"]["default"]["BACKEND"]
+            == "django.core.cache.backends.redis.RedisCache"
+        )
+        assert config["CACHES"]["default"]["LOCATION"] == cache_url
+        assert config["CELERY_BROKER_URL"] == "redis://localhost:6379/0"
+        assert config["API_DOCS_ENABLED"] is False

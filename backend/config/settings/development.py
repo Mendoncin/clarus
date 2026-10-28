@@ -20,3 +20,5 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+API_DOCS_ENABLED = True

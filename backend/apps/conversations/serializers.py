@@ -41,3 +41,34 @@ class ConversationDetailSerializer(ConversationSerializer):
     class Meta(ConversationSerializer.Meta):
         fields = ConversationSerializer.Meta.fields + ["messages"]
         read_only_fields = fields
+
+
+class ConversationCreateSerializer(serializers.Serializer):
+    assistant = serializers.IntegerField(min_value=1, max_value=2**63 - 1)
+
+
+class LiteralQuestionField(serializers.CharField):
+    def to_internal_value(self, data):
+        if not isinstance(data, str):
+            self.fail("invalid")
+        return super().to_internal_value(data)
+
+
+class MessageCreateSerializer(serializers.Serializer):
+    content = LiteralQuestionField(trim_whitespace=False, max_length=4000)
+
+    def validate_content(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Content must not be blank.")
+        return value
+
+
+class TurnSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=["answered", "insufficient_context"])
+    user_message = MessageSerializer()
+    assistant_message = MessageSerializer()
+
+
+class DomainErrorSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    code = serializers.CharField()

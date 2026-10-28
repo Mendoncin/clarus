@@ -59,7 +59,7 @@ def test_scoped_lists_and_retrieval_for_both_institutions(tenants, role):
         api = tenant.api if role == "admin" else tenant.member_api
         response = api.get(URL)
         assert response.status_code == 200
-        assert [item["id"] for item in response.json()] == [
+        assert [item["id"] for item in response.json()["results"]] == [
             item.pk for item in tenant.assistants
         ]
         for assistant in tenant.assistants:
@@ -338,6 +338,6 @@ def test_query_and_header_cannot_change_list_scope(tenants):
         HTTP_X_INSTITUTION_ID=str(b.institution.pk),
     )
     assert response.status_code == 200
-    assert [item["id"] for item in response.json()] == [
+    assert [item["id"] for item in response.json()["results"]] == [
         item.pk for item in a.assistants
     ]
