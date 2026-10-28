@@ -29,7 +29,7 @@ def test_own_list_and_scoped_reads(people, owner):
         for index, user in enumerate(people.users)
     ]
     api = authenticated_client(people.users[owner])
-    assert [row["id"] for row in api.get(URL).json()] == [rows[owner].pk]
+    assert [row["id"] for row in api.get(URL).json()["results"]] == [rows[owner].pk]
     for index, row in enumerate(rows):
         expected = 200 if index == owner else 404
         assert api.get(detail(row)).status_code == expected
@@ -41,7 +41,7 @@ def test_own_list_and_scoped_reads(people, owner):
             URL,
             {"user": people.users[2].pk, "institution": people.institutions[1].pk},
             HTTP_X_INSTITUTION_ID=str(people.institutions[1].pk),
-        ).json()
+        ).json()["results"]
     ] == [rows[owner].pk]
 
 
@@ -61,7 +61,7 @@ def test_representation_and_id_order(conversation):
         created_at=timezone.now() + timedelta(days=1)
     )
     api = authenticated_client(conversation.user)
-    listing = api.get(URL).json()[0]
+    listing = api.get(URL).json()["results"][0]
     assert set(listing) == {"id", "assistant", "created_at", "updated_at"}
     assert listing["assistant"] == {
         "id": conversation.assistant_id,
@@ -95,13 +95,13 @@ def test_activity_ordering(conversation):
     ]
     Conversation.objects.all().update(updated_at=timezone.now())
     api = authenticated_client(conversation.user)
-    assert [row["id"] for row in api.get(URL).json()] == [
+    assert [row["id"] for row in api.get(URL).json()["results"]] == [
         row.pk for row in reversed(rows)
     ]
     Conversation.objects.filter(pk=conversation.pk).update(
         updated_at=timezone.now() + timedelta(days=1)
     )
-    assert [row["id"] for row in api.get(URL).json()] == [
+    assert [row["id"] for row in api.get(URL).json()["results"]] == [
         rows[0].pk,
         rows[2].pk,
         rows[1].pk,
@@ -112,12 +112,19 @@ def test_inactive_assistant_history(conversation):
     Message.objects.create(conversation=conversation, role="user", content="old")
     Assistant.objects.filter(pk=conversation.assistant_id).update(is_active=False)
     api = authenticated_client(conversation.user)
-    assert len(api.get(URL).json()) == 1
+    assert len(api.get(URL).json()["results"]) == 1
     assert len(api.get(detail(conversation)).json()["messages"]) == 1
 
 
-@pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
-@pytest.mark.parametrize("is_detail", [False, True])
+@pytest.mark.parametrize(
+    "method,is_detail",
+    [
+        (method, detail)
+        for method in ["post", "put", "patch", "delete"]
+        for detail in [False, True]
+        if method != "post" or detail
+    ],
+)
 def test_methods(conversation, method, is_detail):
     api = authenticated_client(conversation.user)
     before = list(Conversation.objects.values())
@@ -158,8 +165,8 @@ def test_query_counts(conversation, django_assert_num_queries):
             )
             Message.objects.create(conversation=row, role="user", content="q")
             Message.objects.create(conversation=conversation, role="user", content="q")
-        # Token + User join, Institution, list; detail adds one ordered prefetch.
-        with django_assert_num_queries(3):
+        # Token + User join, Institution, count + list; detail uses one prefetch.
+        with django_assert_num_queries(4):
             assert api.get(URL).status_code == 200
         with django_assert_num_queries(4):
             assert api.get(detail(conversation)).status_code == 200

@@ -3,6 +3,7 @@ import logging
 from django.db import IntegrityError, transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiResponse, OpenApiTypes, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -20,6 +21,22 @@ from .serializers import DocumentFileSerializer, DocumentSerializer
 from .signals import delete_blob
 
 logger = logging.getLogger(__name__)
+FILE_ERRORS = {
+    400: OpenApiResponse(description="Standard field validation errors."),
+    401: OpenApiResponse(description="Valid Token authentication required."),
+    403: OpenApiResponse(
+        description="Active Institution and admin role for writes required."
+    ),
+    404: OpenApiResponse(
+        description="Document or file unavailable; existing Document error codes apply."
+    ),
+    409: OpenApiResponse(
+        description="file_conflict: file lifecycle conflicts with operation."
+    ),
+    429: OpenApiResponse(
+        description="User rate limit exceeded; Retry-After when available."
+    ),
+}
 
 
 class FileContentNegotiation(DefaultContentNegotiation):
@@ -48,6 +65,8 @@ class DocumentViewSet(
         return permissions
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Document.objects.none()
         return (
             Document.objects.select_related("file")
             .defer("processed_text")
@@ -58,6 +77,7 @@ class DocumentViewSet(
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution)
 
+    @extend_schema(request=None, responses={202: DocumentSerializer, **FILE_ERRORS})
     @action(detail=True, methods=["post"])
     def process(self, request, pk=None):
         document = self.get_object()
@@ -81,6 +101,23 @@ class DocumentViewSet(
             request.upload_handlers.insert(0, FilenameLengthHandler(request))
         return super().initialize_request(request, *args, **kwargs)
 
+    @extend_schema(
+        responses={
+            **{
+                (200, media_type): OpenApiResponse(
+                    response=OpenApiTypes.BINARY,
+                    description="Binary file content. Content-Type is selected from "
+                    "the stored DocumentFile MIME metadata.",
+                )
+                for media_type in (
+                    "application/pdf",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "text/plain",
+                )
+            },
+            **FILE_ERRORS,
+        }
+    )
     @action(
         detail=True,
         methods=["get"],
@@ -111,6 +148,16 @@ class DocumentViewSet(
         response["Cache-Control"] = "private, no-store"
         return response
 
+    @extend_schema(
+        request={"multipart/form-data": DocumentFileUploadSerializer},
+        responses={
+            201: DocumentFileSerializer,
+            **FILE_ERRORS,
+            503: OpenApiResponse(
+                description="storage_unavailable: file storage is unavailable."
+            ),
+        },
+    )
     @file.mapping.post
     def upload_file(self, request, pk=None):
         document = self.get_object()
@@ -177,6 +224,7 @@ class DocumentViewSet(
             raise
         return Response(DocumentFileSerializer(attached).data, status=201)
 
+    @extend_schema(request=None, responses={204: None, **FILE_ERRORS})
     @file.mapping.delete
     def delete_file(self, request, pk=None):
         document = self.get_object()

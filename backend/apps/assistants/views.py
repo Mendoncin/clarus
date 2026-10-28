@@ -34,6 +34,8 @@ class AssistantViewSet(
         return permissions
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Assistant.objects.none()
         return Assistant.objects.filter(
             institution_id=self.request.user.institution_id
         ).order_by("id")

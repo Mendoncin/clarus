@@ -72,7 +72,7 @@ def test_scoped_reads_for_both_tenants(tenants, role):
         api = tenant.api if role == "admin" else tenant.member_api
         response = api.get(URL)
         assert response.status_code == 200
-        assert [row["id"] for row in response.json()] == [
+        assert [row["id"] for row in response.json()["results"]] == [
             doc.pk for doc in tenant.documents
         ]
         for doc in tenant.documents:

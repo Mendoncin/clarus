@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -52,6 +53,7 @@ INSTALLED_APPS = [
     "apps.conversations.apps.ConversationsConfig",
     "apps.documents.apps.DocumentsConfig",
     "apps.institutions.apps.InstitutionsConfig",
+    "drf_spectacular",
     "rest_framework",
     "rest_framework.authtoken",
     "django.contrib.admin",
@@ -64,7 +66,39 @@ INSTALLED_APPS = [
 
 AUTH_USER_MODEL = "accounts.User"
 
+try:
+    NUM_PROXIES = int(os.environ.get("CLARUS_NUM_PROXIES", "0"))
+except ValueError as error:
+    raise ImproperlyConfigured(
+        "CLARUS_NUM_PROXIES must be a non-negative integer."
+    ) from error
+if NUM_PROXIES < 0:
+    raise ImproperlyConfigured("CLARUS_NUM_PROXIES must be a non-negative integer.")
+
+API_DOCS_ENABLED = False
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "clarus",
+    }
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Clarus API",
+    "DESCRIPTION": "Institutional Assistants and personal Conversations. Authenticate with Authorization: Token <token>.",
+    "VERSION": "1.0.0",
+    "COMPONENT_SPLIT_REQUEST": True,
+}
+
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "120/min",
+        "auth": "5/min",
+        "conversation_messages": "10/min",
+    },
+    "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
     ],

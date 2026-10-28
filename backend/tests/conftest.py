@@ -28,3 +28,12 @@ def mock_index_publication(monkeypatch):
     publish = Mock()
     monkeypatch.setattr(index_document, "delay", publish)
     return publish
+
+
+@pytest.fixture(autouse=True)
+def isolated_throttle_cache():
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
