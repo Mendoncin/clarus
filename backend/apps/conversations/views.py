@@ -46,7 +46,10 @@ HTTP_ERRORS = {
 
 
 @extend_schema_view(
-    list=extend_schema(parameters=[OpenApiParameter("assistant", int)]),
+    list=extend_schema(
+        parameters=[OpenApiParameter("assistant", int, required=False)],
+        responses={200: ConversationSerializer(many=True), 400: HTTP_ERRORS[400]},
+    ),
     retrieve=extend_schema(
         responses={200: ConversationDetailSerializer, **HTTP_ERRORS}
     ),
@@ -129,7 +132,14 @@ class ConversationViewSet(
 
     @extend_schema(
         request=ConversationCreateSerializer,
-        responses={201: ConversationSerializer, **HTTP_ERRORS, **DOMAIN_RESPONSES},
+        responses={
+            201: ConversationSerializer,
+            400: HTTP_ERRORS[400],
+            401: HTTP_ERRORS[401],
+            403: HTTP_ERRORS[403],
+            409: DomainErrorSerializer,
+            429: HTTP_ERRORS[429],
+        },
     )
     def create(self, request):
         serializer = ConversationCreateSerializer(data=request.data)

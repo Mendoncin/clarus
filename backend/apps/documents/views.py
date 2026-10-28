@@ -103,7 +103,18 @@ class DocumentViewSet(
 
     @extend_schema(
         responses={
-            (200, "application/octet-stream"): OpenApiTypes.BINARY,
+            **{
+                (200, media_type): OpenApiResponse(
+                    response=OpenApiTypes.BINARY,
+                    description="Binary file content. Content-Type is selected from "
+                    "the stored DocumentFile MIME metadata.",
+                )
+                for media_type in (
+                    "application/pdf",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "text/plain",
+                )
+            },
             **FILE_ERRORS,
         }
     )

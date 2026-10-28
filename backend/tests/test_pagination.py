@@ -121,3 +121,17 @@ def test_assistant_filter(conversation, people):
         },
     )
     assert [row["id"] for row in response.data["results"]] == [conversation.pk]
+
+    # Same Institution and requested Assistant must not bypass User ownership.
+    other_assistant = Assistant.objects.create(
+        institution=conversation.institution, name="Another personal history"
+    )
+    Conversation.objects.create(
+        institution=conversation.institution,
+        user=people.users[1],
+        assistant=other_assistant,
+    )
+    response = api.get(url, {"assistant": other_assistant.pk})
+    assert response.status_code == 200
+    assert response.data["count"] == 0
+    assert response.data["results"] == []
