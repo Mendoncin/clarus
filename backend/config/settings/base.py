@@ -48,6 +48,7 @@ CELERY_IMPORTS = ("config.tasks",)
 # Application definition
 
 INSTALLED_APPS = [
+    "apps.web.apps.WebConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.assistants.apps.AssistantsConfig",
     "apps.conversations.apps.ConversationsConfig",
@@ -101,12 +102,14 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -203,3 +206,7 @@ CLARUS_DOCUMENT_FILE_MAX_SIZE = 20 * 1024 * 1024
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+
+LOGIN_URL = "web:login"
+LOGIN_REDIRECT_URL = "web:chat"
+SECURE_CSP = {}  # Strong policies are opt-in on web views; preserve Admin/docs.

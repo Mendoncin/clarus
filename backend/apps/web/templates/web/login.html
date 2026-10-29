@@ -1,0 +1,22 @@
+{% extends 'web/base.html' %}
+{% block title %}Entrar · Clarus{% endblock %}
+{% block content %}
+<main class="login-shell">
+  <section class="login-card" aria-labelledby="login-title">
+    <p class="brand">Clarus<span class="brand-dot">.</span></p>
+    <p class="eyebrow">CONHECIMENTO INSTITUCIONAL</p>
+    <h1 id="login-title">Um espaço para suas perguntas.</h1>
+    <p class="muted">Entre para consultar os assistentes da sua instituição.</p>
+    {% if rate_limited %}<p role="alert" class="error">Muitas solicitações. Aguarde antes de tentar novamente. Tente em {{ retry_after }} segundos.</p>{% endif %}
+    <form method="post" action="{% url 'web:login' %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div role="alert" class="error">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div role="alert" class="error">{{ field.errors }}</div>{% endif %}</div>
+      {% endfor %}
+      <button type="submit" class="primary">Entrar</button>
+    </form>
+    <p class="fine-print">Acesso reservado a contas autorizadas.</p>
+  </section>
+</main>
+{% endblock %}

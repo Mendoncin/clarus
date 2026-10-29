@@ -58,6 +58,11 @@ def test_schema_contract():
     security = schema["components"]["securitySchemes"]["tokenAuth"]
     assert security["type"] == "apiKey" and security["name"] == "Authorization"
     assert "Token" in security["description"]
+    session_security = schema["components"]["securitySchemes"]["cookieAuth"]
+    assert session_security["type"] == "apiKey"
+    assert session_security["in"] == "cookie"
+    assert session_security["name"] == "sessionid"
+    assert collection["get"]["security"] == [{"tokenAuth": []}, {"cookieAuth": []}]
     for resource in ["assistants", "documents", "conversations"]:
         assert "Paginated" in str(paths[f"/api/{resource}/"]["get"]["responses"]["200"])
     files = paths["/api/documents/{id}/file/"]

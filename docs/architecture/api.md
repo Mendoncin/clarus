@@ -1,4 +1,4 @@
-# REST API (BK-013)
+# REST API (BK-013 / BK-014)
 
 Clarus exposes synchronous REST under `/api/`, with trailing slashes. JSON is the
 normal representation. Existing application namespaces and resource URLs remain.
@@ -10,9 +10,14 @@ admins; members and admins may create and use their own Conversations.
 1. `POST /api/auth/token/` with `{"email":"member@example.com","password":"fictional-password"}`
    returns `{"token":"<token>"}`. Login is public and IP throttled.
 2. Send `Authorization: Token <token>` on subsequent requests. This is Token
-   authentication, not Bearer/JWT or session authentication.
+   authentication, not Bearer/JWT. TokenAuthentication remains first, preserving
+   anonymous 401 responses with `WWW-Authenticate: Token`. The same-origin browser
+   Chat additionally uses SessionAuthentication with Django's session cookie and
+   CSRF validation on unsafe methods; it never handles API tokens.
 3. `GET /api/me/` returns the current User. `POST /api/auth/logout/` invalidates the
-   token and returns 204.
+   token and returns 204 for token clients. Session-authenticated logout clears
+   only the current browser session, requires CSRF, and preserves persistent tokens.
+   Browser login/logout routes are `/login/` and POST `/logout/`; see [Web Chat](web-chat.md).
 4. `GET /api/assistants/` lists institutional Assistants in the pagination envelope.
 5. `POST /api/conversations/` with `{"assistant":12}` returns 201:
    `{"id":31,"assistant":{"id":12,"name":"Regimento"},"created_at":"...","updated_at":"..."}`.

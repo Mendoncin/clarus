@@ -184,3 +184,6 @@ out/
 # Local profiling / debug output
 .prof/
 .debug/
+
+# Django collectstatic output
+/staticfiles/

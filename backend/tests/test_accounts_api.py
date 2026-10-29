@@ -78,9 +78,28 @@ def test_missing_or_invalid_token(api, url, token):
     assert response.status_code == 401
 
 
-def test_session_does_not_authenticate_product_api(api, users):
+def test_session_authenticates_product_api(api, users):
     api.force_login(users[0])
-    assert api.get("/api/me/").status_code == 401
+    response = api.get("/api/me/")
+    assert response.status_code == 200
+    assert response.json()["id"] == users[0].pk
+
+
+def test_invalid_token_does_not_fall_back_to_valid_session(api, users):
+    api.force_login(users[0])
+    api.credentials(HTTP_AUTHORIZATION="Token invalid-token")
+    response = api.get("/api/me/")
+    assert response.status_code == 401
+    assert response["WWW-Authenticate"] == "Token"
+
+
+def test_valid_token_takes_precedence_over_different_users_session(api, users):
+    api.force_login(users[0])
+    authorize(api, users[1])
+    response = api.get("/api/me/")
+    assert response.status_code == 200
+    assert response.json()["id"] == users[1].pk
+    assert response.json()["institution"]["id"] == users[1].institution_id
 
 
 def test_inactive_user_cannot_use_existing_token(api, users):
