@@ -1,0 +1,38 @@
+{% extends 'web/base.html' %}{% load static %}
+{% block title %}Conversa · Clarus{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/main.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="chat-shell">
+  <header class="topbar">
+    <a class="brand" href="{% url 'web:chat' %}">Clarus<span class="brand-dot">.</span></a>
+    <span class="header-caption">Seu conhecimento, mais próximo.</span>
+    <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button class="quiet" type="submit">Sair</button></form>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Assistentes e conversas">
+      <div class="assistant-control"><label for="assistant">Assistente</label><select id="assistant" disabled><option>Carregando…</option></select><p id="assistant-description" class="muted"></p></div>
+      <button id="new-conversation" class="primary" type="button" disabled>＋ Nova conversa</button>
+      <details class="history-panel" open><summary>Suas conversas</summary><nav id="conversations" aria-label="Histórico de conversas"></nav><button id="more-conversations" class="quiet" type="button" hidden>Carregar mais</button></details>
+      <p id="navigation-error" class="error" role="alert"></p>
+      <button id="retry-navigation" class="quiet" type="button" hidden>Recarregar conversas</button>
+      <p class="sidebar-note">Respostas com base na documentação da sua instituição.</p>
+    </aside>
+    <main class="chat-panel" aria-labelledby="assistant-title">
+      <div class="conversation-heading"><div><p class="eyebrow">CONVERSA</p><h1 id="assistant-title">Como podemos ajudar?</h1></div><span class="private-label">Histórico pessoal</span></div>
+      <p id="account-error" class="error account-error" role="alert"></p>
+      <div id="message-scroll" class="message-scroll" tabindex="0" aria-label="Mensagens da conversa">
+        <button id="older-messages" class="quiet older" type="button" hidden>Carregar anteriores</button>
+        <div id="messages"></div>
+      </div>
+      <section class="composer-region" aria-label="Escrever pergunta">
+        <p id="chat-error" class="error" role="alert"></p>
+        <button id="reload-history" class="quiet" type="button" hidden>Recarregar histórico</button>
+        <p id="chat-status" role="status" aria-live="polite"></p>
+        <form id="composer"><label for="question" class="sr-only">Sua pergunta</label><textarea id="question" name="content" maxlength="4000" rows="3" placeholder="Escreva sua pergunta…" disabled></textarea><button id="send" class="primary" type="submit" disabled>Enviar</button></form>
+        <p class="fine-print">Enter para enviar · Shift+Enter para nova linha · Confira as fontes antes de tomar decisões.</p>
+      </section>
+    </main>
+  </div>
+</div>
+<noscript><p class="error">Ative o JavaScript para usar o Chat.</p></noscript>
+{% endblock %}

@@ -93,11 +93,17 @@ bulk update.
 
 Inactive institutions must remain preserved rather than deleted. Once trusted
 institution context exists, inactive institutions must not resolve as an active
-tenant context. BK-003 requires token authentication and `HasActiveInstitution`
+tenant context. BK-003 established authenticated identity and `HasActiveInstitution`
 for institution APIs: authenticated users with no institution or an inactive
 institution receive 403. `IsInstitutionAdmin` performs separate role authorization
 and must be combined with the required institutional context. Django Admin retains
-session authentication; product APIs use DRF TokenAuthentication, not sessions.
+session authentication. BK-014 adds same-origin browser SessionAuthentication
+with CSRF to product APIs, after TokenAuthentication. External token clients retain
+`Authorization: Token <token>` and anonymous requests retain 401. Neither mechanism
+changes the trusted `request.user.institution` boundary, role checks, personal
+Conversation ownership, or cross-user/cross-Institution 404 behavior. Browser login
+shares the existing auth/IP throttle; logging out a session does not revoke the
+User's API token.
 BK-002 does not override model deletion or introduce soft deletion.
 
 ## Abstraction threshold

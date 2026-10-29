@@ -23,6 +23,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from config.views import health_check
 
 urlpatterns = [
+    path("", include("apps.web.urls")),
     path("api/", include("apps.accounts.urls")),
     path("api/", include("apps.assistants.urls")),
     path("api/", include("apps.conversations.urls")),

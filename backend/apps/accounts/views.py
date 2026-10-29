@@ -1,3 +1,4 @@
+from django.contrib.auth import logout
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.authtoken.models import Token
@@ -40,12 +41,17 @@ class LogoutView(APIView):
         request=None,
         responses={
             204: None,
-            401: OpenApiResponse(description="Valid Token authentication required."),
+            401: OpenApiResponse(
+                description="Valid Token or browser session authentication required."
+            ),
             429: OpenApiResponse(description="User rate limit exceeded."),
         },
     )
     def post(self, request):
-        request.auth.delete()
+        if request.auth is not None:
+            request.auth.delete()
+        else:
+            logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -55,7 +61,9 @@ class CurrentUserView(APIView):
     @extend_schema(
         responses={
             200: CurrentUserSerializer,
-            401: OpenApiResponse(description="Valid Token authentication required."),
+            401: OpenApiResponse(
+                description="Valid Token or browser session authentication required."
+            ),
             403: OpenApiResponse(description="Active Institution required."),
             429: OpenApiResponse(description="User rate limit exceeded."),
         }
