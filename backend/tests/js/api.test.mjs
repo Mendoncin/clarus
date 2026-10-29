@@ -43,7 +43,7 @@ for (const [status, kind] of [[400, 'validation'], [401, 'authentication'], [403
   test(`${status} is normalized without raw error content`, async () => {
     const api = createApi({ fetchImpl: async () => reply({ detail: 'provider-private-marker', code: 'private-code' }, status, '45') });
     const result = await api.sendMessage(7, 'question');
-    assert.deepEqual(result, { ok: false, kind, status, code: null, retryAfter: 45 });
+    assert.deepEqual(result, { ok: false, kind, status, code: null, retryAfter: 45, ...(status === 403 ? { unsafe: true } : {}) });
     assert.equal(JSON.stringify(result).includes('provider-private-marker'), false);
   });
 }

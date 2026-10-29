@@ -34,7 +34,9 @@ export function createApi({ fetchImpl = globalThis.fetch, csrfToken = "", timeou
         const kind = kinds[response.status] ?? (response.status >= 500 ? "technical" : "unexpected");
         // Only stable codes required by this UI are retained, never raw server detail.
         const code = ["assistant_inactive", "retrieval_unavailable", "generation_unavailable", "generation_failed"].includes(data?.code) ? data.code : null;
-        return failure(kind, response.status, code, parseRetryAfter(response.headers.get("Retry-After")));
+        const outcome = failure(kind, response.status, code, parseRetryAfter(response.headers.get("Retry-After")));
+        if (response.status === 403 && method !== "GET") outcome.unsafe = true;
+        return outcome;
       }
       return valid(data) ? { ok: true, data } : failure("unexpected", response.status);
     } catch {

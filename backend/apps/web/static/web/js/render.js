@@ -22,6 +22,7 @@ export function render(state, { prepend = false } = {}) {
   const placeholder = node("option", state.ready ? "Selecione um assistente" : "Carregando…");
   placeholder.value = "";
   select.replaceChildren(placeholder, ...options);
+  select.title = assistant?.name ?? "Selecione um assistente";
   select.value = String(state.selectedAssistant ?? "");
   select.disabled = !state.ready || !state.assistants.length;
   byId("assistant-title").textContent = assistant?.name ?? "Como podemos ajudar?";
@@ -34,7 +35,12 @@ export function render(state, { prepend = false } = {}) {
   byId("account-error").textContent = state.accountError;
   byId("chat-error").textContent = state.error;
   byId("navigation-error").textContent = state.navigationError;
-  byId("retry-navigation").hidden = !state.navigationError && !state.accountError;
+  byId("retry-navigation").hidden = !state.navigationError && !state.accountError && !state.creationUncertain;
+  byId("operation-feedback").textContent = state.operationNotice === state.error ? "" : state.operationNotice;
+  const recovery = byId("recover-operation");
+  recovery.hidden = !state.operationNotice;
+  recovery.disabled = state.sending;
+  recovery.textContent = state.lastOperation?.conversationId ? "Abrir conversa enviada" : "Recuperar pergunta";
   byId("reload-history").hidden = !state.conversationId || (!state.uncertain && !state.error);
   byId("reload-history").disabled = state.loading || state.sending;
   byId("chat-status").textContent = state.sending ? "Aguardando resposta…" : state.loading ? "Carregando histórico…" : state.answerStatus === "insufficient_context" ? "Não há contexto documental suficiente para esta pergunta." : state.answerStatus === "answered" ? "Resposta recebida." : "";

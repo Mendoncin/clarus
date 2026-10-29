@@ -352,3 +352,51 @@ def test_anonymous_api_keeps_token_challenge_and_authentication_order():
     response = APIClient().get("/api/me/")
     assert response.status_code == 401
     assert response["WWW-Authenticate"] == "Token"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "destination",
+    [
+        "https://evil.example/",
+        "//evil.example/",
+        r"/\evil.example",
+        r"/\\evil.example",
+        "///evil.example/",
+        r"//\evil.example/",
+        "javascript:alert(1)",
+        "https:///evil.example/",
+        "/%5Cevil.example",
+        "%2F%2Fevil.example/",
+        "/%2F%2Fevil.example/",
+        "%2F%5Cevil.example",
+        r"/%2f\evil.example",
+    ],
+)
+def test_login_next_uses_django_safe_redirect_validation(people, destination):
+    from urllib.parse import urlsplit
+
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    client = Client()
+    client.force_login(people.users[0])
+    response = client.get("/login/", {"next": destination})
+    assert response.status_code == 302
+    target = response.url
+    # Redirect headers percent-encode backslashes; that must not hide a bypass
+    # of Django's validation of the original attacker-controlled destination.
+    if not url_has_allowed_host_and_scheme(destination, allowed_hosts={"testserver"}):
+        assert target == "/chat/"
+    assert url_has_allowed_host_and_scheme(target, allowed_hosts={"testserver"})
+    parsed = urlsplit(target)
+    assert not parsed.scheme and not parsed.netloc
+    assert target.startswith("/") and not target.startswith("//")
+
+
+@pytest.mark.django_db
+def test_login_next_keeps_safe_relative_conversation(people):
+    client = Client()
+    client.force_login(people.users[0])
+    response = client.get("/login/", {"next": "/chat/?conversation=123"})
+    assert response.status_code == 302
+    assert response.url == "/chat/?conversation=123"

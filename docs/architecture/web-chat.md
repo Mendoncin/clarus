@@ -5,8 +5,10 @@
 `apps.web` serves Django templates and static CSS/ES modules from the same origin
 as `/api/`. No bundler, frontend framework, npm dependency, CORS or API persistence
 logic is introduced. `api.js` owns HTTP and error normalization, `state.js` owns
-state transitions, `render.js` creates safe DOM, and `main.js` coordinates events,
-URLs and requests. The web views never call RAG or write Conversations/Messages.
+state transitions, `render.js` creates safe DOM, and `controller.js` owns request
+and navigation orchestration. `main.js` wires browser events and view effects.
+The controller is directly tested with injected HTTP and view collaborators,
+without a DOM framework. Web views never call RAG or write Conversations/Messages.
 
 GET/POST `/login/` uses Django LoginView and AuthenticationForm with an email field
 and safe Portuguese errors. Password checks and session fixation protection stay
@@ -48,10 +50,15 @@ Assistant lists have explicit states.
 
 Selecting Nova conversa creates only a local draft. First valid send shares one
 send guard across Conversation creation and message POST. After creation, its ID
-is retained even if sending fails, and the URL becomes `/chat/?conversation=<id>`.
-Retries initiated deliberately by the User reuse that Conversation. Navigation
+is retained even if sending fails. The URL becomes `/chat/?conversation=<id>`
+only while the originating view remains active. Retries initiated deliberately by the User reuse that Conversation. Navigation
 remains available during sending; the simple app-wide send guard prevents another
-send until the outstanding request settles.
+send until the outstanding request settles. Each send captures its Assistant,
+question and originating view in immutable operation context. If navigation occurs
+during creation, the returned ID still receives that question exactly once. The
+newly selected screen is never replaced by an old response. A notice and an explicit
+recovery action expose the original Conversation/question after completion; returning
+loads authoritative history. This is one transient in-memory operation, not a queue.
 
 Direct URL/refresh/back/forward restores the Conversation's Assistant association
 and paginated history. To obtain metadata without loading unbounded nested detail,
@@ -62,8 +69,11 @@ Nova conversa provide a path forward. No global object lookup bypasses ownership
 
 Conversation navigation supports Carregar mais and labels existing Assistant name,
 activity date and no invented title. Initial history fetches page 1 at size 100,
-then loads the final page when necessary. Carregar anteriores prepends previous
-pages. Persisted Messages are deduplicated and ordered by ascending backend ID.
+then loads the final page when necessary. If that final page is short, its previous
+page is included as recent context (reusing page 1 when already loaded). Thus 101
+messages initially show pages 1–2, and 201 show pages 2–3. Requests stay bounded and
+Carregar anteriores continues from the oldest loaded page. Persisted Messages
+are deduplicated and ordered by ascending backend ID.
 
 USER text appears immediately as a temporary optimistic message. Successful POST
 replaces it with returned persisted USER/ASSISTANT records, deduplicating by ID.
@@ -80,7 +90,10 @@ infer RAG status.
 
 ## Errors and non-idempotency
 
-400 preserves editable input with validation feedback. 403 shows Sem acesso;
+400 preserves editable input with validation feedback. Ordinary resource 403 shows
+Sem acesso; unsafe-request 403 adds a cautious hint to reload if the session was
+updated, without asserting that CSRF caused the denial or replaying the POST.
+401 still redirects to login and `/api/me/` 403 still explains institutional access;
 404 clears inaccessible selection; 409 marks the Assistant unavailable and retains
 the draft. 429 displays the wait from Retry-After when provided; it never retries.
 
@@ -91,6 +104,14 @@ UI warns: `Sua pergunta pode ter sido registrada sem resposta. Verifique o hist�
 antes de reenviar.` If history also fails, the warning remains and Recarregar
 histórico is available. Sending state clears in finally. No automatic POST replay,
 text-based deduplication, retry queue or idempotency key exists.
+
+Conversation creation has its own uncertainty contract. Network/timeout/5xx or an
+unreadable successful create response means it may have committed without returning
+a trusted ID. The question and Assistant are retained, a warning is shown and the
+Conversation list can be refreshed. Recuperar pergunta restores detached context.
+No create or send is retried automatically, and no newest/list entry is guessed to
+be that unknown Conversation. A deliberate new attempt may create another row.
+Known 400/401/403/409/429 create rejections retain their normal feedback instead.
 
 An AbortController timeout does not cancel backend transactions. A late response
 may still persist both messages. A manual resubmission can create duplicates.
@@ -118,7 +139,12 @@ do not weaken CSRF middleware or institutional permissions.
 
 CSS uses Grid/Flexbox, 100dvh, scrollable history, wrapping plain text, focus
 indicators and approximately 48rem messages. At narrow widths the sidebar stacks
-above the chat and its native history disclosure starts collapsed. Controls have
+above the chat with a compact Assistant selector and immediately accessible Nova
+conversa action. Descriptions are limited to one visual line, and the native history
+disclosure starts collapsed with independently scrollable entries when opened.
+Short viewports reduce nonessential header text and composer hints. The viewport
+requests resize-content keyboard behavior where supported; real on-screen keyboard
+behavior still needs device-specific verification. Controls have
 44px targets where practical. Semantic forms/labels, status/alert announcements,
 Enter/Shift+Enter and sensible composer focus support keyboard access. Auto-scroll
 occurs only near the bottom; prepending history preserves the reading position.

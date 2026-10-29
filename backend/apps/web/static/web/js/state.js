@@ -1,5 +1,5 @@
 export function createState() {
-  return { assistants: [], selectedAssistant: null, conversationId: null, generation: 0, messages: [], pending: null, sending: false, sendTicket: null, loading: false, loadingOlder: false, olderPage: 0, error: "", uncertain: false, answerStatus: null, conversations: [], conversationPage: 0, conversationCount: 0, navigationLoading: false, navigationError: "", ready: false, accountError: "" };
+  return { assistants: [], selectedAssistant: null, conversationId: null, generation: 0, messages: [], pending: null, sending: false, sendTicket: null, loading: false, loadingOlder: false, olderPage: 0, error: "", uncertain: false, answerStatus: null, conversations: [], conversationPage: 0, conversationCount: 0, navigationLoading: false, navigationError: "", ready: false, accountError: "", creationUncertain: false, lastOperation: null, operationNotice: "" };
 }
 export const lastPage = (count, size = 100) => Math.max(1, Math.ceil(count / size));
 export const hasMore = (count, page, size = 20) => page * size < count;
@@ -19,6 +19,7 @@ export function selectView(state, assistantId, conversationId = null) {
   state.error = "";
   state.uncertain = false;
   state.answerStatus = null;
+  state.creationUncertain = false;
   state.olderPage = 0;
   state.loading = false;
   state.loadingOlder = false;
@@ -35,6 +36,7 @@ export function beginSend(state, content) {
   const request = ticket(state);
   state.sending = true;
   state.sendTicket = request;
+  state.creationUncertain = false;
   state.answerStatus = null;
   state.pending = { id: `pending-${state.generation}`, role: "user", content, sources: [] };
   state.error = "";
@@ -76,6 +78,9 @@ export function applyHistory(state, request, messages, page, prepend = false) {
 export const isUncertain = (outcome) => ["technical", "network", "timeout", "unexpected"].includes(outcome.kind);
 export function errorText(outcome) {
   const texts = { validation: "Confira os dados da pergunta e tente novamente.", authentication: "Sua sessão terminou. Entre novamente.", forbidden: "Sem acesso.", unavailable: "Conversa indisponível.", inactive: "Assistente indisponível.", throttled: "Muitas solicitações. Aguarde antes de tentar novamente.", technical: "Não foi possível concluir a solicitação.", network: "Não foi possível confirmar a solicitação. Verifique sua conexão.", timeout: "O tempo de espera terminou.", unexpected: "Não foi possível confirmar a resposta do servidor." };
+  if (outcome.kind === "forbidden" && outcome.unsafe) return "Acesso negado. Se sua sessão foi atualizada, recarregue a página e tente novamente.";
   return (texts[outcome.kind] ?? texts.unexpected) + (outcome.retryAfter != null ? ` Tente em ${outcome.retryAfter} segundos.` : "");
 }
 export const uncertaintyText = "Sua pergunta pode ter sido registrada sem resposta. Verifique o histórico antes de reenviar.";
+
+export const creationUncertaintyText = "Não foi possível confirmar a criação da conversa. Ela pode ter sido criada. Verifique suas conversas antes de tentar novamente.";
