@@ -37,3 +37,44 @@ def isolated_throttle_cache():
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture
+def setup_widget(monkeypatch):
+    from types import SimpleNamespace
+
+    from apps.accounts.models import User
+    from apps.assistants.models import Assistant
+    from apps.conversations import turns
+    from apps.institutions.models import Institution
+    from rest_framework.test import APIClient
+
+    institution = Institution.objects.create(name="Public", slug="public")
+    assistant = Assistant.objects.create(
+        institution=institution,
+        name="Public Assistant",
+        widget_enabled=True,
+        widget_allowed_origins=["https://host.example"],
+        system_prompt="SECRET PROMPT",
+    )
+    user = User.objects.create_user(
+        "widget@example.com", institution=institution, role="admin"
+    )
+    rag = Mock(
+        return_value=SimpleNamespace(
+            answer="Grounded answer",
+            sources=[
+                SimpleNamespace(
+                    document_id=9, document_name="<b>Manual</b>", chunk_ids=(10,)
+                )
+            ],
+        )
+    )
+    monkeypatch.setattr(turns, "answer_question", rag)
+    return SimpleNamespace(
+        institution=institution,
+        assistant=assistant,
+        user=user,
+        rag=rag,
+        client=APIClient(),
+    )

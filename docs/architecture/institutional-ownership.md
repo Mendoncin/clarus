@@ -29,14 +29,15 @@ lowercase slug intended as its stable human-readable identifier.
 ## Scoped access and trusted context
 
 BK-012 Conversation is a personal institutional resource with direct required
-Institution, User and Assistant relationships, all PROTECT. The User and Assistant
-must belong to that Institution. All history queries scope by both Institution and
+Institution and Assistant relationships, all PROTECT. It originally required a
+User; BK-015 adds the exclusive User-or-WidgetSession ownership mode below. The
+User (when present) and Assistant must belong to that Institution. All history queries scope by both Institution and
 User; an institutional admin has no override to read another user's conversations.
 Ownership fields cannot be changed through any exposed Conversation surface.
 
 BK-012 Message is a separate narrow exception to the direct Institution rule.
 It has a strict child lifecycle under Conversation (CASCADE), is never independently
-addressed, and is always read through a tenant+user-scoped Conversation. There is no
+addressed, and is always read through an authorized Conversation. There is no
 global Message endpoint. A duplicate tenant key would add an unused cross-table
 invariant without improving isolation. This is not a general precedent for
 arbitrary child models; direct Institution ownership remains the default.
@@ -174,3 +175,21 @@ Item 5 is not applicable to Assistant or Document because neither has an
 institution-scoped unique business value. Model tests explicitly allow duplicate
 names within and across institutions. The requirement remains mandatory for future
 resources where applicable.
+
+## Anonymous publication boundary (BK-015)
+
+WidgetSession is an institutional resource with direct required Institution and
+Assistant FKs (PROTECT), not an institutional User. Its hashed credential authorizes
+exactly one Conversation for that Assistant/Institution. Conversation retains its
+own direct Institution FK; nullable User and nullable protected OneToOne
+WidgetSession satisfy database CHECK `conversations_single_owner` (exactly one).
+Model validation and visitor services enforce matching Institutions and Assistants.
+Authenticated Conversations and their existing scoped queries are unchanged;
+an institutional admin cannot read anonymous histories via personal API routes.
+
+Message's narrow inheritance exception is preserved: authorized parent access may
+now come from a User/Institution or a valid WidgetSession, never a global Message
+query or client-provided ownership. The public UUID identifies published config,
+not an authorization secret. All Widget surfaces recheck Assistant publication,
+Assistant activity and Institution activity. Browser frame-ancestors controls
+framing only; Origin/Referer do not authorize API access. See [Widget](../widget.md).

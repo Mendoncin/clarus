@@ -149,3 +149,38 @@ Swagger assets are served through the package's default CDN integration. Token
 security describes `Authorization: Token <token>`. File upload is multipart and
 file download is binary, while Document processing returns 202. Generate and validate
 with `python manage.py spectacular --file schema.yaml --validate --fail-on-warn`.
+
+## Public Widget API (BK-015)
+
+A separate boundary under `/api/widget/<public_id>/` uses no institutional
+TokenAuthentication, browser session cookies or CSRF login. Public POST `sessions/`
+returns 201 `{token, expires_at}` once. GET/POST `messages/` requires
+`Authorization: Widget <token>` (OpenAPI `widgetAuth`). request.user stays anonymous;
+a dedicated permission requires a valid WidgetSession in request.auth. There is no
+credential fallback, public CRUD, caller-supplied Conversation ID or public download.
+
+History uses the standard pagination envelope in ascending Message ID order.
+Public Message fields are id, role, content, created_at and sources; each source
+contains document_name only. POST accepts only nonblank literal content <=4000
+characters and returns 201 with status + user_message + assistant_message, including
+normal insufficient_context. No internal Assistant/Conversation/Document IDs,
+chunks, prompts or hashes appear. The session-creation response alone has the token.
+
+Invalid sessions return 401 (`session_invalid`/`session_expired`, Widget challenge).
+Unavailable publication/activity or a token on another Assistant route returns safe
+404 `widget_unavailable`. POST validation is 400, throttles 429, retrieval 503 and
+generation 502/503; provider details remain sanitized. Expiry is absolute 24h.
+Unpublishing stops subsequent reads/writes without deleting history. The shared
+turn pipeline preserves USER-before-RAG and atomic response/source persistence.
+The browser never automatically retries an uncertain POST.
+
+Independent Widget throttles apply before persistence/provider work: sessions/IP
+20/hour; messages/session 6/minute; messages/IP 30/minute; messages/Assistant
+300/hour. History GET/HEAD additionally has an independent 120/minute per-session
+`widget_messages_read` limit, with 429/Retry-After. Message POST evaluates all three
+budgets before recording any hit; a throttle rejection consumes none of them.
+They reuse the existing cache and trusted proxy-count IP handling and
+are approximate under concurrency. Browser framing uses dynamic CSP with an exact
+origin allowlist, not CORS or API authorization. Internal Token/Session behavior,
+CSRF, RBAC and personal Conversation scoping above remain intact.
+See [integration, security and operations](../widget.md) for deployment and smoke tests.

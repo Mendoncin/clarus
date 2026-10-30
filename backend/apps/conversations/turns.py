@@ -4,6 +4,9 @@ Call from authenticated context outside enclosing transactions so attempted USER
 events survive downstream failures. No history is passed to RAG.
 """
 
+import secrets
+
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -12,7 +15,13 @@ from apps.assistants.generation import GenerationError
 from apps.assistants.models import Assistant
 from apps.documents.rag import answer_question
 
-from .models import Conversation, Message
+from .models import Conversation, Message, WidgetSession
+from .widget_sessions import (
+    InvalidWidgetSession,
+    published_assistant,
+    token_hash,
+    validate_session,
+)
 
 
 def _validate_user(user):
@@ -51,6 +60,10 @@ def ask(*, user: User, conversation_id: int, question: str) -> tuple[Message, Me
         pk=conversation_id, institution_id=user.institution_id, user=user
     )
     _require_active(conversation.assistant)
+    return _run_turn(conversation=conversation, question=question)
+
+
+def _run_turn(*, conversation, question):
     with transaction.atomic():
         user_message = Message.objects.create(
             conversation=conversation, role=Message.Role.USER, content=question
@@ -78,3 +91,45 @@ def ask(*, user: User, conversation_id: int, question: str) -> tuple[Message, Me
             updated_at=timezone.now()
         )
     return user_message, assistant_message
+
+
+def start_visitor_session(*, assistant):
+    assistant = published_assistant(assistant.public_id)
+    token = secrets.token_urlsafe(32)
+    with transaction.atomic():
+        session = WidgetSession.objects.create(
+            institution_id=assistant.institution_id,
+            assistant=assistant,
+            token_hash=token_hash(token),
+            expires_at=timezone.now() + settings.CLARUS_WIDGET_SESSION_TTL,
+        )
+        Conversation.objects.create(
+            institution_id=assistant.institution_id,
+            assistant=assistant,
+            widget_session=session,
+        )
+    return session, token
+
+
+def ask_as_visitor(*, session, question):
+    try:
+        session = WidgetSession.objects.select_related("assistant").get(
+            pk=session.pk, token_hash=session.token_hash
+        )
+    except WidgetSession.DoesNotExist:
+        raise InvalidWidgetSession() from None
+    assistant = validate_session(session)
+    if not isinstance(question, str) or not question.strip() or len(question) > 4000:
+        raise ValueError(
+            "question must be a nonblank string of at most 4000 characters"
+        )
+    try:
+        conversation = Conversation.objects.select_related("assistant").get(
+            widget_session=session,
+            user__isnull=True,
+            assistant=assistant,
+            institution_id=session.institution_id,
+        )
+    except Conversation.DoesNotExist:
+        raise InvalidWidgetSession() from None
+    return _run_turn(conversation=conversation, question=question)

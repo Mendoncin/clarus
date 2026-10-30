@@ -41,8 +41,24 @@ institution; supplied ownership fields are ignored on create and patch. Assistan
 never changes Institution through the product API. Internal Django Admin is
 global, permits choosing Institution on creation, and makes it read-only afterward.
 
-There are no public/widget endpoints. Any future public/widget API must not expose
-`system_prompt` without an explicit architectural decision.
+## Public Widget configuration (BK-015)
+
+Assistant additionally has an immutable server-generated unique `public_id` UUID,
+`widget_enabled=False`, `widget_allowed_origins=[]` (PostgreSQL ArrayField), optional
+`widget_primary_color` (#RRGGBB) and `widget_greeting` (plain text, max 500).
+Institutional admins configure these through the existing scoped API; members
+remain read-only. Internal Django Admin shares origin/color validation. Publication
+is explicitly opt-in and requires an active Assistant and active Institution on
+every public request. Missing/unpublished/inactive states share a safe 404.
+The allowlist accepts at most ten exact normalized HTTPS origins, no wildcards;
+empty denies framing. Development HTTP loopback requires a dedicated opt-in.
+The staged migration backfills a different UUID for each existing row before
+requiring non-null/unique, preserving internal PKs and all existing data.
+
+The public iframe exposes only UUID, name, greeting and color. Public message
+sources expose Document names only; publishing can disclose these names. Prompts,
+private descriptions, provider settings, IDs and file downloads are not exposed.
+See [Widget integration and operations](../widget.md).
 
 ## Generation (BK-010)
 

@@ -67,6 +67,11 @@ def test_scoped_lists_and_retrieval_for_both_institutions(tenants, role):
             assert response.status_code == 200
             assert response.json() == {
                 "id": assistant.pk,
+                "public_id": str(assistant.public_id),
+                "widget_enabled": False,
+                "widget_allowed_origins": [],
+                "widget_primary_color": "",
+                "widget_greeting": "",
                 "name": assistant.name,
                 "description": "",
                 "is_active": assistant.is_active,

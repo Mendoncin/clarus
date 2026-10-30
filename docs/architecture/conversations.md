@@ -3,16 +3,19 @@
 ## Domain and ownership
 
 `apps.conversations` persists personal institutional history. Conversation owns
-Message children and associates one User with one fixed Assistant. Conversation
-has required direct Institution, User and Assistant foreign keys. Their Institution
-identities must align. Trusted scoped creation and `Conversation.clean()` enforce
+Message children and associates one owner with one fixed Assistant. Conversation
+retains required direct Institution and Assistant foreign keys. BK-015 permits
+nullable `user` and adds nullable protected OneToOne `widget_session`. Database
+CHECK `conversations_single_owner` enforces exactly one owner: User XOR
+WidgetSession. Existing records retain their User and have no WidgetSession.
+Their Institution identities must align. Trusted scoped creation and `Conversation.clean()` enforce
 this cross-table invariant; it is not a local database CHECK. Internal ORM callers
 must preserve it. No exposed surface can change any ownership field. No Django
 Admin registration is provided.
 
 Message is an explicit narrow exception to direct Institution ownership: it is a
 strict child with no independent lifetime or addressable endpoint. Every read
-starts at a Conversation scoped by both Institution and User. This exception is
+starts at a Conversation authorized by its User/Institution or its WidgetSession. This exception is
 not a general precedent for other child models.
 
 ## Retention and deletion
@@ -129,3 +132,47 @@ event. HTTP client retries may duplicate USER events, including after a 503: USE
 survives downstream failure. No idempotency guarantee is provided. Future work may
 add client request idempotency. Persisted history is not fed back into RAG; only the current question and
 Conversation Assistant are passed to BK-011. History-aware RAG is deferred.
+
+## Anonymous Widget boundary (BK-015)
+
+WidgetSession belongs directly to Institution and Assistant (both PROTECT), with
+unique SHA-256 token_hash, created_at, absolute expires_at and optional revoked_at.
+Its single Conversation has no User; Conversation Institution, session Institution,
+Assistant Institution and session Assistant must all agree. `Conversation.clean()`
+retains User ownership validation and validates this mode too. Cross-table
+consistency remains the responsibility of trusted services/model validation;
+the owner XOR is also enforced by PostgreSQL. No fake User or duplicate Message
+storage is introduced, and no anonymous Admin override exists.
+
+`start_visitor_session(assistant=...)` rechecks publication, generates a secure
+credential, and creates session + Conversation atomically. Plaintext is returned
+once and never stored. `ask_as_visitor(session=..., question=...)` reloads the session,
+checks validity/publication/ownership and the 4000-character question boundary,
+then calls private `_run_turn`. Authenticated `ask` keeps its signature and original
+validation and calls the same core: USER + activity transaction, RAG outside
+transactions, ASSISTANT + sources + activity transaction. Failure semantics and
+concurrency remain unchanged. Internal ask still accepts the existing larger
+domain-level questions; its HTTP boundary remains 4000 characters.
+
+Widget HTTP views live only in `apps.widget`. Authentication uses
+`Authorization: Widget <token>` with AnonymousUser plus trusted request.auth;
+the explicit Widget permission does not use IsAuthenticated. The internal API
+continues filtering by personal User + Institution, making anonymous records
+invisible even to institutional admins. Public history is scoped only through the
+session's Conversation and serializes source document_name only. Publication and
+Institution activity are checked for history as well as writes; disabling does
+not delete history. See [Widget](../widget.md) for expiration, framing and retries.
+
+## Migration downgrade limitation
+
+The BK-015 forward migration preserves existing authenticated Conversations and
+Messages: their User ownership remains populated and WidgetSession is null.
+Downgrading to the pre-Widget Conversation schema is not generally possible while
+anonymous Conversations exist. That schema requires `user NOT NULL` and cannot
+represent WidgetSession-owned Conversations, whose user is null; PostgreSQL will
+reject that incompatible rollback.
+
+Before attempting a downgrade, operators must prepare and review an explicit
+data-migration or retention/deletion strategy for anonymous history. Take a database
+backup before any destructive remediation. There is no automatic history deletion,
+fake-User assignment, ownership-CHECK bypass or destructive reverse migration.

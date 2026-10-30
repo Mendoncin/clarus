@@ -142,6 +142,11 @@ def test_default_rates_and_scopes(settings):
         "user": "120/min",
         "auth": "5/min",
         "conversation_messages": "10/min",
+        "widget_sessions": "20/hour",
+        "widget_messages_session": "6/minute",
+        "widget_messages_ip": "30/minute",
+        "widget_messages_assistant": "300/hour",
+        "widget_messages_read": "120/minute",
     }
     assert UserRateThrottle.scope != ConversationMessageThrottle.scope
     assert TokenView.throttle_scope == "auth"

@@ -6,6 +6,32 @@ from apps.accounts.models import User
 from apps.assistants.models import Assistant
 
 
+class WidgetSession(models.Model):
+    institution = models.ForeignKey(
+        "institutions.Institution",
+        on_delete=models.PROTECT,
+        related_name="widget_sessions",
+    )
+    assistant = models.ForeignKey(
+        Assistant, on_delete=models.PROTECT, related_name="widget_sessions"
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    def clean(self):
+        super().clean()
+        if (
+            self.assistant_id
+            and self.institution_id
+            and self.assistant.institution_id != self.institution_id
+        ):
+            raise ValidationError(
+                {"assistant": "Assistant must belong to the session's Institution."}
+            )
+
+
 class Conversation(models.Model):
     institution = models.ForeignKey(
         "institutions.Institution",
@@ -13,17 +39,53 @@ class Conversation(models.Model):
         related_name="conversations",
     )
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="conversations"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="conversations",
+        null=True,
+        blank=True,
     )
     assistant = models.ForeignKey(
         Assistant, on_delete=models.PROTECT, related_name="conversations"
     )
+    widget_session = models.OneToOneField(
+        WidgetSession,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="conversation",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(user__isnull=False, widget_session__isnull=True)
+                    | models.Q(user__isnull=True, widget_session__isnull=False)
+                ),
+                name="conversations_single_owner",
+            )
+        ]
 
     def clean(self):
         super().clean()
         errors = {}
+        if (self.user_id is None) == (self.widget_session_id is None):
+            errors["widget_session"] = "Exactly one Conversation owner is required."
+        if self.widget_session_id:
+            session = WidgetSession.objects.select_related("assistant").get(
+                pk=self.widget_session_id
+            )
+            if (
+                session.institution_id != self.institution_id
+                or session.assistant_id != self.assistant_id
+                or session.assistant.institution_id != self.institution_id
+            ):
+                errors["widget_session"] = (
+                    "Session must match the Conversation's Institution and Assistant."
+                )
         if self.institution_id is not None:
             for field, model in (("user", User), ("assistant", Assistant)):
                 related_id = getattr(self, f"{field}_id")

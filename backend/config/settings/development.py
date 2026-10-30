@@ -22,3 +22,8 @@ MAILERS = {
 }
 
 API_DOCS_ENABLED = True
+
+# Explicit development-only opt-in; production always rejects HTTP origins.
+CLARUS_WIDGET_ALLOW_HTTP_LOOPBACK = (
+    os.getenv("CLARUS_WIDGET_ALLOW_HTTP_LOOPBACK") == "1"
+)

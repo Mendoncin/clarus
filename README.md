@@ -47,3 +47,6 @@ package or reverse-proxy configuration is installed by this project.
 See [Web Chat architecture and smoke tests](docs/architecture/web-chat.md),
 [API](docs/architecture/api.md), and
 [institutional ownership](docs/architecture/institutional-ownership.md).
+
+Public institutional chatbots can be embedded on external websites without visitor
+accounts. See the [Widget publishing and integration guide](docs/widget.md).

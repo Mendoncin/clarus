@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -49,6 +50,7 @@ CELERY_IMPORTS = ("config.tasks",)
 
 INSTALLED_APPS = [
     "apps.web.apps.WebConfig",
+    "apps.widget.apps.WidgetConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.assistants.apps.AssistantsConfig",
     "apps.conversations.apps.ConversationsConfig",
@@ -57,6 +59,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "rest_framework",
     "rest_framework.authtoken",
+    "django.contrib.postgres",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -88,6 +91,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Institutional Assistants and personal Conversations. Authenticate with Authorization: Token <token>.",
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {"TurnStatusEnum": ["answered", "insufficient_context"]},
 }
 
 REST_FRAMEWORK = {
@@ -98,6 +102,11 @@ REST_FRAMEWORK = {
         "user": "120/min",
         "auth": "5/min",
         "conversation_messages": "10/min",
+        "widget_sessions": "20/hour",
+        "widget_messages_session": "6/minute",
+        "widget_messages_ip": "30/minute",
+        "widget_messages_assistant": "300/hour",
+        "widget_messages_read": "120/minute",
     },
     "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -210,3 +219,6 @@ CLARUS_DOCUMENT_FILE_MAX_SIZE = 20 * 1024 * 1024
 LOGIN_URL = "web:login"
 LOGIN_REDIRECT_URL = "web:chat"
 SECURE_CSP = {}  # Strong policies are opt-in on web views; preserve Admin/docs.
+
+CLARUS_WIDGET_SESSION_TTL = timedelta(hours=24)
+CLARUS_WIDGET_ALLOW_HTTP_LOOPBACK = False
