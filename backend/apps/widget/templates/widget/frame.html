@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente Clarus</title>
+  <link rel="stylesheet" href="{% static 'widget/widget.css' %}">
+  <script type="module" src="{% static 'widget/js/main.js' %}"></script>
+</head>
+<body>
+  {{ widget_config|json_script:"widget-config" }}
+  <button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Abrir assistente">Chat</button>
+  <section id="panel" aria-label="Chat com assistente institucional" hidden>
+    <header><h1 id="name"></h1><button id="close" aria-label="Fechar assistente">Fechar</button></header>
+    <p id="greeting"></p>
+    <nav aria-label="Conversa"><button id="new">Nova conversa</button><button id="refresh">Atualizar histórico</button></nav>
+    <button id="older" hidden>Mensagens anteriores</button>
+    <div id="messages" role="log" aria-label="Mensagens" tabindex="0" aria-live="polite"></div>
+    <p id="activity" role="status"></p>
+    <p id="error" role="alert"></p>
+    <form id="composer"><label for="question">Sua pergunta</label><textarea id="question" maxlength="4000" rows="2" required></textarea><button id="send" type="submit">Enviar</button></form>
+  </section>
+</body>
+</html>

@@ -1,0 +1,120 @@
+// Optional real-browser integration, no npm dependencies. Start widget_browser_server.py first.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const executable = process.env.CLARUS_BROWSER || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : 'chromium');
+const profile = await mkdtemp(join(tmpdir(), 'clarus-widget-smoke-'));
+const browser = spawn(executable, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+let browserError;
+browser.on('error', error => { browserError = error; });
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(check, label, timeout = 15000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (browserError) throw browserError;
+    const result = await check();
+    if (result) return result;
+    await pause(100);
+  }
+  throw new Error(`Timed out: ${label}`);
+}
+const sockets = [];
+async function connect(url) {
+  const socket = new WebSocket(url);
+  sockets.push(socket);
+  await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+  let seq = 0;
+  const pending = new Map(); const contexts = new Map(); const logs = [];
+  socket.addEventListener('message', event => {
+    const data = JSON.parse(event.data);
+    if (data.id) { const operation = pending.get(data.id); pending.delete(data.id); if (data.error) operation?.reject(Error(data.error.message)); else operation?.resolve(data.result); }
+    if (data.method === 'Runtime.executionContextsCleared') contexts.clear();
+    if (data.method === 'Runtime.executionContextDestroyed') contexts.delete(data.params.executionContextId);
+    if (data.method === 'Runtime.executionContextCreated') contexts.set(data.params.context.id, data.params.context);
+    if (data.method === 'Log.entryAdded') logs.push(data.params.entry.text);
+  });
+  const call = (method, params = {}) => new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params })); });
+  const evaluate = async (expression, contextId) => {
+    const result = await call('Runtime.evaluate', { expression, ...(contextId ? { contextId } : {}), returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw Error('Browser evaluation failed: ' + result.exceptionDetails.text);
+    return result.result.value;
+  };
+  const child = async expression => {
+    const context = [...contexts.values()].find(c => c.origin === 'http://localhost:8000' && c.auxData?.isDefault);
+    if (!context) return null;
+    try { return await evaluate(expression, context.id); } catch { return null; }
+  };
+  await call('Page.enable'); await call('Runtime.enable'); await call('Log.enable');
+  return { call, evaluate, child, contexts, logs };
+}
+const base = 'http://localhost:8000';
+const stats = () => fetch(`${base}/__smoke__/stats/`).then(r => r.json());
+async function target(debug, url) {
+  const data = await fetch(`${debug}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' }).then(r => r.json());
+  return connect(data.webSocketDebuggerUrl);
+}
+try {
+  const initial = await stats(); assert.equal(initial.sessions, 0, 'Start with fresh smoke fixture');
+  const activePort = await until(async () => { try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { return null; } }, 'browser startup');
+  const debug = `http://127.0.0.1:${activePort}`;
+  const allowed = await target(debug, 'http://localhost:8081');
+  await until(() => allowed.child('Boolean(document.getElementById("launcher"))'), 'allowed iframe loaded');
+  assert.equal(await allowed.evaluate('document.querySelectorAll("iframe").length'), 1, 'duplicate loaders mount once');
+  assert.notEqual(await allowed.child('getComputedStyle(document.getElementById("launcher")).display'), 'none');
+  assert.equal(await allowed.child('document.getElementById("greeting").textContent'), 'Olá! <script>literal</script>');
+  assert.equal((await stats()).sessions, 0);
+  await allowed.child('document.getElementById("launcher").click(); true');
+  await until(() => allowed.evaluate('parseInt(document.querySelector("iframe").style.width) > 72'), 'open resize message');
+  assert.equal((await stats()).sessions, 0, 'opening does not create a session');
+  assert.equal(await allowed.evaluate('(() => {try { return document.querySelector("iframe").contentWindow.localStorage.length; } catch { return "cross-origin-blocked"; }})()'), 'cross-origin-blocked');
+  await allowed.child('document.getElementById("question").value="Pergunta pública";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
+  await until(() => allowed.child('document.querySelectorAll(".message").length===2'), 'first anonymous turn');
+  const afterSend = await stats(); assert.equal(afterSend.sessions, 1); assert.equal(afterSend.messages, 2);
+  assert.equal(await allowed.child('document.querySelector(".message.assistant li").textContent'), '<img src=x onerror=alert(1)> Manual público');
+  assert.equal(await allowed.child('document.querySelectorAll(".message img, #greeting script").length'), 0);
+  assert.equal(await allowed.child('getComputedStyle(document.querySelector("header")).color'), 'rgb(0, 0, 0)', 'white primary has black foreground');
+  for (const width of [375, 320]) {
+    await allowed.call('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: true });
+    await until(() => allowed.evaluate(`parseInt(document.querySelector('iframe').style.width)===${width - 24}`), `responsive width ${width}`);
+    assert.equal(await allowed.child('document.documentElement.scrollWidth<=innerWidth && document.getElementById("composer").getBoundingClientRect().bottom<=innerHeight && document.getElementById("close").getBoundingClientRect().right<=innerWidth'), true, `composer and close visible at ${width}`);
+  }
+  await allowed.call('Page.reload', { ignoreCache: true });
+  await until(() => allowed.child('document.querySelectorAll(".message").length===2'), 'restored history');
+  assert.equal((await stats()).sessions, 1);
+  // Run isolation assertions only within the iframe; no token is returned to host/test output.
+  const isolated = await allowed.child(`(async()=>{
+    const base='/api/widget/'+JSON.parse(document.getElementById('widget-config').textContent).public_id+'/';
+    const created=await fetch(base+'sessions/',{method:'POST',credentials:'omit'}).then(r=>r.json());
+    const history=await fetch(base+'messages/',{credentials:'omit',headers:{Authorization:'Widget '+created.token}}).then(r=>r.json());
+    const invalid=await fetch(base+'messages/',{method:'POST',credentials:'omit',headers:{Authorization:'Widget '+created.token,'Content-Type':'application/json'},body:JSON.stringify({content:'Q',conversation_id:1})});
+    return history.results.length===0 && invalid.status===400;
+  })()`);
+  assert.equal(isolated, true);
+  await fetch(`${base}/__smoke__/clear-throttles/`);
+  await allowed.child('document.getElementById("launcher").click();true');
+  for (let i = 0; i < 7; i++) {
+    await allowed.child(`document.getElementById('question').value='Limite ${i}';document.getElementById('question').dispatchEvent(new Event('input'));document.getElementById('composer').dispatchEvent(new Event('submit',{cancelable:true}));true`);
+    await until(() => allowed.child('!document.getElementById("send").disabled'), 'send completed');
+  }
+  assert.match(await allowed.child('document.getElementById("error").textContent'), /Muitas solicitações.*segundos/);
+  await fetch(`${base}/__smoke__/expire/`);
+  await allowed.child('document.getElementById("refresh").click();true');
+  await until(() => allowed.child('document.getElementById("error").textContent.includes("sessão terminou")'), 'server expiration');
+  assert.equal(await allowed.child('localStorage.getItem("clarus-widget:"+JSON.parse(document.getElementById("widget-config").textContent).public_id)===null'), true);
+  const disallowed = await target(debug, 'http://127.0.0.1:8082');
+  await until(() => disallowed.logs.some(log => log.includes('frame-ancestors')), 'disallowed CSP browser violation');
+  assert.equal(await disallowed.child('Boolean(document.getElementById("launcher"))'), null);
+  await allowed.child('document.getElementById("new").click();true');
+  await fetch(`${base}/__smoke__/unpublish/`);
+  await allowed.child('document.getElementById("question").value="Depois";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
+  await until(() => allowed.child('document.getElementById("error").textContent==="Assistente indisponível."'), 'unpublished safe failure');
+  console.log('PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, first turn, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.');
+} finally {
+  for (const socket of sockets) socket.close();
+  browser.kill();
+  await until(() => Promise.resolve(browser.exitCode !== null || browser.signalCode !== null || browserError), 'browser shutdown', 5000).catch(() => {});
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
