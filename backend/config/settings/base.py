@@ -106,6 +106,7 @@ REST_FRAMEWORK = {
         "widget_messages_session": "6/minute",
         "widget_messages_ip": "30/minute",
         "widget_messages_assistant": "300/hour",
+        "widget_messages_read": "120/minute",
     },
     "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_AUTHENTICATION_CLASSES": [

@@ -162,3 +162,17 @@ invisible even to institutional admins. Public history is scoped only through th
 session's Conversation and serializes source document_name only. Publication and
 Institution activity are checked for history as well as writes; disabling does
 not delete history. See [Widget](../widget.md) for expiration, framing and retries.
+
+## Migration downgrade limitation
+
+The BK-015 forward migration preserves existing authenticated Conversations and
+Messages: their User ownership remains populated and WidgetSession is null.
+Downgrading to the pre-Widget Conversation schema is not generally possible while
+anonymous Conversations exist. That schema requires `user NOT NULL` and cannot
+represent WidgetSession-owned Conversations, whose user is null; PostgreSQL will
+reject that incompatible rollback.
+
+Before attempting a downgrade, operators must prepare and review an explicit
+data-migration or retention/deletion strategy for anonymous history. Take a database
+backup before any destructive remediation. There is no automatic history deletion,
+fake-User assignment, ownership-CHECK bypass or destructive reverse migration.

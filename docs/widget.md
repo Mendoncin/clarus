@@ -145,6 +145,12 @@ read cross-origin iframe storage; the visitor/browser itself can inspect it.
 
 ## Delivery and concurrency
 
+A valid send immediately shows a temporary USER bubble labeled **envio pendente**.
+It is local presentation state, not proof that a Message was persisted. Successful
+responses replace it with persisted Messages, deduplicated by backend ID. Known
+rejections remove the temporary bubble and preserve the draft. Uncertain session
+creation removes it and retains the conservative new-conversation warning.
+
 There is **no automatic retry of any POST**. An uncertain session-creation failure
 may leave an empty Conversation whose token was never received. The question is
 preserved and a deliberate **Nova conversa** action enables a new attempt.
@@ -170,9 +176,17 @@ call; checks protect entry to subsequent requests/turns.
 | Message submissions / WidgetSession | `widget_messages_session`: 6/minute |
 | Message submissions / client IP | `widget_messages_ip`: 30/minute |
 | Message submissions / Assistant | `widget_messages_assistant`: 300/hour |
+| History reads / WidgetSession | `widget_messages_read`: 120/minute |
 
 Configure `REST_FRAMEWORK.DEFAULT_THROTTLE_RATES` in deployment settings. Checks run
-before session creation, Message writes, embeddings or generation. IP identity uses
+before session creation, Message writes, embeddings or generation. Message POST
+admission first evaluates all three buckets without writing; only if all permit
+are session, IP and Assistant hits recorded. A throttle-rejected POST does not
+consume any of those budgets or refresh their cache TTLs. Retry-After reflects the
+longest blocking window. Read GET/HEAD uses a separate per-session bucket and does
+not consume the POST quotas. These operations remain approximate under concurrent
+processes; the evaluation/record phases are not a distributed atomic transaction.
+IP identity uses
 DRF's existing `CLARUS_NUM_PROXIES` setting (default zero ignores untrusted forwarded
 headers). Set the exact trusted proxy count and sanitize incoming forwarding
 headers at the edge. Development/tests use isolated LocMem caches. Production must
@@ -188,6 +202,13 @@ migrations before enabling the feature. The UUID migration stages nullable addit
 per-row UUID backfill, then non-null/unique/default; existing authenticated history
 keeps its User ownership. No historical migrations are changed. Anonymous history
 adds protected references that may prevent hard deletion, as intended.
+
+A downgrade to the pre-Widget Conversation schema cannot generally proceed while
+anonymous Conversations exist: the old `user NOT NULL` schema cannot represent
+WidgetSession ownership. Prepare and review an explicit data-migration or
+retention/deletion strategy before attempting it, and take a database backup before
+any destructive remediation. See [Conversation migration limitations](architecture/conversations.md#migration-downgrade-limitation).
+No history is automatically deleted or assigned to fake Users for a downgrade.
 
 ## Troubleshooting
 

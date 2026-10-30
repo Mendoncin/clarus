@@ -12,3 +12,17 @@ test('greeting, answer, question and source HTML-like strings remain text with c
   assert.equal(messages[0].children[1].textContent,malicious);assert.equal(messages[1].children[3].children[0].textContent,malicious);
   assert.equal(foreground('#ffffff'),'#000000');assert.equal(foreground('#000000'),'#ffffff');
 });
+test('optimistic question uses text DOM, shows pending status, then disappears on reconciliation or rejection',()=>{
+  const ids=new Map();const document={documentElement:element(),getElementById:id=>{if(!ids.has(id))ids.set(id,element());return ids.get(id);},createElement:element};
+  const malicious='<script>stealToken()</script>';
+  const render=makeRenderer(document,{name:'Assistant',greeting:'',primary_color:''});
+  const state={open:true,messages:[],pending:{id:'pending-1',role:'user',content:malicious,sources:[]},draft:malicious,sending:true,credential:null};
+  render(state);
+  let messages=ids.get('messages').children;assert.equal(messages.length,1);
+  assert.equal(messages[0].className,'message user pending');assert.match(messages[0].children[0].textContent,/envio pendente/);
+  assert.equal(messages[0].children[1].textContent,malicious);assert.equal(messages[0].children.length,2);
+  assert.equal(ids.get('send').disabled,true);
+  render({...state,pending:null,sending:false,messages:[{id:1,role:'user',content:malicious,sources:[]},{id:2,role:'assistant',content:'Answer',sources:[{document_name:'Manual'}]}]});
+  messages=ids.get('messages').children;assert.equal(messages.length,2);assert.equal(messages[0].className,'message user');
+  render({...state,pending:null,sending:false});assert.equal(ids.get('messages').children.length,0);
+});

@@ -2,6 +2,7 @@ import { createState, validCredential, mergeMessages, isUncertain } from "./stat
 const errors = { authentication: "Sua sessão terminou. Selecione Nova conversa para continuar.", unavailable: "Assistente indisponível.", validation: "Digite uma pergunta de até 4000 caracteres.", throttled: "Muitas solicitações. Aguarde antes de tentar novamente.", network: "Não foi possível confirmar a solicitação.", timeout: "O tempo de espera terminou.", technical: "Não foi possível concluir a solicitação.", unexpected: "Não foi possível confirmar a resposta do servidor." };
 export function createController({ api, storage, render = () => {}, now = Date.now, notifyParent = () => {} }) {
   const state = createState();
+  let pendingSequence = 0;
   const show = () => render(state);
   function clearSession() { storage.clear(); state.credential = null; state.ended = true; }
   function fail(result) {
@@ -42,7 +43,7 @@ export function createController({ api, storage, render = () => {}, now = Date.n
     setDraft(value) { state.draft = value; },
     newConversation() {
       if (state.sending || state.loading || state.unavailable) return;
-      storage.clear(); state.credential = null; state.messages = []; state.ended = false;
+      storage.clear(); state.credential = null; state.messages = []; state.pending = null; state.ended = false;
       state.creationUncertain = false; state.error = ""; state.olderPage = 0; show();
     },
     async refresh(older = false) {
@@ -52,7 +53,9 @@ export function createController({ api, storage, render = () => {}, now = Date.n
     async send(content = state.draft) {
       if (state.sending || state.loading || state.ended || state.unavailable || state.creationUncertain) return;
       if (typeof content !== "string" || !content.trim() || [...content].length > 4000) { fail({kind: "validation"}); show(); return; }
-      state.draft = content; state.sending = true; state.error = ""; show();
+      state.draft = content; state.sending = true; state.error = "";
+      state.pending = { id: `pending-${++pendingSequence}`, role: "user", content, sources: [] };
+      show();
       try {
         if (state.credential && !currentCredential()) return;
         if (!state.credential) {
@@ -67,6 +70,7 @@ export function createController({ api, storage, render = () => {}, now = Date.n
         }
         if (!currentCredential()) return;
         const result = await api.sendMessage(state.credential.token, content);
+        state.pending = null;
         if (result.ok) {
           state.messages = mergeMessages(state.messages, [result.data.user_message, result.data.assistant_message]);
           state.draft = "";
@@ -76,10 +80,11 @@ export function createController({ api, storage, render = () => {}, now = Date.n
             const notice = " Sua pergunta pode ter sido registrada sem resposta. Confira o histórico antes de reenviar. O texto foi preservado.";
             state.error += notice;
             const previous = state.error;
+            show();
             if (state.credential) { const loaded = await history(); state.error = loaded ? previous : state.error + notice; }
           }
         }
-      } finally { state.sending = false; show(); }
+      } finally { state.pending = null; state.sending = false; show(); }
     },
   };
 }

@@ -37,9 +37,8 @@ from .serializers import (
     WidgetTurnSerializer,
 )
 from .throttling import (
-    WidgetMessageAssistantThrottle,
-    WidgetMessageIPThrottle,
-    WidgetMessageSessionThrottle,
+    WidgetMessageReadThrottle,
+    WidgetMessageThrottle,
     WidgetSessionCreationThrottle,
 )
 
@@ -123,20 +122,15 @@ class WidgetMessagesView(generics.GenericAPIView):
 
     def get_throttles(self):
         if self.request.method == "POST":
-            return [
-                cls()
-                for cls in (
-                    WidgetMessageSessionThrottle,
-                    WidgetMessageIPThrottle,
-                    WidgetMessageAssistantThrottle,
-                )
-            ]
+            return [WidgetMessageThrottle()]
+        if self.request.method in ("GET", "HEAD"):
+            return [WidgetMessageReadThrottle()]
         return []
 
     @extend_schema(
         responses={
             200: WidgetMessageSerializer(many=True),
-            **{k: v for k, v in ERRORS.items() if k in (401, 404)},
+            **{k: v for k, v in ERRORS.items() if k in (401, 404, 429)},
         }
     )
     def get(self, request, public_id):

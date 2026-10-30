@@ -176,7 +176,10 @@ The browser never automatically retries an uncertain POST.
 
 Independent Widget throttles apply before persistence/provider work: sessions/IP
 20/hour; messages/session 6/minute; messages/IP 30/minute; messages/Assistant
-300/hour. They reuse the existing cache and trusted proxy-count IP handling and
+300/hour. History GET/HEAD additionally has an independent 120/minute per-session
+`widget_messages_read` limit, with 429/Retry-After. Message POST evaluates all three
+budgets before recording any hit; a throttle rejection consumes none of them.
+They reuse the existing cache and trusted proxy-count IP handling and
 are approximate under concurrency. Browser framing uses dynamic CSP with an exact
 origin allowlist, not CORS or API authorization. Internal Token/Session behavior,
 CSRF, RBAC and personal Conversation scoping above remain intact.

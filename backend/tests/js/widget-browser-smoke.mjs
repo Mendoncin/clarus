@@ -60,7 +60,24 @@ try {
   const initial = await stats(); assert.equal(initial.sessions, 0, 'Start with fresh smoke fixture');
   const activePort = await until(async () => { try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { return null; } }, 'browser startup');
   const debug = `http://127.0.0.1:${activePort}`;
-  const allowed = await target(debug, 'http://localhost:8081');
+  const allowed = await target(debug, 'about:blank');
+  // Install before the client captures fetchImpl; controls stay inside the iframe.
+  await allowed.call('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.__smokeNativeFetch=window.fetch;
+    window.__smokeMode='normal'; window.__smokePosts=0; window.__smokeRelease=null;
+    window.fetch=async (url,options)=>{
+      const messagePost=String(url).includes('/messages/') && options?.method==='POST';
+      const mode=window.__smokeMode;
+      if(messagePost) {
+        window.__smokePosts++;
+        if(mode==='hold') await new Promise(resolve=>{window.__smokeRelease=resolve;});
+      }
+      const response=await window.__smokeNativeFetch(url,options);
+      if(messagePost && mode==='lose') throw new TypeError('Simulated lost response');
+      return response;
+    };
+  ` });
+  await allowed.call('Page.navigate', { url: 'http://localhost:8081' });
   await until(() => allowed.child('Boolean(document.getElementById("launcher"))'), 'allowed iframe loaded');
   assert.equal(await allowed.evaluate('document.querySelectorAll("iframe").length'), 1, 'duplicate loaders mount once');
   assert.notEqual(await allowed.child('getComputedStyle(document.getElementById("launcher")).display'), 'none');
@@ -70,8 +87,17 @@ try {
   await until(() => allowed.evaluate('parseInt(document.querySelector("iframe").style.width) > 72'), 'open resize message');
   assert.equal((await stats()).sessions, 0, 'opening does not create a session');
   assert.equal(await allowed.evaluate('(() => {try { return document.querySelector("iframe").contentWindow.localStorage.length; } catch { return "cross-origin-blocked"; }})()'), 'cross-origin-blocked');
+  // Hold only the first message POST to observe its optimistic bubble in the real iframe.
+  await allowed.child('window.__smokeMode="hold"; true');
   await allowed.child('document.getElementById("question").value="Pergunta pública";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
-  await until(() => allowed.child('document.querySelectorAll(".message").length===2'), 'first anonymous turn');
+  await until(() => allowed.child('Boolean(window.__smokeRelease) && document.querySelectorAll(".message.pending").length===1'), 'optimistic USER before response');
+  assert.equal(await allowed.child('document.querySelector(".message.pending p").textContent'), 'Pergunta pública');
+  assert.match(await allowed.child('document.querySelector(".message.pending strong").textContent'), /envio pendente/);
+  assert.equal(await allowed.child('document.getElementById("send").disabled'), true);
+  await allowed.child('window.__smokeMode="normal"; window.__smokeRelease(); true');
+  await until(() => allowed.child('document.querySelectorAll(".message").length===2 && !document.querySelector(".message.pending")'), 'first anonymous turn reconciled');
+  assert.equal(await allowed.child('document.querySelectorAll(".message.user").length'), 1);
+
   const afterSend = await stats(); assert.equal(afterSend.sessions, 1); assert.equal(afterSend.messages, 2);
   assert.equal(await allowed.child('document.querySelector(".message.assistant li").textContent'), '<img src=x onerror=alert(1)> Manual público');
   assert.equal(await allowed.child('document.querySelectorAll(".message img, #greeting script").length'), 0);
@@ -84,6 +110,18 @@ try {
   await allowed.call('Page.reload', { ignoreCache: true });
   await until(() => allowed.child('document.querySelectorAll(".message").length===2'), 'restored history');
   assert.equal((await stats()).sessions, 1);
+  // Lose the POST response after persistence; authoritative GET must recover once, without replay.
+  await allowed.child(`window.__smokePosts=0; window.__smokeMode='lose';
+    document.getElementById('launcher').click();
+    document.getElementById('question').value='Entrega incerta';
+    document.getElementById('question').dispatchEvent(new Event('input'));
+    document.getElementById('composer').dispatchEvent(new Event('submit',{cancelable:true})); true`);
+  await until(() => allowed.child('!document.getElementById("send").disabled && document.getElementById("error").textContent.includes("pode ter sido registrada")'), 'uncertain delivery recovery');
+  assert.equal(await allowed.child('window.__smokePosts'), 1);
+  assert.equal(await allowed.child('document.querySelectorAll(".message.pending").length'), 0);
+  assert.equal(await allowed.child('document.querySelectorAll(".message").length'), 4);
+  assert.equal(await allowed.child('document.getElementById("question").value'), 'Entrega incerta');
+  await allowed.child('window.__smokeMode="normal"; document.getElementById("close").click(); true');
   // Run isolation assertions only within the iframe; no token is returned to host/test output.
   const isolated = await allowed.child(`(async()=>{
     const base='/api/widget/'+JSON.parse(document.getElementById('widget-config').textContent).public_id+'/';
@@ -111,7 +149,7 @@ try {
   await fetch(`${base}/__smoke__/unpublish/`);
   await allowed.child('document.getElementById("question").value="Depois";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
   await until(() => allowed.child('document.getElementById("error").textContent==="Assistente indisponível."'), 'unpublished safe failure');
-  console.log('PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, first turn, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.');
+  console.log('PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.');
 } finally {
   for (const socket of sockets) socket.close();
   browser.kill();

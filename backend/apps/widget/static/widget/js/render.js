@@ -22,15 +22,17 @@ export function makeRenderer(document, config) {
     get("refresh").disabled = state.sending || state.loading || !state.credential || state.unavailable;
     get("older").hidden = !state.olderPage; get("older").disabled = state.loading || state.sending;
     if (get("question").value !== state.draft) get("question").value = state.draft;
-    const nextSignature = JSON.stringify(state.messages);
+    const messages = state.pending ? [...state.messages, state.pending] : state.messages;
+    const nextSignature = JSON.stringify(messages);
     if (signature === nextSignature) return;
     signature = nextSignature;
     const area = get("messages");
     const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 60;
     area.replaceChildren();
-    for (const message of state.messages) {
-      const item = document.createElement("article"); item.className = `message ${message.role}`;
-      const role = document.createElement("strong"); role.textContent = message.role === "user" ? "Você" : config.name;
+    for (const message of messages) {
+      const pending = message === state.pending;
+      const item = document.createElement("article"); item.className = `message ${message.role}${pending ? " pending" : ""}`;
+      const role = document.createElement("strong"); role.textContent = pending ? "Você · envio pendente" : message.role === "user" ? "Você" : config.name;
       const content = document.createElement("p"); content.textContent = message.content;
       item.append(role, content);
       if (message.sources.length) {

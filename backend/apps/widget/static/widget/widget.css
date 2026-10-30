@@ -17,6 +17,7 @@ nav button, #older { font-size: .85rem; }
 #messages { flex: 1 1 auto; min-height: 40px; overflow-y: auto; padding: 10px; overscroll-behavior: contain; }
 .message { border-radius: 10px; padding: 10px; margin: 0 0 10px; background: #f1f5f3; overflow-wrap: anywhere; }
 .message.user { margin-left: 22px; border: 1px solid #b6c9c0; background: #fff; }
+.message.pending { border-style: dashed; background: #f1f5f3; }
 .message p { white-space: pre-wrap; margin: 6px 0 0; }
 .message ul { margin: 4px 0; padding-left: 20px; }
 #activity, #error { margin: 0; padding: 0 12px; font-size: .85rem; overflow-wrap: anywhere; }

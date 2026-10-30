@@ -600,6 +600,7 @@ def test_schema_widget_auth_fields_and_statuses():
         "502",
         "503",
     }
+    assert set(messages["get"]["responses"]) == {"200", "401", "404", "429"}
     assert "PaginatedWidgetMessageList" in str(messages["get"]["responses"]["200"])
     components = schema["components"]["schemas"]
     assert set(components["WidgetMessage"]["properties"]) == {
