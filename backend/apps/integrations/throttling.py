@@ -79,6 +79,30 @@ class MessageThrottle(ExchangeThrottle):
     )
 
 
+class ConversationSessionBucket(MessageSessionBucket):
+    scope = "integration_conversations_session"
+
+
+class ConversationIdentityBucket(MessageIdentityBucket):
+    scope = "integration_conversations_identity"
+
+
+class ConversationCreationThrottle(ExchangeThrottle):
+    bucket_classes = (ConversationSessionBucket, ConversationIdentityBucket)
+
+
+class MessageAttemptSessionBucket(MessageSessionBucket):
+    scope = "integration_message_attempts_session"
+
+
+class MessageAttemptIPBucket(ExchangeIPBucket):
+    scope = "integration_message_attempts_ip"
+
+
+class MessageAttemptThrottle(ExchangeThrottle):
+    bucket_classes = (MessageAttemptSessionBucket, MessageAttemptIPBucket)
+
+
 class MessageReadThrottle(SimpleRateThrottle):
     scope = "integration_messages_read"
 

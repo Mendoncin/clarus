@@ -5,9 +5,13 @@ from apps.conversations.models import Conversation, Message
 from apps.integrations import credentials
 from apps.integrations.models import IntegrationSession
 from apps.integrations.throttling import (
+    ConversationIdentityBucket,
+    ConversationSessionBucket,
     ExchangeCredentialBucket,
     ExchangeIPBucket,
     MessageAssistantBucket,
+    MessageAttemptIPBucket,
+    MessageAttemptSessionBucket,
     MessageIdentityBucket,
     MessageReadThrottle,
     MessageSessionBucket,
@@ -66,6 +70,10 @@ def test_default_configurable_rates():
         (MessageIdentityBucket, "20/min"),
         (MessageAssistantBucket, "300/hour"),
         (MessageReadThrottle, "120/min"),
+        (ConversationSessionBucket, "10/hour"),
+        (ConversationIdentityBucket, "30/day"),
+        (MessageAttemptSessionBucket, "60/min"),
+        (MessageAttemptIPBucket, "180/min"),
     ):
         assert cls().get_rate() == rate
 
@@ -168,6 +176,8 @@ def test_shared_assistant_limit_and_independent_assistants(env):
     # Distinct identities and credentials cannot bypass the shared Assistant budget.
     for index in range(30):
         client, _ = session_client(env, f"employee-{index}")
+        # Keep the shared Assistant test independent of the new IP attempt guard.
+        client.defaults["REMOTE_ADDR"] = f"198.51.100.{index + 1}"
         pk = create_conversation(client)
         for _ in range(10):
             assert post(client, pk).status_code == 201
@@ -193,7 +203,7 @@ def test_shared_assistant_limit_and_independent_assistants(env):
         "integration_messages_assistant",
     ],
 )
-def test_any_rejection_performs_no_cache_writes_or_turn_side_effects(
+def test_admitted_rejection_only_writes_attempt_counters_without_turn_side_effects(
     env, monkeypatch, blocked
 ):
     client, _ = session_client(env)
@@ -219,7 +229,11 @@ def test_any_rejection_performs_no_cache_writes_or_turn_side_effects(
         assert result["Retry-After"] == (
             "3599" if blocked.endswith("assistant") else "59"
         )
-    writes.assert_not_called()
+    assert writes.call_count == 6  # Two attempt buckets for each of three requests.
+    assert all(
+        "integration_message_attempts_" in call.args[0]
+        for call in writes.call_args_list
+    )
     assert snapshots(session) == before and not Message.objects.exists()
     assert Conversation.objects.count() == 1
     env.rag.assert_not_called()

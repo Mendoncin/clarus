@@ -105,3 +105,14 @@ def test_integration_schema_contract_and_channel_security():
     assert (
         "User" in paths["/api/integrations/"]["get"]["responses"]["401"]["description"]
     )
+
+    conversation_post = paths["/api/integration/conversations/"]["post"]
+    message_post = paths["/api/integration/conversations/{id}/messages/"]["post"]
+    assert "10/hour" in conversation_post["description"]
+    assert "30/day" in conversation_post["description"]
+    assert "60/min" in message_post["description"]
+    assert "180/min" in message_post["description"]
+    assert "404 without admitted-message hits" in message_post["description"]
+    assert (
+        "429" in conversation_post["responses"] and "429" in message_post["responses"]
+    )

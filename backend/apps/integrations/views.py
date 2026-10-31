@@ -52,7 +52,13 @@ from .serializers import (
     RevokeCredentialSerializer,
     SessionExchangeSerializer,
 )
-from .throttling import ExchangeThrottle, MessageReadThrottle, MessageThrottle
+from .throttling import (
+    ConversationCreationThrottle,
+    ExchangeThrottle,
+    MessageAttemptThrottle,
+    MessageReadThrottle,
+    MessageThrottle,
+)
 
 ERRORS = {
     code: OpenApiResponse(description=detail)
@@ -247,13 +253,20 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
     def get_throttles(self):
         if self.action == "messages":
             return (
-                [MessageThrottle()]
+                [MessageAttemptThrottle()]
                 if self.request.method == "POST"
                 else [MessageReadThrottle()]
             )
         return []
 
+    def _check_operation_throttle(self, request, throttle):
+        # Called only after input validation (and scoped lookup for messages).
+        # Keep DRF's standard 429 representation and Retry-After calculation.
+        if not throttle.allow_request(request, self):
+            self.throttled(request, wait=throttle.wait())
+
     @extend_schema(
+        description="Create an identity-owned Conversation. After body validation, two-phase limits apply: 10/hour per session and 30/day per Integration/external identity. Rejection creates no Conversation.",
         request={"application/json": EMPTY_REQUEST},
         responses={201: IntegrationConversationSerializer, **ERRORS},
     )
@@ -264,6 +277,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
             )
         serializer = EmptySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        self._check_operation_throttle(request, ConversationCreationThrottle())
         try:
             conversation = turns.start_as_external(session=request.auth)
         except InvalidIntegrationSession:
@@ -280,6 +294,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
     )
     @extend_schema(
         methods=["POST"],
+        description="Attempt guards (60/min per session, 180/min per trusted IP) run before scoped Conversation lookup. Inaccessible IDs return 404 without admitted-message hits. Only authorized, validated messages check the two-phase session, identity and Assistant budgets. Either stage may return 429; an admitted-budget rejection may still consume an attempt.",
         request={"application/json": QUESTION_REQUEST},
         responses={
             201: IntegrationTurnSerializer,
@@ -302,6 +317,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
             )
         serializer = IntegrationQuestionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        self._check_operation_throttle(request, MessageThrottle())
         try:
             user_message, assistant_message = turns.ask_as_external(
                 session=request.auth,
