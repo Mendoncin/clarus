@@ -50,3 +50,9 @@ See [Web Chat architecture and smoke tests](docs/architecture/web-chat.md),
 
 Public institutional chatbots can be embedded on external websites without visitor
 accounts. See the [Widget publishing and integration guide](docs/widget.md).
+
+
+Institutional backends can use their own authenticated employee identities without
+Clarus accounts. See the [institutional integration guide](docs/integrations.md)
+for server-side credential exchange, temporary sessions, persistent identity-owned
+history and credential rotation. Authenticated iframe embedding is deferred.

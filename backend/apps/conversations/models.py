@@ -55,6 +55,14 @@ class Conversation(models.Model):
         blank=True,
         related_name="conversation",
     )
+    integration = models.ForeignKey(
+        "integrations.Integration",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="conversations",
+    )
+    external_user_id = models.CharField(max_length=128, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -62,18 +70,60 @@ class Conversation(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=(
-                    models.Q(user__isnull=False, widget_session__isnull=True)
-                    | models.Q(user__isnull=True, widget_session__isnull=False)
+                    models.Q(
+                        user__isnull=False,
+                        widget_session__isnull=True,
+                        integration__isnull=True,
+                        external_user_id="",
+                    )
+                    | models.Q(
+                        user__isnull=True,
+                        widget_session__isnull=False,
+                        integration__isnull=True,
+                        external_user_id="",
+                    )
+                    | (
+                        models.Q(
+                            user__isnull=True,
+                            widget_session__isnull=True,
+                            integration__isnull=False,
+                        )
+                        & ~models.Q(external_user_id="")
+                    )
                 ),
                 name="conversations_single_owner",
+            )
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["integration", "external_user_id", "-updated_at", "-id"],
+                name="conv_integration_user_recent",
             )
         ]
 
     def clean(self):
         super().clean()
         errors = {}
-        if (self.user_id is None) == (self.widget_session_id is None):
+        if sum(
+            owner is not None
+            for owner in (self.user_id, self.widget_session_id, self.integration_id)
+        ) != 1 or bool(self.integration_id) != bool(self.external_user_id):
             errors["widget_session"] = "Exactly one Conversation owner is required."
+        if self.integration_id:
+            from apps.integrations.models import Integration
+
+            integration = Integration.objects.select_related("assistant").get(
+                pk=self.integration_id
+            )
+            if (
+                integration.institution_id != self.institution_id
+                or integration.assistant_id != self.assistant_id
+                or integration.assistant.institution_id != self.institution_id
+            ):
+                errors["integration"] = (
+                    "Integration must match the Conversation's Institution and Assistant."
+                )
         if self.widget_session_id:
             session = WidgetSession.objects.select_related("assistant").get(
                 pk=self.widget_session_id

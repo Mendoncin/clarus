@@ -282,3 +282,12 @@ Automated API, migration and Node tests cover additional isolation, expiry,
 throttling, input validation and failure cases. Browser smoke evidence is recorded
 in the implementation report; the manual checklist is not itself a claim of an
 executed test.
+
+
+## Authenticated institutional systems (BK-016)
+
+The separate [institutional integration API](integrations.md) supports employees
+authenticated by their institution's backend. It does not change this public
+Widget protocol. Authenticated iframe embedding and CORS are not implemented;
+institutional frontends use their own backend as proxy. Permanent Integration
+credentials must never enter the Widget or postMessage transport.
