@@ -184,3 +184,44 @@ are approximate under concurrency. Browser framing uses dynamic CSP with an exac
 origin allowlist, not CORS or API authorization. Internal Token/Session behavior,
 CSRF, RBAC and personal Conversation scoping above remain intact.
 See [integration, security and operations](../widget.md) for deployment and smoke tests.
+
+
+## Authenticated institutional API (BK-016)
+
+[Institutional integrations](../integrations.md) add a separate server-to-server
+channel. Administrator-only `/api/integrations/` GET/POST and `/{id}/` GET/PATCH use
+the existing Token/Session authentication, active Institution and admin permission.
+Their querysets and Assistant choices are Institution-scoped. There is no DELETE.
+Credential GET/POST and POST revoke actions live under the scoped Integration;
+metadata listings cannot reveal secret hashes, sessions or external identities.
+
+`POST /api/integration/sessions/` alone accepts
+`Authorization: Integration <key_id>.<secret>` (OpenAPI `integrationAuth`). It accepts
+exactly an external identity plus optional unit/department metadata and issues an
+opaque one-hour session with no-store. Subsequent Conversation list/create and
+message GET/POST under `/api/integration/conversations/` accept only
+`Authorization: IntegrationSession <token>` (`integrationSessionAuth`). No fallback
+to User cookies/tokens or Widget credentials is available. The internal default
+authenticator order and CSRF contract are unchanged.
+
+External history is scoped by Integration, identity, Assistant and Institution
+before lookup. Conversation create accepts only `{}`; Message POST accepts only
+literal nonblank content <=4000. Standard pagination applies to lists; sources
+expose document_name only. There is no external detail CRUD, arbitrary Message
+lookup, identity search, or admin capability. Session validity and availability
+are checked in the database on every request. Identity and metadata never establish
+User roles or influence RAG.
+
+Credential errors are safe 401 `integration_credential_invalid`; ended/invalid
+sessions use 401 `integration_session_invalid`; availability uses indistinguishable
+404 `integration_unavailable`. Validation, inaccessible history, throttling and
+provider failures use 400/404/429/502/503 with the established persistence contract.
+Exchange limits are credential 60/hour and IP 120/hour; Message POST limits are
+session 10/min, Integration+identity 20/min, Assistant 300/hour; Message GET/HEAD is
+session 120/min. Two-phase admission reuses BK-015 accounting and rejects without
+writing any bucket or invoking persistence/RAG. Limits use existing cache/proxy
+configuration and remain approximate under concurrency.
+
+No CORS or authenticated iframe is implemented. Institutional browsers use their
+own backend as proxy; permanent credentials remain server-side. See the guide for
+exact schemas, examples, revocation, rotation, migration and operational caveats.

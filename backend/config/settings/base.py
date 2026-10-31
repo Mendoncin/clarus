@@ -51,6 +51,7 @@ CELERY_IMPORTS = ("config.tasks",)
 INSTALLED_APPS = [
     "apps.web.apps.WebConfig",
     "apps.widget.apps.WidgetConfig",
+    "apps.integrations.apps.IntegrationsConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.assistants.apps.AssistantsConfig",
     "apps.conversations.apps.ConversationsConfig",
@@ -102,6 +103,12 @@ REST_FRAMEWORK = {
         "user": "120/min",
         "auth": "5/min",
         "conversation_messages": "10/min",
+        "integration_exchange_credential": "60/hour",
+        "integration_exchange_ip": "120/hour",
+        "integration_messages_session": "10/min",
+        "integration_messages_identity": "20/min",
+        "integration_messages_assistant": "300/hour",
+        "integration_messages_read": "120/min",
         "widget_sessions": "20/hour",
         "widget_messages_session": "6/minute",
         "widget_messages_ip": "30/minute",
@@ -222,3 +229,5 @@ SECURE_CSP = {}  # Strong policies are opt-in on web views; preserve Admin/docs.
 
 CLARUS_WIDGET_SESSION_TTL = timedelta(hours=24)
 CLARUS_WIDGET_ALLOW_HTTP_LOOPBACK = False
+
+CLARUS_INTEGRATION_SESSION_TTL = timedelta(seconds=3600)

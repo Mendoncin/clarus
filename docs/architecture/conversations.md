@@ -6,8 +6,9 @@
 Message children and associates one owner with one fixed Assistant. Conversation
 retains required direct Institution and Assistant foreign keys. BK-015 permits
 nullable `user` and adds nullable protected OneToOne `widget_session`. Database
-CHECK `conversations_single_owner` enforces exactly one owner: User XOR
-WidgetSession. Existing records retain their User and have no WidgetSession.
+CHECK `conversations_single_owner` originally enforced User XOR WidgetSession.
+BK-016 extends it to the three exclusive owner modes described below, including
+Integration plus external identity. Existing ownership is preserved.
 Their Institution identities must align. Trusted scoped creation and `Conversation.clean()` enforce
 this cross-table invariant; it is not a local database CHECK. Internal ORM callers
 must preserve it. No exposed surface can change any ownership field. No Django
@@ -15,7 +16,8 @@ Admin registration is provided.
 
 Message is an explicit narrow exception to direct Institution ownership: it is a
 strict child with no independent lifetime or addressable endpoint. Every read
-starts at a Conversation authorized by its User/Institution or its WidgetSession. This exception is
+starts at a Conversation authorized by its User/Institution, WidgetSession or
+Integration/external identity. This exception is
 not a general precedent for other child models.
 
 ## Retention and deletion
@@ -176,3 +178,39 @@ Before attempting a downgrade, operators must prepare and review an explicit
 data-migration or retention/deletion strategy for anonymous history. Take a database
 backup before any destructive remediation. There is no automatic history deletion,
 fake-User assignment, ownership-CHECK bypass or destructive reverse migration.
+
+
+## Institutional external ownership (BK-016)
+
+Conversation adds nullable protected `integration` and `external_user_id`
+(CharField 128, blank/default empty). PostgreSQL `conversations_single_owner`
+permits exactly:
+
+- User present; WidgetSession/Integration null; external identity empty.
+- WidgetSession present; User/Integration null; external identity empty.
+- Integration present; User/WidgetSession null; external identity nonempty.
+
+All other owner combinations fail at the database boundary. `clean()` retains
+User/Widget consistency validation and adds Integration Institution/Assistant
+equality, following the established cross-table invariant convention.
+The index `(integration, external_user_id, -updated_at, -id)` supports identity
+history. Ownership cannot be reassigned through any exposed API.
+
+External history belongs to `(Integration, external_user_id)`, never to an expiring
+IntegrationSession. `turns.external_conversations` includes Integration, exact
+case-sensitive identity, Assistant and Institution before lookup, excluding User
+and Widget owners. `start_as_external` and `ask_as_external` reload and validate
+the database session. `ask_as_external` resolves the scoped Conversation and calls
+the existing `_run_turn` without metadata or conversation memory. USER-before-RAG,
+source snapshots, exceptions and activity timestamps remain unchanged.
+
+The separate API uses `IntegrationSessionAuthentication`, an AnonymousUser and
+trusted session context, without User RBAC. Responses expose Conversation ID and
+timestamps, and source document names only. Deactivation/expiry blocks external
+history access without deleting it; internal Chat history semantics are unchanged.
+See the [institutional integration guide](../integrations.md).
+
+`integrations.0001_initial` precedes `conversations.0003`. Populated migration
+tests preserve both old owner modes, USER/ASSISTANT messages, timestamps and source
+snapshots. A reverse guard raises before schema changes while any external
+Conversation exists. There is no automatic destructive downgrade strategy.

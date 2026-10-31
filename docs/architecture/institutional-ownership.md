@@ -30,7 +30,8 @@ lowercase slug intended as its stable human-readable identifier.
 
 BK-012 Conversation is a personal institutional resource with direct required
 Institution and Assistant relationships, all PROTECT. It originally required a
-User; BK-015 adds the exclusive User-or-WidgetSession ownership mode below. The
+User; BK-015 adds WidgetSession ownership and BK-016 adds Integration/external
+identity ownership, with mutually exclusive modes described below. The
 User (when present) and Assistant must belong to that Institution. All history queries scope by both Institution and
 User; an institutional admin has no override to read another user's conversations.
 Ownership fields cannot be changed through any exposed Conversation surface.
@@ -182,7 +183,8 @@ WidgetSession is an institutional resource with direct required Institution and
 Assistant FKs (PROTECT), not an institutional User. Its hashed credential authorizes
 exactly one Conversation for that Assistant/Institution. Conversation retains its
 own direct Institution FK; nullable User and nullable protected OneToOne
-WidgetSession satisfy database CHECK `conversations_single_owner` (exactly one).
+WidgetSession originally satisfied the two-owner CHECK; BK-016 extends
+`conversations_single_owner` to three exclusive modes.
 Model validation and visitor services enforce matching Institutions and Assistants.
 Authenticated Conversations and their existing scoped queries are unchanged;
 an institutional admin cannot read anonymous histories via personal API routes.
@@ -193,3 +195,33 @@ query or client-provided ownership. The public UUID identifies published config,
 not an authorization secret. All Widget surfaces recheck Assistant publication,
 Assistant activity and Institution activity. Browser frame-ancestors controls
 framing only; Origin/Referer do not authorize API access. See [Widget](../widget.md).
+
+
+## Institutional integration boundary (BK-016)
+
+Integration has required protected Institution and Assistant relationships. Trusted
+administrator creation derives Institution from User and scopes Assistant selection
+to it; `clean()` checks equality. Institution, Assistant and public UUID are immutable
+through model save/validation and all API surfaces. Internal bulk ORM writers must
+preserve these invariants, as for existing cross-table relationships. There is no
+Integration Admin registration or delete API.
+
+IntegrationCredential is an explicit child exception to the direct Institution
+rule: its required protected Integration supplies its entire immutable scope. It
+has no independent/global endpoint; all management resolves the administrator's
+Institution-scoped Integration first. Secret plaintext is disclosed once; only its
+SHA-256 hash persists. Credentials grant no User RBAC.
+
+IntegrationSession has direct protected Institution/Assistant/Integration and
+issuing Credential relationships. Every authenticated request checks database
+state and their consistency. Its external identity is asserted by the institution's
+trusted backend; Clarus never authenticates that person's password or creates a
+User. Metadata is descriptive only and has no authorization or RAG role.
+
+External Conversations retain direct Institution/Assistant ownership and add a
+protected Integration plus stable case-sensitive external identity. A PostgreSQL
+CHECK permits exactly User, WidgetSession or Integration+nonempty identity.
+Queries scope all four institutional/external keys before lookup. Personal User
+queries still require their User; admins have no override over any other history.
+Message's existing child exception remains unchanged. See [integration protocol,
+credential lifecycle and isolation](../integrations.md).

@@ -133,3 +133,41 @@ def ask_as_visitor(*, session, question):
     except Conversation.DoesNotExist:
         raise InvalidWidgetSession() from None
     return _run_turn(conversation=conversation, question=question)
+
+
+def external_conversations(session):
+    """Scope before lookup; identity ownership outlives temporary sessions."""
+    return Conversation.objects.filter(
+        integration_id=session.integration_id,
+        external_user_id=session.external_user_id,
+        institution_id=session.institution_id,
+        assistant_id=session.assistant_id,
+        user__isnull=True,
+        widget_session__isnull=True,
+    ).select_related("assistant")
+
+
+def start_as_external(*, session):
+    from apps.integrations.credentials import load_session
+
+    session = load_session(pk=session.pk, token_hash=session.token_hash)
+    return Conversation.objects.create(
+        institution_id=session.institution_id,
+        assistant_id=session.assistant_id,
+        integration_id=session.integration_id,
+        external_user_id=session.external_user_id,
+    )
+
+
+def ask_as_external(*, session, conversation_id, question):
+    from apps.integrations.credentials import IntegrationUnavailable, load_session
+
+    session = load_session(pk=session.pk, token_hash=session.token_hash)
+    conversation = external_conversations(session).get(pk=conversation_id)
+    if not isinstance(question, str) or not question.strip() or len(question) > 4000:
+        raise ValueError(
+            "question must be a nonblank string of at most 4000 characters"
+        )
+    if not conversation.assistant.is_active:
+        raise IntegrationUnavailable()
+    return _run_turn(conversation=conversation, question=question)
