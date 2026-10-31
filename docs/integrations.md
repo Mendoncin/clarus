@@ -195,7 +195,13 @@ Content-Type: application/json
 ```
 
 The body must be exactly `{}`. 201 returns `id`, `created_at`, `updated_at`.
-All ownership comes from the session. No detail CRUD or ownership edits exist.
+All ownership comes from the session. After body validation, creation is limited
+to 10/hour per IntegrationSession and 30/day per `(Integration, external_user_id)`.
+A new session does not reset the identity's daily budget. Distinct identities and
+Integrations have independent identity counters. A quota rejection returns 429
+with Retry-After when available and creates no Conversation or Message, invoking
+no RAG/OpenAI. Creation does not consume Assistant message quotas.
+No detail CRUD or ownership edits exist.
 
 ```http
 GET /api/integration/conversations/31/messages/
@@ -308,14 +314,42 @@ Configure these scopes in `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]`:
 | --- | --- | --- | --- |
 | Exchange | Credential PK | `integration_exchange_credential` | 60/hour |
 | Exchange | Client IP | `integration_exchange_ip` | 120/hour |
+| Conversation POST | Session PK | `integration_conversations_session` | 10/hour |
+| Conversation POST | Integration + hash of external identity | `integration_conversations_identity` | 30/day |
+| Message POST attempt | Session PK | `integration_message_attempts_session` | 60/min |
+| Message POST attempt | Trusted client IP | `integration_message_attempts_ip` | 180/min |
 | Message POST | Session PK | `integration_messages_session` | 10/min |
 | Message POST | Integration + hash of external identity | `integration_messages_identity` | 20/min |
 | Message POST | Assistant PK | `integration_messages_assistant` | 300/hour |
 | Message GET/HEAD | Session PK | `integration_messages_read` | 120/min |
 
-Exchange and Message POST check all budgets before recording any hit. If any
-budget rejects, no bucket is debited or cleaned, no Conversation/Message is created,
-and RAG/OpenAI is not invoked. Successful admission records one hit per budget.
+Exchange, Conversation creation, Message attempts and admitted Messages each
+use two-phase accounting within their own group of budgets: evaluate all buckets,
+then record one hit per bucket only if the whole group admits the request. A
+rejection never debits, refreshes or cleans another bucket in that group. Creation
+accounting occurs after body validation. No throttled operation creates a
+Conversation/Message or invokes RAG/OpenAI.
+
+Message POST has three ordered stages:
+
+1. After authentication and permissions, apply the session/IP attempt guard before
+   looking up the Conversation. Repeated invalid IDs eventually return 429 without
+   further Conversation lookups. Attempt rejection writes no counters.
+2. Resolve the Conversation through its full trusted Institution, Assistant,
+   Integration and external identity scope. Nonexistent, other-user, foreign,
+   internal User and Widget Conversations return indistinguishable 404s. These
+   requests consume only admitted attempt hits, never admitted-message budgets.
+3. Validate the message input, then evaluate the existing session, identity and
+   Assistant message budgets. If any reject, return 429 without recording any
+   admitted-message hits. If all admit, record one hit in each and invoke the turn
+   service. Invalid input returns 400 without admitted-message hits.
+
+Attempt counters are independent from admitted-message counters. A request may
+consume an attempt even if it subsequently returns 400/404 or is rejected by an
+admitted-message quota with 429. This is intentional; rejected message operations
+do not consume other admitted-message budgets. Conversation creation has its own
+budgets and never uses these message/attempt counters.
+
 This reuses BK-015's two-phase accounting. GET has a separate per-session budget;
 Integration consumption does not use generic anonymous UserRateThrottle.
 The cache read/modify/write operations remain approximate under concurrency; these
@@ -325,6 +359,33 @@ Use the existing production shared cache configuration. Default tests use LocMem
 and require no Redis. `CLARUS_NUM_PROXIES` governs DRF client-IP extraction (default
 0 ignores arbitrary X-Forwarded-For). Configure the exact trusted proxy count and
 sanitize forwarding headers at the edge. Never trust arbitrary forwarded headers.
+
+
+## Edge protection for authentication routes
+
+DRF authenticates requests before running standard application throttle checks.
+Invalid, malformed, unknown, incorrect, expired or revoked credentials can therefore
+return 401 without consuming application quotas. This applies both to permanent
+Integration credentials on `POST /api/integration/sessions/` and IntegrationSession
+credentials on protected `/api/integration/...` routes. Message attempt guards also
+require successful authentication; they do not limit invalid bearer credentials.
+Clarus does not add application-layer failed-authentication throttling here.
+
+Application throttling does not replace request-rate protection at a reverse
+proxy, API gateway or WAF. Operators must protect publicly reachable authentication
+routes and protected Integration API routes at the edge, covering invalid attempts
+for both credential schemes before application authentication/database work.
+Policies should consider shared institutional NAT gateways so a single public IP
+limit does not unnecessarily block many legitimate employees. Use trusted client-IP
+configuration and sanitize/overwrite forwarded headers; do not let callers select
+an arbitrary identity through X-Forwarded-For. Match `CLARUS_NUM_PROXIES` to the
+actual trusted proxy topology.
+
+Monitor authentication-failure rates and unusual 401/429 patterns using sanitized
+route/status aggregates. Never log Authorization headers, credentials, session
+tokens, external identities or metadata. Configure gateway, WAF, access logs and
+APM capture/redaction accordingly. HTTPS remains mandatory. Edge configuration is
+a deployment responsibility; no proxy/WAF configuration is installed by Clarus.
 
 ## Operations, migrations and verification
 

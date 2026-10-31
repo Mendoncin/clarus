@@ -216,11 +216,28 @@ Credential errors are safe 401 `integration_credential_invalid`; ended/invalid
 sessions use 401 `integration_session_invalid`; availability uses indistinguishable
 404 `integration_unavailable`. Validation, inaccessible history, throttling and
 provider failures use 400/404/429/502/503 with the established persistence contract.
-Exchange limits are credential 60/hour and IP 120/hour; Message POST limits are
-session 10/min, Integration+identity 20/min, Assistant 300/hour; Message GET/HEAD is
-session 120/min. Two-phase admission reuses BK-015 accounting and rejects without
-writing any bucket or invoking persistence/RAG. Limits use existing cache/proxy
-configuration and remain approximate under concurrency.
+Exchange limits are credential 60/hour and IP 120/hour. Conversation creation,
+after body validation, has separate session 10/hour and Integration+identity 30/day
+budgets. A new session does not reset the daily identity budget.
+
+Message POST first checks attempt budgets (session 60/min, trusted IP 180/min),
+then resolves the authorized Conversation and validates content. Only then does
+it check admitted-message budgets (session 10/min, Integration+identity 20/min,
+Assistant 300/hour). Inaccessible IDs return 404 without admitted-message hits;
+repeated invalid IDs eventually reach attempt-guard 429 before further lookups.
+An admitted-budget rejection may still consume an attempt. Each budget group
+uses BK-015 two-phase accounting: rejection writes none of that group's buckets.
+No throttled operation invokes persistence/RAG. Message GET/HEAD remains session
+120/min. Limits use existing cache/proxy configuration and remain approximate
+under concurrency; they are not financial spending ceilings.
+
+DRF authentication precedes standard throttle checks. Invalid permanent or session
+credentials can return 401 without application quota consumption. Protect
+`POST /api/integration/sessions/` and protected `/api/integration/...` routes with
+reverse-proxy/API-gateway/WAF request limits, using trusted client IPs, considering
+shared institutional NAT and monitoring sanitized failure rates. HTTPS is mandatory.
+See the guide's edge-protection section; no failed-authentication limiter or edge
+configuration is implemented in the application.
 
 No CORS or authenticated iframe is implemented. Institutional browsers use their
 own backend as proxy; permanent credentials remain server-side. See the guide for
