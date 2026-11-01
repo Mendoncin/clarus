@@ -309,3 +309,31 @@ excluded**, as are evaluator identity, email, session, tokens and provider metad
 Comments intentionally reach authorized institutional admins and may contain
 sensitive/personal data. Treat them accordingly. They are never logged raw or sent
 to an LLM/analytics pipeline. Retention policy is a future product/operations decision.
+
+## BK-018 institutional operations
+
+- `GET /api/institution/summary/`: admin-only, scoped, no-store/no server cache.
+  Current operational counts, last-30-day Feedback and conservatively disclosed
+  previous-calendar-month Chat activity. `count:null` means suppressed/omitted,
+  never zero. No arbitrary reporting filters, transcripts or owner identifiers.
+- `GET/POST /api/institution/users/`, `GET/PATCH /api/institution/users/{id}/`:
+  strict account fields, derived Institution, no DELETE. Creation returns safe
+  `user` and `invitation.status=handed_off|delivery_unconfirmed`; no token/URL.
+- `POST /api/institution/users/{id}/invite/`, body `{}`: eligible first-access
+  invitation resend to registered email, rate limited and no-store. Existing
+  passwords cannot be reset with this operation.
+- Document list supports combined `status` and positive-64-bit `assistant`
+  filters; invalid filters return 400. Pagination/order/read permissions persist.
+- Assistant reads now separate admin configuration from member selection data.
+  Members no longer receive system_prompt or Widget administrative settings.
+  OpenAPI AssistantRead documents both role-specific response shapes; writes
+  and independent public Widget configuration remain unchanged.
+
+Token then SessionAuthentication order persists. Browser mutations require CSRF.
+New management routes require IsAuthenticated + HasActiveInstitution +
+IsInstitutionAdmin. Role/deactivation conflicts use stable 409 codes
+`self_modification_forbidden` and `last_institution_admin`; ineligible invitations
+use `invitation_ineligible`. Foreign objects are 404 and authority/unknown input
+fields are 400. Email uniqueness rejection is generic even across tenants.
+Full fields, privacy policy and operational setup:
+[institutional administration](../institutional-administration.md).

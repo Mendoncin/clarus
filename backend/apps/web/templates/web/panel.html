@@ -1,0 +1,97 @@
+{% extends 'web/base.html' %}{% load static %}
+{% block title %}Painel institucional · Clarus{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{% static 'web/panel.css' %}">
+<script type="module" src="{% static 'web/js/panel/main.js' %}"></script>
+{% endblock %}
+{% block content %}
+<header class="topbar panel-topbar"><a class="brand" href="{% url 'web:chat' %}">Clarus.</a><a href="{% url 'web:chat' %}">Voltar ao Chat</a><form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button type="submit">Sair</button></form></header>
+<div class="panel-shell">
+  <aside class="panel-nav"><p class="eyebrow">ADMINISTRAÇÃO INSTITUCIONAL</p><p id="institution-name">{{ request.user.institution.name }}</p>
+    <nav aria-label="Seções do painel">
+      <a href="#visao-geral" data-section-link="visao-geral">Visão geral</a>
+      <a href="#documentos" data-section-link="documentos">Documentos</a>
+      <a href="#assistentes" data-section-link="assistentes">Assistentes</a>
+      <a href="#usuarios" data-section-link="usuarios">Usuários</a>
+      <a href="#feedbacks" data-section-link="feedbacks">Feedbacks</a>
+    </nav>
+  </aside>
+  <main class="panel-main" id="panel-main">
+    <p id="global-error" class="error" role="alert"></p>
+    <noscript>Ative o JavaScript para utilizar os controles do painel.</noscript>
+    <section data-section="visao-geral" aria-labelledby="overview-title">
+      <div class="section-heading"><h1 id="overview-title">Visão geral</h1><button type="button" data-refresh>Atualizar resumo</button></div>
+      <p id="visao-geral-loading" role="status"></p><p id="visao-geral-error" class="error" role="alert"></p>
+      <div id="summary-metrics" class="metric-grid"></div>
+      <div id="summary-activity" class="panel-card"></div>
+      <h2>Atenção operacional</h2><p id="summary-limitations" class="muted"></p><div id="summary-attention" class="card-grid"></div>
+      <p>As Conversas privadas permanecem acessíveis apenas aos seus titulares. Este painel não oferece transcrições nem monitoramento da infraestrutura.</p>
+    </section>
+    <section data-section="documentos" hidden aria-labelledby="documents-title">
+      <div class="section-heading"><h1 id="documents-title">Documentos</h1><button id="documentos-refresh" type="button" data-refresh>Atualizar estado</button></div>
+      <p id="documentos-loading" role="status"></p><p id="documentos-error" class="error" role="alert"></p><p id="documentos-notice" role="status" aria-live="polite"></p>
+      <details class="panel-card"><summary>Criar Documento e enviar arquivo</summary>
+        <form id="document-create" data-busy="document-create">
+          <div class="field"><label for="document-name">Nome</label><input id="document-name" name="name" required maxlength="255" data-busy="document-create"></div>
+          <div class="field"><label for="document-description">Descrição</label><textarea id="document-description" name="description" data-busy="document-create"></textarea></div>
+          <div class="field"><label for="document-assistant">Assistente</label><select id="document-assistant" name="assistant" required data-assistant-select data-busy="document-create"><option value="">Selecione</option></select></div>
+          <div class="field"><label for="document-file">Arquivo PDF, DOCX ou TXT (até 20 MB; opcional)</label><input id="document-file" name="file" type="file" accept=".pdf,.docx,.txt" data-busy="document-create"></div>
+          <p>A criação e o upload são duas etapas. Se o upload falhar, o Documento será preservado para enviar o arquivo depois. O arquivo recebido pode iniciar processamento assíncrono.</p>
+          <button id="document-create-button" type="submit" data-busy="document-create">Criar Documento</button>
+          <button id="document-new" type="button" data-busy="document-create">Iniciar outro Documento</button>
+          <p id="document-created" role="status"></p>
+        </form>
+      </details>
+      <form id="document-filters" class="filters">
+        <div class="field"><label for="document-status">Estado</label><select id="document-status" name="status"><option value="">Todos</option><option value="pending">Pendente</option><option value="processing">Em processamento</option><option value="ready">Pronto</option><option value="failed">Falhou</option></select></div>
+        <div class="field"><label for="document-assistant-filter">Assistente</label><select id="document-assistant-filter" name="assistant" data-assistant-select><option value="">Todos</option></select></div><button type="submit">Filtrar Documentos</button>
+      </form>
+      <div id="documentos-list" class="card-grid"></div>
+      <nav class="pagination" aria-label="Páginas de Documentos"><button id="documentos-previous" type="button" data-page="-1">Anterior</button><span id="documentos-page"></span><button id="documentos-next" type="button" data-page="1">Próxima</button></nav>
+    </section>
+    <section data-section="assistentes" hidden aria-labelledby="assistants-title">
+      <h1 id="assistants-title">Assistentes</h1><p id="assistentes-loading" role="status"></p><p id="assistentes-error" class="error" role="alert"></p><p id="assistentes-notice" role="status" aria-live="polite"></p>
+      <div class="field"><label for="assistant-selection">Assistente configurado</label><select id="assistant-selection" data-assistant-select><option value="">Selecione</option></select></div>
+      <p class="warning">Ativar um Assistente não publica o Widget. Publicar o Widget é uma decisão explícita: a base de conhecimento configurada pode ficar disponível a visitantes anônimos, incluindo nomes públicos dos documentos-fonte. Revise o conteúdo e as origens antes de publicar.</p>
+      <form id="assistant-edit" hidden data-busy="assistant-save">
+        <div class="field"><label for="assistant-name">Nome</label><input id="assistant-name" name="name" maxlength="255" required data-busy="assistant-save"></div>
+        <div class="field"><label for="assistant-description">Descrição</label><textarea id="assistant-description" name="description" data-busy="assistant-save"></textarea></div>
+        <div class="field check"><label for="assistant-active">Assistente ativo</label><input id="assistant-active" type="checkbox" name="is_active" data-busy="assistant-save"></div>
+        <div class="field"><label for="assistant-prompt">Instruções do sistema (texto; restritas à administração)</label><textarea id="assistant-prompt" name="system_prompt" rows="10" spellcheck="false" data-busy="assistant-save"></textarea></div>
+        <div class="field check"><label for="assistant-widget">Publicar Widget para visitantes anônimos</label><input id="assistant-widget" type="checkbox" name="widget_enabled" data-busy="assistant-save"></div>
+        <div class="field"><label for="assistant-origins">Origens permitidas (uma por linha, como https://portal.exemplo.br)</label><textarea id="assistant-origins" name="widget_allowed_origins" data-busy="assistant-save"></textarea><p class="muted">A política de origens é validada pelo servidor. Uma origem não deve incluir caminho.</p></div>
+        <div class="field"><label for="assistant-color">Cor principal do Widget (#RRGGBB; vazio usa o padrão)</label><input id="assistant-color" name="widget_primary_color" data-busy="assistant-save"></div>
+        <div class="field"><label for="assistant-greeting">Saudação do Widget</label><textarea id="assistant-greeting" name="widget_greeting" data-busy="assistant-save"></textarea></div>
+        <button type="submit" data-busy="assistant-save">Salvar configuração</button>
+      </form>
+    </section>
+    <section data-section="usuarios" hidden aria-labelledby="users-title">
+      <div class="section-heading"><h1 id="users-title">Usuários</h1><button id="usuarios-refresh" type="button" data-refresh>Atualizar usuários</button></div>
+      <p id="usuarios-loading" role="status"></p><p id="usuarios-error" class="error" role="alert"></p><p id="usuarios-notice" role="status" aria-live="polite"></p>
+      <details class="panel-card"><summary>Criar usuário e enviar convite</summary>
+        <form id="user-create" data-busy="user-create">
+          <div class="field"><label for="user-email">E-mail institucional</label><input id="user-email" name="email" type="email" required maxlength="254" data-busy="user-create"></div>
+          <div class="field"><label for="user-first">Nome</label><input id="user-first" name="first_name" maxlength="150" data-busy="user-create"></div>
+          <div class="field"><label for="user-last">Sobrenome</label><input id="user-last" name="last_name" maxlength="150" data-busy="user-create"></div>
+          <div class="field"><label for="user-role">Papel</label><select id="user-role" name="role" data-busy="user-create"><option value="member">Membro</option><option value="admin">Administrador</option></select></div>
+          <p>O convite será enviado ao e-mail cadastrado. A pessoa define a própria senha. Novos administradores só contam como recuperação após definirem uma senha utilizável.</p>
+          <button type="submit" data-busy="user-create">Criar conta e enviar convite</button>
+        </form>
+      </details>
+      <div id="usuarios-list" class="card-grid"></div>
+      <nav class="pagination" aria-label="Páginas de usuários"><button id="usuarios-previous" type="button" data-page="-1">Anterior</button><span id="usuarios-page"></span><button id="usuarios-next" type="button" data-page="1">Próxima</button></nav>
+    </section>
+    <section data-section="feedbacks" hidden aria-labelledby="feedback-title">
+      <div class="section-heading"><h1 id="feedback-title">Feedbacks</h1><button id="feedbacks-refresh" type="button" data-refresh>Atualizar Feedbacks</button></div>
+      <p class="warning">Os comentários podem conter informações pessoais ou sensíveis. Utilize-os apenas para fins autorizados de análise.</p>
+      <p id="feedbacks-loading" role="status"></p><p id="feedbacks-error" class="error" role="alert"></p><p id="feedbacks-notice" role="status"></p>
+      <form id="feedback-filters" class="filters">
+        <div class="field"><label for="feedback-rating">Avaliação</label><select id="feedback-rating" name="rating"><option value="">Todas</option><option value="positive">Positiva</option><option value="negative">Negativa</option></select></div>
+        <div class="field"><label for="feedback-assistant">Assistente</label><select id="feedback-assistant" name="assistant" data-assistant-select><option value="">Todos</option></select></div><button type="submit">Filtrar Feedbacks</button>
+      </form>
+      <div id="feedbacks-list" class="card-grid"></div>
+      <nav class="pagination" aria-label="Páginas de Feedbacks"><button id="feedbacks-previous" type="button" data-page="-1">Anterior</button><span id="feedbacks-page"></span><button id="feedbacks-next" type="button" data-page="1">Próxima</button></nav>
+    </section>
+  </main>
+</div>
+{% endblock %}
