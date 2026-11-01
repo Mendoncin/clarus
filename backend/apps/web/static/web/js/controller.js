@@ -274,5 +274,35 @@ export function createController({ api, ui, state = createState() }) {
       else { applyHistory(state, request, result.data.results, page, true); render(state, { prepend: true }); }
     } finally { if (isCurrent(state, request)) { state.loadingOlder = false; render(state); } }
   }
-  return { state, boot, submit, draft, openConversation, restoreLocation, loadHistory, loadOlder, loadConversations, reloadHistory, recoverOperation };
+  function feedbackEditor(messageId, draft) {
+    const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
+    if (!message || !Number.isSafeInteger(messageId) || messageId <= 0) return;
+    const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
+    if (draft !== undefined) { local.draft = draft; return; }
+    local.open = !local.open;
+    render(state);
+  }
+  async function rateMessage(conversationId, messageId, rating, comment) {
+    if (conversationId !== state.conversationId) return;
+    const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
+    if (!message || !Number.isSafeInteger(messageId) || messageId <= 0 || !["positive", "negative"].includes(rating)) return;
+    const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
+    if (local.saving) return;
+    const request = ticket(state);
+    local.saving = true; local.error = null; render(state);
+    try {
+      const result = await api.rateMessage(conversationId, messageId, rating, comment ?? (local.open ? local.draft : message.feedback?.comment ?? ""));
+      if (!isCurrent(state, request)) return;
+      if (result.ok) {
+        const current = state.messages.find((m) => m.id === messageId);
+        if (current) current.feedback = result.data;
+        local.draft = result.data.comment;
+      } else if (!authenticationLost(result)) local.error = feedbackError(result);
+    } catch { if (isCurrent(state, request)) local.error = feedbackError({ kind: "network" }); }
+    finally { local.saving = false; if (isCurrent(state, request)) render(state); }
+  }
+  function feedbackError(result) {
+    return "Não foi possível salvar a avaliação." + (result.retryAfter != null ? ` Tente em ${result.retryAfter} segundos.` : " Tente novamente.");
+  }
+  return { feedbackEditor, rateMessage, state, boot, submit, draft, openConversation, restoreLocation, loadHistory, loadOlder, loadConversations, reloadHistory, recoverOperation };
 }

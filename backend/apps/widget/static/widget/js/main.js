@@ -14,3 +14,17 @@ get("refresh").addEventListener("click", () => void controller.refresh());
 get("older").addEventListener("click", () => void controller.refresh(true));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && controller.state.open) { controller.setOpen(false); get("launcher").focus(); } });
 void controller.init();
+
+get("messages").addEventListener("input", (event) => {
+  const target = event.target;
+  if (target.dataset.feedbackDraft) controller.feedbackEditor(Number(target.dataset.feedbackDraft), target.value);
+});
+get("messages").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-feedback-action]");
+  if (!button) return;
+  const id = Number(button.dataset.messageId);
+  if (button.dataset.feedbackAction === "comment") { controller.feedbackEditor(id); return; }
+  const message = controller.state.messages.find((m) => m.id === id);
+  const rating = button.dataset.feedbackAction === "save" ? message?.feedback?.rating : button.dataset.feedbackAction;
+  void controller.rateMessage(id, rating);
+});

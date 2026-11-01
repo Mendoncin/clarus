@@ -139,7 +139,7 @@ def test_login_throttle_shared_ip_scope_before_authentication(monkeypatch, setti
 def test_dom_security_guard():
     directory = Path(settings.BASE_DIR) / "apps/web/static/web/js"
     for path in directory.glob("*.js"):
-        source = path.read_text()
+        source = path.read_text(encoding="utf-8")
         assert not re.search(
             r"innerHTML|outerHTML|insertAdjacentHTML|\beval\s*\(|\bFunction\s*\(|localStorage|sessionStorage|indexedDB",
             source,

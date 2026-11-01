@@ -40,10 +40,39 @@ export function createController({ api, storage, render = () => {}, now = Date.n
       show();
     },
     setOpen(open) { state.open = Boolean(open); show(); notifyParent({ source: "clarus-widget", type: "resize", state: state.open ? "open" : "closed" }); },
+    feedbackEditor(messageId, draft) {
+      const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
+      if (!message || !Number.isSafeInteger(messageId) || messageId <= 0) return;
+      const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
+      if (draft !== undefined) { local.draft = draft; return; }
+      local.open = !local.open; show();
+    },
+    async rateMessage(messageId, rating, comment) {
+      const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
+      if (!message || !Number.isSafeInteger(messageId) || messageId <= 0 || !["positive", "negative"].includes(rating)) return;
+      const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
+      if (local.saving || state.ended || state.unavailable) return;
+      if (!currentCredential()) { show(); return; }
+      const token = state.credential.token;
+      const view = state.feedbackUi;
+      const current = () => state.feedbackUi === view && state.credential?.token === token;
+      local.saving = true; local.error = null; show();
+      try {
+        const result = await api.rateMessage(token, messageId, rating, comment ?? (local.open ? local.draft : message.feedback?.comment ?? ""));
+        if (!current()) return;
+        if (result.ok) {
+          const target = state.messages.find((m) => m.id === messageId);
+          if (target) target.feedback = result.data;
+          local.draft = result.data.comment;
+        } else if (result.kind === "authentication") { clearSession(); state.error = errors.authentication; }
+        else local.error = "Não foi possível salvar a avaliação." + (result.retryAfter != null ? ` Tente em ${result.retryAfter} segundos.` : " Tente novamente.");
+      } catch { if (current()) local.error = "Não foi possível salvar a avaliação. Verifique sua conexão."; }
+      finally { local.saving = false; if (state.feedbackUi === view) show(); }
+    },
     setDraft(value) { state.draft = value; },
     newConversation() {
       if (state.sending || state.loading || state.unavailable) return;
-      storage.clear(); state.credential = null; state.messages = []; state.pending = null; state.ended = false;
+      storage.clear(); state.credential = null; state.messages = []; state.feedbackUi = {}; state.pending = null; state.ended = false;
       state.creationUncertain = false; state.error = ""; state.olderPage = 0; show();
     },
     async refresh(older = false) {
