@@ -25,3 +25,6 @@ CACHES = {
         "LOCATION": "clarus-tests",
     }
 }
+
+MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}
+CLARUS_PUBLIC_BASE_URL = "https://clarus.example"
