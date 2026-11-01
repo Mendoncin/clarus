@@ -1,9 +1,13 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Length
+from django.db.models.lookups import LessThanOrEqual
 
 from apps.accounts.models import User
 from apps.assistants.models import Assistant
+
+from .feedback_validation import validate_feedback
 
 
 class WidgetSession(models.Model):
@@ -180,3 +184,60 @@ class Message(models.Model):
                 name="messages_sources_only_assistant",
             ),
         ]
+
+
+class Feedback(models.Model):
+    class Rating(models.TextChoices):
+        POSITIVE = "positive", "Positive"
+        NEGATIVE = "negative", "Negative"
+
+    message = models.OneToOneField(
+        Message, on_delete=models.CASCADE, related_name="feedback"
+    )
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    rating = models.CharField(max_length=8, choices=Rating.choices)
+    comment = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(rating__in=["positive", "negative"]),
+                name="feedback_rating_valid",
+            ),
+            models.CheckConstraint(
+                condition=LessThanOrEqual(Length("comment"), models.Value(1000)),
+                name="feedback_comment_length",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["institution", "-updated_at", "-id"],
+                name="feedback_institution_recent",
+            )
+        ]
+
+    def _validate_target(self):
+        if self.message_id:
+            target = Message.objects.select_related("conversation").get(
+                pk=self.message_id
+            )
+            if target.role != Message.Role.ASSISTANT:
+                raise ValidationError({"message": "An Assistant response is required."})
+            if self.institution_id != target.conversation.institution_id:
+                raise ValidationError(
+                    {"institution": "Institution must match the Conversation."}
+                )
+
+    def clean(self):
+        super().clean()
+        self._validate_target()
+        self.comment = validate_feedback(self.rating, self.comment)
+
+    def save(self, *args, **kwargs):
+        self._validate_target()
+        self.comment = validate_feedback(self.rating, self.comment)
+        return super().save(*args, **kwargs)
