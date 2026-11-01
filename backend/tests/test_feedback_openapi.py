@@ -75,3 +75,25 @@ def test_feedback_schema_contract():
     assert set(paths["/api/conversations/{id}/"]) == {"get"}
     for name in ("MessageCreateRequest", "WidgetQuestionRequest"):
         assert set(components[name]["properties"]) == {"content"}
+
+
+def test_administrative_feedback_404_describes_actual_resource_or_pagination():
+    schema = SchemaGenerator().get_schema(request=None, public=True)
+    paths = schema["paths"]
+    listing = paths["/api/feedback/"]["get"]
+    detail = paths["/api/feedback/{id}/"]["get"]
+    assert (
+        listing["responses"]["404"]["description"]
+        == "Requested pagination page does not exist."
+    )
+    assert (
+        detail["responses"]["404"]["description"]
+        == "Missing or inaccessible Feedback record."
+    )
+    assert (
+        listing["security"]
+        == detail["security"]
+        == [{"tokenAuth": []}, {"cookieAuth": []}]
+    )
+    assert {"400", "401", "403", "429"} <= set(listing["responses"])
+    validate_schema(schema)

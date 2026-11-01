@@ -239,6 +239,9 @@ class ConversationViewSet(
         responses={
             200: FeedbackReportSerializer(many=True),
             **HTTP_ERRORS,
+            404: OpenApiResponse(
+                description="Requested pagination page does not exist."
+            ),
             403: OpenApiResponse(
                 description="Active Institution and institutional administrator role required."
             ),
@@ -249,6 +252,9 @@ class ConversationViewSet(
         responses={
             200: FeedbackReportSerializer,
             **HTTP_ERRORS,
+            404: OpenApiResponse(
+                description="Missing or inaccessible Feedback record."
+            ),
             403: OpenApiResponse(
                 description="Active Institution and institutional administrator role required."
             ),

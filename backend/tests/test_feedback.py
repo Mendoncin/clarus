@@ -645,6 +645,14 @@ def test_feedback_is_read_only_in_message_creation(env, channel):
         {"content": "Question", "feedback": {"rating": "positive"}},
         format="json",
     )
-    assert response.status_code == 400
-    assert Message.objects.count() == before and not Feedback.objects.exists()
-    env.rag.assert_not_called()
+    if channel == "chat":
+        assert response.status_code == 201
+        assert Message.objects.count() == before + 2
+        assert response.data["user_message"]["content"] == "Question"
+        assert response.data["assistant_message"]["feedback"] is None
+        env.rag.assert_called_once()
+    else:
+        assert response.status_code == 400
+        assert Message.objects.count() == before
+        env.rag.assert_not_called()
+    assert not Feedback.objects.exists()

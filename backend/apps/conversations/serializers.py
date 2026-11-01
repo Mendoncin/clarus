@@ -83,11 +83,6 @@ class LiteralQuestionField(serializers.CharField):
 
 
 class MessageCreateSerializer(serializers.Serializer):
-    def to_internal_value(self, data):
-        if isinstance(data, dict) and "feedback" in data:
-            raise serializers.ValidationError({"feedback": "This field is read-only."})
-        return super().to_internal_value(data)
-
     content = LiteralQuestionField(trim_whitespace=False, max_length=4000)
 
     def validate_content(self, value):

@@ -271,8 +271,9 @@ requests return 429 with Retry-After. Unexpected errors use existing 500 handlin
 Creation returns 201; update and identical repeated PUT return 200, preserving one
 row. Both return `{rating, comment, created_at, updated_at}` without an ID or owner
 fields. GET message history adds read-only `feedback: null` or
-`feedback: {rating, comment, updated_at}`. Feedback cannot be submitted within a
-message creation body. There is no Feedback DELETE or automatic retry.
+`feedback: {rating, comment, updated_at}`. Internal message POST preserves BK-013 compatibility: unsupported fields, including
+`feedback`, are ignored and cannot write Feedback. Widget and Integration message
+POST retain their existing exact-field validation. There is no Feedback DELETE or automatic retry.
 
 | Feedback quota | Default |
 | --- | --- |
