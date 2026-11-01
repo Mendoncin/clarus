@@ -326,3 +326,36 @@ may contain personal/sensitive data; reporting excludes full private Messages an
 questions. No raw comments are logged or sent to OpenAI, RAG or analytics. Retention
 policy is a future product/operations decision. All other public Widget publication,
 authentication and source-snapshot restrictions remain unchanged.
+
+
+### Reproducible Feedback keyboard regression
+
+With the same isolated smoke server running, execute:
+
+```bash
+node backend/tests/js/feedback-browser-smoke.mjs
+```
+
+This uses the existing native Chrome DevTools Protocol approach and no npm
+packages. The fixture supplies a test-only internal login and two persisted Chat
+Conversations; Widget interactions run inside the real iframe. Enter activates
+positive/negative, comment and save buttons. Checks inspect document.activeElement,
+busy-button guards, draft/caret retention, local errors, manual focus changes,
+stale-response navigation, reload persistence and persistent announcement-node
+identity. RAG is mocked and real OpenAI clients are forbidden. No screen reader
+compatibility claim is made.
+
+To prove sensitivity to the reviewed focus defect without changing the worktree,
+run the same test with `CLARUS_BROWSER_RENDERER_REF=c809e81`. The harness serves
+those two historical renderer modules through CDP interception; focus assertions
+must fail. All API requests still reach Django/PostgreSQL. On WSL with Windows
+Python, explicitly forward DB overrides through WSLENV; verify the isolated server
+before starting the fixture. For Windows node.exe invoked from WSL, also forward
+CLARUS_BROWSER_RENDERER_REF through WSLENV when running the negative control.
+Never use native PostgreSQL for this smoke run.
+
+Feedback buttons use aria-disabled while busy and reject activation without
+losing keyboard focus. Stable logical control identities restore focus within the
+same Message/view only; removed editor controls fall back to Comentar. A persistent
+Feedback status region announces start/success/failure outside the replaced Message
+subtree. Unrelated renders do not repeat announcements; leaving a view clears them.

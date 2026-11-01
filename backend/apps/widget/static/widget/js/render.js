@@ -11,7 +11,9 @@ export function makeRenderer(document, config) {
   get("name").textContent = config.name;
   get("greeting").textContent = config.greeting || "Olá! Como posso ajudar com as informações da instituição?";
   let signature = "";
+  let feedbackView;
   return (state) => {
+    updateFeedbackAnnouncement(document, state.feedbackAnnouncement);
     get("panel").hidden = !state.open; get("launcher").hidden = state.open;
     get("launcher").setAttribute("aria-expanded", String(state.open));
     get("error").textContent = state.error;
@@ -28,7 +30,8 @@ export function makeRenderer(document, config) {
     signature = nextSignature;
     const area = get("messages");
     const atBottom = area.scrollHeight - area.scrollTop - area.clientHeight < 60;
-    const focused = captureFeedbackFocus(document);
+    const focused = feedbackView === state.feedbackUi ? captureFeedbackFocus(document) : null;
+    feedbackView = state.feedbackUi;
     area.replaceChildren();
     for (const message of messages) {
       const pending = message === state.pending;
@@ -54,10 +57,15 @@ function appendFeedback(document, article, message, local = {}, blocked = false)
   if (message.role !== "assistant" || !Number.isSafeInteger(message.id) || message.id <= 0) return;
   const controls = document.createElement("section"); controls.className = "feedback";
   controls.setAttribute("aria-label", "Avaliar resposta");
+  controls.setAttribute("aria-live", "off");
   const button = (action, text) => {
     const item = document.createElement("button"); item.type = "button"; item.textContent = text;
     item.dataset ??= {}; item.dataset.feedbackAction = action; item.dataset.messageId = String(message.id);
-    item.disabled = Boolean(local.saving || blocked); controls.append(item); return item;
+    item.id = `feedback-${message.id}-${action}`;
+    item.dataset.feedbackMessageId = String(message.id);
+    // Keep busy controls focusable; main.js and the controller reject activation.
+    item.setAttribute("aria-disabled", String(Boolean(local.saving || blocked)));
+    controls.append(item); return item;
   };
   for (const [rating, text] of [["positive", "👍 Útil"], ["negative", "👎 Não útil"]]) {
     button(rating, text).setAttribute("aria-pressed", String(message.feedback?.rating === rating));
@@ -67,26 +75,39 @@ function appendFeedback(document, article, message, local = {}, blocked = false)
     const label = document.createElement("label"); label.textContent = "Comentário opcional (até 1000 caracteres)";
     const input = document.createElement("textarea"); input.maxLength = 1000;
     input.dataset ??= {}; input.dataset.feedbackDraft = String(message.id);
+    input.dataset.feedbackMessageId = String(message.id); input.id = `feedback-${message.id}-draft`;
     input.value = local.draft ?? message.feedback?.comment ?? ""; input.readOnly = Boolean(local.saving || blocked);
     label.append(input); controls.append(label);
     const save = button("save", local.saving ? "Salvando…" : "Salvar comentário");
-    save.disabled ||= !message.feedback?.rating;
+    save.disabled = !message.feedback?.rating;
     if (!message.feedback?.rating) {
       const hint = document.createElement("p"); hint.textContent = "Selecione Útil ou Não útil para salvar sua avaliação."; controls.append(hint);
     }
   }
   if (local.saving || local.error) {
-    const status = document.createElement("p"); status.setAttribute("role", "status");
+    const status = document.createElement("p");
     status.textContent = local.error || "Salvando avaliação…"; controls.append(status);
   }
   article.append(controls);
 }
 function captureFeedbackFocus(document) {
   const active = document.activeElement;
-  return active?.dataset?.feedbackDraft ? { id: active.dataset.feedbackDraft, start: active.selectionStart, end: active.selectionEnd, direction: active.selectionDirection } : null;
+  const id = active?.dataset?.feedbackMessageId;
+  const action = active?.dataset?.feedbackDraft ? "draft" : active?.dataset?.feedbackAction;
+  if (!/^[1-9][0-9]*$/.test(id ?? "") || !Number.isSafeInteger(Number(id)) || !["positive", "negative", "comment", "save", "draft"].includes(action)) return null;
+  return { element: active, id, action, start: active.selectionStart, end: active.selectionEnd, direction: active.selectionDirection };
 }
 function restoreFeedbackFocus(document, focused) {
   if (!focused) return;
-  const input = document.querySelector(`textarea[data-feedback-draft="${focused.id}"]`);
-  if (input) { input.focus({ preventScroll: true }); input.setSelectionRange(focused.start, focused.end, focused.direction); }
+  // Restore only the control removed by this synchronous render, never a saved
+  // async focus target. Respect any focus moved elsewhere by a DOM event handler.
+  if (document.activeElement !== document.body && document.activeElement !== focused.element) return;
+  const target = [focused.action, "comment", "positive"].map(action => document.getElementById(`feedback-${focused.id}-${action}`)).find(element => element && !element.disabled);
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  if (focused.action === "draft" && target.dataset.feedbackDraft) target.setSelectionRange(focused.start, focused.end, focused.direction);
+}
+function updateFeedbackAnnouncement(document, text = "") {
+  const region = document.getElementById("feedback-status");
+  if (region && region.textContent !== text) region.textContent = text;
 }

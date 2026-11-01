@@ -39,7 +39,7 @@ byId("messages").addEventListener("input", (event) => {
 });
 byId("messages").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-feedback-action]");
-  if (!button) return;
+  if (!button || button.getAttribute("aria-disabled") === "true") return;
   const id = Number(button.dataset.messageId);
   if (button.dataset.feedbackAction === "comment") { controller.feedbackEditor(id); return; }
   const message = controller.state.messages.find((m) => m.id === id);

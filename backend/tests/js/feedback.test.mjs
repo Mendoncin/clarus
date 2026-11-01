@@ -155,11 +155,12 @@ function dom() {
   const ids = new Map(); let document;
   function element(tag = 'div') {
     return { tag, children: [], dataset: {}, attributes: {}, textContent: '', value: '', className: '', style: { setProperty() {} }, scrollHeight: 100, scrollTop: 0, clientHeight: 100,
-      setAttribute(k, v) { this.attributes[k] = v; }, replaceChildren(...children) { this.children = children; }, append(...children) { this.children.push(...children); },
-      focus() { document.activeElement = this; }, setSelectionRange(start, end, direction) { this.selectionStart = start; this.selectionEnd = end; this.selectionDirection = direction; } };
+      setAttribute(k, v) { this.attributes[k] = v; }, replaceChildren(...children) { if (this.children.flatMap(all).includes(document.activeElement)) document.activeElement = document.body; this.children = children; }, append(...children) { this.children.push(...children); },
+      focus() { if (!this.disabled) document.activeElement = this; }, setSelectionRange(start, end, direction) { this.selectionStart = start; this.selectionEnd = end; this.selectionDirection = direction; } };
   }
   const all = (root) => [root, ...root.children.flatMap(all)];
-  document = { activeElement: null, documentElement: element(), createElement: element, getElementById(id) { if (!ids.has(id)) ids.set(id, element()); return ids.get(id); }, querySelector(selector) { return [...ids.values()].flatMap(all).find((e) => selector === `textarea[data-feedback-draft="${e.dataset.feedbackDraft}"]` && e.tag === 'textarea'); } };
+  document = { activeElement: null, documentElement: element(), createElement: element, getElementById(id) { if (id.startsWith("feedback-") && id !== "feedback-status") return [...ids.values()].flatMap(all).find(e => e.id === id) ?? null; if (!ids.has(id)) ids.set(id, element()); return ids.get(id); }, querySelector(selector) { return [...ids.values()].flatMap(all).find((e) => selector === `textarea[data-feedback-draft="${e.dataset.feedbackDraft}"]` && e.tag === 'textarea'); } };
+  document.body = element("body"); document.activeElement = document.body;
   return { document, ids, all };
 }
 
@@ -188,8 +189,52 @@ for (const channel of ['chat', 'widget']) {
       assert.deepEqual([input.selectionStart, input.selectionEnd, input.selectionDirection], [4, 9, 'backward']);
       state.feedbackUi[2].saving = true; render(state);
       controls = h.all(h.ids.get('messages')).filter((e) => e.className === 'feedback');
-      assert.ok(controls[0].children.filter((e) => e.tag === 'button').every((e) => e.disabled));
+      assert.ok(controls[0].children.filter((e) => e.tag === 'button').every((e) => e.attributes['aria-disabled'] === 'true'));
       assert.ok(!h.all(h.ids.get('messages')).some((e) => 'innerHTML' in e || e.attributes.onclick || e.attributes.style));
+    } finally { globalThis.document = previous; }
+  });
+}
+
+
+for (const channel of ['chat', 'widget']) {
+  test(`${channel} busy buttons retain focus, editor closure falls back locally, and unrelated focus is respected`, async () => {
+    const h = dom(); const previous = globalThis.document; globalThis.document = h.document;
+    try {
+      const fixture = channel === 'chat' ? chat() : await widget();
+      const state = fixture.state; state.messages[1].feedback = feedback;
+      state.feedbackUi[2] = { open: true, draft: 'Draft', saving: false };
+      const render = channel === 'chat' ? chatRender : makeRenderer(h.document, { name: 'A', primary_color: '#245b48' });
+      render(state);
+      for (const action of ['positive', 'negative', 'comment', 'save']) {
+        h.document.getElementById(`feedback-2-${action}`).focus();
+        state.feedbackUi[2].saving = true; render(state);
+        assert.equal(h.document.activeElement.id, `feedback-2-${action}`);
+        assert.equal(h.document.activeElement.attributes['aria-disabled'], 'true');
+        state.feedbackUi[2].saving = false; render(state);
+        assert.equal(h.document.activeElement.id, `feedback-2-${action}`);
+      }
+      h.document.getElementById('feedback-2-draft').focus();
+      state.feedbackUi[2].open = false; render(state);
+      assert.equal(h.document.activeElement.id, 'feedback-2-comment');
+      const question = h.document.getElementById('question'); question.focus();
+      state.feedbackUi[2].error = 'Local error'; render(state);
+      assert.equal(h.document.activeElement, question);
+      h.document.getElementById('feedback-2-positive').focus();
+      state.feedbackUi = {}; render(state);
+      assert.equal(h.document.activeElement, h.document.body, 'new view must not inherit old feedback focus');
+    } finally { globalThis.document = previous; }
+  });
+  test(`${channel} Feedback announcements keep one persistent node through success, failure and navigation`, async () => {
+    const h = dom(); const previous = globalThis.document; globalThis.document = h.document;
+    try {
+      const fixture = channel === 'chat' ? chat() : await widget();
+      const render = channel === 'chat' ? chatRender : makeRenderer(h.document, { name: 'A', primary_color: '#245b48' });
+      const region = h.document.getElementById('feedback-status');
+      for (const text of ['Salvando avaliação…', 'Avaliação salva.', 'Não foi possível salvar a avaliação.', '']) {
+        fixture.state.feedbackAnnouncement = text; render(fixture.state);
+        assert.equal(h.document.getElementById('feedback-status'), region); assert.equal(region.textContent, text);
+      }
+      assert.ok(h.all(h.ids.get('messages')).every(e => e.attributes.role !== 'status'));
     } finally { globalThis.document = previous; }
   });
 }

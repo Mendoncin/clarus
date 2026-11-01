@@ -279,6 +279,7 @@ export function createController({ api, ui, state = createState() }) {
     if (!message || !Number.isSafeInteger(messageId) || messageId <= 0) return;
     const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
     if (draft !== undefined) { local.draft = draft; return; }
+    if (local.saving) return;
     local.open = !local.open;
     render(state);
   }
@@ -289,7 +290,7 @@ export function createController({ api, ui, state = createState() }) {
     const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
     if (local.saving) return;
     const request = ticket(state);
-    local.saving = true; local.error = null; render(state);
+    local.saving = true; local.error = null; state.feedbackAnnouncement = "Salvando avaliação…"; render(state);
     try {
       const result = await api.rateMessage(conversationId, messageId, rating, comment ?? (local.open ? local.draft : message.feedback?.comment ?? ""));
       if (!isCurrent(state, request)) return;
@@ -297,8 +298,9 @@ export function createController({ api, ui, state = createState() }) {
         const current = state.messages.find((m) => m.id === messageId);
         if (current) current.feedback = result.data;
         local.draft = result.data.comment;
-      } else if (!authenticationLost(result)) local.error = feedbackError(result);
-    } catch { if (isCurrent(state, request)) local.error = feedbackError({ kind: "network" }); }
+        state.feedbackAnnouncement = "Avaliação salva.";
+      } else if (!authenticationLost(result)) { local.error = feedbackError(result); state.feedbackAnnouncement = local.error; }
+    } catch { if (isCurrent(state, request)) { local.error = feedbackError({ kind: "network" }); state.feedbackAnnouncement = local.error; } }
     finally { local.saving = false; if (isCurrent(state, request)) render(state); }
   }
   function feedbackError(result) {

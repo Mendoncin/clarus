@@ -213,3 +213,14 @@ unnecessary Conversation reload or automatic Feedback retry is introduced.
 Comments are visible to authorized institutional administrators and may contain
 sensitive information. Reporting grants no private Message/question/history access.
 No raw comments are logged or sent to the model or RAG.
+
+
+BK-017 review remediation extends focus identity to positive/negative, Comentar,
+Salvar and textarea controls. Busy buttons stay focusable with aria-disabled;
+delegated handlers and controller guards reject activation. Synchronous restoration
+uses safe internal IDs, preserves caret/selection and falls back to Comentar when
+an editor control disappears. Conversation/view identity prevents old controls
+from receiving focus after navigation, and manually moved focus is respected.
+A stable Feedback live region outside the replaced Message subtree announces
+saving, success and local errors without repeated updates on unrelated renders.
+See the reproducible zero-dependency real-Chrome regression in the Widget guide.

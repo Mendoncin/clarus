@@ -15,6 +15,6 @@ export function credentialStorage(publicId, getStorage = () => globalThis.localS
   };
 }
 export function createState() {
-  return { open: false, credential: null, messages: [], feedbackUi: {}, pending: null, draft: "", sending: false, loading: false, error: "", ended: false, unavailable: false, creationUncertain: false, olderPage: 0 };
+  return { open: false, credential: null, messages: [], feedbackUi: {}, feedbackAnnouncement: "", pending: null, draft: "", sending: false, loading: false, error: "", ended: false, unavailable: false, creationUncertain: false, olderPage: 0 };
 }
 export { validCredential };
