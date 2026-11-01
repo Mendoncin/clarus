@@ -5,6 +5,23 @@ from .models import Assistant
 from .widget_config import normalize_origins
 
 
+class MemberAssistantSerializer(serializers.ModelSerializer):
+    """BK-018: members need selection metadata, never administrative configuration."""
+
+    class Meta:
+        model = Assistant
+        fields = (
+            "id",
+            "public_id",
+            "name",
+            "description",
+            "is_active",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
 class AssistantSerializer(serializers.ModelSerializer):
     widget_allowed_origins = serializers.ListField(
         child=serializers.CharField(trim_whitespace=False, max_length=300),

@@ -3,8 +3,14 @@ import logging
 from django.db import IntegrityError, transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiResponse, OpenApiTypes, extend_schema
-from rest_framework import mixins, viewsets
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    OpenApiTypes,
+    extend_schema,
+    extend_schema_view,
+)
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.negotiation import DefaultContentNegotiation
@@ -46,6 +52,20 @@ class FileContentNegotiation(DefaultContentNegotiation):
         return super().select_renderer(request, renderers, format_suffix)
 
 
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("status", str, enum=Document.Status.values),
+            OpenApiParameter("assistant", int),
+        ],
+        responses={
+            200: DocumentSerializer(many=True),
+            400: OpenApiResponse(
+                description="Filtros inválidos: status real ou ID inteiro positivo de 64 bits necessário."
+            ),
+        },
+    )
+)
 class DocumentViewSet(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -67,12 +87,34 @@ class DocumentViewSet(
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Document.objects.none()
-        return (
+        queryset = (
             Document.objects.select_related("file")
             .defer("processed_text")
             .filter(institution_id=self.request.user.institution_id)
             .order_by("id")
         )
+
+        if self.action == "list":
+            if "status" in self.request.query_params:
+                status = self.request.query_params["status"]
+                if status not in Document.Status.values:
+                    raise serializers.ValidationError(
+                        {"status": "Estado de Documento inválido."}
+                    )
+                queryset = queryset.filter(status=status)
+            if "assistant" in self.request.query_params:
+                value = self.request.query_params["assistant"]
+                if (
+                    len(value) > 19
+                    or not value.isascii()
+                    or not value.isdecimal()
+                    or not 1 <= int(value) <= 2**63 - 1
+                ):
+                    raise serializers.ValidationError(
+                        {"assistant": "Informe um ID inteiro positivo válido."}
+                    )
+                queryset = queryset.filter(assistant_id=int(value))
+        return queryset
 
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution)
