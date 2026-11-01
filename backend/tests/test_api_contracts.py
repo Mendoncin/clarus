@@ -80,3 +80,15 @@ def test_question_serializer_keeps_literal_input():
     serializer = MessageCreateSerializer(data={"content": content})
     assert serializer.is_valid()
     assert serializer.validated_data["content"] == content
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [{"feedback": {"rating": "positive"}}, {"feedback": None}, {"unknown": "ignored"}],
+)
+def test_message_create_preserves_bk013_unknown_field_compatibility(extra):
+    from apps.conversations.serializers import MessageCreateSerializer
+
+    serializer = MessageCreateSerializer(data={"content": "Minha pergunta", **extra})
+    assert serializer.is_valid(), serializer.errors
+    assert serializer.validated_data == {"content": "Minha pergunta"}

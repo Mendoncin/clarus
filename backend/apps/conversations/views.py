@@ -1,6 +1,6 @@
 import logging
 
-from config.throttling import ConversationMessageThrottle
+from config.throttling import ConversationFeedbackThrottle, ConversationMessageThrottle
 from django.db.models import Prefetch
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -14,19 +14,23 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.accounts.permissions import HasActiveInstitution
+from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.models import Assistant
 from apps.documents.embeddings import EmbeddingError
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from . import turns
-from .models import Conversation, Message
+from .feedback_views import feedback_response
+from .models import Conversation, Feedback, Message
 from .serializers import (
+    FEEDBACK_REQUEST,
     ConversationCreateSerializer,
     ConversationDetailSerializer,
     ConversationSerializer,
     DomainErrorSerializer,
+    FeedbackReportSerializer,
+    FeedbackSerializer,
     MessageCreateSerializer,
     MessageSerializer,
     TurnSerializer,
@@ -58,7 +62,7 @@ class ConversationViewSet(
     mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
 ):
     permission_classes = [IsAuthenticated, HasActiveInstitution]
-    http_method_names = ["get", "post", "head", "options"]
+    http_method_names = ["get", "post", "put", "head", "options"]
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -95,7 +99,10 @@ class ConversationViewSet(
             queryset = queryset.filter(assistant_id=assistant_id)
         if self.action == "retrieve":
             queryset = queryset.prefetch_related(
-                Prefetch("messages", queryset=Message.objects.order_by("id"))
+                Prefetch(
+                    "messages",
+                    queryset=Message.objects.select_related("feedback").order_by("id"),
+                )
             )
         return queryset
 
@@ -168,7 +175,9 @@ class ConversationViewSet(
     def messages(self, request, pk=None):
         conversation = self.get_object()
         if request.method in ("GET", "HEAD"):
-            page = self.paginate_queryset(conversation.messages.order_by("id"))
+            page = self.paginate_queryset(
+                conversation.messages.select_related("feedback").order_by("id")
+            )
             return self.get_paginated_response(MessageSerializer(page, many=True).data)
         serializer = MessageCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -191,8 +200,99 @@ class ConversationViewSet(
         return Response(
             {
                 "status": status,
-                "user_message": MessageSerializer(user_message).data,
-                "assistant_message": MessageSerializer(assistant_message).data,
+                "user_message": MessageSerializer(
+                    user_message, context={"fresh_turn": True}
+                ).data,
+                "assistant_message": MessageSerializer(
+                    assistant_message, context={"fresh_turn": True}
+                ).data,
             },
             status=201,
+        )
+
+    @extend_schema(
+        description="Evaluate a persisted Assistant response in the User's own Conversation, including historical inactive Assistants. Independent 30/min per-User Feedback quota plus the existing global authenticated-user throttle.",
+        parameters=[
+            OpenApiParameter("message_id", int, location=OpenApiParameter.PATH)
+        ],
+        request={"application/json": FEEDBACK_REQUEST},
+        responses={200: FeedbackSerializer, 201: FeedbackSerializer, **HTTP_ERRORS},
+    )
+    @action(
+        detail=True,
+        methods=["put"],
+        url_path=r"messages/(?P<message_id>[0-9]+)/feedback",
+    )
+    def feedback(self, request, pk=None, message_id=None):
+        return feedback_response(
+            self, request, self.get_object(), message_id, ConversationFeedbackThrottle()
+        )
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("assistant", int),
+            OpenApiParameter("rating", str, enum=["positive", "negative"]),
+        ],
+        description="Institutional administrators only. Lists institution-scoped Feedback comments, which may contain sensitive user-submitted data. No private Message content, questions, history or evaluator identities are exposed.",
+        responses={
+            200: FeedbackReportSerializer(many=True),
+            **HTTP_ERRORS,
+            404: OpenApiResponse(
+                description="Requested pagination page does not exist."
+            ),
+            403: OpenApiResponse(
+                description="Active Institution and institutional administrator role required."
+            ),
+        },
+    ),
+    retrieve=extend_schema(
+        description="Institutional administrators only; Feedback must belong to their Institution. Private Message content and evaluator identities are excluded.",
+        responses={
+            200: FeedbackReportSerializer,
+            **HTTP_ERRORS,
+            404: OpenApiResponse(
+                description="Missing or inaccessible Feedback record."
+            ),
+            403: OpenApiResponse(
+                description="Active Institution and institutional administrator role required."
+            ),
+        },
+    ),
+)
+class FeedbackViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    serializer_class = FeedbackReportSerializer
+    permission_classes = [IsAuthenticated, HasActiveInstitution, IsInstitutionAdmin]
+    http_method_names = ["get", "head", "options"]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Feedback.objects.none()
+        queryset = Feedback.objects.filter(
+            institution_id=self.request.user.institution_id
+        )
+        if "assistant" in self.request.query_params:
+            try:
+                assistant_id = int(self.request.query_params["assistant"])
+            except ValueError:
+                raise serializers.ValidationError(
+                    {"assistant": "A valid integer is required."}
+                ) from None
+            if not -(2**63) <= assistant_id < 2**63:
+                raise serializers.ValidationError(
+                    {"assistant": "A valid integer is required."}
+                )
+            queryset = queryset.filter(message__conversation__assistant_id=assistant_id)
+        if "rating" in self.request.query_params:
+            rating = self.request.query_params["rating"]
+            if rating not in Feedback.Rating.values:
+                raise serializers.ValidationError(
+                    {"rating": "Choose positive or negative."}
+                )
+            queryset = queryset.filter(rating=rating)
+        return queryset.select_related("message__conversation__assistant").order_by(
+            "-updated_at", "-id"
         )

@@ -76,6 +76,7 @@ def test_creation_hash_scope_ttl_and_one_time_response(setup_widget, caplog):
         "content",
         "created_at",
         "sources",
+        "feedback",
     }
     assert Message.objects.get(role="user").content == " Q "
     env.rag.assert_called_once_with(assistant=env.assistant, question=" Q ")
@@ -609,6 +610,7 @@ def test_schema_widget_auth_fields_and_statuses():
         "content",
         "created_at",
         "sources",
+        "feedback",
     }
     assert set(components["WidgetSource"]["properties"]) == {"document_name"}
     assert set(components["WidgetSession"]["properties"]) == {"token", "expires_at"}

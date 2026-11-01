@@ -25,6 +25,7 @@ def main():
     from wsgiref.simple_server import make_server
 
     import openai
+    from apps.accounts.models import User
     from apps.assistants.models import Assistant
     from apps.conversations import turns
     from apps.conversations.models import Conversation, Message, WidgetSession
@@ -69,16 +70,24 @@ def main():
             widget_primary_color="#ffffff",
             widget_greeting="Olá! <script>literal</script>",
         )
-        turns.answer_question = lambda **kwargs: SimpleNamespace(
-            answer="Resposta de teste fundamentada.",
-            sources=[
-                SimpleNamespace(
-                    document_id=123,
-                    document_name="<img src=x onerror=alert(1)> Manual público",
-                    chunk_ids=(456,),
-                )
-            ],
-        )
+        rag_calls = []
+
+        def answer(**kwargs):
+            rag_calls.append(True)
+            return SimpleNamespace(
+                answer="Resposta de teste fundamentada.",
+                sources=[
+                    SimpleNamespace(
+                        document_id=123,
+                        document_name="<img src=x onerror=alert(1)> Manual público",
+                        chunk_ids=(456,),
+                    )
+                ],
+            )
+
+        turns.answer_question = answer
+        feedback_fixture = None
+
         snippet = f'<script src="http://localhost:8000/static/widget/loader.js" data-assistant="{assistant.public_id}" async></script>'
         host_html = (
             "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -100,13 +109,59 @@ def main():
         application = StaticFilesHandler(WSGIHandler())
 
         def fixture_app(environ, start_response):
+            nonlocal feedback_fixture
             if environ["PATH_INFO"] == "/__smoke__/stats/":
                 data = {
                     "sessions": WidgetSession.objects.count(),
                     "conversations": Conversation.objects.count(),
                     "messages": Message.objects.count(),
                     "public_id": str(assistant.public_id),
+                    "rag_calls": len(rag_calls),
                 }
+            elif environ["PATH_INFO"] == "/__smoke__/feedback-fixture/":
+                Assistant.objects.filter(pk=assistant.pk).update(widget_enabled=True)
+                cache.clear()
+                if feedback_fixture is None:
+                    user = User.objects.create_user(
+                        "feedback-browser@example.test",
+                        password="smoke-only-password",
+                        institution=institution,
+                        role="member",
+                    )
+                    chat = []
+                    for index in range(2):
+                        conversation = Conversation.objects.create(
+                            institution=institution, assistant=assistant, user=user
+                        )
+                        Message.objects.create(
+                            conversation=conversation,
+                            role="user",
+                            content=f"Pergunta {index}",
+                        )
+                        message = Message.objects.create(
+                            conversation=conversation,
+                            role="assistant",
+                            content=f"Resposta persistida {index}",
+                            sources=[
+                                {
+                                    "document_id": 123,
+                                    "document_name": "Manual",
+                                    "chunk_ids": [456],
+                                }
+                            ],
+                        )
+                        chat.append(
+                            {"conversation": conversation.pk, "message": message.pk}
+                        )
+                    feedback_fixture = {
+                        "email": user.email,
+                        "password": "smoke-only-password",
+                        "chat": chat,
+                    }
+                data = feedback_fixture
+            elif environ["PATH_INFO"] == "/__smoke__/shutdown/":
+                Thread(target=server.shutdown, daemon=True).start()
+                data = {"ok": True}
             elif environ["PATH_INFO"] == "/__smoke__/expire/":
                 WidgetSession.objects.update(
                     expires_at=timezone.now() - timedelta(seconds=1)

@@ -1,5 +1,10 @@
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework import generics, mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -9,8 +14,13 @@ from rest_framework.response import Response
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.conversations import turns
+from apps.conversations.feedback_views import feedback_response
 from apps.conversations.models import Conversation
-from apps.conversations.serializers import DomainErrorSerializer
+from apps.conversations.serializers import (
+    FEEDBACK_REQUEST,
+    DomainErrorSerializer,
+    FeedbackSerializer,
+)
 from apps.documents.embeddings import EmbeddingError
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
@@ -55,6 +65,8 @@ from .serializers import (
 from .throttling import (
     ConversationCreationThrottle,
     ExchangeThrottle,
+    FeedbackAttemptThrottle,
+    FeedbackSessionThrottle,
     MessageAttemptThrottle,
     MessageReadThrottle,
     MessageThrottle,
@@ -236,7 +248,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
     permission_classes = [HasIntegrationSession]
     throttle_classes = []
     serializer_class = IntegrationConversationSerializer
-    http_method_names = ["get", "post", "head", "options"]
+    http_method_names = ["get", "post", "put", "head", "options"]
 
     def finalize_response(self, request, response, *args, **kwargs):
         response = super().finalize_response(request, response, *args, **kwargs)
@@ -251,6 +263,8 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         )
 
     def get_throttles(self):
+        if self.action == "feedback":
+            return [FeedbackAttemptThrottle()]
         if self.action == "messages":
             return (
                 [MessageAttemptThrottle()]
@@ -311,7 +325,9 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
     def messages(self, request, pk=None):
         conversation = self.get_object()
         if request.method in ("GET", "HEAD"):
-            page = self.paginate_queryset(conversation.messages.order_by("id"))
+            page = self.paginate_queryset(
+                conversation.messages.select_related("feedback").order_by("id")
+            )
             return self.get_paginated_response(
                 IntegrationMessageSerializer(page, many=True).data
             )
@@ -357,10 +373,30 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         return Response(
             {
                 "status": status,
-                "user_message": IntegrationMessageSerializer(user_message).data,
+                "user_message": IntegrationMessageSerializer(
+                    user_message, context={"fresh_turn": True}
+                ).data,
                 "assistant_message": IntegrationMessageSerializer(
-                    assistant_message
+                    assistant_message, context={"fresh_turn": True}
                 ).data,
             },
             status=201,
+        )
+
+    @extend_schema(
+        description="Evaluate a persisted Assistant response within the trusted Integration/external identity scope. Renewed valid sessions for the same identity retain access. Attempt guard: 60/min per IntegrationSession before Conversation/Message lookup. Independent admitted Feedback quota: 30/min per IntegrationSession; permanent credentials are not accepted.",
+        parameters=[
+            OpenApiParameter("message_id", int, location=OpenApiParameter.PATH)
+        ],
+        request={"application/json": FEEDBACK_REQUEST},
+        responses={200: FeedbackSerializer, 201: FeedbackSerializer, **ERRORS},
+    )
+    @action(
+        detail=True,
+        methods=["put"],
+        url_path=r"messages/(?P<message_id>[0-9]+)/feedback",
+    )
+    def feedback(self, request, pk=None, message_id=None):
+        return feedback_response(
+            self, request, self.get_object(), message_id, FeedbackSessionThrottle()
         )

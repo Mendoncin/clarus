@@ -291,3 +291,75 @@ authenticated by their institution's backend. It does not change this public
 Widget protocol. Authenticated iframe embedding and CORS are not implemented;
 institutional frontends use their own backend as proxy. Permanent Integration
 credentials must never enter the Widget or postMessage transport.
+
+## Response Feedback (BK-017)
+
+Visitors can select 👍 Útil or 👎 Não útil and optionally Comentar on persisted
+Assistant answers. USER/pending/error messages have no controls. A textarea accepts
+up to 1000 characters; drafts and cursor selection survive unrelated renders.
+Saving is per Message, uses confirmed server state and does not block the question
+composer or create a new turn. Reloaded history restores existing evaluations.
+
+`PUT /api/widget/{public_id}/messages/{message_id}/feedback/` requires
+`Authorization: Widget <token>`, `credentials: "omit"`, and the existing valid,
+unexpired, unrevoked session for this published active Widget/Assistant/Institution.
+Only that WidgetSession's Conversation is eligible. Send
+`{"rating":"positive","comment":"Foi útil."}`; comment is optional, stripped,
+plain text, at most 1000 normalized characters. Omitting it clears a previous
+comment. First write returns 201, updates return 200, with
+`{rating, comment, created_at, updated_at}`. History adds
+`feedback: null` or `{rating, comment, updated_at}` without internal metadata.
+
+Authenticated Feedback attempts have pre-Message-lookup guards:
+`widget_feedback_attempts_session` 60/min and `widget_feedback_attempts_ip`
+120/min per trusted IP. Both use two-phase accounting. Invalid targets consume
+only admitted attempt hits, never the separate submission quota.
+Feedback submission limits remain `widget_feedback_session` 30/min and
+`widget_feedback_ip` 60/min per trusted IP, with two-phase quota accounting.
+429 includes Retry-After; no rejected write occurs. Feedback never consumes the
+shared Assistant/message-generation budget. A Feedback 404 or other ordinary
+failure stays next to that answer and does not make the entire Widget unavailable,
+clear history/sources or disable chat. A real invalid/expired-session 401 clears
+the credential through existing recovery; no session is automatically recreated
+and no request is automatically replayed.
+
+Comments are rendered only through safe text/value DOM APIs. Feedback adds no
+inline handlers/scripts/styles and preserves the Widget CSP and iframe contract.
+Comments are intentionally visible to authorized institutional administrators and
+may contain personal/sensitive data; reporting excludes full private Messages and
+questions. No raw comments are logged or sent to OpenAI, RAG or analytics. Retention
+policy is a future product/operations decision. All other public Widget publication,
+authentication and source-snapshot restrictions remain unchanged.
+
+
+### Reproducible Feedback keyboard regression
+
+With the same isolated smoke server running, execute:
+
+```bash
+node backend/tests/js/feedback-browser-smoke.mjs
+```
+
+This uses the existing native Chrome DevTools Protocol approach and no npm
+packages. The fixture supplies a test-only internal login and two persisted Chat
+Conversations; Widget interactions run inside the real iframe. Enter activates
+positive/negative, comment and save buttons. Checks inspect document.activeElement,
+busy-button guards, draft/caret retention, local errors, manual focus changes,
+stale-response navigation, reload persistence and persistent announcement-node
+identity. RAG is mocked and real OpenAI clients are forbidden. No screen reader
+compatibility claim is made.
+
+To prove sensitivity to the reviewed focus defect without changing the worktree,
+run the same test with `CLARUS_BROWSER_RENDERER_REF=c809e81`. The harness serves
+those two historical renderer modules through CDP interception; focus assertions
+must fail. All API requests still reach Django/PostgreSQL. On WSL with Windows
+Python, explicitly forward DB overrides through WSLENV; verify the isolated server
+before starting the fixture. For Windows node.exe invoked from WSL, also forward
+CLARUS_BROWSER_RENDERER_REF through WSLENV when running the negative control.
+Never use native PostgreSQL for this smoke run.
+
+Feedback buttons use aria-disabled while busy and reject activation without
+losing keyboard focus. Stable logical control identities restore focus within the
+same Message/view only; removed editor controls fall back to Comentar. A persistent
+Feedback status region announces start/success/failure outside the replaced Message
+subtree. Unrelated renders do not repeat announcements; leaving a view clears them.

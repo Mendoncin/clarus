@@ -32,3 +32,17 @@ byId("older-messages").addEventListener("click", () => { void controller.loadOld
 window.addEventListener("popstate", () => { void controller.restoreLocation(); });
 if (window.matchMedia("(max-width: 700px)").matches) document.querySelector(".history-panel").open = false;
 void controller.boot();
+
+byId("messages").addEventListener("input", (event) => {
+  const target = event.target;
+  if (target.dataset.feedbackDraft) controller.feedbackEditor(Number(target.dataset.feedbackDraft), target.value);
+});
+byId("messages").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-feedback-action]");
+  if (!button || button.getAttribute("aria-disabled") === "true") return;
+  const id = Number(button.dataset.messageId);
+  if (button.dataset.feedbackAction === "comment") { controller.feedbackEditor(id); return; }
+  const message = controller.state.messages.find((m) => m.id === id);
+  const rating = button.dataset.feedbackAction === "save" ? message?.feedback?.rating : button.dataset.feedbackAction;
+  void controller.rateMessage(controller.state.conversationId, id, rating);
+});

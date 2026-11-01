@@ -26,3 +26,13 @@ nav button, #older { font-size: .85rem; }
 textarea { width: 100%; min-width: 0; resize: none; border: 1px solid #637b70; border-radius: 6px; padding: 8px; background: #fff; color: #17251f; }
 #send { background: var(--widget-primary); color: var(--widget-foreground); border: 0; }
 @media (max-height: 480px) { #greeting { max-height: 50px; padding: 4px 12px; } header { padding: 4px 10px; } nav { padding-bottom: 0; } #composer { padding: 4px 10px; } #error { max-height: 60px; } }
+
+.feedback { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.feedback button { font-size: .85rem; padding: .4rem .6rem; }
+.feedback button[aria-pressed="true"] { font-weight: bold; outline: 2px solid currentColor; outline-offset: 1px; }
+.feedback label, .feedback p { flex-basis: 100%; font-size: .85rem; }
+.feedback textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5rem; margin-top: .4rem; font: inherit; }
+
+.feedback button[aria-disabled="true"] { opacity: .65; cursor: default; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

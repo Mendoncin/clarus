@@ -214,3 +214,53 @@ See the [institutional integration guide](../integrations.md).
 tests preserve both old owner modes, USER/ASSISTANT messages, timestamps and source
 snapshots. A reverse guard raises before schema changes while any external
 Conversation exists. There is no automatic destructive downgrade strategy.
+
+## BK-017: persisted response Feedback
+
+Feedback belongs to one persisted ASSISTANT Message, never a USER question or a
+Conversation generically. Its OneToOne Message FK provides PostgreSQL uniqueness
+and cascades deletion from that Message. There is no evaluator entity: authority
+comes from the Conversation's existing User, WidgetSession, or
+(Integration, external_user_id) owner. The three-way ownership CHECK is unchanged.
+A required direct Institution FK uses PROTECT for independently tenant-scoped
+administrative retrieval. `clean()`, the model save target guard and the trusted
+write service enforce Assistant role and matching Conversation Institution;
+ordinary PostgreSQL CHECKs cannot enforce these cross-table relationships.
+Bulk/direct SQL writers must preserve those cross-table invariants.
+
+`record_feedback(conversation=..., message_id=..., rating=..., comment=...)`
+requires an already authorized Conversation. It resolves the Assistant Message
+through `conversation.messages`, derives Institution and validates the payload.
+A short transaction and `update_or_create()` support one row under concurrent
+creation and last-write-wins updates. Rating is `positive` or `negative`; comment
+is non-null text, defaults to empty and is stripped. At most 1000 characters remain
+after stripping; non-string input and Unicode Cc controls (except newline/tab)
+are rejected, as are surrogate code points. PostgreSQL additionally checks rating
+and comment length. Timestamps follow auto_now_add/auto_now conventions and an
+`(institution, -updated_at, -id)` index supports reporting.
+
+PUT fully replaces the evaluation, including clearing a previous comment when
+omitted. First creation returns 201; subsequent identical or changed evaluations
+return 200. No DELETE is provided. Feedback never updates Message content/sources,
+Conversation.updated_at, Assistant configuration or provider state. No comments
+are logged or sent to OpenAI, prompts, embeddings, RAG or analytics. Ratings have
+no automatic influence on generation, ranking, indexing or future model behavior.
+
+All authorized histories include read-only `feedback: null` or
+`feedback: {rating, comment, updated_at}`. Message querysets join the reverse
+OneToOne relation, including the existing Conversation-detail prefetch, preserving
+its four-query contract. Fresh turn serializers use a narrow `fresh_turn` context
+to return null without querying a relation that cannot yet exist.
+
+Institutional administrators may read Feedback comments through tenant-scoped
+reporting. Comments are potentially personal or sensitive user-submitted data.
+Reporting gives no private response body, preceding question, Conversation history,
+email, external identity, session identifier or credential metadata. Administrator
+status still grants no access to another User's personal Conversation. Retention
+policy remains a future product/operations decision.
+
+`conversations.0004_feedback` creates only the Feedback table, constraints and
+index. It preserves all existing internal, Widget and Integration Conversations,
+Messages, timestamps and source snapshots. Reversing this migration drops the table
+and **permanently removes stored Feedback records**. It leaves existing history
+intact; no archival/recovery mechanism is introduced.

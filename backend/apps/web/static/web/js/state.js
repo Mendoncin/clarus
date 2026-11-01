@@ -1,5 +1,5 @@
 export function createState() {
-  return { assistants: [], selectedAssistant: null, conversationId: null, generation: 0, messages: [], pending: null, sending: false, sendTicket: null, loading: false, loadingOlder: false, olderPage: 0, error: "", uncertain: false, answerStatus: null, conversations: [], conversationPage: 0, conversationCount: 0, navigationLoading: false, navigationError: "", ready: false, accountError: "", creationUncertain: false, lastOperation: null, operationNotice: "" };
+  return { assistants: [], selectedAssistant: null, conversationId: null, generation: 0, messages: [], feedbackUi: {}, feedbackAnnouncement: "", pending: null, sending: false, sendTicket: null, loading: false, loadingOlder: false, olderPage: 0, error: "", uncertain: false, answerStatus: null, conversations: [], conversationPage: 0, conversationCount: 0, navigationLoading: false, navigationError: "", ready: false, accountError: "", creationUncertain: false, lastOperation: null, operationNotice: "" };
 }
 export const lastPage = (count, size = 100) => Math.max(1, Math.ceil(count / size));
 export const hasMore = (count, page, size = 20) => page * size < count;
@@ -15,6 +15,8 @@ export function selectView(state, assistantId, conversationId = null) {
   state.selectedAssistant = assistantId;
   state.conversationId = conversationId;
   state.messages = [];
+  state.feedbackUi = {};
+  state.feedbackAnnouncement = "";
   state.pending = null;
   state.error = "";
   state.uncertain = false;

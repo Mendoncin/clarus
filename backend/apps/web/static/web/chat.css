@@ -123,3 +123,11 @@ input, select, textarea { border: 1px solid #a7bbb1; border-radius: 8px; padding
   #question { min-height: 44px; max-height: 20dvh; }
   #chat-status { margin: .25rem auto; }
 }
+
+.feedback { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.feedback button { font-size: .85rem; padding: .4rem .6rem; }
+.feedback button[aria-pressed="true"] { font-weight: bold; outline: 2px solid currentColor; outline-offset: 1px; }
+.feedback label, .feedback p { flex-basis: 100%; font-size: .85rem; }
+.feedback textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5rem; margin-top: .4rem; font: inherit; }
+
+.feedback button[aria-disabled="true"] { opacity: .65; cursor: default; }

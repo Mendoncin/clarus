@@ -191,3 +191,36 @@ does not persist/expose RAG status. Sources can reference deleted Documents or
 reindexed chunks, and names remain snapshots. There is no Markdown rendering,
 frontend streaming, public widget or anonymous access. Production static assets
 require serving configuration. These remain separate from BK-014.
+
+## Response Feedback (BK-017)
+
+Persisted Assistant answers display 👍 Útil, 👎 Não útil and Comentar. Selected
+ratings use aria-pressed; USER/pending/error/invalid-ID messages have no controls.
+An optional 1000-character textarea uses per-Message state-backed drafts. Rendering
+restores focus and cursor selection so unrelated full-DOM renders do not destroy
+unsaved text. Feedback uses safe DOM text/value APIs, never HTML or Markdown.
+
+The dedicated `rateMessage(conversationId, messageId, rating, comment)` action sends
+PUT with existing same-origin session/CSRF authentication. Duplicate submissions
+are blocked per Message and confirmed state updates only after server success;
+content, sources, order, identity and question composer remain intact. Reloading
+history restores nested Feedback. Feedback errors are handled locally, including
+404 and 409, without invoking Conversation reset, Assistant deactivation or send
+recovery. An actual 401 follows login. Captured Conversation/generation tickets
+prevent late success/error from affecting a subsequently selected view. No
+unnecessary Conversation reload or automatic Feedback retry is introduced.
+
+Comments are visible to authorized institutional administrators and may contain
+sensitive information. Reporting grants no private Message/question/history access.
+No raw comments are logged or sent to the model or RAG.
+
+
+BK-017 review remediation extends focus identity to positive/negative, Comentar,
+Salvar and textarea controls. Busy buttons stay focusable with aria-disabled;
+delegated handlers and controller guards reject activation. Synchronous restoration
+uses safe internal IDs, preserves caret/selection and falls back to Comentar when
+an editor control disappears. Conversation/view identity prevents old controls
+from receiving focus after navigation, and manually moved focus is respected.
+A stable Feedback live region outside the replaced Message subtree announces
+saving, success and local errors without repeated updates on unrelated renders.
+See the reproducible zero-dependency real-Chrome regression in the Widget guide.

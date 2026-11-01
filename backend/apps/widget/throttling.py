@@ -104,3 +104,43 @@ class WidgetMessageReadThrottle(SimpleRateThrottle):
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": request.auth.pk}
+
+
+class WidgetFeedbackSessionThrottle(WidgetMessageSessionThrottle):
+    scope = "widget_feedback_session"
+
+
+class WidgetFeedbackIPThrottle(WidgetMessageIPThrottle):
+    scope = "widget_feedback_ip"
+
+
+class WidgetFeedbackThrottle(BaseThrottle):
+    bucket_classes = (WidgetFeedbackSessionThrottle, WidgetFeedbackIPThrottle)
+
+    def allow_request(self, request, view):
+        buckets = [cls() for cls in self.bucket_classes]
+        blocked = [bucket for bucket in buckets if not bucket.evaluate(request, view)]
+        if blocked:
+            self.retry_after = max(bucket.wait() for bucket in blocked)
+            return False
+        for bucket in buckets:
+            bucket.record()
+        return True
+
+    def wait(self):
+        return self.retry_after
+
+
+class WidgetFeedbackAttemptSessionThrottle(WidgetFeedbackSessionThrottle):
+    scope = "widget_feedback_attempts_session"
+
+
+class WidgetFeedbackAttemptIPThrottle(WidgetFeedbackIPThrottle):
+    scope = "widget_feedback_attempts_ip"
+
+
+class WidgetFeedbackAttemptThrottle(WidgetFeedbackThrottle):
+    bucket_classes = (
+        WidgetFeedbackAttemptSessionThrottle,
+        WidgetFeedbackAttemptIPThrottle,
+    )
