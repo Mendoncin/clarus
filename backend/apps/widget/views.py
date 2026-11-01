@@ -15,7 +15,13 @@ from rest_framework.response import Response
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.widget_config import normalize_origins
 from apps.conversations import turns
-from apps.conversations.serializers import DomainErrorSerializer
+from apps.conversations.feedback_views import feedback_response
+from apps.conversations.serializers import (
+    FEEDBACK_REQUEST,
+    DomainErrorSerializer,
+    FeedbackInputSerializer,
+    FeedbackSerializer,
+)
 from apps.conversations.widget_sessions import (
     InvalidWidgetSession,
     WidgetUnavailable,
@@ -37,6 +43,7 @@ from .serializers import (
     WidgetTurnSerializer,
 )
 from .throttling import (
+    WidgetFeedbackThrottle,
     WidgetMessageReadThrottle,
     WidgetMessageThrottle,
     WidgetSessionCreationThrottle,
@@ -134,7 +141,9 @@ class WidgetMessagesView(generics.GenericAPIView):
         }
     )
     def get(self, request, public_id):
-        page = self.paginate_queryset(request.auth.conversation.messages.order_by("id"))
+        page = self.paginate_queryset(
+            request.auth.conversation.messages.select_related("feedback").order_by("id")
+        )
         response = self.get_paginated_response(
             WidgetMessageSerializer(page, many=True).data
         )
@@ -192,9 +201,36 @@ class WidgetMessagesView(generics.GenericAPIView):
         return Response(
             {
                 "status": status,
-                "user_message": WidgetMessageSerializer(user_message).data,
-                "assistant_message": WidgetMessageSerializer(assistant_message).data,
+                "user_message": WidgetMessageSerializer(
+                    user_message, context={"fresh_turn": True}
+                ).data,
+                "assistant_message": WidgetMessageSerializer(
+                    assistant_message, context={"fresh_turn": True}
+                ).data,
             },
             status=201,
             headers={"Cache-Control": "no-store"},
+        )
+
+
+@method_decorator(never_cache, name="dispatch")
+class WidgetFeedbackView(generics.GenericAPIView):
+    authentication_classes = [WidgetSessionAuthentication]
+    permission_classes = [HasWidgetSession]
+    throttle_classes = []
+    serializer_class = FeedbackInputSerializer
+    http_method_names = ["put", "options"]
+
+    @extend_schema(
+        description="Evaluate a persisted Assistant response owned by this WidgetSession. Publication and session availability gates apply. Independent two-phase Feedback quotas: 30/min per session and 60/min per trusted client IP.",
+        request={"application/json": FEEDBACK_REQUEST},
+        responses={200: FeedbackSerializer, 201: FeedbackSerializer, **ERRORS},
+    )
+    def put(self, request, public_id, message_id):
+        return feedback_response(
+            self,
+            request,
+            request.auth.conversation,
+            message_id,
+            WidgetFeedbackThrottle(),
         )

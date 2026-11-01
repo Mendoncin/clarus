@@ -76,6 +76,7 @@ def test_representation_and_id_order(conversation):
         "content",
         "created_at",
         "sources",
+        "feedback",
     }
     assert data["messages"][0]["content"] == first.content
     assert data["messages"][1]["sources"] == [

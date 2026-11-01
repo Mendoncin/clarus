@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.conversations.models import Message
-from apps.conversations.serializers import MessageCreateSerializer
+from apps.conversations.serializers import MessageCreateSerializer, MessageFeedbackMixin
 
 
 class WidgetQuestionSerializer(MessageCreateSerializer):
@@ -17,12 +17,12 @@ class WidgetSourceSerializer(serializers.Serializer):
     document_name = serializers.CharField(read_only=True)
 
 
-class WidgetMessageSerializer(serializers.ModelSerializer):
+class WidgetMessageSerializer(MessageFeedbackMixin, serializers.ModelSerializer):
     sources = WidgetSourceSerializer(many=True, read_only=True)
 
     class Meta:
         model = Message
-        fields = ["id", "role", "content", "created_at", "sources"]
+        fields = ["id", "role", "content", "created_at", "sources", "feedback"]
         read_only_fields = fields
 
 

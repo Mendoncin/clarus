@@ -242,3 +242,63 @@ configuration is implemented in the application.
 No CORS or authenticated iframe is implemented. Institutional browsers use their
 own backend as proxy; permanent credentials remain server-side. See the guide for
 exact schemas, examples, revocation, rotation, migration and operational caveats.
+
+## BK-017: response Feedback and institutional reporting
+
+Use full-replacement PUT for a persisted Assistant Message:
+
+| Channel | Route | Authentication |
+| --- | --- | --- |
+| Chat | `/api/conversations/{conversation_id}/messages/{message_id}/feedback/` | Internal Token or Session; session requests require CSRF |
+| Widget | `/api/widget/{public_id}/messages/{message_id}/feedback/` | `Authorization: Widget <token>` only |
+| Integration | `/api/integration/conversations/{conversation_id}/messages/{message_id}/feedback/` | `Authorization: IntegrationSession <token>` only |
+
+```json
+{"rating":"positive","comment":"Resposta clara e útil."}
+```
+
+Rating is `positive` or `negative`. Comment is optional plain text, stripped and
+limited to 1000 normalized characters; newline/tab are permitted. Omission clears
+the previous comment. Objects, arrays, non-strings, prohibited controls and unknown
+fields (including owner/tenant/message claims) return 400. Ownership is never taken
+from the body. Credential validation and scoped Conversation/Assistant Message
+lookup precede body validation. Missing, inaccessible, cross-owner/tenant and USER
+targets have the same 404. Existing channel availability errors are preserved;
+Chat permits historical responses of an inactive Assistant. Invalid credentials
+return 401, internal inactive-Institution permissions return 403, and throttled
+requests return 429 with Retry-After. Unexpected errors use existing 500 handling.
+
+Creation returns 201; update and identical repeated PUT return 200, preserving one
+row. Both return `{rating, comment, created_at, updated_at}` without an ID or owner
+fields. GET message history adds read-only `feedback: null` or
+`feedback: {rating, comment, updated_at}`. Feedback cannot be submitted within a
+message creation body. There is no Feedback DELETE or automatic retry.
+
+| Feedback quota | Default |
+| --- | --- |
+| `conversation_feedback` per internal User | 30/min, plus existing global User throttle |
+| `widget_feedback_session` per WidgetSession | 30/min |
+| `widget_feedback_ip` per trusted client IP | 60/min |
+| `integration_feedback_session` per IntegrationSession | 30/min |
+
+Feedback operation budgets are checked after scoped target and body validation.
+Widget session/IP admission uses BK-015 two-phase accounting: rejection writes
+neither bucket. No Feedback operation consumes message-generation, attempt or
+shared Assistant RAG budgets. Existing proxy trust and approximate cache-accounting
+concurrency caveats apply; no new cache service is required.
+
+`GET /api/feedback/` and `GET /api/feedback/{id}/` require an internal authenticated
+institutional administrator with an active Institution. Members receive 403;
+Widget/Integration credentials cannot access reporting. Querysets begin with the
+administrator's Institution filter; foreign detail IDs return 404. StandardPagination
+and `-updated_at, -id` ordering apply. Optional filters are `?assistant=<integer>`
+and `?rating=positive|negative`; malformed values return 400. Assistant filtering
+never broadens Institution scope.
+
+Output contains `id`, `rating`, `comment`, `created_at`, `updated_at`,
+`assistant: {id, name}`, derived `channel: chat|widget|integration` and evaluated
+`message` ID. **Full Message content, USER questions and Conversation history are
+excluded**, as are evaluator identity, email, session, tokens and provider metadata.
+Comments intentionally reach authorized institutional admins and may contain
+sensitive/personal data. Treat them accordingly. They are never logged raw or sent
+to an LLM/analytics pipeline. Retention policy is a future product/operations decision.

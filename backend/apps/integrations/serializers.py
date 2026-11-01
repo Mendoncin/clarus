@@ -7,7 +7,11 @@ from rest_framework import serializers
 from apps.assistants.models import Assistant
 from apps.assistants.widget_config import normalize_origins
 from apps.conversations.models import Conversation, Message
-from apps.conversations.serializers import LiteralQuestionField, MessageCreateSerializer
+from apps.conversations.serializers import (
+    LiteralQuestionField,
+    MessageCreateSerializer,
+    MessageFeedbackMixin,
+)
 
 from .models import Integration, IntegrationCredential
 
@@ -152,12 +156,12 @@ class IntegrationSourceSerializer(serializers.Serializer):
     document_name = serializers.CharField(read_only=True)
 
 
-class IntegrationMessageSerializer(serializers.ModelSerializer):
+class IntegrationMessageSerializer(MessageFeedbackMixin, serializers.ModelSerializer):
     sources = IntegrationSourceSerializer(many=True, read_only=True)
 
     class Meta:
         model = Message
-        fields = ["id", "role", "content", "created_at", "sources"]
+        fields = ["id", "role", "content", "created_at", "sources", "feedback"]
         read_only_fields = fields
 
 

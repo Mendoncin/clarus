@@ -433,3 +433,56 @@ populated forward migration, guarded rollback, all owner CHECK combinations,
 concurrent credential capacity, revocation/exchange lock ordering, identity/channel
 isolation, sanitized failures, logging and two-phase throttle accounting. Redis
 broker integration remains an optional separate suite, not a BK-016 prerequisite.
+
+## Response Feedback (BK-017)
+
+An institutional backend may evaluate a persisted Assistant response using its
+existing temporary IntegrationSession. Permanent Integration credentials are valid
+only for session exchange and cannot submit Feedback. No separate Integration chat
+frontend is supplied.
+
+```http
+PUT /api/integration/conversations/42/messages/84/feedback/
+Authorization: IntegrationSession <token>
+Content-Type: application/json
+
+{"rating":"positive","comment":"Resposta clara e útil."}
+```
+
+`rating` is exactly `positive` or `negative`. `comment` is optional plain text;
+surrounding whitespace is stripped, with at most 1000 characters after stripping.
+Newline/tab are allowed, other Unicode controls are rejected. Non-strings, nested
+structures and unknown/ownership fields return 400. Omission replaces the previous
+comment with `""`. First creation returns 201; changes and repeated identical PUTs
+return 200 with `{rating, comment, created_at, updated_at}`. One row exists per
+Assistant Message; there is no DELETE. No Message/Conversation/generation state is
+changed, and no RAG/provider call is made.
+
+Session authentication and availability validation run first, then the Conversation
+is scoped by Institution, Assistant, Integration and external_user_id before its
+Assistant Message is resolved. Missing or inaccessible Conversations/Messages and
+USER targets return indistinguishable 404s, before body validation. Invalid,
+expired or revoked credentials return 401 (`integration_session_invalid`), existing
+availability gates return 404 (`integration_unavailable`), and 429 carries Retry-After.
+Unexpected internal errors retain existing handling. Feedback belongs to the
+identity-owned Conversation, so a renewed valid session for the same
+(Integration, external_user_id) can see and update historical evaluations. Another
+identity, another Integration with the same identity string, and another Institution
+have no access. No session ID or owner claim is accepted in the body.
+
+`GET /api/integration/conversations/{id}/messages/` now includes read-only
+`feedback: null` or `feedback: {rating, comment, updated_at}` per Message. Fresh turn
+responses return `feedback: null`. Source fields and pagination remain unchanged.
+Feedback has a separate `integration_feedback_session` budget of **30/min per
+IntegrationSession**, applied after scoped target/body validation. It consumes no
+message-attempt, generation, identity-generation or shared Assistant budgets.
+No automatic retries, learning, RAG changes or analysis jobs are introduced.
+
+Authorized institutional administrators can read Feedback comments in the tenant's
+reporting API. Comments may contain personal/sensitive user information. Reporting
+excludes full Assistant content, USER questions, Conversation history, external
+identities and session/credential metadata; it does not grant administrators general
+private Conversation access. Raw comments are never logged or sent to an LLM,
+embeddings, prompts or analytics. Retention remains a future product/operations
+decision. Reversing `conversations.0004_feedback` drops stored Feedback data while
+preserving Conversation/Message history.

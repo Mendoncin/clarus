@@ -108,3 +108,7 @@ class MessageReadThrottle(SimpleRateThrottle):
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": request.auth.pk}
+
+
+class FeedbackSessionThrottle(MessageReadThrottle):
+    scope = "integration_feedback_session"
