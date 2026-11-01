@@ -65,6 +65,7 @@ from .serializers import (
 from .throttling import (
     ConversationCreationThrottle,
     ExchangeThrottle,
+    FeedbackAttemptThrottle,
     FeedbackSessionThrottle,
     MessageAttemptThrottle,
     MessageReadThrottle,
@@ -262,6 +263,8 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         )
 
     def get_throttles(self):
+        if self.action == "feedback":
+            return [FeedbackAttemptThrottle()]
         if self.action == "messages":
             return (
                 [MessageAttemptThrottle()]
@@ -381,7 +384,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         )
 
     @extend_schema(
-        description="Evaluate a persisted Assistant response within the trusted Integration/external identity scope. Renewed valid sessions for the same identity retain access. Independent 30/min per IntegrationSession; permanent credentials are not accepted.",
+        description="Evaluate a persisted Assistant response within the trusted Integration/external identity scope. Renewed valid sessions for the same identity retain access. Attempt guard: 60/min per IntegrationSession before Conversation/Message lookup. Independent admitted Feedback quota: 30/min per IntegrationSession; permanent credentials are not accepted.",
         parameters=[
             OpenApiParameter("message_id", int, location=OpenApiParameter.PATH)
         ],

@@ -310,7 +310,11 @@ comment. First write returns 201, updates return 200, with
 `{rating, comment, created_at, updated_at}`. History adds
 `feedback: null` or `{rating, comment, updated_at}` without internal metadata.
 
-Feedback has separate limits: `widget_feedback_session` 30/min and
+Authenticated Feedback attempts have pre-Message-lookup guards:
+`widget_feedback_attempts_session` 60/min and `widget_feedback_attempts_ip`
+120/min per trusted IP. Both use two-phase accounting. Invalid targets consume
+only admitted attempt hits, never the separate submission quota.
+Feedback submission limits remain `widget_feedback_session` 30/min and
 `widget_feedback_ip` 60/min per trusted IP, with two-phase quota accounting.
 429 includes Retry-After; no rejected write occurs. Feedback never consumes the
 shared Assistant/message-generation budget. A Feedback 404 or other ordinary

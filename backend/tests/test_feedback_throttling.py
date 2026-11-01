@@ -143,3 +143,115 @@ def test_invalid_target_and_body_do_not_debit_feedback_quota(env, channel, monke
     )
     assert c.client.put(c.url, {"rating": "positive"}, format="json").status_code == 201
     assert c.client.put(c.url, {"rating": "negative"}, format="json").status_code == 429
+
+
+@pytest.mark.parametrize("channel,limit", [("widget", 60), ("integration", 60)])
+def test_invalid_feedback_attempts_are_bounded_before_target_lookup(
+    env, channel, limit, monkeypatch
+):
+    from apps.conversations import feedback_views
+    from apps.conversations.models import Feedback
+
+    monkeypatch.setattr(SimpleRateThrottle, "timer", staticmethod(lambda: 1000))
+    c = env.channels[channel]
+    original = feedback_views.feedback_target
+    calls = []
+
+    def lookup(*args, **kwargs):
+        calls.append(args)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(feedback_views, "feedback_target", lookup)
+    foreign = c.url.replace(
+        f"/{c.message.pk}/feedback/", f"/{env.foreign_message.pk}/feedback/"
+    )
+    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    for i in range(limit):
+        response = c.client.put(
+            foreign if i % 2 else missing, {"rating": "positive"}, format="json"
+        )
+        assert response.status_code == 404
+        if i == 0:
+            body = response.data
+        else:
+            assert response.data == body
+    assert len(calls) == limit
+    response = c.client.put(c.url, {"rating": "negative"}, format="json")
+    assert response.status_code == 429 and response["Retry-After"] == "60"
+    assert len(calls) == limit and not Feedback.objects.exists()
+    assert (
+        cache.get(
+            f"throttle_{'widget' if channel == 'widget' else 'integration'}_feedback_session_{env.widget_session.pk if channel == 'widget' else env.session.pk}"
+        )
+        is None
+    )
+    env.rag.assert_not_called()
+
+
+@pytest.mark.parametrize("channel", ["widget", "integration"])
+def test_invalid_attempts_do_not_poison_other_sessions_or_admitted_quotas(
+    env, channel, monkeypatch
+):
+    attempt_scope = f"{channel}_feedback_attempts_session"
+    monkeypatch.setattr(
+        SimpleRateThrottle,
+        "THROTTLE_RATES",
+        {**SimpleRateThrottle.THROTTLE_RATES, attempt_scope: "2/min"},
+    )
+    c = env.channels[channel]
+    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    assert (
+        c.client.put(missing, {"rating": "positive"}, format="json").status_code == 404
+    )
+    assert c.client.put(c.url, {"rating": "positive"}, format="json").status_code == 201
+    assert c.client.put(c.url, {"rating": "negative"}, format="json").status_code == 429
+    if channel == "widget":
+        session, token = turns.start_visitor_session(assistant=env.assistant)
+        conv = session.conversation
+        client = authenticated("Widget", token)
+        message = target(conv)
+        url = f"/api/widget/{env.assistant.public_id}/messages/{message.pk}/feedback/"
+        admitted_id = session.pk
+    else:
+        session, token = credentials.issue_session(
+            credential=env.credential, external_user_id="employee", metadata={}
+        )
+        client = authenticated("IntegrationSession", token)
+        url = c.url
+        admitted_id = session.pk
+    response = client.put(url, {"rating": "negative"}, format="json")
+    assert response.status_code in (200, 201)
+    assert len(cache.get(f"throttle_{channel}_feedback_session_{admitted_id}")) == 1
+    env.rag.assert_not_called()
+
+
+def test_widget_attempt_buckets_reject_without_cross_bucket_accounting(
+    env, monkeypatch
+):
+    monkeypatch.setattr(
+        SimpleRateThrottle,
+        "THROTTLE_RATES",
+        {
+            **SimpleRateThrottle.THROTTLE_RATES,
+            "widget_feedback_attempts_session": "1/min",
+            "widget_feedback_attempts_ip": "2/min",
+        },
+    )
+    c = env.channels["widget"]
+    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    assert c.client.put(missing, {}, format="json").status_code == 404
+    ip_key = "throttle_widget_feedback_attempts_ip_127.0.0.1"
+    before = cache.get(ip_key)
+    assert c.client.put(missing, {}, format="json").status_code == 429
+    assert cache.get(ip_key) == before
+    for i in range(2):
+        session, token = turns.start_visitor_session(assistant=env.assistant)
+        client = authenticated("Widget", token)
+        response = client.put(missing, {}, format="json")
+        assert response.status_code == (404 if i == 0 else 429)
+        if i == 1:
+            assert (
+                cache.get(f"throttle_widget_feedback_attempts_session_{session.pk}")
+                is None
+            )
+    env.rag.assert_not_called()

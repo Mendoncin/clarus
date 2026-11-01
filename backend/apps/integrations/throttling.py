@@ -112,3 +112,7 @@ class MessageReadThrottle(SimpleRateThrottle):
 
 class FeedbackSessionThrottle(MessageReadThrottle):
     scope = "integration_feedback_session"
+
+
+class FeedbackAttemptThrottle(FeedbackSessionThrottle):
+    scope = "integration_feedback_attempts_session"

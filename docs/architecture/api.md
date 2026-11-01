@@ -276,12 +276,18 @@ message creation body. There is no Feedback DELETE or automatic retry.
 
 | Feedback quota | Default |
 | --- | --- |
+| `widget_feedback_attempts_session` per WidgetSession | 60/min |
+| `widget_feedback_attempts_ip` per trusted IP | 120/min |
+| `integration_feedback_attempts_session` per IntegrationSession | 60/min |
 | `conversation_feedback` per internal User | 30/min, plus existing global User throttle |
 | `widget_feedback_session` per WidgetSession | 30/min |
 | `widget_feedback_ip` per trusted client IP | 60/min |
 | `integration_feedback_session` per IntegrationSession | 30/min |
 
-Feedback operation budgets are checked after scoped target and body validation.
+Authenticated Widget/Integration Feedback attempts are checked before target lookup,
+including requests that later return 400/404. Widget attempt buckets use two-phase
+accounting; a rejection does not debit another attempt bucket. Admitted Feedback
+budgets remain separate and are checked after scoped target and body validation.
 Widget session/IP admission uses BK-015 two-phase accounting: rejection writes
 neither bucket. No Feedback operation consumes message-generation, attempt or
 shared Assistant RAG budgets. Existing proxy trust and approximate cache-accounting

@@ -43,6 +43,7 @@ from .serializers import (
     WidgetTurnSerializer,
 )
 from .throttling import (
+    WidgetFeedbackAttemptThrottle,
     WidgetFeedbackThrottle,
     WidgetMessageReadThrottle,
     WidgetMessageThrottle,
@@ -217,12 +218,12 @@ class WidgetMessagesView(generics.GenericAPIView):
 class WidgetFeedbackView(generics.GenericAPIView):
     authentication_classes = [WidgetSessionAuthentication]
     permission_classes = [HasWidgetSession]
-    throttle_classes = []
+    throttle_classes = [WidgetFeedbackAttemptThrottle]
     serializer_class = FeedbackInputSerializer
     http_method_names = ["put", "options"]
 
     @extend_schema(
-        description="Evaluate a persisted Assistant response owned by this WidgetSession. Publication and session availability gates apply. Independent two-phase Feedback quotas: 30/min per session and 60/min per trusted client IP.",
+        description="Evaluate a persisted Assistant response owned by this WidgetSession. Publication and session availability gates apply. Attempt guards run before Message lookup: 60/min per session and 120/min per trusted IP, with two-phase accounting. Independent admitted Feedback quotas: 30/min per session and 60/min per trusted client IP.",
         request={"application/json": FEEDBACK_REQUEST},
         responses={200: FeedbackSerializer, 201: FeedbackSerializer, **ERRORS},
     )

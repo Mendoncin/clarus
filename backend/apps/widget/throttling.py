@@ -115,8 +115,10 @@ class WidgetFeedbackIPThrottle(WidgetMessageIPThrottle):
 
 
 class WidgetFeedbackThrottle(BaseThrottle):
+    bucket_classes = (WidgetFeedbackSessionThrottle, WidgetFeedbackIPThrottle)
+
     def allow_request(self, request, view):
-        buckets = [WidgetFeedbackSessionThrottle(), WidgetFeedbackIPThrottle()]
+        buckets = [cls() for cls in self.bucket_classes]
         blocked = [bucket for bucket in buckets if not bucket.evaluate(request, view)]
         if blocked:
             self.retry_after = max(bucket.wait() for bucket in blocked)
@@ -127,3 +129,18 @@ class WidgetFeedbackThrottle(BaseThrottle):
 
     def wait(self):
         return self.retry_after
+
+
+class WidgetFeedbackAttemptSessionThrottle(WidgetFeedbackSessionThrottle):
+    scope = "widget_feedback_attempts_session"
+
+
+class WidgetFeedbackAttemptIPThrottle(WidgetFeedbackIPThrottle):
+    scope = "widget_feedback_attempts_ip"
+
+
+class WidgetFeedbackAttemptThrottle(WidgetFeedbackThrottle):
+    bucket_classes = (
+        WidgetFeedbackAttemptSessionThrottle,
+        WidgetFeedbackAttemptIPThrottle,
+    )

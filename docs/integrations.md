@@ -473,8 +473,12 @@ have no access. No session ID or owner claim is accepted in the body.
 `GET /api/integration/conversations/{id}/messages/` now includes read-only
 `feedback: null` or `feedback: {rating, comment, updated_at}` per Message. Fresh turn
 responses return `feedback: null`. Source fields and pagination remain unchanged.
-Feedback has a separate `integration_feedback_session` budget of **30/min per
-IntegrationSession**, applied after scoped target/body validation. It consumes no
+Feedback has a pre-lookup `integration_feedback_attempts_session` guard of
+**60/min per IntegrationSession**, including authenticated requests with invalid
+targets or input. Its separate admitted `integration_feedback_session` budget
+remains **30/min per IntegrationSession**, applied after scoped target/body
+validation. A rejected attempt performs no lookup/write and returns 429 with
+Retry-After. Invalid targets consume no admitted Feedback quota. It consumes no
 message-attempt, generation, identity-generation or shared Assistant budgets.
 No automatic retries, learning, RAG changes or analysis jobs are introduced.
 
