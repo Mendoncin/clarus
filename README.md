@@ -58,8 +58,9 @@ for server-side credential exchange, temporary sessions, persistent identity-own
 history and credential rotation. Authenticated iframe embedding is deferred.
 
 Institutional administrators can open `/painel/` from Chat to manage Documents,
-configured Assistants, institutional users and Feedback, with private Conversation
-aggregates only. Django Admin stays internal. Configure the trusted public HTTPS
+configured Assistants, institutional users and Feedback. The dashboard shows
+operational indicators and authorized Feedback, without private Conversation
+activity metrics. Django Admin stays internal. Configure the trusted public HTTPS
 URL and Django SMTP mailer before inviting users; delivery failure preserves the
 account for controlled resend. See the
 [institutional administration guide](docs/institutional-administration.md) and

@@ -76,7 +76,8 @@ with inactive Institution receive 403.
 
 Sources expose only historical document ID/name snapshots. Chunk IDs, embeddings,
 scores, token usage, model/provider metadata and system prompts are hidden from
-Conversation responses. Existing Assistant API prompt visibility is unchanged.
+Conversation responses. BK-018 also restricts administrative Assistant API fields
+to institutional admins; see the compatibility note below.
 
 ## Errors and functional results
 
@@ -313,9 +314,13 @@ to an LLM/analytics pipeline. Retention policy is a future product/operations de
 ## BK-018 institutional operations
 
 - `GET /api/institution/summary/`: admin-only, scoped, no-store/no server cache.
-  Current operational counts, last-30-day Feedback and conservatively disclosed
-  previous-calendar-month Chat activity. `count:null` means suppressed/omitted,
-  never zero. No arbitrary reporting filters, transcripts or owner identifiers.
+  Only `assistants` and `integrations` (total/active/inactive), `documents`
+  (total/status counts and actionable processing indicators), `feedback_30_days`
+  (authorized positive/negative/total), `attention`, `stuck_after_minutes`.
+  The former `conversations` object and its policy/window/channel/count/disclosure
+  fields are removed. No Conversation/Message queries, activity counts/timestamps,
+  owner counts, thresholds or reconstructable proxies. Unpublished Widget alone
+  is not an attention condition; its configuration remains visible to admins.
 - `GET/POST /api/institution/users/`, `GET/PATCH /api/institution/users/{id}/`:
   strict account fields, derived Institution, no DELETE. Creation returns safe
   `user` and `invitation.status=handed_off|delivery_unconfirmed`; no token/URL.
@@ -327,7 +332,18 @@ to an LLM/analytics pipeline. Retention policy is a future product/operations de
 - Assistant reads now separate admin configuration from member selection data.
   Members no longer receive system_prompt or Widget administrative settings.
   OpenAPI AssistantRead documents both role-specific response shapes; writes
-  and independent public Widget configuration remain unchanged.
+  and independent public Widget configuration and IntegrationSession remain unchanged.
+  **Intentional potentially breaking read-contract change:** previously exposed
+  member fields `system_prompt`, `widget_enabled`, `widget_allowed_origins`,
+  `widget_primary_color`, `widget_greeting` are now absent. Use an already
+  appropriately authorized institutional admin account for configuration or an
+  approved integration surface. Do not promote members as a workaround; there is
+  no alternate member endpoint exposing administrative configuration.
+
+User deactivation durably revokes old Django sessions, pending invitations and
+DRF Tokens. Reactivation requires fresh login or a fresh eligible invitation;
+it does not restore old credentials. See the security migration/rollout notes in
+[institutional administration](../institutional-administration.md).
 
 Token then SessionAuthentication order persists. Browser mutations require CSRF.
 New management routes require IsAuthenticated + HasActiveInstitution +

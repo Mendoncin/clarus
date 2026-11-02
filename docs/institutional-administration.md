@@ -23,26 +23,28 @@ persistidos. Documentos, Assistentes e Integrações usam o estado atual.
 Feedback positivo/negativo/total usa `Feedback.created_at` nos últimos 30 dias
 móveis. Mudanças posteriores de avaliação afetam o resultado atual desse grupo.
 
-A política conservadora de Conversas substitui as janelas originalmente sugeridas
-7/30 dias, a última atividade exata e os recortes por Assistente/canal:
+Por privacidade, o painel não disponibiliza estatísticas de conversas individuais
+ou de atividade dos usuários. O resumo não consulta Conversas nem Messages e não
+retorna contagens, períodos, recortes por Assistente/canal, usuários ativos,
+última atividade ou proxies derivados dessas atividades. O campo `conversations`
+(incluindo `policy`, `window_start`, `window_end`, `chat`, `widget`, `integration`,
+`count` e `disclosure`) foi removido da API. Não há limiar de divulgação substituto.
+A contagem mensal anteriormente divulgada permitia subtração da atividade conhecida
+de quatro contas para inferir a de uma quinta; ela deixou de estar disponível.
+Clientes devem remover a dependência desse campo.
 
-- Uma única janela: mês calendário UTC anterior, `[window_start, window_end)`.
-- Apenas Conversas de Chat autenticado, por `Conversation.created_at`.
-- A contagem exata aparece somente com pelo menos **cinco usuários distintos**.
-  Ausência de atividade aparece como zero (`disclosure=empty`).
-- Grupos positivos menores retornam `count=null, disclosure=suppressed`, nunca zero.
-- Widget e Integrações retornam `count=null, disclosure=omitted`. Sessões e
-  identidades externas não comprovam pessoas independentes.
-- Não há total geral/subtotais complementares, filtros pessoais, recortes por
-  Assistente, janelas sobrepostas ou timestamp de última atividade individual.
-  Parâmetros de consulta não modificam essa política.
+Indicadores operacionais atuais:
 
-Isso reduz inferência por subtração e comparação de relatórios, sem prometer
-anonimato absoluto ou proteção formal. O período fechado não recebe novas
-Conversas por APIs normais; alterações históricas por operações internas podem
-modificar resultados. O limiar é uma regra inicial de divulgação, não uma prova
-de anonimização. Nenhum dono, ID de Conversa/Message, pergunta, resposta,
-snapshot de fonte, WidgetSession, identidade externa ou metadata é retornado.
+- Assistentes e Integrações: `total`, `active`, `inactive`.
+- Documentos: `total`, `pending`, `processing`, `ready`, `failed`,
+  `pending_without_file`, `ready_without_chunks`, `potentially_stuck`.
+- Feedback: `feedback_30_days` positivo/negativo/total, conforme o contrato
+  institucional autorizado existente; não é apresentado como volume de Conversas.
+- Atenção operacional limitada e `stuck_after_minutes`.
+
+Nenhum dono, ID de Conversa/Message, pergunta, resposta, snapshot de fonte,
+WidgetSession, identidade externa ou metadata é retornado. Cada usuário continua
+acessando seu próprio histórico pelo Chat; administradores não recebem override.
 
 ### Atenção operacional
 
@@ -57,8 +59,12 @@ mostrando os estados mesmo quando a lista atingiu seu limite.
 | `potentially_stuck` | Processing sem atualização há mais de `CLARUS_DOCUMENT_STUCK_MINUTES` (30 por padrão); atualizar antes de decidir reiniciar. |
 | `ready_without_chunks` | Documento pronto, mas sem trechos indexados. Atualizar e solicitar apoio se persistir; reprocessamento não garante correção. |
 | `assistant_inactive` | Conferir e ativar o Assistente somente se autorizado. |
-| `widget_disabled` | Pode ser uma escolha intencional; publicar somente após revisão. |
 | `integration_inactive` | Conferir com o responsável pela integração; este painel não altera credenciais. |
+
+Widget não publicado é configuração normal, sem alerta nem contador de falha.
+O formulário mostra “Widget não publicado”/“Widget publicado”, atividade do
+Assistente, origens permitidas e demais configurações autorizadas. Publicação
+continua opt-in e independente de `is_active`.
 
 Os timestamps de atenção são `updated_at` dos recursos operacionais, nunca
 atividade individual de Conversa. O alerta de processamento é uma heurística,
@@ -110,11 +116,17 @@ publicação e pode disponibilizar a base configurada e nomes de documentos-font
 a visitantes anônimos. Revise o conhecimento e as origens permitidas (uma por
 linha); a validação de segurança permanece no backend.
 
-Melhoria deliberada do contrato de leitura: admins recebem a configuração;
+**Compatibilidade — mudança intencional e potencialmente incompatível em BK-018:** admins recebem a configuração;
 membros recebem apenas ID, public_id, nome, descrição, is_active e timestamps.
 `system_prompt` e configurações administrativas de Widget não são expostos a
 membros. A seleção no Chat, escritas administrativas e configuração pública
-independente do Widget permanecem compatíveis.
+independente do Widget e o protocolo IntegrationSession permanecem compatíveis.
+Clientes que antes liam `system_prompt`, `widget_enabled`,
+`widget_allowed_origins`, `widget_primary_color` ou `widget_greeting` com
+credenciais de membro devem usar uma conta de administrador institucional já
+apropriadamente autorizada para configuração ou uma superfície de integração
+aprovada para seu caso de uso. Não promova membros para contornar a restrição.
+Não existe endpoint alternativo de leitura desses campos para membros.
 
 ## Usuários e convites por e-mail
 
@@ -183,7 +195,13 @@ CSRF e trava a linha User em transação curta, revalidando token/elegibilidade
 antes de salvar a senha. Só um resgate concorrente pode ter sucesso. Após a
 mudança de senha, o token fica inválido. Reenvios stateless não garantem que
 apenas o último link seja válido: anteriores podem valer até expiração ou ativação.
-Mudanças de papel/atividade também podem invalidar um convite.
+O gerador Django 6.1.2 inclui senha, last_login, PK, timestamp e e-mail;
+o gerador dedicado também inclui Instituição, papel, atividade e o marcador
+persistente `session_revocation_id`. Na desativação esse marcador é rotacionado:
+convites anteriores, inclusive comprovantes já guardados no navegador, ficam
+permanentemente inválidos. Reativação não restaura o marcador anterior. Para
+conta ativa sem senha, o administrador pode emitir novo convite pelo reenvio
+aprovado. Alterações reversíveis de papel/atividade não são a garantia de revogação.
 
 A página usa CSP estrita do Web, recursos próprios, Cache-Control no-store e
 Referrer-Policy no-referrer. Um módulo JavaScript local envia o formulário via
@@ -208,10 +226,37 @@ Remover outro admin exige preservar um admin ativo com senha utilizável;
 `last_institution_admin` (409) protege contra contar convidados ainda incapazes
 de entrar. Mudar campos comuns do próprio perfil é permitido.
 
-Desativação remove o DRF Token e impede autenticação por token/sessão nas próximas
-requisições. Preserva vínculo, Conversas e Feedback. Reativação não cria
-credenciais: uma conta sem senha precisa ativar pelo convite. Incidentes que
-impedem autoadministração são recuperados por operadores Clarus no Django Admin;
+Desativação remove o DRF Token e rotaciona `session_revocation_id` na mesma
+transação sob os locks Instituição → User. O hash de autenticação Django inclui
+esse marcador, inclusive com `SECRET_KEY_FALLBACKS`; sessões anteriores deixam
+de autenticar em `/chat/`, `/painel/` e APIs DRF SessionAuthentication.
+Reativação preserva o marcador novo: sessões e Tokens antigos nunca voltam a
+funcionar. A senha utilizável continua funcionando para um novo login; contas
+sem senha precisam de um novo convite. Vínculo, Conversas e Feedback são preservados.
+WidgetSession e IntegrationSession permanecem independentes.
+
+O backend real é `django.contrib.sessions.backends.db`; produção usa cookie de
+12h. Apenas apagar linhas de sessão não cobriria um login já autenticado que
+salvasse uma nova chave após a desativação. O marcador persistente impede esse
+retorno mesmo se a gravação ocorrer depois da reativação. Uma requisição que já
+passou pela autenticação antes do commit pode terminar; não há cancelamento de
+requisições em andamento. Futuras requisições verificam o hash com o User atual.
+O salvamento de contas no Django Admin interno também trava/recarrega User,
+revoga credenciais na desativação e preserva marcador e senha read-only contra
+formulários antigos. Continua sendo uma ferramenta global dos operadores internos.
+A emissão de Token também trava/revalida o User após verificar a senha, rejeitando
+estado anterior à revogação. Nenhum lock é mantido durante envio de e-mail/rede.
+
+A migração mínima `accounts.0002_user_session_revocation_id` adiciona uma coluna
+UUID nullable, não editável. Contas ativas começam com NULL, mantendo hashes de
+sessão e convites existentes; contas já inativas recebem um marcador para não
+reviver credenciais legadas. Senhas, ownership e históricos não são alterados.
+Aplique a migração antes de iniciar a versão nova em todos os processos; não
+mantenha workers antigos validando hashes legados durante o rollout. Um rollback
+de código/schema removeria a garantia de revogação e exige encerrar as sessões
+institucionais antes de voltar à versão antiga.
+
+Incidentes que impedem autoadministração são recuperados por operadores Clarus no Django Admin;
 não há bypass institucional. Caminhos administrativos futuros que reduzam admins
 devem adotar o mesmo protocolo de lock/revalidação.
 
@@ -222,8 +267,9 @@ eliminá-la exigiria outro desenho de identidade.
 
 ## Conversas e Feedback
 
-Administradores veem agregados, **não** conteúdos privados de Conversas de outros
-usuários, Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
+Administradores veem indicadores operacionais e Feedback autorizado. Não há
+estatísticas de atividade nem conteúdos privados de Conversas de outros usuários,
+Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
 endpoints/links de revisão, exportação, impersonação ou override administrativo.
 Ler conteúdo privado exigiria política aprovada separada: canais, aviso aos
 usuários, base LGPD/legal, retenção, auditabilidade e papéis autorizados.

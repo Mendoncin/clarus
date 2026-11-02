@@ -52,6 +52,37 @@ def test_assistant_member_read_confidentiality_and_admin_patch_compatibility(
         a.assistant.institution_id == a.institution.pk
         and not a.assistant.widget_enabled
     )
+    for query in (
+        {"fields": "system_prompt,widget_allowed_origins"},
+        {"role": "admin"},
+        {"expand": "assistant"},
+    ):
+        assert (
+            set(a.member_api.get(f"/api/assistants/{a.assistant.pk}/", query).json())
+            == expected
+        )
+    assert a.member_api.get(f"/api/assistants/{b.assistant.pk}/").status_code == 404
+    assert (
+        not a.member_api.get("/api/assistants/", {"institution_id": b.institution.pk})
+        .json()["results"][0]
+        .get("system_prompt")
+    )
+    for field in (
+        "system_prompt",
+        "widget_enabled",
+        "widget_allowed_origins",
+        "widget_primary_color",
+        "widget_greeting",
+    ):
+        assert field in admin
+        assert field in a.api.get("/api/assistants/").json()["results"][0]
+    own = Conversation.objects.create(
+        institution=a.institution, assistant=a.assistant, user=a.member
+    )
+    assert a.member_api.get(f"/api/conversations/{own.pk}/").json()["assistant"] == {
+        "id": a.assistant.pk,
+        "name": a.assistant.name,
+    }
     assert (
         a.member_api.patch(
             f"/api/assistants/{a.assistant.pk}/",

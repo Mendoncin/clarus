@@ -265,17 +265,17 @@ Messages, timestamps and source snapshots. Reversing this migration drops the ta
 and **permanently removes stored Feedback records**. It leaves existing history
 intact; no archival/recovery mechanism is introduced.
 
-## BK-018 aggregate administration privacy
+## BK-018 administration privacy
 
 Institutional admins have no override over any of the three Conversation owner
-modes. `/api/institution/summary/` reports only a single completed UTC calendar
-month of Chat creation counts, exact only with five distinct authenticated users
-(or zero). Small positive groups are `null/suppressed`. Widget/Integration counts
-are always `null/omitted`; their session/external identities do not establish
-independent people. No complementary total, per-Assistant breakdown, overlapping
-7/30-day windows, individual last-activity timestamp, identities or content is
-returned. The threshold reduces disclosure risk and is not formal anonymization.
-See [the disclosure policy](../institutional-administration.md).
+modes. `/api/institution/summary/` does not query or publish Conversation/Message
+activity, period counts, channel/Assistant breakdowns, active-user counts or
+individual activity timestamps. The former `conversations` response object,
+including the completed-month count and five-user threshold, was removed because
+known activity could be subtracted to recover another person's activity.
+Operational Assistant/Document/Integration counters and independently authorized
+BK-017 Feedback aggregates remain. Personal Conversation APIs are unchanged.
+See [the privacy policy](../institutional-administration.md).
 
 Private-content reporting requires separately approved channel scope, user notice,
 LGPD/legal basis, retention, auditability and authorized roles. BK-018 adds none of
