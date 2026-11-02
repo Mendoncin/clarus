@@ -142,6 +142,7 @@ def test_default_rates_and_scopes(settings):
         "user": "120/min",
         "institution_user_creation": "20/hour",
         "institution_invitation": "30/hour",
+        "institution_analytics": "30/min",
         "auth": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",

@@ -111,6 +111,7 @@ REST_FRAMEWORK = {
             "CLARUS_USER_CREATION_RATE", "20/hour"
         ),
         "institution_invitation": os.environ.get("CLARUS_INVITATION_RATE", "30/hour"),
+        "institution_analytics": os.environ.get("CLARUS_ANALYTICS_RATE", "30/min"),
         "auth": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",
