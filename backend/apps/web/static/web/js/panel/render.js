@@ -111,7 +111,7 @@ export function createPanelUI(doc = document) {
         if (node.dataset.sectionLink === section) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
       }
     },
-    loading(section, loading) { const node = byId(`${section}-loading`); if (node) node.textContent = loading ? 'Carregando…' : ''; },
+    loading(section, loading) { if (section === 'analytics') byId('analytics-metrics').setAttribute('aria-busy', String(loading)); const node = byId(`${section}-loading`); if (node) node.textContent = loading ? 'Carregando…' : ''; },
     error(section, text) { const node = byId(`${section}-error`); if (node) node.textContent = text; },
     notice(section, text) { const node = byId(`${section}-notice`); if (node) node.textContent = text; },
     busy(key, value) {
@@ -131,6 +131,23 @@ export function createPanelUI(doc = document) {
       }
       const create = byId('document-assistant');
       if (create) create.firstElementChild.textContent = 'Selecione um Assistente';
+    },
+    analytics(data) {
+      const root = byId('analytics-metrics'); root.replaceChildren();
+      byId('analytics-window').textContent = '';
+      byId('analytics-empty').textContent = '';
+      if (!data) return;
+      const f = data.feedback;
+      byId('analytics-window').textContent = `UTC: ${data.window.start.slice(0, 10)} (início inclusivo) até ${data.window.end_exclusive.slice(0, 10)} (fim exclusivo).`;
+      if (f.total === 0) byId('analytics-empty').textContent = 'Sem avaliações no período';
+      const percent = rate => rate === null ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 2}).format(rate)} de ${f.total} avaliações`;
+      for (const [label, value] of [
+        ['Total de avaliações', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative],
+        ['Percentual de avaliações positivas', percent(f.positive_rate)], ['Percentual de avaliações negativas', percent(f.negative_rate)],
+      ]) {
+        const card = el('article', null, {class: 'panel-card'});
+        card.append(el('h2', label), el('p', value)); root.append(card);
+      }
     },
     summary(data) {
       const metrics = byId('summary-metrics'); metrics.replaceChildren();

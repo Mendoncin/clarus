@@ -3,18 +3,29 @@ import {createPanelState, sections} from './state.js';
 
 export function createPanelController({api, ui, state = createPanelState(), confirm = globalThis.confirm} = {}) {
   const current = (section, version) => state.section === section && state.versions[section] === version;
+  const analyticsRequests = new Map();
   async function load() {
     const section = state.section;
     const version = state.versions[section] = (state.versions[section] || 0) + 1;
     ui.loading(section, true);
-    const methods = {'visao-geral': 'summary', documentos: 'documents', usuarios: 'users', feedbacks: 'feedback'};
+    if (section === 'analytics') { state.analytics = null; ui.analytics(null); ui.error(section, ''); }
+    const methods = {'visao-geral': 'summary', documentos: 'documents', usuarios: 'users', feedbacks: 'feedback', analytics: 'analytics'};
     if (section === 'assistentes') { ui.loading(section, false); return; }
-    const result = await api[methods[section]]({...state.filters[section]});
+    let result;
+    try {
+      const filters = {...state.filters[section]};
+      if (section === 'analytics') {
+        const key = JSON.stringify(filters);
+        if (!analyticsRequests.has(key)) analyticsRequests.set(key, api.analytics(filters).finally(() => analyticsRequests.delete(key)));
+        result = await analyticsRequests.get(key);
+      } else result = await api[methods[section]](filters);
+    } catch { result = {ok: false, status: 0, kind: 'network'}; }
     if (!current(section, version)) return;
     ui.loading(section, false);
     if (!result.ok) { ui.error(section, errorMessage(result)); return; }
     ui.error(section, '');
-    if (section === 'visao-geral') { state.summary = result.data; ui.summary(result.data); }
+    if (section === 'analytics') { state.analytics = result.data; ui.analytics(result.data); }
+    else if (section === 'visao-geral') { state.summary = result.data; ui.summary(result.data); }
     else { state.pages[section] = result.data; ui.list(section, result.data, state); }
   }
   async function mutate(key, section, operation) {
@@ -57,7 +68,12 @@ export function createPanelController({api, ui, state = createPanelState(), conf
       state.section = section; ui.section(section); await load();
     },
     refresh: load,
-    async filter(section, filters) { state.filters[section] = {...state.filters[section], ...filters, page: 1}; await load(); },
+    analyticsDraft(filters) {
+      state.filters.analytics = {period: '30d', assistant: '', start: '', end: '', ...filters};
+      state.versions.analytics = (state.versions.analytics || 0) + 1;
+      state.analytics = null; ui.analytics(null); ui.loading('analytics', false); ui.error('analytics', '');
+    },
+    async filter(section, filters) { state.filters[section] = {...state.filters[section], ...filters, ...(section === 'analytics' ? {} : {page: 1})}; await load(); },
     async page(delta) {
       const section = state.section, filters = state.filters[section];
       if (!filters) return;

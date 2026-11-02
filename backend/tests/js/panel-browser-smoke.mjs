@@ -49,11 +49,32 @@ try{
   await check('admin dashboard and ready-without-chunks warning',()=>p.evaluate(`document.getElementById('summary-attention').textContent.includes('Documento pronto, mas sem trechos indexados.')`));
   for(const width of [1366,390,375,320]){
     await p.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});
-    for(const name of ['visao-geral','documentos','assistentes','usuarios','feedbacks']){
+    for(const name of ['visao-geral','documentos','assistentes','usuarios','feedbacks','analytics']){
       await section(p,name);
       await check(`${width}px ${name}: no horizontal overflow`,()=>p.evaluate(`document.documentElement.scrollWidth<=innerWidth`));
     }
   }
+  await section(p,'analytics');
+  await check('Analytics renders authorized Feedback with explicit denominator',()=>p.evaluate(`document.getElementById('analytics-metrics').children.length===5 && document.getElementById('analytics-metrics').textContent.includes('66,67% de 3 avaliações')`));
+  await check('Analytics privacy and definitions remain visible without private-volume cards',()=>p.evaluate(`document.getElementById('analytics-privacy').textContent.includes('Por privacidade') && document.getElementById('analytics-definitions').textContent.includes('Feedback é voluntário') && !/Conversas|Messages|fallback|PRIVATE/.test(document.getElementById('analytics-metrics').textContent)`));
+  await p.evaluate(`document.getElementById('analytics-period').value='7d';document.getElementById('analytics-period').dispatchEvent(new Event('change'));true`);
+  await until(()=>p.evaluate(`document.getElementById('analytics-metrics').textContent.includes('50% de 2 avaliações')`),'7-day Feedback window');
+  await p.evaluate(`document.getElementById('analytics-assistant').value='${fixture.ids.empty_assistant}';document.getElementById('analytics-assistant').dispatchEvent(new Event('change'));true`);
+  await until(()=>p.evaluate(`document.getElementById('analytics-empty').textContent==='Sem avaliações no período'`),'Assistant-scoped no-data state');
+  await check('no-data Analytics rates are undefined, with no executable Assistant names',()=>p.evaluate(`document.getElementById('analytics-metrics').textContent.includes('—') && !document.getElementById('analytics-metrics').textContent.includes('0%') && document.querySelectorAll('#analytics-filters img').length===0`));
+  await p.evaluate(`document.getElementById('analytics-period').value='custom';document.getElementById('analytics-period').dispatchEvent(new Event('change'));document.getElementById('analytics-assistant').focus();document.getElementById('analytics-assistant').value='';document.getElementById('analytics-assistant').dispatchEvent(new Event('change'));true`);
+  await check('incomplete custom dates do not steal focus from the Assistant filter',()=>p.evaluate(`document.activeElement.id==='analytics-assistant' && document.getElementById('analytics-metrics').children.length===0`));
+  await p.evaluate(`document.getElementById('analytics-start').value='2024-02-29';document.getElementById('analytics-end').value='2024-02-29';document.getElementById('analytics-filters').requestSubmit();true`);
+  await until(()=>p.evaluate(`document.getElementById('analytics-window').textContent.includes('2024-02-29')`),'custom leap-day UTC window');
+  await check('Analytics refresh preserves keyboard focus and section',async()=>{
+    await p.evaluate(`document.getElementById('analytics-refresh').focus();true`);
+    await p.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await p.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await until(()=>p.evaluate(`!document.getElementById('analytics-loading').textContent && document.getElementById('analytics-window').textContent.includes('2024-02-29')`),'keyboard Analytics refresh');
+    return p.evaluate(`document.activeElement.id==='analytics-refresh' && location.hash==='#analytics'`);
+  });
+  await p.evaluate(`document.getElementById('analytics-period').value='30d';document.getElementById('analytics-period').dispatchEvent(new Event('change'));document.getElementById('analytics-period').focus();true`);
+  await until(()=>p.evaluate(`document.getElementById('analytics-metrics').textContent.includes('66,67% de 3 avaliações')`),'restore default Analytics window');
+  await check('period control keeps focus after re-render',()=>p.evaluate(`document.activeElement.id==='analytics-period'`));
   await section(p,'documentos');
   await p.evaluate(`document.querySelector('#document-create').closest('details').open=true;document.getElementById('document-name').value='<script>Documento browser</script>';document.getElementById('document-assistant').value='${fixture.ids.assistant}';true`);
   const uploadPath=join(profile,'browser.txt');await writeFile(uploadPath,'Supported UTF-8 browser test knowledge.');
@@ -87,7 +108,7 @@ try{
   await employee.evaluate(`document.querySelector('[name="new_password1"]').value=${JSON.stringify(chosen)};document.querySelector('[name="new_password2"]').value=${JSON.stringify(chosen)};document.querySelector('form').requestSubmit();true`);
   await until(()=>employee.evaluate(`location.pathname==='/login/'`),'activation returns to login');
   await login(employee,'browser-created@example.com',chosen);
-  await check('member Chat keeps Assistant selection and no administrative configuration',()=>employee.evaluate(`(async()=>{const a=await fetch('/api/assistants/').then(r=>r.json());return a.results.length===1 && !('system_prompt' in a.results[0]) && !document.querySelector('a[href="/painel/"]');})()`));
+  await check('member Chat keeps Assistant selection and no administrative configuration',()=>employee.evaluate(`(async()=>{const a=await fetch('/api/assistants/').then(r=>r.json());return a.results.length===2 && !('system_prompt' in a.results[0]) && !document.querySelector('a[href="/painel/"]');})()`));
   const employeeB=await page(debug);await login(employeeB,'browser-created@example.com',chosen);
   const employeeId=await employee.evaluate(`fetch('/api/me/').then(r=>r.json()).then(u=>u.id)`);
   const setActive=async active=>p.evaluate(`(async()=>{const csrf=document.cookie.split('; ').find(c=>c.startsWith('csrftoken=')).slice(10);const r=await fetch('/api/institution/users/${employeeId}/',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify({is_active:${active}})});return r.status===200;})()`);
@@ -101,9 +122,11 @@ try{
   await check('fresh password login works after reactivation',()=>employee.evaluate(`fetch('/api/me/').then(r=>r.status===200)`));
   await employee.navigate('/painel/');await until(()=>employee.evaluate(`document.body.textContent.includes('Acesso restrito')`),'member panel denial');
   await check('member cannot use administrative summary',()=>employee.evaluate(`fetch('/api/institution/summary/').then(r=>r.status===403)`));
+  await check('member cannot use Feedback Analytics',()=>employee.evaluate(`fetch('/api/institution/analytics/').then(r=>r.status===403)`));
   const foreign=await page(debug);await login(foreign,'panel-b@example.com');await foreign.navigate('/painel/');
   await until(()=>foreign.evaluate(`document.getElementById('summary-metrics')?.children.length===4`),'second tenant panel');
   await check('second Institution cannot inspect first Institution users or Documents',()=>foreign.evaluate(`(async()=>{const u=await fetch('/api/institution/users/${fixture.ids.admin}/');const d=await fetch('/api/documents/${fixture.ids.document}/');return u.status===404 && d.status===404;})()`));
+  await check('second Institution Analytics is exactly its own Feedback',()=>foreign.evaluate(`fetch('/api/institution/analytics/').then(r=>r.json()).then(data=>data.feedback.total===1 && data.feedback.positive===1)`));
   await section(p,'feedbacks');await check('existing Feedback comments visible as text without transcripts or links',()=>p.evaluate(`document.getElementById('feedbacks-list').textContent.includes('<script>literal feedback</script>') && !document.querySelector('#feedbacks-list a') && !document.body.textContent.includes('PRIVATE TRANSCRIPT') && document.querySelectorAll('#feedbacks-list script').length===0`));
   await check('summary contains only operational fields and authorized Feedback',()=>p.evaluate(`(async()=>{const r=await fetch('/api/institution/summary/').then(r=>r.json());return Object.keys(r).sort().join(',')==='assistants,attention,documents,feedback_30_days,integrations,stuck_after_minutes' && !/conversation|message|last_activity|active_users/.test(JSON.stringify(r));})()`));
   await section(p,'usuarios');

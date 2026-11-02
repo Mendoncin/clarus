@@ -15,6 +15,7 @@ os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
 
 def main():
     import tempfile
+    from datetime import timedelta
     from threading import Thread
     from wsgiref.simple_server import WSGIRequestHandler, make_server
 
@@ -40,6 +41,7 @@ def main():
     from django.http import JsonResponse
     from django.test.utils import setup_databases, teardown_databases
     from django.urls import path
+    from django.utils import timezone
     from django.views.decorators.csrf import csrf_exempt
 
     def forbidden(*args, **kwargs):
@@ -98,6 +100,24 @@ def main():
                     comment="<script>literal feedback</script>",
                 )
                 if slug == "panel-a":
+                    empty_assistant = Assistant.objects.create(
+                        institution=institution, name="Sem avaliações <img src=x>"
+                    )
+                    for rating, age in (("negative", 0), ("positive", 20)):
+                        extra = Message.objects.create(
+                            conversation=conversation,
+                            role="assistant",
+                            content="PRIVATE ANALYTICS ANSWER",
+                        )
+                        evaluation = Feedback.objects.create(
+                            institution=institution,
+                            message=extra,
+                            rating=rating,
+                            comment="Analytics fixture",
+                        )
+                        Feedback.objects.filter(pk=evaluation.pk).update(
+                            created_at=timezone.now() - timedelta(days=age)
+                        )
                     ready = Document.objects.create(
                         institution=institution,
                         assistant=assistant,
@@ -116,6 +136,7 @@ def main():
                         "admin": admin.pk,
                         "member": member.pk,
                         "assistant": assistant.pk,
+                        "empty_assistant": empty_assistant.pk,
                         "document": ready.pk,
                     }
 

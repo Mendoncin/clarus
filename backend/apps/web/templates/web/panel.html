@@ -13,6 +13,7 @@
       <a href="#documentos" data-section-link="documentos">Documentos</a>
       <a href="#assistentes" data-section-link="assistentes">Assistentes</a>
       <a href="#usuarios" data-section-link="usuarios">Usuários</a>
+      <a href="#analytics" data-section-link="analytics">Analytics</a>
       <a href="#feedbacks" data-section-link="feedbacks">Feedbacks</a>
     </nav>
   </aside>
@@ -81,6 +82,23 @@
       </details>
       <div id="usuarios-list" class="card-grid"></div>
       <nav class="pagination" aria-label="Páginas de usuários"><button id="usuarios-previous" type="button" data-page="-1">Anterior</button><span id="usuarios-page"></span><button id="usuarios-next" type="button" data-page="1">Próxima</button></nav>
+    </section>
+    <section data-section="analytics" hidden aria-labelledby="analytics-title">
+      <div class="section-heading"><h1 id="analytics-title">Analytics</h1><button id="analytics-refresh" type="button" data-refresh>Atualizar Analytics</button></div>
+      <p id="analytics-privacy" class="panel-card">Por privacidade, este painel não apresenta estatísticas de atividade individual nem volumes de conversas privadas. Não inspeciona textos de Conversas nem expõe volumes de Messages ou de respostas sem contexto.</p>
+      <form id="analytics-filters" class="filters" aria-describedby="analytics-definitions">
+        <div class="field"><label for="analytics-period">Período (UTC)</label><select id="analytics-period" name="period"><option value="7d">7 dias</option><option value="30d" selected>30 dias</option><option value="90d">90 dias</option><option value="custom">Personalizado</option></select></div>
+        <div class="field"><label for="analytics-assistant">Assistente</label><select id="analytics-assistant" name="assistant" data-assistant-select><option value="">Todos</option></select></div>
+        <button id="analytics-apply" type="submit">Aplicar filtros</button>
+        <div id="analytics-custom" class="analytics-dates" hidden>
+          <div class="field"><label for="analytics-start">Data inicial inclusiva (UTC)</label><input id="analytics-start" name="start" type="date" disabled></div>
+          <div class="field"><label for="analytics-end">Data final inclusiva (UTC)</label><input id="analytics-end" name="end" type="date" disabled></div>
+        </div>
+      </form>
+      <p id="analytics-definitions">Os períodos predefinidos incluem hoje e os dias anteriores em UTC. Percentuais usam somente as avaliações recebidas como denominador; uma resposta não avaliada não é negativa. Feedback é voluntário e não representa necessariamente a satisfação de todos. Uma alteração de avaliação modifica o período em que ela foi criada; não há histórico de mudanças de votos.</p>
+      <p id="analytics-loading" role="status" aria-live="polite"></p><p id="analytics-error" class="error" role="alert"></p>
+      <p id="analytics-window"></p><p id="analytics-empty" role="status"></p>
+      <div id="analytics-metrics" class="metric-grid" aria-busy="false"></div>
     </section>
     <section data-section="feedbacks" hidden aria-labelledby="feedback-title">
       <div class="section-heading"><h1 id="feedback-title">Feedbacks</h1><button id="feedbacks-refresh" type="button" data-refresh>Atualizar Feedbacks</button></div>
