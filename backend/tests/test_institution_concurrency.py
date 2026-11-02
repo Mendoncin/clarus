@@ -274,3 +274,157 @@ def test_target_state_is_reread_after_waiting_on_institution(institution_env):
     a.member.refresh_from_db()
     assert a.member.role == "admin" and not a.member.is_active
     assert a.member.first_name == "Profile after waiting"
+
+
+@pytest.mark.parametrize("reactivate_before_save", [False, True])
+def test_login_authenticated_before_deactivation_cannot_save_a_valid_stale_session(
+    institution_env, monkeypatch, reactivate_before_save
+):
+    from threading import Event
+
+    from apps.web.views import BrowserLoginView
+
+    a, _ = institution_env
+    checked, finish = Event(), Event()
+    original = BrowserLoginView.form_valid
+
+    def delayed_login(view, form):
+        checked.set()  # Real AuthenticationForm has verified the old password/state.
+        assert finish.wait(timeout=5)
+        return original(view, form)
+
+    monkeypatch.setattr(BrowserLoginView, "form_valid", delayed_login)
+    browser = Client()
+    worker = _start(
+        lambda: browser.post(
+            "/login/", {"username": a.member.email, "password": PASSWORD}
+        )
+    )
+    try:
+        assert checked.wait(timeout=5)
+        for active in [False, True] if reactivate_before_save else [False]:
+            update_institution_user(
+                institution_id=a.institution.pk,
+                actor_id=a.admin.pk,
+                target_id=a.member.pk,
+                data={"is_active": active},
+            )
+    finally:
+        finish.set()
+        response = _join(worker)
+    assert response.status_code == 302
+    if not reactivate_before_save:
+        update_institution_user(
+            institution_id=a.institution.pk,
+            actor_id=a.admin.pk,
+            target_id=a.member.pk,
+            data={"is_active": True},
+        )
+    assert browser.get("/chat/").status_code == 302
+    assert browser.get("/api/me/").status_code == 401
+
+
+def test_pending_invitation_redemption_waits_and_rechecks_revocation(institution_env):
+    a, _ = institution_env
+    user = User.objects.create_user(
+        "revoke-redeem@example.com", institution=a.institution, role="member"
+    )
+    browser = Client()
+    confirmation = browser.get(urlsplit(invitation_url(user)).path).url
+    worker = None
+    try:
+        with transaction.atomic():
+            # The same parent -> target ordering as institutional administration.
+            Institution.objects.select_for_update().get(pk=a.institution.pk)
+            User.objects.select_for_update().get(pk=user.pk)
+            worker = _start(
+                lambda: browser.post(
+                    confirmation, {"new_password1": PASSWORD, "new_password2": PASSWORD}
+                )
+            )
+            blocked_on([worker], "accounts_user")
+            for active in (False, True):
+                update_institution_user(
+                    institution_id=a.institution.pk,
+                    actor_id=a.admin.pk,
+                    target_id=user.pk,
+                    data={"is_active": active},
+                )
+    finally:
+        response = _join(worker) if worker else None
+    assert response.status_code == 400
+    user.refresh_from_db()
+    assert user.is_active and not user.has_usable_password()
+
+
+def test_token_issuance_rechecks_security_state_after_waiting_on_target(
+    institution_env,
+):
+    a, _ = institution_env
+    browser = Client()
+    worker = None
+    try:
+        with transaction.atomic():
+            Institution.objects.select_for_update().get(pk=a.institution.pk)
+            User.objects.select_for_update().get(pk=a.member.pk)
+            worker = _start(
+                lambda: browser.post(
+                    "/api/auth/token/", {"email": a.member.email, "password": PASSWORD}
+                )
+            )
+            blocked_on([worker], "accounts_user")
+            for active in (False, True):
+                update_institution_user(
+                    institution_id=a.institution.pk,
+                    actor_id=a.admin.pk,
+                    target_id=a.member.pk,
+                    data={"is_active": active},
+                )
+    finally:
+        response = _join(worker) if worker else None
+    assert response.status_code == 400
+    from rest_framework.authtoken.models import Token
+
+    assert not Token.objects.filter(user=a.member).exists()
+    assert (
+        browser.post(
+            "/api/auth/token/", {"email": a.member.email, "password": PASSWORD}
+        ).status_code
+        == 200
+    )
+
+
+def test_internal_admin_save_waits_and_preserves_current_revocation(institution_env):
+    from apps.accounts.admin import AccountAdmin
+    from django.contrib import admin
+
+    a, _ = institution_env
+    stale = User.objects.get(pk=a.member.pk)
+    worker = None
+    try:
+        with transaction.atomic():
+            Institution.objects.select_for_update().get(pk=a.institution.pk)
+            User.objects.select_for_update().get(pk=stale.pk)
+            worker = _start(
+                lambda: AccountAdmin(User, admin.site).save_model(
+                    None, stale, None, change=True
+                )
+            )
+            blocked_on([worker], "accounts_user")
+            for active in (False, True):
+                update_institution_user(
+                    institution_id=a.institution.pk,
+                    actor_id=a.admin.pk,
+                    target_id=stale.pk,
+                    data={"is_active": active},
+                )
+            current = User.objects.get(pk=stale.pk)
+            marker = current.session_revocation_id
+            current.set_password(PASSWORD + "changed")
+            current.save(update_fields=["password"])
+    finally:
+        if worker:
+            _join(worker)
+    current.refresh_from_db()
+    assert current.session_revocation_id == marker and marker is not None
+    assert current.check_password(PASSWORD + "changed")

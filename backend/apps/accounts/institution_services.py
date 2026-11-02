@@ -1,5 +1,7 @@
 """Parent-row serialization for every institutional role/activation write."""
 
+from uuid import uuid4
+
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from rest_framework.authtoken.models import Token
@@ -94,10 +96,16 @@ def update_institution_user(*, institution_id, actor_id, target_id, data):
                     "last_institution_admin",
                     "É necessário manter um administrador ativo com senha definida.",
                 )
+        fields = list(data)
+        if target.is_active and data.get("is_active") is False:
+            # Atomic with deactivation under Institution -> User locks. A stale
+            # login/session save cannot mint the new hash, even after reactivation.
+            target.session_revocation_id = uuid4()
+            fields.append("session_revocation_id")
         for field, value in data.items():
             setattr(target, field, value)
         if data:
-            target.save(update_fields=list(data))
+            target.save(update_fields=fields)
         if not target.is_active:
             Token.objects.filter(user_id=target.pk).delete()
         return target

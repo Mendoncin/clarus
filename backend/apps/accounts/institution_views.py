@@ -58,7 +58,7 @@ ERRORS = {
     partial_update=extend_schema(
         request=InstitutionUserUpdateSerializer,
         responses={200: InstitutionUserSerializer, **ERRORS},
-        description="Serializa alterações com lock da Instituição e revalida o administrador. Preserva um admin ativo com senha utilizável; desativação remove Token.",
+        description="Serializa alterações com lock da Instituição e revalida o administrador. Preserva um admin ativo com senha utilizável; desativação revoga permanentemente sessões anteriores, Token e convites pendentes. Reativação exige novo login ou novo convite elegível.",
     ),
 )
 class InstitutionUserViewSet(

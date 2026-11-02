@@ -17,10 +17,13 @@ class InvitationTokenGenerator(PasswordResetTokenGenerator):
     key_salt = "clarus.accounts.initial_invitation.v1"
 
     def _make_hash_value(self, user, timestamp):
-        return (
+        value = (
             super()._make_hash_value(user, timestamp)
             + f"{user.institution_id}:{user.is_active}:{user.role}"
         )
+        if user.session_revocation_id is not None:
+            value += f":{user.session_revocation_id}"
+        return value
 
     @staticmethod
     def session_proof(token):
