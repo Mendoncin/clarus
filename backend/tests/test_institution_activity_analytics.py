@@ -1,7 +1,7 @@
-"""Quantitative BK-019: exact aggregates without content or owner drilldown."""
+"""Restricted disclosure and shared channel classification, without usage reporting."""
 
-import json
 from datetime import timedelta
+from importlib import import_module
 from types import SimpleNamespace
 
 import pytest
@@ -70,73 +70,6 @@ def message(conv, role, when=NOW, *, content="CPF 123... PRIVATE TEXT", sources=
     return row
 
 
-@pytest.mark.parametrize("channel", ["chat", "widget", "integration"])
-def test_empty_then_first_question_defines_start_not_conversation_row(
-    institution_env, channel
-):
-    a, _ = institution_env
-    empty = conversation(a, channel=channel)
-    future = conversation(a, channel=channel)
-    message(future, "user", END)  # Row exists now, but first question is outside.
-    older = conversation(a, channel=channel, created=START - timedelta(days=10))
-    message(
-        older, "assistant", START - timedelta(days=1)
-    )  # Never use first Message of any role.
-    message(older, "user", START)
-    message(older, "user", NOW)
-    assert metrics(a.api)["conversations"] == {"started": 1}
-    assert metrics(a.api)["messages"] == {"total": 2, "user": 2, "assistant": 0}
-    message(empty, "user", NOW)
-    assert metrics(a.api)["conversations"] == {"started": 2}
-
-
-def test_first_user_is_computed_over_full_history_and_exact_boundaries(institution_env):
-    a, _ = institution_env
-    for first, extra in (
-        (START - timedelta(microseconds=1), NOW),
-        (START, NOW),
-        (END - timedelta(microseconds=1), None),
-        (END, None),
-    ):
-        conv = conversation(a, created=NOW)
-        message(conv, "user", first)
-        if extra:
-            message(conv, "user", extra)
-    assistant_only = conversation(a)
-    message(assistant_only, "assistant")
-    data = metrics(a.api)
-    assert data["conversations"] == {"started": 2}
-    assert data["messages"] == {"total": 5, "user": 4, "assistant": 1}
-
-
-def test_first_persisted_question_counts_even_when_generation_fails(
-    institution_env, monkeypatch
-):
-    a, _ = institution_env
-    conv = conversation(a, created=START - timedelta(days=40))
-
-    def failed(**kwargs):
-        raise GenerationError("generation_failed")
-
-    monkeypatch.setattr(turns, "answer_question", failed)
-    response = a.member_api.post(
-        f"/api/conversations/{conv.pk}/messages/",
-        {"content": "CPF 123..."},
-        format="json",
-    )
-    assert response.status_code == 502
-    assert list(conv.messages.values_list("role", flat=True)) == ["user"]
-    conv.messages.update(created_at=NOW)
-    data = metrics(a.api)
-    assert data["conversations"] == {"started": 1}
-    assert data["messages"] == {"total": 1, "user": 1, "assistant": 0}
-    assert data["knowledge"] == {
-        "fallback_count": 0,
-        "fallback_rate": None,
-        "insufficient_context_count": 0,
-    }
-
-
 @pytest.mark.parametrize(
     "role,content,sources,expected",
     [
@@ -175,7 +108,7 @@ def test_historical_object_and_sql_classification_agree(
 @pytest.mark.parametrize(
     "outcome", ["fallback", "answered", "uncertain", "generation", "retrieval"]
 )
-def test_all_channel_statuses_and_persistence_feed_same_analytics(
+def test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure(
     feedback_env, monkeypatch, channel, outcome
 ):
     e = feedback_env
@@ -202,6 +135,22 @@ def test_all_channel_statuses_and_persistence_feed_same_analytics(
             None,
         )
 
+    consumer = import_module(
+        {
+            "chat": "apps.conversations.views",
+            "widget": "apps.widget.views",
+            "integration": "apps.integrations.views",
+        }[channel]
+    )
+    assert consumer.is_insufficient_context is is_insufficient_context
+    classified = []
+
+    def observed(row):
+        assert row.pk and not row._state.adding
+        classified.append(row.pk)
+        return is_insufficient_context(row)
+
+    monkeypatch.setattr(consumer, "is_insufficient_context", observed)
     monkeypatch.setattr(turns, "answer_question", result)
     response = c.client.post(c.history, {"content": "CPF 123..."}, format="json")
     expected_status = (
@@ -219,135 +168,29 @@ def test_all_channel_statuses_and_persistence_feed_same_analytics(
         )
         persisted = fresh.get(role="assistant")
         assert is_insufficient_context(persisted) == (outcome == "fallback")
+        if outcome == "fallback":
+            assert (
+                persisted.content == INSUFFICIENT_CONTEXT_ANSWER
+                and persisted.sources == []
+            )
+        else:
+            assert persisted.sources  # Including LLM-written uncertainty.
     data = metrics(e.client)
-    assert data["messages"] == {
-        "total": 1 + int(success),
-        "user": 1,
-        "assistant": int(success),
-    }
-    assert data["knowledge"] == {
-        "fallback_count": int(outcome == "fallback"),
-        "fallback_rate": (1.0 if outcome == "fallback" else 0.0) if success else None,
-        "insufficient_context_count": int(outcome == "fallback"),
-    }
-    assert (
-        data["conversations"]["started"] == 0
-    )  # A subsequent turn is not a new start.
-
-
-def test_multiple_assistants_two_tenants_exact_metrics_and_no_content(
-    institution_env, caplog
-):
-    a, b = institution_env
-    second = Assistant.objects.create(
-        institution=a.institution, name="Inactive", is_active=False
-    )
-    for env, amount in ((a, 2), (b, 20)):
-        for _ in range(amount):
-            conv = conversation(env, created=START - timedelta(days=90))
-            message(conv, "user")
-            response = message(conv, "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
-            message(
-                conv,
-                "assistant",
-                content="Não encontrei detalhes. CPF 123...",
-                sources=[{"document_id": 1}],
-            )
-            row = Feedback.objects.create(
-                institution=env.institution,
-                message=response,
-                rating="positive",
-                comment="PRIVATE COMMENT",
-            )
-            Feedback.objects.filter(pk=row.pk).update(created_at=NOW)
-    additional = conversation(a, assistant=second)
-    message(additional, "user")  # Failed turn, no answer and no Feedback.
-    data = metrics(a.api)
-    assert data["conversations"] == {"started": 3}
-    assert data["messages"] == {"total": 7, "user": 3, "assistant": 4}
-    assert data["feedback"] == {
-        "positive": 2,
-        "negative": 0,
-        "total": 2,
-        "positive_rate": 1,
-        "negative_rate": 0,
-    }
-    assert data["knowledge"] == {
-        "fallback_count": 2,
-        "fallback_rate": 0.5,
-        "insufficient_context_count": 2,
-    }
-    filtered = metrics(a.api, assistant=second.pk)
-    assert filtered["conversations"]["started"] == 1
-    assert filtered["messages"] == {"total": 1, "user": 1, "assistant": 0}
-    assert (
-        filtered["feedback"]["total"] == 0
-        and filtered["knowledge"]["fallback_rate"] is None
-    )
-    other = metrics(b.api)
-    assert other["conversations"] == {"started": 20}
-    assert other["messages"] == {"total": 60, "user": 20, "assistant": 40}
-    assert other["feedback"]["total"] == 20
-    assert other["knowledge"] == {
-        "fallback_count": 20,
-        "fallback_rate": 0.5,
-        "insufficient_context_count": 20,
-    }
-    assert a.api.get(f"/api/conversations/{additional.pk}/").status_code == 404
-    for private in (
-        "CPF 123",
-        "PRIVATE COMMENT",
-        "PRIVATE SOURCE",
-        "external_user_id",
-        "user_id",
-        "conversation_id",
-        "message_id",
-        "metadata",
-        "by_channel",
-    ):
-        assert private not in str(data) and private not in caplog.text
-
-
-@pytest.mark.parametrize("period,days", [("7d", 7), ("30d", 30), ("90d", 90)])
-def test_all_metrics_share_window_and_fallback_alias_without_feedback_multiplication(
-    institution_env, period, days
-):
-    a, _ = institution_env
-    start = NOW.replace(hour=0, minute=0) - timedelta(days=days - 1)
-    for when in (
-        start - timedelta(microseconds=1),
-        start,
-        END - timedelta(microseconds=1),
-        END,
-    ):
-        conv = conversation(a)
-        message(conv, "user", when)
-        fallback = message(conv, "assistant", when, content=INSUFFICIENT_CONTEXT_ANSWER)
-        message(conv, "assistant", when, content="Ordinary")
-        row = Feedback.objects.create(
-            institution=a.institution, message=fallback, rating="negative"
-        )
-        Feedback.objects.filter(pk=row.pk).update(created_at=when)
-    data = metrics(a.api, period=period)
-    assert data["conversations"]["started"] == 2
-    assert data["messages"] == {"total": 6, "user": 2, "assistant": 4}
-    assert data["feedback"]["total"] == 2
-    assert data["knowledge"] == {
-        "fallback_count": 2,
-        "fallback_rate": 0.5,
-        "insufficient_context_count": 2,
-    }
+    assert len(classified) == int(success)
+    assert data["feedback"]["total"] == 0
+    assert "knowledge" not in data and "messages" not in data
+    assert "CPF 123" not in str(data)
 
 
 def test_empty_window_and_future_error_fields(institution_env):
     a, _ = institution_env
     data = metrics(a.api, start="2024-02-29", end="2024-02-29")
-    assert data["conversations"] == {"started": 0}
-    assert data["messages"] == {"total": 0, "user": 0, "assistant": 0}
-    assert data["knowledge"] == {
-        "fallback_count": 0,
-        "fallback_rate": None,
-        "insufficient_context_count": 0,
+    assert data["feedback"] == {
+        "total": 0,
+        "positive": 0,
+        "negative": 0,
+        "positive_rate": None,
+        "negative_rate": None,
     }
     for start, end, fields in (
         ("2026-11-02", "2026-11-01", {"start"}),
@@ -360,128 +203,115 @@ def test_empty_window_and_future_error_fields(institution_env):
         assert response.status_code == 400 and set(response.json()) == fields
 
 
-@pytest.mark.parametrize(
-    "fallback,total,expected", [(1, 3, 0.3333), (1, 32, 0.0312), (0, 3, 0)]
-)
-def test_fallback_precision_and_feedback_independent_denominator(
-    institution_env, fallback, total, expected
+@pytest.mark.parametrize("channel", ["chat", "widget", "integration"])
+def test_private_activity_cannot_be_recovered_for_any_feedback_window_or_assistant(
+    institution_env, channel, caplog
+):
+    a, b = institution_env
+    other = Assistant.objects.create(
+        institution=a.institution, name="Other", is_active=False
+    )
+    filters = [
+        {"period": period, **({"assistant": assistant.pk} if assistant else {})}
+        for period in ("7d", "30d", "90d")
+        for assistant in (None, a.assistant, other)
+    ]
+    filters += [
+        {"start": "2026-10-01", "end": "2026-10-01"},
+        {"start": "2026-11-01", "end": "2026-11-01", "assistant": other.pk},
+    ]
+    before = [metrics(a.api, **query) for query in filters]
+    for env, assistant in ((a, a.assistant), (a, other), (b, b.assistant)):
+        for when in (START - timedelta(days=120), START, NOW, END):
+            conv = conversation(env, assistant=assistant, channel=channel)
+            message(conv, "user", when)
+            message(conv, "assistant", when, content=INSUFFICIENT_CONTEXT_ANSWER)
+            message(
+                conv,
+                "assistant",
+                when,
+                content="CPF 123... PRIVATE ANSWER",
+                sources=[{"document_id": 1}],
+            )
+            assert a.api.get(f"/api/conversations/{conv.pk}/").status_code == 404
+    assert [metrics(a.api, **query) for query in filters] == before
+    assert a.api.get("/api/institution/analytics/1/").status_code == 404
+    assert "CPF 123" not in caplog.text
+    for forbidden in (
+        "conversation",
+        "message",
+        "knowledge",
+        "fallback",
+        "insufficient",
+        "user_id",
+        "session",
+        "external_user",
+        "PRIVATE",
+        "CPF 123",
+    ):
+        assert forbidden not in str(before)
+
+
+def test_feedback_report_still_authorized_while_analytics_excludes_comments(
+    institution_env,
+):
+    a, b = institution_env
+    for env, size in ((a, 2), (b, 20)):
+        conv = conversation(env)
+        for _ in range(size):
+            row = message(conv, "assistant")
+            rating = Feedback.objects.create(
+                institution=env.institution,
+                message=row,
+                rating="positive",
+                comment="AUTHORIZED FEEDBACK COMMENT",
+            )
+            Feedback.objects.filter(pk=rating.pk).update(created_at=NOW)
+    assert metrics(a.api)["feedback"]["total"] == 2
+    assert metrics(b.api)["feedback"]["total"] == 20
+    assert "AUTHORIZED FEEDBACK COMMENT" not in str(metrics(a.api))
+    report = a.api.get("/api/feedback/")
+    assert report.status_code == 200 and report.json()["count"] == 2
+    assert all(
+        row["comment"] == "AUTHORIZED FEEDBACK COMMENT"
+        for row in report.json()["results"]
+    )
+    assert a.member_api.get("/api/feedback/").status_code == 403
+
+
+def test_only_feedback_is_aggregated_with_legitimate_relationship_joins(
+    institution_env, django_assert_num_queries
 ):
     a, _ = institution_env
     conv = conversation(a)
-    for index in range(total):
-        message(
-            conv,
-            "assistant",
-            content=INSUFFICIENT_CONTEXT_ANSWER if index < fallback else "Ordinary",
-        )
-    data = metrics(a.api)
-    assert data["conversations"]["started"] == 0
-    assert data["messages"] == {"total": total, "user": 0, "assistant": total}
-    assert data["feedback"]["total"] == 0 and data["feedback"]["positive_rate"] is None
-    assert data["knowledge"] == {
-        "fallback_count": fallback,
-        "fallback_rate": expected,
-        "insufficient_context_count": fallback,
-    }
-
-
-def test_representative_aggregate_query_plans(
-    institution_env, django_assert_num_queries
-):
-    a, b = institution_env
-    for env, size in ((a, 1000), (b, 3000)):
-        convs = Conversation.objects.bulk_create(
-            [
-                Conversation(
-                    institution=env.institution,
-                    assistant=env.assistant,
-                    user=env.member,
-                )
-                for _ in range(size)
-            ]
-        )
-        rows = Message.objects.bulk_create(
-            [
-                Message(conversation=conv, role=role, content=content, sources=[])
-                for conv in convs
-                for role, content in (
-                    ("user", "CPF 123..."),
-                    ("user", "Private follow-up"),
-                    ("assistant", INSUFFICIENT_CONTEXT_ANSWER),
-                    ("assistant", "Ordinary answer"),
-                )
-            ]
-        )
-        Message.objects.filter(conversation__institution=env.institution).update(
-            created_at=NOW
-        )
-        ratings = Feedback.objects.bulk_create(
-            [
-                Feedback(
-                    institution=env.institution,
-                    message=row,
-                    rating="positive",
-                    comment="PRIVATE COMMENT",
-                )
-                for row in rows
-                if row.role == "assistant"
-            ][: size // 5]
-        )
-        Feedback.objects.filter(pk__in=[row.pk for row in ratings]).update(
-            created_at=NOW
-        )
-    with connection.cursor() as cursor:
-        for table in (
-            "conversations_conversation",
-            "conversations_message",
-            "conversations_feedback",
+    for _ in range(40):
+        message(conv, "user")
+        message(conv, "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
+    for query, count in (({}, 3), ({"assistant": a.assistant.pk}, 4)):
+        with (
+            django_assert_num_queries(count),
+            CaptureQueriesContext(connection) as captured,
         ):
-            cursor.execute(f"ANALYZE {table}")
-    with django_assert_num_queries(3), CaptureQueriesContext(connection) as queries:
-        data = analytics.feedback_analytics(
-            institution_id=a.institution.pk, start=START, end_exclusive=END
-        )
-    assert data["conversations"]["started"] == 1000
-    assert data["messages"] == {"total": 4000, "user": 2000, "assistant": 2000}
-    assert (
-        data["knowledge"]["fallback_count"] == 1000 and data["feedback"]["total"] == 200
-    )
-
-    def nodes(plan):
-        yield plan
-        for child in plan.get("Plans", []):
-            yield from nodes(child)
-
-    for query in queries:
-        sql = query["sql"]
-        assert "SELECT" in sql and "COUNT(" in sql
-        assert "institution_id" in sql
-        # Only aggregate SELECTs; the fallback text is a static FILTER predicate.
-        assert 'SELECT "conversations_message"."content"' not in sql
-        assert '"comment"' not in sql
-        with connection.cursor() as cursor:
-            cursor.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + sql)
-            result = cursor.fetchone()[0][0]
-        all_nodes = list(nodes(result["Plan"]))
-        print(
-            "analytics_plan "
-            + json.dumps(
-                {
-                    "metric": "feedback"
-                    if 'FROM "conversations_feedback"' in sql
-                    else "conversations"
-                    if "MIN(" in sql
-                    else "messages",
-                    "execution_ms": result["Execution Time"],
-                    "nodes": sorted({node["Node Type"] for node in all_nodes}),
-                    "indexes": sorted(
-                        {
-                            node["Index Name"]
-                            for node in all_nodes
-                            if "Index Name" in node
-                        }
-                    ),
-                    "shared_hit_blocks": result["Plan"].get("Shared Hit Blocks", 0),
-                }
+            metrics(a.api, **query)
+        aggregates = [
+            row["sql"]
+            for row in captured
+            if any(
+                operator in row["sql"]
+                for operator in ("COUNT(", "MIN(", "MAX(", "SUM(", "AVG(")
             )
-        )
+        ]
+        assert len(aggregates) == 1
+        sql = aggregates[0]
+        assert 'FROM "conversations_feedback"' in sql
+        assert 'COUNT("conversations_feedback"."id")' in sql
+        for row in captured:
+            for field in (
+                '"content"',
+                '"comment"',
+                '"sources"',
+                "MIN(",
+                'COUNT("conversations_message"',
+                'COUNT("conversations_conversation"',
+            ):
+                assert field not in row["sql"]

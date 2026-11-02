@@ -1,4 +1,4 @@
-"""Only approved exact aggregates, never record-level data, appear in API v2."""
+"""Restricted Analytics v3 contains Feedback only; no private activity schema."""
 
 from drf_spectacular.generators import SchemaGenerator
 from drf_spectacular.validation import validate_schema
@@ -26,20 +26,10 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
             "definitions_version",
             "window",
             "scope",
-            "conversations",
-            "messages",
             "feedback",
-            "knowledge",
         },
         "AnalyticsWindow": {"start", "end_exclusive", "timezone"},
         "AnalyticsScope": {"assistant_id"},
-        "AnalyticsConversations": {"started"},
-        "AnalyticsMessages": {"total", "user", "assistant"},
-        "AnalyticsKnowledge": {
-            "fallback_count",
-            "fallback_rate",
-            "insufficient_context_count",
-        },
         "AnalyticsFeedback": {
             "positive",
             "negative",
@@ -58,15 +48,20 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
         components["InstitutionAnalytics"]["properties"]["definitions_version"][
             "minimum"
         ]
-        == 2
+        == 3
     )
     assert (
         components["InstitutionAnalytics"]["properties"]["definitions_version"][
             "maximum"
         ]
-        == 2
+        == 3
     )
-    assert components["AnalyticsKnowledge"]["properties"]["fallback_rate"]["nullable"]
+    for removed in (
+        "AnalyticsConversations",
+        "AnalyticsMessages",
+        "AnalyticsKnowledge",
+    ):
+        assert removed not in components
     assert components["AnalyticsScope"]["properties"]["assistant_id"]["nullable"]
     # The independently approved operational summary contract stays untouched.
     assert set(components["InstitutionSummary"]["properties"]) == {
