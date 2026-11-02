@@ -1,4 +1,6 @@
 from django.contrib.auth import logout
+from django.db import transaction
+from django.utils.crypto import constant_time_compare
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.authtoken.models import Token
@@ -7,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .models import User
 from .permissions import HasActiveInstitution
 from .serializers import CurrentUserSerializer, LoginSerializer
 
@@ -32,7 +35,17 @@ class TokenView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        token, _ = Token.objects.get_or_create(user=serializer.validated_data["user"])
+        authenticated = serializer.validated_data["user"]
+        with transaction.atomic():
+            # Serialize issuance against deactivation without keeping a lock
+            # during password verification. Reject credentials checked before a
+            # deactivation/reactivation cycle, even if the account is active now.
+            user = User.objects.select_for_update().get(pk=authenticated.pk)
+            if not user.is_active or not constant_time_compare(
+                user.get_session_auth_hash(), authenticated.get_session_auth_hash()
+            ):
+                raise serializers.ValidationError("Invalid email or password.")
+            token, _ = Token.objects.get_or_create(user=user)
         return Response({"token": token.key})
 
 

@@ -4,6 +4,7 @@ from django import forms
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView, LogoutView
+from django.http import HttpResponseForbidden
 from django.shortcuts import render
 from django.utils.csp import CSP
 from django.utils.decorators import method_decorator
@@ -95,4 +96,31 @@ class BrowserLogoutView(LogoutView):
 @login_required
 @require_safe
 def chat(request):
-    return render(request, "web/chat.html")
+    return render(
+        request, "web/chat.html", {"show_panel": institutional_admin(request.user)}
+    )
+
+
+def institutional_admin(user):
+    return bool(
+        user.is_authenticated
+        and user.is_active
+        and user.institution_id
+        and user.institution.is_active
+        and user.role == "admin"
+        and not user.is_staff
+        and not user.is_superuser
+    )
+
+
+@csp_override(WEB_CSP)
+@never_cache
+@login_required
+@require_safe
+def panel(request):
+    if not institutional_admin(request.user):
+        return HttpResponseForbidden(
+            "Acesso restrito à administração da instituição.",
+            content_type="text/plain; charset=utf-8",
+        )
+    return render(request, "web/panel.html")

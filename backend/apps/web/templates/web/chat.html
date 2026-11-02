@@ -5,6 +5,7 @@
 <div class="chat-shell">
   <header class="topbar">
     <a class="brand" href="{% url 'web:chat' %}">Clarus<span class="brand-dot">.</span></a>
+    {% if show_panel %}<a href="{% url 'web:panel' %}">Painel</a>{% endif %}
     <span class="header-caption">Seu conhecimento, mais próximo.</span>
     <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button class="quiet" type="submit">Sair</button></form>
   </header>

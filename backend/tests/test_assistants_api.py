@@ -65,7 +65,7 @@ def test_scoped_lists_and_retrieval_for_both_institutions(tenants, role):
         for assistant in tenant.assistants:
             response = api.get(detail(assistant))
             assert response.status_code == 200
-            assert response.json() == {
+            expected = {
                 "id": assistant.pk,
                 "public_id": str(assistant.public_id),
                 "widget_enabled": False,
@@ -79,6 +79,16 @@ def test_scoped_lists_and_retrieval_for_both_institutions(tenants, role):
                 "created_at": assistant.created_at.isoformat().replace("+00:00", "Z"),
                 "updated_at": assistant.updated_at.isoformat().replace("+00:00", "Z"),
             }
+            if role == "member":
+                for field in (
+                    "system_prompt",
+                    "widget_enabled",
+                    "widget_allowed_origins",
+                    "widget_primary_color",
+                    "widget_greeting",
+                ):
+                    expected.pop(field)
+            assert response.json() == expected
 
 
 def test_create_persists_configuration_with_trusted_ownership(tenants):

@@ -76,7 +76,8 @@ with inactive Institution receive 403.
 
 Sources expose only historical document ID/name snapshots. Chunk IDs, embeddings,
 scores, token usage, model/provider metadata and system prompts are hidden from
-Conversation responses. Existing Assistant API prompt visibility is unchanged.
+Conversation responses. BK-018 also restricts administrative Assistant API fields
+to institutional admins; see the compatibility note below.
 
 ## Errors and functional results
 
@@ -309,3 +310,46 @@ excluded**, as are evaluator identity, email, session, tokens and provider metad
 Comments intentionally reach authorized institutional admins and may contain
 sensitive/personal data. Treat them accordingly. They are never logged raw or sent
 to an LLM/analytics pipeline. Retention policy is a future product/operations decision.
+
+## BK-018 institutional operations
+
+- `GET /api/institution/summary/`: admin-only, scoped, no-store/no server cache.
+  Only `assistants` and `integrations` (total/active/inactive), `documents`
+  (total/status counts and actionable processing indicators), `feedback_30_days`
+  (authorized positive/negative/total), `attention`, `stuck_after_minutes`.
+  The former `conversations` object and its policy/window/channel/count/disclosure
+  fields are removed. No Conversation/Message queries, activity counts/timestamps,
+  owner counts, thresholds or reconstructable proxies. Unpublished Widget alone
+  is not an attention condition; its configuration remains visible to admins.
+- `GET/POST /api/institution/users/`, `GET/PATCH /api/institution/users/{id}/`:
+  strict account fields, derived Institution, no DELETE. Creation returns safe
+  `user` and `invitation.status=handed_off|delivery_unconfirmed`; no token/URL.
+- `POST /api/institution/users/{id}/invite/`, body `{}`: eligible first-access
+  invitation resend to registered email, rate limited and no-store. Existing
+  passwords cannot be reset with this operation.
+- Document list supports combined `status` and positive-64-bit `assistant`
+  filters; invalid filters return 400. Pagination/order/read permissions persist.
+- Assistant reads now separate admin configuration from member selection data.
+  Members no longer receive system_prompt or Widget administrative settings.
+  OpenAPI AssistantRead documents both role-specific response shapes; writes
+  and independent public Widget configuration and IntegrationSession remain unchanged.
+  **Intentional potentially breaking read-contract change:** previously exposed
+  member fields `system_prompt`, `widget_enabled`, `widget_allowed_origins`,
+  `widget_primary_color`, `widget_greeting` are now absent. Use an already
+  appropriately authorized institutional admin account for configuration or an
+  approved integration surface. Do not promote members as a workaround; there is
+  no alternate member endpoint exposing administrative configuration.
+
+User deactivation durably revokes old Django sessions, pending invitations and
+DRF Tokens. Reactivation requires fresh login or a fresh eligible invitation;
+it does not restore old credentials. See the security migration/rollout notes in
+[institutional administration](../institutional-administration.md).
+
+Token then SessionAuthentication order persists. Browser mutations require CSRF.
+New management routes require IsAuthenticated + HasActiveInstitution +
+IsInstitutionAdmin. Role/deactivation conflicts use stable 409 codes
+`self_modification_forbidden` and `last_institution_admin`; ineligible invitations
+use `invitation_ineligible`. Foreign objects are 404 and authority/unknown input
+fields are 400. Email uniqueness rejection is generic even across tenants.
+Full fields, privacy policy and operational setup:
+[institutional administration](../institutional-administration.md).

@@ -36,6 +36,16 @@ delete. Querysets enforce tenant isolation before lookup; permissions enforce
 roles before object lookup. Foreign resource IDs resolve as 404 for authorized
 operations. PUT is unsupported.
 
+BK-018 deliberately narrows the read contract: members receive only `id`,
+`public_id`, `name`, `description`, `is_active`, `created_at`, `updated_at`.
+Institutional admins retain `system_prompt` and all Widget configuration fields.
+This is potentially breaking for clients relying on the former member exposure.
+Use an appropriately authorized admin account or an approved integration surface;
+do not promote members merely to work around field restrictions. Chat selection,
+nested Conversation Assistant metadata, public Widget configuration and
+IntegrationSession contracts remain unchanged. Unpublished Widgets are normal
+opt-in configuration and do not create operational warnings.
+
 Ownership comes exclusively from `request.user.institution`. The serializer omits
 institution; supplied ownership fields are ignored on create and patch. Assistant
 never changes Institution through the product API. Internal Django Admin is

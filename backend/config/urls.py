@@ -26,6 +26,7 @@ urlpatterns = [
     path("", include("apps.widget.urls")),
     path("", include("apps.web.urls")),
     path("api/", include("apps.accounts.urls")),
+    path("api/", include("apps.institutions.urls")),
     path("api/", include("apps.integrations.urls")),
     path("api/", include("apps.assistants.urls")),
     path("api/", include("apps.conversations.urls")),

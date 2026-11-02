@@ -264,3 +264,20 @@ index. It preserves all existing internal, Widget and Integration Conversations,
 Messages, timestamps and source snapshots. Reversing this migration drops the table
 and **permanently removes stored Feedback records**. It leaves existing history
 intact; no archival/recovery mechanism is introduced.
+
+## BK-018 administration privacy
+
+Institutional admins have no override over any of the three Conversation owner
+modes. `/api/institution/summary/` does not query or publish Conversation/Message
+activity, period counts, channel/Assistant breakdowns, active-user counts or
+individual activity timestamps. The former `conversations` response object,
+including the completed-month count and five-user threshold, was removed because
+known activity could be subtracted to recover another person's activity.
+Operational Assistant/Document/Integration counters and independently authorized
+BK-017 Feedback aggregates remain. Personal Conversation APIs are unchanged.
+See [the privacy policy](../institutional-administration.md).
+
+Private-content reporting requires separately approved channel scope, user notice,
+LGPD/legal basis, retention, auditability and authorized roles. BK-018 adds none of
+those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
+visible; the panel never links them to private Messages or Conversations.

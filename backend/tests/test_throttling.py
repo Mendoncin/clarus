@@ -140,6 +140,8 @@ def test_message_scope_is_separate_per_user(monkeypatch):
 def test_default_rates_and_scopes(settings):
     assert settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
         "user": "120/min",
+        "institution_user_creation": "20/hour",
+        "institution_invitation": "30/hour",
         "auth": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",

@@ -225,3 +225,15 @@ Queries scope all four institutional/external keys before lookup. Personal User
 queries still require their User; admins have no override over any other history.
 Message's existing child exception remains unchanged. See [integration protocol,
 credential lifecycle and isolation](../integrations.md).
+
+## BK-018 institutional administration
+
+`/painel/` is a separate session-authenticated institutional frontend. Its view
+checks active account, active Institution and admin role; staff without an
+Institution cannot enter. Django Admin is unchanged and remains global/internal.
+New summary and User operations combine IsAuthenticated, HasActiveInstitution and
+IsInstitutionAdmin with Institution-first querysets. The parent Institution row
+serializes role/deactivation writes and actor authorization is re-read after lock.
+Invited admins with unusable passwords cannot replace the last usable admin.
+No ownership schema, permissions framework or persisted invitation model is added.
+See [the guide](../institutional-administration.md) and [Accounts](accounts.md).

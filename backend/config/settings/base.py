@@ -11,10 +11,12 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.log import DEFAULT_LOGGING
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -92,7 +94,11 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Institutional Assistants and personal Conversations. Authenticate with Authorization: Token <token>.",
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
-    "ENUM_NAME_OVERRIDES": {"TurnStatusEnum": ["answered", "insufficient_context"]},
+    "ENUM_NAME_OVERRIDES": {
+        "TurnStatusEnum": ["answered", "insufficient_context"],
+        "InstitutionRoleEnum": [("admin", "Institution admin"), ("member", "Member")],
+        "MessageRoleEnum": [("user", "User"), ("assistant", "Assistant")],
+    },
 }
 
 REST_FRAMEWORK = {
@@ -101,6 +107,10 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {
         "user": "120/min",
+        "institution_user_creation": os.environ.get(
+            "CLARUS_USER_CREATION_RATE", "20/hour"
+        ),
+        "institution_invitation": os.environ.get("CLARUS_INVITATION_RATE", "30/hour"),
         "auth": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",
@@ -242,3 +252,46 @@ CLARUS_WIDGET_SESSION_TTL = timedelta(hours=24)
 CLARUS_WIDGET_ALLOW_HTTP_LOOPBACK = False
 
 CLARUS_INTEGRATION_SESSION_TTL = timedelta(seconds=3600)
+
+# BK-018: trusted link origin, stateless 24-hour first-access invitations.
+CLARUS_PUBLIC_BASE_URL = os.environ.get("CLARUS_PUBLIC_BASE_URL", "").strip()
+PASSWORD_RESET_TIMEOUT = int(os.environ.get("CLARUS_INVITATION_TIMEOUT", "86400"))
+CLARUS_DOCUMENT_STUCK_MINUTES = int(
+    os.environ.get("CLARUS_DOCUMENT_STUCK_MINUTES", "30")
+)
+if PASSWORD_RESET_TIMEOUT <= 0 or CLARUS_DOCUMENT_STUCK_MINUTES <= 0:
+    raise ImproperlyConfigured(
+        "Invitation timeout and stuck threshold must be positive."
+    )
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Clarus <noreply@localhost>")
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.environ.get("EMAIL_HOST", "localhost"),
+            "port": int(os.environ.get("EMAIL_PORT", "587")),
+            "username": os.environ.get("EMAIL_HOST_USER", ""),
+            "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+            "use_tls": os.environ.get("EMAIL_USE_TLS", "1") == "1",
+            "use_ssl": os.environ.get("EMAIL_USE_SSL", "0") == "1",
+            "timeout": 10,
+        },
+    },
+}
+
+LOGGING = deepcopy(DEFAULT_LOGGING)
+LOGGING["filters"]["redact_invitations"] = {
+    "()": "apps.accounts.invitation_logging.RedactInvitationURL"
+}
+LOGGING["loggers"]["django.server"]["filters"] = ["redact_invitations"]
+LOGGING["loggers"]["django.request"] = {
+    "handlers": [],
+    "propagate": True,
+    "filters": ["redact_invitations"],
+}
+
+LOGGING["loggers"]["django.security.csrf"] = {
+    "handlers": [],
+    "propagate": True,
+    "filters": ["redact_invitations"],
+}

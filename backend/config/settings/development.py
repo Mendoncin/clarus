@@ -15,11 +15,7 @@ ALLOWED_HOSTS = [
 ]
 
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+# Invitations use the configured SMTP backend; no console token logging.
 
 API_DOCS_ENABLED = True
 
