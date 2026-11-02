@@ -1,10 +1,10 @@
-"""Authorized Feedback aggregates only; BK-018 private-activity policy still applies."""
+"""Authorized exact institutional aggregates, without record-level disclosure."""
 
 import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 
-from django.db.models import Count, Q
+from django.db.models import Count, Min, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import (
@@ -21,7 +21,8 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.models import Assistant
-from apps.conversations.models import Feedback
+from apps.conversations.classification import insufficient_context_predicate
+from apps.conversations.models import Conversation, Feedback, Message
 
 PERIODS = {"7d": 7, "30d": 30, "90d": 90}
 FILTERS = {"period", "start", "end", "assistant"}
@@ -54,10 +55,13 @@ def analytics_filters(params, *, now):
                     {field: "Informe uma data válida no formato AAAA-MM-DD."}
                 ) from None
         start, end = dates["start"], dates["end"]
-        if start > today or end > today:
-            raise serializers.ValidationError(
-                {"end": "Datas futuras não são permitidas."}
-            )
+        future = {
+            field: "Datas futuras não são permitidas."
+            for field, day in dates.items()
+            if day > today
+        }
+        if future:
+            raise serializers.ValidationError(future)
         if start > end or (end - start).days + 1 > 366:
             raise serializers.ValidationError(
                 {"start": "Use um intervalo ordenado de até 366 dias de calendário."}
@@ -82,9 +86,64 @@ def analytics_filters(params, *, now):
     )
 
 
+def rounded_rate(numerator, denominator):
+    return (
+        float(
+            (Decimal(numerator) / Decimal(denominator)).quantize(
+                Decimal("0.0001"), rounding=ROUND_HALF_EVEN
+            )
+        )
+        if denominator
+        else None
+    )
+
+
+def activity_analytics(*, institution_id, start, end_exclusive, assistant_id=None):
+    conversations = Conversation.objects.filter(
+        institution_id=institution_id,
+        assistant__institution_id=institution_id,
+    )
+    messages = Message.objects.filter(
+        conversation__institution_id=institution_id,
+        conversation__assistant__institution_id=institution_id,
+    )
+    if assistant_id is not None:
+        conversations = conversations.filter(assistant_id=assistant_id)
+        messages = messages.filter(conversation__assistant_id=assistant_id)
+    # MIN sees the complete USER history before HAVING applies the window.
+    # Empty Conversations and ASSISTANT-only history have a NULL first question.
+    started = (
+        conversations.annotate(
+            first_user_at=Min(
+                "messages__created_at", filter=Q(messages__role=Message.Role.USER)
+            )
+        )
+        .filter(first_user_at__gte=start, first_user_at__lt=end_exclusive)
+        .count()
+    )
+    counts = messages.filter(
+        created_at__gte=start, created_at__lt=end_exclusive
+    ).aggregate(
+        total=Count("pk"),
+        user=Count("pk", filter=Q(role=Message.Role.USER)),
+        assistant=Count("pk", filter=Q(role=Message.Role.ASSISTANT)),
+        fallback_count=Count("pk", filter=insufficient_context_predicate()),
+    )
+    fallback = counts.pop("fallback_count")
+    return {
+        "conversations": {"started": started},
+        "messages": counts,
+        "knowledge": {
+            "fallback_count": fallback,
+            "fallback_rate": rounded_rate(fallback, counts["assistant"]),
+            "insufficient_context_count": fallback,
+        },
+    }
+
+
 def feedback_analytics(*, institution_id, start, end_exclusive, assistant_id=None):
-    # Scope BEFORE aggregation. Related-table joins validate ownership; they never
-    # count private Messages/Conversations or select content/comment fields.
+    # Retain the existing Feedback query and denominator. Related-table joins
+    # validate ownership; comments and individual content are never selected.
     feedback = Feedback.objects.filter(institution_id=institution_id)
     if assistant_id is not None:
         get_object_or_404(
@@ -103,20 +162,18 @@ def feedback_analytics(*, institution_id, start, end_exclusive, assistant_id=Non
         negative=Count("pk", filter=Q(rating=Feedback.Rating.NEGATIVE)),
     )
     for rating in ("positive", "negative"):
-        counts[f"{rating}_rate"] = (
-            float(
-                (Decimal(counts[rating]) / Decimal(counts["total"])).quantize(
-                    Decimal("0.0001"), rounding=ROUND_HALF_EVEN
-                )
-            )
-            if counts["total"]
-            else None
-        )
+        counts[f"{rating}_rate"] = rounded_rate(counts[rating], counts["total"])
     return {
-        "definitions_version": 1,
+        "definitions_version": 2,
         "window": {"start": start, "end_exclusive": end_exclusive, "timezone": "UTC"},
         "scope": {"assistant_id": assistant_id},
         "feedback": counts,
+        **activity_analytics(
+            institution_id=institution_id,
+            start=start,
+            end_exclusive=end_exclusive,
+            assistant_id=assistant_id,
+        ),
     }
 
 
@@ -138,11 +195,41 @@ class AnalyticsFeedbackSerializer(serializers.Serializer):
     negative_rate = serializers.FloatField(min_value=0, max_value=1, allow_null=True)
 
 
+class AnalyticsConversationsSerializer(serializers.Serializer):
+    started = serializers.IntegerField(
+        min_value=0,
+        help_text="Conversas cujo primeiro USER Message persistido ocorre na janela. Exclui Conversas vazias; não conta pessoas.",
+    )
+
+
+class AnalyticsMessagesSerializer(serializers.Serializer):
+    total = serializers.IntegerField(min_value=0)
+    user = serializers.IntegerField(min_value=0)
+    assistant = serializers.IntegerField(min_value=0)
+
+
+class AnalyticsKnowledgeSerializer(serializers.Serializer):
+    fallback_count = serializers.IntegerField(min_value=0)
+    fallback_rate = serializers.FloatField(
+        min_value=0,
+        max_value=1,
+        allow_null=True,
+        help_text="Fallback/ASSISTANT Messages na janela; null se não houver respostas.",
+    )
+    insufficient_context_count = serializers.IntegerField(
+        min_value=0,
+        help_text="Igual a fallback_count; indicador quantitativo, sem identificação de temas.",
+    )
+
+
 class InstitutionAnalyticsSerializer(serializers.Serializer):
-    definitions_version = serializers.IntegerField()
+    definitions_version = serializers.IntegerField(min_value=2, max_value=2)
     window = AnalyticsWindowSerializer()
     scope = AnalyticsScopeSerializer()
+    conversations = AnalyticsConversationsSerializer()
+    messages = AnalyticsMessagesSerializer()
     feedback = AnalyticsFeedbackSerializer()
+    knowledge = AnalyticsKnowledgeSerializer()
 
 
 class InstitutionAnalyticsView(APIView):
@@ -186,7 +273,13 @@ class InstitutionAnalyticsView(APIView):
             "Alterar uma avaliação modifica seu período original, sem histórico de votos. "
             "Taxas: avaliação/total de Feedback, frações JSON [0,1], arredondamento half-even "
             "a quatro casas; null quando total=0. Feedback é voluntário, sem representatividade garantida. "
-            "Sem comentários, conteúdo ou métricas de atividade privada. Parâmetros desconhecidos, "
+            "v2: Conversas iniciadas pelo primeiro USER Message em todo o histórico; Messages e fallback "
+            "por Message.created_at na mesma janela. Fallback exige role ASSISTANT, sources=[] e igualdade "
+            "exata ao texto determinístico; a comparação ocorre no banco, sem selecionar conteúdo. "
+            "Taxa de fallback usa ASSISTANT Messages, null se zero. insufficient_context_count é o mesmo "
+            "evento, não temas concretos. Contagens exatas por Instituição/Assistente têm risco residual "
+            "aceito de inferência por subtração; não são anônimas. Sem conteúdo, identidades, detalhamento "
+            "individual ou por canal. O resumo operacional não muda. Parâmetros desconhecidos, "
             "repetidos e combinações ambíguas retornam 400. Sem cache. Limite institution_analytics "
             "por usuário (padrão 30/min), além do limite global."
         ),

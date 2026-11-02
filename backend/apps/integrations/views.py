@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.conversations import turns
+from apps.conversations.classification import is_insufficient_context
 from apps.conversations.feedback_views import feedback_response
 from apps.conversations.models import Conversation
 from apps.conversations.serializers import (
@@ -22,7 +23,6 @@ from apps.conversations.serializers import (
     FeedbackSerializer,
 )
 from apps.documents.embeddings import EmbeddingError
-from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from .authentication import (
     HasIntegrationCredential,
@@ -366,8 +366,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
             return Response({"detail": detail, "code": code}, status=status)
         status = (
             "insufficient_context"
-            if not assistant_message.sources
-            and assistant_message.content == INSUFFICIENT_CONTEXT_ANSWER
+            if is_insufficient_context(assistant_message)
             else "answered"
         )
         return Response(

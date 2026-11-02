@@ -17,8 +17,8 @@ from rest_framework.response import Response
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.models import Assistant
+from apps.conversations.classification import is_insufficient_context
 from apps.documents.embeddings import EmbeddingError
-from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from . import turns
 from .feedback_views import feedback_response
@@ -191,12 +191,11 @@ class ConversationViewSet(
             raise NotFound() from None
         except (GenerationError, EmbeddingError) as error:
             return self.domain_failure(error, conversation.pk)
-        status = "answered"
-        if (
-            not assistant_message.sources
-            and assistant_message.content == INSUFFICIENT_CONTEXT_ANSWER
-        ):
-            status = "insufficient_context"
+        status = (
+            "insufficient_context"
+            if is_insufficient_context(assistant_message)
+            else "answered"
+        )
         return Response(
             {
                 "status": status,

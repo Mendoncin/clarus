@@ -1,4 +1,4 @@
-"""BK-019 authorized Feedback metrics; no private-activity disclosure."""
+"""BK-019 exact aggregates: Feedback regression, permissions and limited disclosure."""
 
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -79,8 +79,16 @@ def metrics(client, **params):
     assert response.status_code == 200, response.data
     assert response["Cache-Control"] == "private, no-store"
     data = response.json()
-    assert set(data) == {"definitions_version", "window", "scope", "feedback"}
-    assert data["definitions_version"] == 1
+    assert set(data) == {
+        "definitions_version",
+        "window",
+        "scope",
+        "conversations",
+        "messages",
+        "feedback",
+        "knowledge",
+    }
+    assert data["definitions_version"] == 2
     assert set(data["window"]) == {"start", "end_exclusive", "timezone"}
     assert data["window"]["timezone"] == "UTC"
     assert set(data["scope"]) == {"assistant_id"}
@@ -91,6 +99,22 @@ def metrics(client, **params):
         "positive_rate",
         "negative_rate",
     }
+    assert set(data["conversations"]) == {"started"}
+    assert set(data["messages"]) == {"total", "user", "assistant"}
+    assert set(data["knowledge"]) == {
+        "fallback_count",
+        "fallback_rate",
+        "insufficient_context_count",
+    }
+    assert (
+        data["messages"]["total"]
+        == data["messages"]["user"] + data["messages"]["assistant"]
+    )
+    assert data["knowledge"]["fallback_count"] <= data["messages"]["assistant"]
+    assert (
+        data["knowledge"]["insufficient_context_count"]
+        == data["knowledge"]["fallback_count"]
+    )
     return data
 
 
@@ -286,13 +310,13 @@ def test_defense_in_depth_excludes_inconsistent_feedback_targets(institution_env
     assert metrics(a.api)["feedback"]["total"] == 1
 
 
-def test_bounded_queries_select_only_feedback_aggregates(
+def test_bounded_queries_preserve_feedback_aggregates_without_content_projection(
     institution_env, django_assert_num_queries
 ):
     a, _ = institution_env
     for size in (1, 100):
         feedback(a, ["positive"] * size)
-        with django_assert_num_queries(3), CaptureQueriesContext(connection) as queries:
+        with django_assert_num_queries(5), CaptureQueriesContext(connection) as queries:
             metrics(a.api)
         aggregate = [
             query["sql"]
@@ -311,7 +335,7 @@ def test_bounded_queries_select_only_feedback_aggregates(
             "GROUP BY",
         ):
             assert forbidden not in sql
-        with django_assert_num_queries(4):
+        with django_assert_num_queries(6):
             metrics(a.api, assistant=a.assistant.pk)
 
 
@@ -394,7 +418,7 @@ def test_dedicated_throttle_per_user_and_no_generation_buckets(
     assert {key: cache.get(key) for key in keys} == before
 
 
-def test_subtraction_attack_has_no_private_activity_metric_for_any_filter(
+def test_exact_counts_disclose_activity_but_never_content_or_record_access(
     institution_env,
 ):
     a, b = institution_env
@@ -452,14 +476,21 @@ def test_subtraction_attack_has_no_private_activity_metric_for_any_filter(
             )
             Message.objects.filter(conversation=conv).update(created_at=NOW)
             assert a.api.get(f"/api/conversations/{conv.pk}/").status_code == 404
-    assert [metrics(a.api, **query) for query in filters] == before
+    after = [metrics(a.api, **query) for query in filters]
+    for previous, current, query in zip(before, after, filters):
+        assert current["feedback"] == previous["feedback"]
+        assert current["conversations"]["started"] == previous["conversations"][
+            "started"
+        ] + (2 if "assistant" not in query else 1)
+        assert current["messages"]["total"] == previous["messages"]["total"] + (
+            44 if "assistant" not in query else 22
+        )
     for data in before:
         text = str(data).lower()
         for forbidden in (
-            "conversation",
-            "message",
-            "fallback",
-            "insufficient",
+            "conversation_id",
+            "message_id",
+            "user_id",
             "user_activity",
             "last_activity",
             "private",
@@ -472,7 +503,7 @@ def test_subtraction_attack_has_no_private_activity_metric_for_any_filter(
             assert forbidden not in text
 
 
-def test_widget_and_employee_integration_activity_remains_private(feedback_env):
+def test_widget_and_employee_integration_counts_grant_no_record_access(feedback_env):
     e = feedback_env
     for client in (e.widget_client, e.integration_client):
         assert client.get(URL).status_code == 401
@@ -489,6 +520,7 @@ def test_widget_and_employee_integration_activity_remains_private(feedback_env):
             comment="PRIVATE COMMENT",
         )
         Feedback.objects.filter(pk=row.pk).update(created_at=NOW)
+        channel.conversation.messages.update(created_at=NOW)
     before = [metrics(e.client, **query) for query in filters]
     for channel in e.channels.values():
         Message.objects.bulk_create(
@@ -505,5 +537,13 @@ def test_widget_and_employee_integration_activity_remains_private(feedback_env):
         )
         Message.objects.filter(conversation=channel.conversation).update(created_at=NOW)
     assert all(data["feedback"]["total"] == 3 for data in before)
-    assert [metrics(e.client, **query) for query in filters] == before
+    after = [metrics(e.client, **query) for query in filters]
+    for previous, current in zip(before, after):
+        assert current["feedback"] == previous["feedback"]
+        assert current["messages"]["user"] == previous["messages"]["user"] + 36
+        assert (
+            current["messages"]["assistant"] == previous["messages"]["assistant"] + 36
+        )
+        assert "PRIVATE EMPLOYEE CONTENT" not in str(current)
+        assert "PRIVATE COMMENT" not in str(current)
     e.rag.assert_not_called()

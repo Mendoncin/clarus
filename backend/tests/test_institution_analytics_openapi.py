@@ -1,4 +1,4 @@
-"""Only authorized Feedback metrics appear in the BK-019 API contract."""
+"""Only approved exact aggregates, never record-level data, appear in API v2."""
 
 from drf_spectacular.generators import SchemaGenerator
 from drf_spectacular.validation import validate_schema
@@ -22,9 +22,24 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
     )
     components = schema["components"]["schemas"]
     expected = {
-        "InstitutionAnalytics": {"definitions_version", "window", "scope", "feedback"},
+        "InstitutionAnalytics": {
+            "definitions_version",
+            "window",
+            "scope",
+            "conversations",
+            "messages",
+            "feedback",
+            "knowledge",
+        },
         "AnalyticsWindow": {"start", "end_exclusive", "timezone"},
         "AnalyticsScope": {"assistant_id"},
+        "AnalyticsConversations": {"started"},
+        "AnalyticsMessages": {"total", "user", "assistant"},
+        "AnalyticsKnowledge": {
+            "fallback_count",
+            "fallback_rate",
+            "insufficient_context_count",
+        },
         "AnalyticsFeedback": {
             "positive",
             "negative",
@@ -39,6 +54,19 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
         field = components["AnalyticsFeedback"]["properties"][name]
         assert field["type"] == "number" and field["nullable"]
         assert field["minimum"] == 0 and field["maximum"] == 1
+    assert (
+        components["InstitutionAnalytics"]["properties"]["definitions_version"][
+            "minimum"
+        ]
+        == 2
+    )
+    assert (
+        components["InstitutionAnalytics"]["properties"]["definitions_version"][
+            "maximum"
+        ]
+        == 2
+    )
+    assert components["AnalyticsKnowledge"]["properties"]["fallback_rate"]["nullable"]
     assert components["AnalyticsScope"]["properties"]["assistant_id"]["nullable"]
     # The independently approved operational summary contract stays untouched.
     assert set(components["InstitutionSummary"]["properties"]) == {

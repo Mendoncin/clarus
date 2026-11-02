@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.widget_config import normalize_origins
 from apps.conversations import turns
+from apps.conversations.classification import is_insufficient_context
 from apps.conversations.feedback_views import feedback_response
 from apps.conversations.serializers import (
     FEEDBACK_REQUEST,
@@ -28,7 +29,6 @@ from apps.conversations.widget_sessions import (
     published_assistant,
 )
 from apps.documents.embeddings import EmbeddingError
-from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from .authentication import (
     HasWidgetSession,
@@ -195,8 +195,7 @@ class WidgetMessagesView(generics.GenericAPIView):
             )
         status = (
             "insufficient_context"
-            if not assistant_message.sources
-            and assistant_message.content == INSUFFICIENT_CONTEXT_ANSWER
+            if is_insufficient_context(assistant_message)
             else "answered"
         )
         return Response(
