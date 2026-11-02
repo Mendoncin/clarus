@@ -9,7 +9,7 @@ O link **Painel** no Chat é uma conveniência; a autorização é feita no serv
 ## Utilização do painel
 
 Entre pelo login habitual, abra **Painel** e use Visão geral, Documentos,
-Assistentes, Usuários ou Feedbacks. Os controles funcionam com sessão Django,
+Assistentes, Usuários, Feedbacks ou Analytics. Os controles funcionam com sessão Django,
 CSRF, Templates, ES Modules e CSS próprio, sem build ou serviços de frontend.
 Use os botões **Atualizar** para consultar o estado confirmado no servidor.
 Não há polling, tentativas automáticas de escrita ou monitoramento da infraestrutura.
@@ -281,6 +281,123 @@ Não há pergunta, resposta, identidade externa ou metadata de sessão. Comentá
 ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensíveis;
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
 automático a partir deles.
+
+## Analytics de Produto — BK-019 (escopo aprovado parcial)
+
+A seção **Analytics** e `GET /api/institution/analytics/` são exclusivos de
+administradores institucionais ativos, com Instituição ativa. Usam Token ou
+sessão Django existente. Membros, visitantes, staff interno sem Instituição,
+WidgetSession e IntegrationSession não recebem acesso. A API é somente leitura,
+com `Cache-Control: private, no-store`, sem cache de resultados ou polling.
+O resumo operacional BK-018 continua separado e inalterado.
+
+### Avaliações e definição das taxas
+
+O relatório agrega somente Feedback persistido, sem ler comentários nem textos,
+fontes ou identidades de Conversas. Retorna total, avaliações positivas e
+negativas, percentual de avaliações positivas e negativas. Cada percentual usa
+**o total de Feedback recebido na mesma janela** como denominador. Mensagens não
+avaliadas não contam como negativas. Feedback é voluntário e pode apresentar
+viés de seleção; a taxa positiva não é uma medida representativa da satisfação
+de todos os usuários.
+
+A API retorna taxas numéricas como frações de 0 a 1, arredondadas a quatro casas
+com half-even (empate para o dígito par). O painel mostra percentuais, por exemplo
+`80% de 100 avaliações`. Sem avaliações: total/positivas/negativas são zero,
+as duas taxas são `null`; o painel mostra `—` e `Sem avaliações no período`.
+
+O filtro usa exclusivamente `Feedback.created_at`: o relatório representa o
+**estado atual das avaliações inicialmente criadas no período**. Alterar uma
+avaliação positiva de outubro para negativa em novembro modifica o relatório de
+outubro. `updated_at` não muda o período de inclusão e não existe histórico de
+votos ou eventos imutáveis. O relatório BK-017 `/api/feedback/` permanece a
+interface autorizada para consultar comentários individuais; Analytics não o duplica.
+
+### Filtros e UTC
+
+- `period=7d|30d|90d`, padrão `30d`: inclui hoje e os 6/29/89 dias anteriores em
+  UTC. Início à meia-noite do primeiro dia; fim exclusivo à meia-noite de amanhã.
+- Alternativa: `start=AAAA-MM-DD&end=AAAA-MM-DD`, ambos obrigatórios juntos.
+  O início é inclusivo e a data final inclui o dia inteiro; `end_exclusive`
+  é a meia-noite UTC seguinte. Um intervalo pode conter até 366 dias de calendário.
+- `assistant=<ID positivo de 64 bits>` é opcional e resolvido somente na
+  Instituição autenticada. Assistentes inativos também podem ter Feedback histórico.
+  ID válido inexistente ou de outra Instituição retorna o mesmo 404.
+- Formatos/calendários inválidos, datas futuras, intervalos invertidos ou maiores,
+  parâmetros desconhecidos/repetidos e combinação `period` com datas retornam 400.
+  A rejeição de parâmetros repetidos inclui valores iguais, evitando ambiguidades.
+
+Todas as métricas de Analytics usam a mesma janela `start <= created_at <
+end_exclusive`; a resposta e o painel identificam UTC explicitamente. A Instituição
+não possui configuração de fuso. A janela de Analytics é de calendário; o resumo
+operacional existente mantém os últimos 30 dias móveis, sem alteração de contrato.
+
+No painel, selecione o período/Assistente ou aplique as datas personalizadas.
+Trocar filtros limpa o resultado anterior; respostas antigas são descartadas.
+Requisições idênticas ainda pendentes são compartilhadas. Atualização é explícita,
+sem monitoramento automático. Erros de validação, acesso, limite, rede e timeout
+são apresentados sem detalhes internos, preservando controles e foco do teclado.
+
+### Escopo, autorização e limites
+
+A resposta contém exatamente `definitions_version`, `window`, `scope` e
+`feedback`; consulte o contrato API para os campos internos. A Instituição vem
+somente de `request.user.institution_id`. A consulta inicia em Feedback dessa
+Instituição e confirma a Instituição da Conversa e do Assistente relacionados.
+JOINs validam relacionamentos; não calculam atividade privada. Não há N+1 nem
+carregamento de avaliações para contar em Python: uma agregação condicional SQL,
+mais uma consulta limitada para validar o Assistente quando fornecido.
+
+Limite dedicado `institution_analytics`, por User autenticado, padrão `30/min`,
+configurável por `CLARUS_ANALYTICS_RATE`; aplica-se também o throttle global
+existente. Excesso retorna 429 com `Retry-After`. Esses throttles seguem as
+limitações concorrentes do mecanismo DRF/cache existente, sem quotas transacionais
+novas. Consultas não consomem budgets de geração Widget/Integration nem chamam
+provedores. Nenhum serviço externo, job, tabela, migração ou índice foi adicionado.
+
+### Política preservada e tarefas adiadas
+
+BK-019 **não altera** a decisão de privacidade de BK-018. O ataque por subtração
+não é resolvido por um grupo mínimo: saber a atividade de quatro contas pode
+revelar a de uma quinta quando um total privado é divulgado. Não há métricas,
+placeholders, séries, taxas, booleanos ou proxies de atividade privada no novo
+endpoint ou no painel. A ausência desses números impede repetir aquele ataque
+por esse contrato. Feedback permanece o conjunto de avaliações autorizado.
+Isso vale também para Widget e Integrações: identidades externas podem representar
+funcionários, e outro esquema de autenticação não autoriza divulgar sua atividade.
+Administradores continuam sem acesso ao histórico pessoal de outros usuários.
+
+| Tarefa | Situação nesta entrega |
+| --- | --- |
+| T01 — Conversas por período | Adiada pela política de produto/privacidade BK-018. |
+| T02 — Messages por período | Adiada pela mesma política. |
+| T03 — Feedback positivo/negativo | Implementada no escopo aprovado. |
+| T04 — Fallback | Tecnicamente derivável; divulgação de volume/taxas adiada. |
+| T05 — Lacunas de conhecimento | Adiada: política não permite temas/conteúdo e os dados não sustentam classificação confiável. |
+| T06 — Filtros temporais | Implementada para Feedback autorizado. |
+| T07 — Painel Analytics | Implementada para Feedback autorizado. |
+| T08 — Isolamento institucional | Implementado e testado. |
+
+Definições para trabalho futuro, **sem cálculo em produção nesta entrega**:
+Conversas iniciadas devem usar o primeiro USER Message persistido dentro da janela,
+e não simplesmente `Conversation.created_at`, pois há Conversas vazias. Messages
+devem usar seu próprio `created_at` e ownership da Conversa; totais USER e ASSISTANT
+podem diferir por falhas técnicas. Fallback determinístico é tecnicamente
+identificável por role ASSISTANT, fontes vazias e igualdade exata com
+`INSUFFICIENT_CONTEXT_ANSWER`; não por substring, sentimento ou LLM. O comportamento
+atual de RAG/Chat/Widget/Integration permanece inalterado, sem campo persistido novo.
+
+Uma resposta `insufficient_context` não equivale a um tema de lacuna de conhecimento,
+falha técnica ou expressão de incerteza em resposta válida. Não há relação explícita
+confiável pergunta–resposta (turnos concorrentes podem intercalar e falhas deixam
+perguntas sem resposta), nem categoria normalizada de perguntas. Analytics não lê,
+classifica, agrupa, embeda ou exibe perguntas/temas e não usa LLMs.
+
+Liberar volumes de Conversas, Messages, fallback ou insuficiência, ou temas de
+lacunas, exige decisão explícita futura: canais, identidades afetadas, métricas,
+granularidade, avisos/base legal e de privacidade, risco de reidentificação,
+retenção e auditabilidade; temas podem exigir também dados de classificação
+explicitamente aprovados. O EPIC BK-019 permanece parcial.
 
 ## Verificação
 

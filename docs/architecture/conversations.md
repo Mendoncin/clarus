@@ -281,3 +281,35 @@ Private-content reporting requires separately approved channel scope, user notic
 LGPD/legal basis, retention, auditability and authorized roles. BK-018 adds none of
 those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
 visible; the panel never links them to private Messages or Conversations.
+
+
+## BK-019: authorized Feedback Analytics, deferred private reporting
+
+The dedicated Institutions service `analytics.py` reports only current-state
+Feedback aggregates for Feedback.created_at UTC windows, optionally scoped to an
+institution-owned Assistant. No comments/question/answer/source content is loaded.
+Relationship JOINs validate ownership; no Message/Conversation activity is counted.
+The operational summary and all three personal-history ownership modes remain
+unchanged. The BK-018 subtraction-attack policy remains in force for Chat, Widget
+and Integration traffic, including employee identities.
+
+T03 Feedback, T06 temporal filters, T07 Feedback Analytics UI and T08 isolation are
+the approved implementation. T01 Conversation counts, T02 Message counts and T04
+fallback reporting remain deferred; no hidden calculations/placeholders are added.
+Future Conversations-started semantics would use first persisted USER Message in
+the window (empty Conversations do not qualify), while Messages would use their
+own created_at; failure paths can produce different USER/ASSISTANT totals.
+
+T04 is technically derivable from ASSISTANT role, empty sources and exact
+INSUFFICIENT_CONTEXT_ANSWER equality. Existing channel status reconstruction and
+RAG behavior are preserved; there is no refactor or persisted fallback flag here.
+T05 knowledge-gap themes are not equivalent to fallback responses, technical
+failures or uncertainty language. There is no reliable explicit question–answer
+link under concurrent turns, and no normalized topic data. No question text is
+read, serialized, grouped, embedded or classified for Analytics.
+
+Future disclosure requires explicit approved channel/identity scope, metrics and
+granularity, notices/legal and privacy basis, reidentification review, retention
+and audit requirements. Theme classification would additionally require approved
+data/product design. BK-019 does not imply that approval and remains partial.
+See [the institutional Analytics guide](../institutional-administration.md).

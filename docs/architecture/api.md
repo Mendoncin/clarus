@@ -353,3 +353,63 @@ use `invitation_ineligible`. Foreign objects are 404 and authority/unknown input
 fields are 400. Email uniqueness rejection is generic even across tenants.
 Full fields, privacy policy and operational setup:
 [institutional administration](../institutional-administration.md).
+
+
+## BK-019 Feedback Analytics — approved partial scope
+
+`GET /api/institution/analytics/` requires Token or Django session authentication,
+IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin. It is read-only,
+private/no-store, with no result cache. Errors: 400 invalid filters; 401 missing or
+invalid authentication/inactive User; 403 member/internal staff without active
+institutional admin authority or inactive Institution; 404 missing/inaccessible
+Assistant; 429 per-User limit with Retry-After. Other methods follow DRF's 405/CSRF
+behavior. Dedicated `institution_analytics` throttle defaults to 30/min per User,
+configured by `CLARUS_ANALYTICS_RATE`, alongside the global User throttle.
+
+Query parameters (no others or duplicates allowed):
+
+- `period=7d|30d|90d`, default 30d. UTC calendar days including today; start midnight
+  N-1 days ago, end_exclusive tomorrow midnight.
+- Or paired `start=YYYY-MM-DD&end=YYYY-MM-DD`, inclusive UTC dates, maximum 366
+  calendar days, no future dates. End is converted to next midnight exclusive.
+  Do not mix with period. Malformed/invalid/reversed ranges return 400.
+- Optional `assistant`: positive signed-64-bit ID resolved inside the authenticated
+  Institution, including inactive Assistants. Foreign/missing IDs share 404;
+  malformed IDs return 400. Institution authority never comes from parameters.
+
+Exact response shape (types, not placeholder metrics):
+
+```text
+{
+  definitions_version: 1,
+  window: {start: UTC ISO datetime, end_exclusive: UTC ISO datetime, timezone: "UTC"},
+  scope: {assistant_id: integer | null},
+  feedback: {
+    positive: integer >= 0,
+    negative: integer >= 0,
+    total: integer >= 0,
+    positive_rate: number [0, 1] | null,
+    negative_rate: number [0, 1] | null
+  }
+}
+```
+
+All metrics select `start <= Feedback.created_at < end_exclusive`. They describe
+current ratings of records initially created in that window, not immutable voting
+events; later edits affect their original creation period. Rates are rating/total
+Feedback fractions, rounded half-even to four decimal places. With total=0,
+counts are zero and both rates null. Unrated answers are not negative votes.
+Feedback is voluntary, with no guaranteed statistical representativeness.
+
+The Institutions-domain service performs one conditional Feedback aggregation,
+plus one optional institution-scoped Assistant lookup. Ownership joins check the
+related Conversation/Assistant Institution and ASSISTANT role. It selects no
+comments, content, sources or identity fields and never aggregates Message or
+Conversation activity. Existing `/api/feedback/` and operational summary contracts
+are unchanged. No models, migrations, ETL, jobs, exports or provider calls.
+
+BK-018 remains binding: T01/T02 Conversation/Message volumes, T04 fallback volumes
+and T05 insufficient-knowledge counts/themes are unavailable, without null/zero
+placeholders or alternative proxies. This includes Widget and employee Integration
+traffic. T03/T06/T07/T08 are implemented for authorized Feedback only. See the
+[Analytics definitions and deferred-policy decisions](../institutional-administration.md).
