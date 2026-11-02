@@ -283,50 +283,42 @@ those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
 visible; the panel never links them to private Messages or Conversations.
 
 
-## BK-019: aggregate/content policy reconciliation and quantitative Analytics
+## BK-019: restricted Analytics and preserved channel classification
 
-The original product boundary distinguished institutional aggregates from private
-Conversation content. Later agent-authored BK-018 remediation wording extended the
-restriction to all activity counts, leading to Feedback-only Analytics v1. The
-current explicit product decision authorizes exact institution-level counts, with
-period and authorized Assistant filters, without granting access to underlying
-records. The prior subtraction incident is retained as a real residual risk:
-known-account subtraction can infer other activity. Exact aggregates are not
-anonymous; admin-only access, filters or arbitrary thresholds do not remove that risk.
-The product decision accepts it for these limited aggregate metrics.
+The explicit current product decision does not approve exact Conversation, Message
+or fallback counts/rates for institutional Analytics. Earlier agent-authored claims
+of accepted residual risk were not formal product-owner approval. The prior BK-018
+subtraction incident remains relevant: known-account activity and precise totals can
+reveal another person's activity. Narrow windows/Assistant filters and small groups
+increase exposure. Tenant isolation does not ensure anonymity within the tenant.
+No group threshold or bucket is claimed to solve this risk.
 
-`/api/institution/analytics/` v2 counts Conversations started by their first
-persisted USER Message, computed over full history before the window. Empty
-Conversations in all three channels do not count, nor do later turns create new
-starts. Persisted Messages use their own created_at and USER/ASSISTANT roles.
-Technical failure can leave an initiated Conversation and USER Message without an
-ASSISTANT response; counts do not reconstruct turn pairs.
+Analytics v3 returns only authorized Feedback counts/rates with UTC creation-time
+windows and scoped Assistant filtering. It does not calculate private-activity counts,
+return placeholders or provide another disclosure endpoint. Message/Conversation
+JOINs are limited to validating/filtering Feedback relationships. Comments, text,
+identities and source snapshots are not loaded for aggregation. BK-017 reporting,
+three-way ownership and personal-history querysets remain unchanged; institutional
+admins have no private-history override. Widget/Integration identities are not
+presumed anonymous. The operational summary and its privacy tests stay unchanged.
 
-`classification.py` shares is_insufficient_context and insufficient_context_predicate
-across authenticated Chat, Widget, Integration and Analytics: ASSISTANT role,
-sources exactly [], and content exactly INSUFFICIENT_CONTEXT_ANSWER. Existing RAG
-persistence semantics and HTTP contracts are unchanged; historical rows require no
-backfill. Technical failures without a response are not fallbacks. Generated
-uncertainty with sources is not a fallback. The Analytics SQL predicate examines
-content for static equality but never selects or serializes individual text.
+classification.py still provides is_insufficient_context and
+insufficient_context_predicate: persisted ASSISTANT role, sources exactly [], exact
+INSUFFICIENT_CONTEXT_ANSWER content. Chat, Widget and Integration all use the shared
+object rule to reconstruct existing HTTP response statuses. Direct tests cover
+object/ORM parity, normal sources, textual uncertainty, wrong role, near-match text
+and real channel requests with mocked RAG. Errors without an ASSISTANT response do
+not classify as fallback; USER-before-RAG persistence and historical semantics stay
+intact. The ORM predicate remains available for internal classification tests; its
+existence is not permission to publish counts. Analytics does not import or use it.
 
-Fallback count and insufficient_context_count describe the same persisted event;
-one conditional aggregate calculates it. Fallback rate uses ASSISTANT Messages in
-the same UTC window/Assistant scope, null when no answers exist. Feedback remains
-current-state ratings selected by Feedback.created_at and uses only Feedback as its
-denominator. Separate aggregates prevent Feedback/Message join multiplication.
-
-T01/T02/T03/T04/T06/T07/T08 are implemented for the quantitative product contract.
-T05 is PARTIAL: Level 1 insufficient-context counts delivered; Level 2 concrete
-knowledge-gap themes deferred. There is no reliable persisted question–answer FK
-under concurrent turns or normalized topic data. Analytics does not read/classify
-USER text, cluster themes, embed questions or use an LLM. Future themes require
-separate product/privacy approval for classification and retention. Individual
-question/answer text and identities remain outside the authorized scope.
-
-No per-user/session/external-identity/channel breakdowns, daily series, histories,
-exports or drilldown are introduced. Three-way ownership, personal-history
-querysets, Feedback uniqueness and source snapshots remain intact. In particular,
-`/api/institution/summary/` remains an operational summary with no Conversation or
-Message queries; its privacy tests remain unchanged.
-See [the reconciled administration guide](../institutional-administration.md).
+T01/T02 are technically computable but not permitted institutional disclosures.
+T04 retains classification capability without published volumes. Fallback and
+insufficient_context are the same deterministic event, not independent measurements.
+T05 remains PARTIAL / PENDING PRODUCT EVOLUTION: recurring knowledge-gap subjects
+are not identified. No topic field or reliable historical question–answer link exists
+under concurrency. The [future proposal](knowledge-gap-categories-proposal.md)
+considers controlled categories at the original turn boundary, without implementing
+classification, raw-text reporting, embeddings, providers or new persistence.
+Individual question/history access remains unauthorized. See the
+[formal disclosure decision](../analytics-disclosure-decision.md).

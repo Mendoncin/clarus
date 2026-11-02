@@ -355,80 +355,66 @@ Full fields, privacy policy and operational setup:
 [institutional administration](../institutional-administration.md).
 
 
-## BK-019 Analytics v2 — authorized quantitative scope
+## BK-019 Analytics v3 — restricted disclosure
 
-`GET /api/institution/analytics/` retains Token/SessionAuthentication,
+The explicit current product decision does not approve exact institutional
+Conversation/Message/fallback volumes or rates. Prior agent-authored risk-acceptance
+wording is not formal authorization. Known-account subtraction, small institutions,
+narrow windows and Assistant filters can expose individual activity. Tenant isolation
+and admin-only access do not remove within-tenant inference risk; aggregates are not
+automatically anonymous. No thresholds/buckets are approved as a substitute.
+
+GET /api/institution/analytics/ retains Token/Session authentication,
 IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin, read-only methods,
-private/no-store and no result cache. The dedicated per-User institution_analytics
-throttle defaults to 30/min (`CLARUS_ANALYTICS_RATE`), alongside the global throttle.
-Errors remain 400 filters, 401 authentication/inactive User, 403 permissions/inactive
-Institution, 404 missing or foreign Assistant, 429 limit with Retry-After.
+Cache-Control private/no-store and no result cache. The per-User institution_analytics
+throttle remains 30/min by default (CLARUS_ANALYTICS_RATE), plus the global throttle.
+Errors: 400 filters; 401 authentication/inactive User; 403 permissions/inactive
+Institution; 404 missing or foreign Assistant; 429 limit with Retry-After.
 
-Parameters are unchanged: period=7d|30d|90d (default 30d), or paired inclusive UTC
-start/end YYYY-MM-DD dates up to 366 calendar days, plus optional institution-owned
-positive 64-bit Assistant ID (including inactive Assistants). Presets include today
-and N-1 prior UTC dates; the exclusive end is tomorrow midnight. Unknown/duplicate
-parameters, malformed/future/reversed dates and mixed period/custom dates return
-400. Future start/end errors attach to their respective fields. Foreign and
-nonexistent valid Assistant IDs share the same 404. Authority is never client-selected.
+Parameters remain period=7d|30d|90d (30d default), or paired inclusive UTC start/end
+YYYY-MM-DD dates, maximum 366 calendar days, plus optional institution-owned positive
+64-bit Assistant ID, including inactive Assistants. Presets include today and N-1
+prior UTC days, ending at tomorrow midnight exclusive. Unknown/duplicate parameters,
+malformed/future/reversed dates and mixed preset/custom dates are rejected. Future
+start/end errors retain their respective fields. Scope never comes from client input.
 
 Exact response shape:
 
 ```text
 {
-  definitions_version: 2,
+  definitions_version: 3,
   window: {start: UTC ISO datetime, end_exclusive: UTC ISO datetime, timezone: "UTC"},
   scope: {assistant_id: integer | null},
-  conversations: {started: integer >= 0},
-  messages: {total: integer >= 0, user: integer >= 0, assistant: integer >= 0},
   feedback: {
     positive: integer >= 0, negative: integer >= 0, total: integer >= 0,
     positive_rate: number [0, 1] | null, negative_rate: number [0, 1] | null
-  },
-  knowledge: {
-    fallback_count: integer >= 0, fallback_rate: number [0, 1] | null,
-    insufficient_context_count: integer >= 0
   }
 }
 ```
 
-All metrics share [start,end_exclusive), using metric-specific timestamps:
-Conversation start is the earliest persisted USER Message over full history, not
-Conversation.created_at. Empty/ASSISTANT-only Conversations do not count; subsequent
-turns in old Conversations do not count as new starts. Messages use their own
-created_at, total=user+assistant; failures can leave USER without ASSISTANT.
+Breaking change from v2: conversations/messages/knowledge and all their fields are
+removed, not zero/null placeholders. Update clients; no alternate disclosure endpoint
+exists. Only Feedback is aggregated. Relationship JOINs validate evaluated Message,
+Conversation and Assistant ownership; no Conversation/Message activity aggregation,
+content comparison or raw-content/comment projection is performed by Analytics.
 
-Feedback retains its exact v1 semantics: current ratings of Feedback initially
-created in the window, with rating/total Feedback denominators and no immutable
-rating-event history. Unrated Messages are not negatives. Feedback is voluntary.
+Feedback remains current ratings of records initially created in
+[start,end_exclusive) by Feedback.created_at; updated_at does not move their original
+period. Rates divide by Feedback total, rounded half-even to four decimal places.
+With no Feedback, counts are zero and both rates null. Unrated answers are not
+negative votes. Feedback is voluntary and is not described as anonymous or
+statistically representative. The existing BK-017 comment report is unchanged.
 
-The shared Conversations classifier requires ASSISTANT role, sources=[] and exact
-INSUFFICIENT_CONTEXT_ANSWER content. Analytics compares this known constant inside
-SQL, without SELECTing individual content. Fallback uses Message.created_at and
-fallback_rate=fallback_count/messages.assistant. No ASSISTANT denominator means
-null. insufficient_context_count aliases the same count, with no duplicate query;
-it indicates quantitative insufficient context, not missing question themes.
-All rates are numeric fractions rounded half-even to four decimal places.
-Feedback rates are null when no Feedback exists.
+Private question/answer content, identities, metadata, source snapshots, user/session/
+external-identity/channel breakdowns, daily series and drilldown remain unavailable.
+No exception is made for Widget or employee Integration activity. The operational
+summary remains separate and unchanged. No models, migrations, new storage, cache,
+indices, providers or background infrastructure are introduced.
 
-Three separate institution-scoped aggregates avoid Message/Feedback join fan-out;
-optional Assistant validation adds one lookup. Message scope follows Conversation's
-Institution; Feedback uses its direct Institution and validates related ownership.
-No comments/content/identities/source snapshots are selected into Analytics output.
-No new models, migrations, indexes, caches, providers or background infrastructure.
-
-Product-policy reconciliation: the original aggregate-versus-content distinction
-is restored by explicit authorization of exact institution/Assistant/period counts.
-Later BK-018 remediation wording had prohibited all volumes and produced Feedback-only
-v1. The subtraction incident remains real: exact counts can reveal activity through
-known-account subtraction, narrow windows or overlapping filters. This residual risk
-is explicitly accepted, not eliminated; counts are not anonymous and admin-only access
-or minimum group thresholds do not guarantee anonymity.
-
-There is no per-user/session/external-identity/channel breakdown, daily series,
-record drilldown, transcript or private question/answer access. Ownership APIs and
-`/api/institution/summary/` remain unchanged; that operational summary still does not
-query Conversation/Message activity. T01–T04/T06–T08 are delivered quantitatively.
-T05 is PARTIAL: quantitative insufficient context implemented; concrete themes deferred
-pending separately approved classification/retention/privacy design. No topic mining.
-See [the reconciled product policy](../institutional-administration.md).
+The shared deterministic fallback classifier remains in Chat, Widget and Integration;
+it does not authorize institutional fallback-volume reporting. T01/T02 remain
+technically computable but disclosure is not approved; T04 classification is retained,
+not its reporting. T05 is PARTIAL / PENDING PRODUCT EVOLUTION: concrete themes are
+not identified and no categorization pipeline exists. See the
+[formal restricted decision](../analytics-disclosure-decision.md) and
+[future Level 2 proposal](knowledge-gap-categories-proposal.md).

@@ -57,20 +57,26 @@ Clarus accounts. See the [institutional integration guide](docs/integrations.md)
 for server-side credential exchange, temporary sessions, persistent identity-owned
 history and credential rotation. Authenticated iframe embedding is deferred.
 
-Institutional administrators can open `/painel/` from Chat to manage Documents,
-configured Assistants, institutional users and Feedback. The operational summary
-stays separate from Analytics v2, which reports exact institution-level usage,
-Feedback and deterministic insufficient-context indicators with UTC period and
-Assistant filters. Exact counts carry explicitly accepted indirect activity-inference
-risk; they are not anonymous and provide no access to private records or identities.
-Concrete knowledge-gap themes remain deferred (T05 partial). Django Admin stays
-internal. Configure the trusted public HTTPS URL and Django SMTP mailer before
-inviting users; delivery failure preserves the account for controlled resend.
-See the [institutional administration guide](docs/institutional-administration.md)
-and [Accounts contracts](docs/architecture/accounts.md).
+Institutional administrators can open /painel/ from Chat to manage Documents,
+configured Assistants, institutional users and authorized Feedback. Analytics v3
+reports only Feedback counts/rates with UTC period and Assistant filters; private
+Conversation/Message/fallback activity counts are not approved and are not calculated
+or exposed. Earlier agent-authored statements of risk acceptance are superseded by
+the [restricted product decision](docs/analytics-disclosure-decision.md). Exact
+aggregates are not automatically anonymous; tenant isolation does not prevent
+within-institution inference. Operational resource counts remain in the separate
+BK-018 summary. The shared fallback classifier remains in all three conversation
+channels. T05 recurring-theme identification is partial/pending product evolution;
+its [Level 2 proposal](docs/architecture/knowledge-gap-categories-proposal.md) is not
+implemented. Django Admin stays internal. Configure trusted HTTPS and Django SMTP
+before invitations; delivery failure preserves accounts for controlled resend.
+See [institutional administration](docs/institutional-administration.md) and
+[Accounts contracts](docs/architecture/accounts.md).
 
 Node v24.14.0 verification uses bounded tests without npm dependencies:
 
 ```bash
 node --test --test-timeout=30000 backend/tests/js/*.test.mjs
 ```
+
+The Node suite exits naturally without force-exit; timeout bounds do not replace resource cleanup.
