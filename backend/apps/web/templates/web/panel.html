@@ -23,7 +23,7 @@
       <div class="section-heading"><h1 id="overview-title">Visão geral</h1><button type="button" data-refresh>Atualizar resumo</button></div>
       <p id="visao-geral-loading" role="status"></p><p id="visao-geral-error" class="error" role="alert"></p>
       <div id="summary-metrics" class="metric-grid"></div>
-      <div id="summary-activity" class="panel-card"></div>
+      <p class="panel-card">Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários.</p>
       <h2>Atenção operacional</h2><p id="summary-limitations" class="muted"></p><div id="summary-attention" class="card-grid"></div>
       <p>As Conversas privadas permanecem acessíveis apenas aos seus titulares. Este painel não oferece transcrições nem monitoramento da infraestrutura.</p>
     </section>
@@ -58,6 +58,7 @@
         <div class="field"><label for="assistant-description">Descrição</label><textarea id="assistant-description" name="description" data-busy="assistant-save"></textarea></div>
         <div class="field check"><label for="assistant-active">Assistente ativo</label><input id="assistant-active" type="checkbox" name="is_active" data-busy="assistant-save"></div>
         <div class="field"><label for="assistant-prompt">Instruções do sistema (texto; restritas à administração)</label><textarea id="assistant-prompt" name="system_prompt" rows="10" spellcheck="false" data-busy="assistant-save"></textarea></div>
+        <p id="assistant-widget-status" class="muted"></p>
         <div class="field check"><label for="assistant-widget">Publicar Widget para visitantes anônimos</label><input id="assistant-widget" type="checkbox" name="widget_enabled" data-busy="assistant-save"></div>
         <div class="field"><label for="assistant-origins">Origens permitidas (uma por linha, como https://portal.exemplo.br)</label><textarea id="assistant-origins" name="widget_allowed_origins" data-busy="assistant-save"></textarea><p class="muted">A política de origens é validada pelo servidor. Uma origem não deve incluir caminho.</p></div>
         <div class="field"><label for="assistant-color">Cor principal do Widget (#RRGGBB; vazio usa o padrão)</label><input id="assistant-color" name="widget_primary_color" data-busy="assistant-save"></div>

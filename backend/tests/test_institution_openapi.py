@@ -33,14 +33,15 @@ def test_institution_schema_precise_inputs_outputs_and_no_manual_token_endpoint(
         "date_joined",
     }
     assert set(components["InvitationResult"]["properties"]) == {"status", "detail"}
-    assert set(components["Activity"]["properties"]) == {
-        "policy",
-        "window_start",
-        "window_end",
-        "chat",
-        "widget",
-        "integration",
+    assert set(components["InstitutionSummary"]["properties"]) == {
+        "assistants",
+        "documents",
+        "integrations",
+        "feedback_30_days",
+        "attention",
+        "stuck_after_minutes",
     }
+    assert "Activity" not in components and "ActivityCount" not in components
     assert "oneOf" in components["AssistantRead"]
     assert "system_prompt" not in components["MemberAssistant"]["properties"]
     assert "system_prompt" in components["Assistant"]["properties"]

@@ -18,6 +18,11 @@ def test_anonymous_login_redirect_and_admin_only_panel(institution_env):
     browser.force_login(a.admin)
     page = browser.get("/painel/")
     assert page.status_code == 200
+    assert (
+        "Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários."
+        in page.content.decode()
+    )
+    assert "summary-activity" not in page.content.decode()
     assert "script-src 'self'" in page["Content-Security-Policy"]
     assert "no-store" in page["Cache-Control"]
     assert "/painel/" in browser.get("/chat/").content.decode()

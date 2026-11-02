@@ -45,6 +45,7 @@ try{
   await login(p,'panel-a@example.com');
   await check('Chat exposes Painel link only to admin',()=>p.evaluate(`Boolean(document.querySelector('a[href="/painel/"]'))`));
   await p.navigate('/painel/');await until(()=>p.evaluate(`document.getElementById('summary-metrics')?.children.length===4`),'summary loaded');
+  await check('dashboard explains privacy and unpublished Widget creates no warning',()=>p.evaluate(`document.body.textContent.includes('Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários.') && !document.getElementById('summary-attention').textContent.includes('Widget')`));
   await check('admin dashboard and ready-without-chunks warning',()=>p.evaluate(`document.getElementById('summary-attention').textContent.includes('Documento pronto, mas sem trechos indexados.')`));
   for(const width of [1366,390,375,320]){
     await p.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});
@@ -69,6 +70,7 @@ try{
   await p.evaluate(`document.getElementById('assistant-selection').value='${fixture.ids.assistant}';document.getElementById('assistant-selection').dispatchEvent(new Event('change'));document.getElementById('assistant-greeting').value='Olá do browser';document.getElementById('assistant-edit').requestSubmit();true`);
   await until(()=>p.evaluate(`document.getElementById('assistentes-notice').textContent.includes('persistida')`),'save Assistant');
   await check('Assistant greeting persisted and activation does not publish',()=>p.evaluate(`(async()=>{const a=await fetch('/api/assistants/${fixture.ids.assistant}/').then(r=>r.json());return a.widget_greeting==='Olá do browser' && a.widget_enabled===false;})()`));
+  await check('Assistant form uses neutral unpublished status',()=>p.evaluate(`document.getElementById('assistant-widget-status').textContent==='Widget não publicado' && document.getElementById('assistant-active').checked`));
   await section(p,'usuarios');
   await p.evaluate(`document.getElementById('user-create').closest('details').open=true;document.getElementById('user-email').value='browser-created@example.com';document.getElementById('user-first').value='<img src=x onerror=alert(1)>';document.getElementById('user-create').requestSubmit();true`);
   await until(()=>p.evaluate(`document.getElementById('usuarios-notice').textContent.includes('serviço de e-mail')`),'create account and actual test-email handoff');
@@ -86,19 +88,30 @@ try{
   await until(()=>employee.evaluate(`location.pathname==='/login/'`),'activation returns to login');
   await login(employee,'browser-created@example.com',chosen);
   await check('member Chat keeps Assistant selection and no administrative configuration',()=>employee.evaluate(`(async()=>{const a=await fetch('/api/assistants/').then(r=>r.json());return a.results.length===1 && !('system_prompt' in a.results[0]) && !document.querySelector('a[href="/painel/"]');})()`));
+  const employeeB=await page(debug);await login(employeeB,'browser-created@example.com',chosen);
+  const employeeId=await employee.evaluate(`fetch('/api/me/').then(r=>r.json()).then(u=>u.id)`);
+  const setActive=async active=>p.evaluate(`(async()=>{const csrf=document.cookie.split('; ').find(c=>c.startsWith('csrftoken=')).slice(10);const r=await fetch('/api/institution/users/${employeeId}/',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify({is_active:${active}})});return r.status===200;})()`);
+  await check('administrator deactivates employee',()=>setActive(false));
+  await check('old browser loses session-authenticated DRF access',()=>employee.evaluate(`fetch('/api/me/').then(r=>r.status===401)`));
+  await employee.navigate('/chat/');await until(()=>employee.evaluate(`location.pathname==='/login/'`),'deactivated session redirects to login');
+  await check('administrator reactivates employee',()=>setActive(true));
+  await check('both old browser sessions remain invalid after reactivation',async()=>await employee.evaluate(`fetch('/api/me/').then(r=>r.status===401)`) && await employeeB.evaluate(`fetch('/api/me/').then(r=>r.status===401)`));
+  await employeeB.navigate('/chat/');await until(()=>employeeB.evaluate(`location.pathname==='/login/'`),'dormant old session redirects after reactivation');
+  await login(employee,'browser-created@example.com',chosen);
+  await check('fresh password login works after reactivation',()=>employee.evaluate(`fetch('/api/me/').then(r=>r.status===200)`));
   await employee.navigate('/painel/');await until(()=>employee.evaluate(`document.body.textContent.includes('Acesso restrito')`),'member panel denial');
   await check('member cannot use administrative summary',()=>employee.evaluate(`fetch('/api/institution/summary/').then(r=>r.status===403)`));
   const foreign=await page(debug);await login(foreign,'panel-b@example.com');await foreign.navigate('/painel/');
   await until(()=>foreign.evaluate(`document.getElementById('summary-metrics')?.children.length===4`),'second tenant panel');
   await check('second Institution cannot inspect first Institution users or Documents',()=>foreign.evaluate(`(async()=>{const u=await fetch('/api/institution/users/${fixture.ids.admin}/');const d=await fetch('/api/documents/${fixture.ids.document}/');return u.status===404 && d.status===404;})()`));
   await section(p,'feedbacks');await check('existing Feedback comments visible as text without transcripts or links',()=>p.evaluate(`document.getElementById('feedbacks-list').textContent.includes('<script>literal feedback</script>') && !document.querySelector('#feedbacks-list a') && !document.body.textContent.includes('PRIVATE TRANSCRIPT') && document.querySelectorAll('#feedbacks-list script').length===0`));
-  await check('summary contains aggregate-only activity without identities',()=>p.evaluate(`(async()=>{const r=await fetch('/api/institution/summary/').then(r=>r.json());return !/conversation_id|external_user_id|widget_session|PRIVATE TRANSCRIPT|message_id/.test(JSON.stringify(r.conversations)) && r.conversations.widget.count===null;})()`));
+  await check('summary contains only operational fields and authorized Feedback',()=>p.evaluate(`(async()=>{const r=await fetch('/api/institution/summary/').then(r=>r.json());return Object.keys(r).sort().join(',')==='assistants,attention,documents,feedback_30_days,integrations,stuck_after_minutes' && !/conversation|message|last_activity|active_users/.test(JSON.stringify(r));})()`));
   await section(p,'usuarios');
   await p.evaluate(`const row=Array.from(document.querySelectorAll('#usuarios-list article')).find(n=>n.textContent.includes('member-panel-a@example.com'));const input=row.querySelector('input[name="first_name"]');input.value='Keyboard';window.__focusUser=row.querySelector('button[type="submit"]');window.__focusUser.focus();true`);
   await p.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await p.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   await until(()=>p.evaluate(`document.getElementById('usuarios-notice').textContent.includes('atualizado')`),'keyboard save');
   await check('keyboard focus stays on the same logical user save action',()=>p.evaluate(`document.activeElement?.textContent==='Salvar usuário' && document.activeElement.closest('article').textContent.includes('member-panel-a@example.com')`));
-  await check('strict CSP causes no browser violations',[p,employee,foreign].every(v=>!v.logs.some(log=>/content security policy|violates.*directive|refused to (execute|load)/i.test(log))) ? async()=>true : async()=>false);
+  await check('strict CSP causes no browser violations',[p,employee,employeeB,foreign].every(v=>!v.logs.some(log=>/content security policy|violates.*directive|refused to (execute|load)/i.test(log))) ? async()=>true : async()=>false);
 }catch(error){failed++;console.error(`FAIL browser scenario: ${error.stack}`);}
 finally{
   for(const socket of sockets)socket.close();browser.kill();

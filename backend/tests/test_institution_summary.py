@@ -2,10 +2,13 @@ from datetime import timedelta
 
 import pytest
 from apps.accounts.models import User
+from apps.assistants.models import Assistant
 from apps.conversations.models import Conversation, Feedback, Message, WidgetSession
 from apps.documents.models import Chunk, Document
 from apps.institutions.models import Institution
 from apps.integrations.models import Integration
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from .test_institution_users_api import institution_env as institution_fixture
@@ -39,16 +42,26 @@ def test_empty_summary_zero_safe_and_no_activity_timestamps(
         "total": 1,
         "active": 1,
         "inactive": 0,
-        "widget_disabled": 1,
     }
     assert all(value == 0 for value in data["documents"].values())
-    assert data["conversations"]["chat"] == {"count": 0, "disclosure": "empty"}
-    assert data["conversations"]["widget"]["count"] is None
-    assert data["conversations"]["integration"]["count"] is None
+    assert set(data) == {
+        "assistants",
+        "documents",
+        "integrations",
+        "feedback_30_days",
+        "attention",
+        "stuck_after_minutes",
+    }
+    assert data["attention"] == []  # An unpublished Widget is normal configuration.
     assert "last_activity" not in str(data)
-    # Eight fixed SQL queries plus Token/institution authentication, independent of rows.
-    with django_assert_num_queries(10):
+    # No queries of private Conversations or Messages, regardless of row count.
+    with django_assert_num_queries(9), CaptureQueriesContext(connection) as queries:
         a.api.get(URL)
+    assert not any(
+        '"conversations_conversation"' in query["sql"]
+        or '"conversations_message"' in query["sql"]
+        for query in queries
+    )
 
 
 def test_operational_counts_safe_classification_and_two_tenant_isolation(
@@ -80,6 +93,7 @@ def test_operational_counts_safe_classification_and_two_tenant_isolation(
     )
     result = a.api.get(URL, {"institution_id": b.institution.pk}).json()
     assert result["documents"] == {
+        "total": 4,
         "pending": 1,
         "processing": 1,
         "ready": 1,
@@ -126,85 +140,140 @@ def test_operational_counts_safe_classification_and_two_tenant_isolation(
     assert len(a.api.get(URL).json()["attention"]) == 10
 
 
-def test_privacy_suppresses_distinct_people_not_number_of_conversations(
+def test_four_controlled_accounts_cannot_recover_fifth_users_private_activity(
     institution_env,
 ):
     a, b = institution_env
+    # Reproduce the former disclosure condition: four known people and one target.
     start, _ = previous_month()
-    for _ in range(12):
-        conv = conversation(a, a.member)
-        Conversation.objects.filter(pk=conv.pk).update(
-            created_at=start + timedelta(days=1)
-        )
-    foreign = conversation(b, b.member)
-    Conversation.objects.filter(pk=foreign.pk).update(
-        created_at=start + timedelta(days=1)
-    )
-    data = a.api.get(URL).json()["conversations"]
-    assert data["chat"] == {"count": None, "disclosure": "suppressed"}
-    # No totals/subtotals or overlapping windows to reconstruct the small value.
-    assert set(data) == {
-        "policy",
-        "window_start",
-        "window_end",
-        "chat",
-        "widget",
-        "integration",
-    }
-    assert data["widget"]["count"] is data["integration"]["count"] is None
-    for query in (
-        {"days": 7},
-        {"days": 30},
-        {"assistant": b.assistant.pk},
-        {"start": "2020-01-01"},
-        {"channel": "chat", "user": a.member.pk},
-    ):
-        assert a.api.get(URL, query).json()["conversations"] == data
-
-
-def test_sufficient_activity_single_closed_window_no_owner_or_content(institution_env):
-    a, b = institution_env
-    start, end = previous_month()
-    for index in range(5):
+    for index in range(4):
         user = User.objects.create_user(
-            f"participant{index}@example.com", institution=a.institution, role="member"
+            f"controlled{index}@example.com", institution=a.institution, role="member"
         )
-        conv = conversation(a, user)
-        Conversation.objects.filter(pk=conv.pk).update(
-            created_at=start + timedelta(days=1)
-        )
-        Message.objects.create(
-            conversation=conv, role="user", content="PRIVATE QUESTION"
-        )
-    conversation(a, a.member)  # Current month excluded.
+        for _ in range(index + 1):
+            conv = conversation(a, user)
+            Conversation.objects.filter(pk=conv.pk).update(
+                created_at=start + timedelta(days=1)
+            )
+    # Vary target activity across periods and all three ownership modes. No Feedback
+    # is submitted: its separately authorized reporting contract is independent.
     widget = WidgetSession.objects.create(
         institution=a.institution,
         assistant=a.assistant,
         token_hash="a" * 64,
         expires_at=timezone.now() + timedelta(days=1),
     )
-    conversation(a, widget_session=widget)
-    external = Integration.objects.create(
+    integration = Integration.objects.create(
         institution=a.institution, assistant=a.assistant, name="External"
     )
-    conversation(a, integration=external, external_user_id="SECRET EXTERNAL")
-    body = a.api.get(URL).json()
-    assert body["conversations"]["chat"] == {"count": 5, "disclosure": "disclosed"}
-    text = str(body)
-    for private in (
-        "PRIVATE QUESTION",
-        "SECRET EXTERNAL",
-        "external_user_id",
-        "widget_session",
-        "owner",
-        "metadata",
-        "conversation_id",
-        "message_id",
-        "last_activity",
-        "by_assistant",
+    baseline = a.api.get(URL).json()
+    target = conversation(a, a.member)
+    Conversation.objects.filter(pk=target.pk).update(
+        created_at=start + timedelta(days=1)
+    )
+    assert a.api.get(URL).json() == baseline
+    for env, owner in (
+        (a, {"user": a.member}),
+        (b, {"user": b.member}),
+        (a, {"widget_session": widget}),
+        (a, {"integration": integration, "external_user_id": "PRIVATE EXTERNAL"}),
     ):
-        assert private not in text
-    assert end.isoformat().replace("+00:00", "Z") == body["conversations"]["window_end"]
+        for _ in range(1 if "widget_session" in owner else 7):
+            conv = conversation(env, **owner)
+            Message.objects.create(
+                conversation=conv, role="user", content="PRIVATE QUESTION"
+            )
+            Message.objects.create(
+                conversation=conv, role="assistant", content="PRIVATE ANSWER"
+            )
+        assert a.api.get(URL).json() == baseline
+    for query in (
+        {"days": 7},
+        {"days": 30},
+        {"assistant": b.assistant.pk},
+        {"start": "2020-01-01"},
+        {"channel": "chat", "user": a.member.pk},
+        {"institution_id": b.institution.pk},
+    ):
+        assert a.api.get(URL, query).json() == baseline
+    assert set(baseline) == {
+        "assistants",
+        "documents",
+        "integrations",
+        "feedback_30_days",
+        "attention",
+        "stuck_after_minutes",
+    }
+    for private in (
+        "conversation",
+        "message",
+        "last_activity",
+        "active_users",
+        "PRIVATE",
+    ):
+        assert private not in str(baseline)
+    assert a.api.get(f"/api/conversations/{target.pk}/").status_code == 404
+    assert a.member_api.get(f"/api/conversations/{target.pk}/").status_code == 200
+
+
+def test_unpublished_widget_not_warning_and_attention_order_stays_bounded(
+    institution_env,
+):
+    a, b = institution_env
+    assert a.api.get(URL).json()["attention"] == []
+    assert (
+        a.api.patch(
+            f"/api/assistants/{a.assistant.pk}/", {"widget_enabled": True}
+        ).status_code
+        == 200
+    )
+    assert (
+        a.api.get(f"/api/assistants/{a.assistant.pk}/").json()["widget_enabled"] is True
+    )
+    assert a.api.get(URL).json()["attention"] == []
+    assert (
+        a.api.patch(
+            f"/api/assistants/{a.assistant.pk}/", {"widget_enabled": False}
+        ).status_code
+        == 200
+    )
+    a.assistant.refresh_from_db()
+    assert a.assistant.is_active and not a.assistant.widget_enabled
+    assert a.api.get(URL).json()["attention"] == []
+    inactive = Assistant.objects.create(
+        institution=a.institution, name="Inactive", is_active=False
+    )
+    integration = Integration.objects.create(
+        institution=a.institution, assistant=a.assistant, name="Inactive integration"
+    )
+    foreign = Assistant.objects.create(
+        institution=b.institution, name="Foreign inactive", is_active=False
+    )
+    docs = [
+        Document.objects.create(
+            institution=a.institution, assistant=a.assistant, name=str(i)
+        )
+        for i in range(9)
+    ]
+    rows = a.api.get(URL).json()["attention"]
+    assert [(row["resource"], row["id"]) for row in rows] == [
+        *(("document", doc.pk) for doc in docs),
+        ("assistant", inactive.pk),
+    ]
+    docs[-1].delete()
+    rows = a.api.get(URL).json()["attention"]
+    assert [(row["resource"], row["id"]) for row in rows][-2:] == [
+        ("assistant", inactive.pk),
+        ("integration", integration.pk),
+    ]
+    assert not any(
+        row["resource"] == "assistant" and row["id"] == foreign.pk for row in rows
+    )
+    assert a.api.get(URL).json()["assistants"] == {
+        "total": 2,
+        "active": 1,
+        "inactive": 1,
+    }
 
 
 def test_feedback_uses_creation_last_thirty_days_and_is_scoped(institution_env):

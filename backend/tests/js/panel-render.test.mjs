@@ -43,3 +43,25 @@ test('identical Feedback cards are reused on refresh instead of losing their DOM
   ui.list('feedbacks',page,state);const node=doc.getElementById('feedbacks-list').children[0];
   ui.list('feedbacks',page,state);assert.equal(doc.getElementById('feedbacks-list').children[0],node);
 });
+
+
+test('summary renders operational counters without private activity figures',()=>{
+  const {doc}=dom(),ui=createPanelUI(doc);
+  ui.summary({assistants:{total:1,active:1,inactive:0},documents:{total:2,pending:1,ready:1},integrations:{total:0,active:0,inactive:0},feedback_30_days:{positive:1,negative:0,total:1},attention:[],stuck_after_minutes:30});
+  const output=text(doc.getElementById('summary-metrics'));
+  assert.match(output,/Assistentes/);assert.match(output,/Documentos/);assert.match(output,/Total 2/);
+  assert.doesNotMatch(output,/Conversas|Messages|atividade|Widget|undefined/);
+  assert.match(text(doc.getElementById('summary-attention')),/Nenhum item/);
+  assert.equal('widget_disabled' in reasons,false);
+});
+
+test('Assistant form displays neutral Widget publication state and independent activity',()=>{
+  const {doc}=dom(),ui=createPanelUI(doc),form=doc.getElementById('assistant-edit');
+  form.elements=Object.fromEntries(['name','description','system_prompt','widget_primary_color','widget_greeting','is_active','widget_enabled','widget_allowed_origins'].map(name=>[name,{}]));
+  for(const published of [false,true]){
+    ui.assistantForm({id:1,name:'A',is_active:true,widget_enabled:published,widget_allowed_origins:['https://example.com']});
+    assert.equal(doc.getElementById('assistant-widget-status').textContent,published?'Widget publicado':'Widget não publicado');
+    assert.equal(form.elements.is_active.checked,true);assert.equal(form.elements.widget_enabled.checked,published);
+    assert.equal(form.elements.widget_allowed_origins.value,'https://example.com');
+  }
+});

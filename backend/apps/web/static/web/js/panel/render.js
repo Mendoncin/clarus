@@ -15,7 +15,6 @@ export const reasons = {
   potentially_stuck: 'Processamento possivelmente parado. Atualize o estado; o tempo decorrido não comprova falha.',
   ready_without_chunks: 'Documento pronto, mas sem trechos indexados. Atualize e solicite apoio se persistir. Reprocessar não garante correção.',
   assistant_inactive: 'Assistente inativo. Confira a configuração e ative apenas se autorizado.',
-  widget_disabled: 'Widget público desabilitado. Pode ser intencional; publique apenas se autorizado.',
   integration_inactive: 'Integração inativa. Verifique com o responsável pela integração antes de solicitar sua ativação.',
 };
 export function element(doc, tag, text, attrs = {}) {
@@ -136,8 +135,8 @@ export function createPanelUI(doc = document) {
     summary(data) {
       const metrics = byId('summary-metrics'); metrics.replaceChildren();
       const groups = [
-        ['Assistentes', [['Total', data.assistants.total], ['Ativos', data.assistants.active], ['Inativos', data.assistants.inactive], ['Widget desabilitado', data.assistants.widget_disabled]]],
-        ['Documentos', Object.entries(data.documents).map(([key, value]) => [{pending: 'Pendentes', processing: 'Em processamento', ready: 'Prontos', failed: 'Falharam', pending_without_file: 'Pendentes sem arquivo', ready_without_chunks: 'Prontos sem trechos indexados', potentially_stuck: 'Possivelmente parados'}[key], value])],
+        ['Assistentes', [['Total', data.assistants.total], ['Ativos', data.assistants.active], ['Inativos', data.assistants.inactive]]],
+        ['Documentos', Object.entries(data.documents).map(([key, value]) => [{total: 'Total', pending: 'Pendentes', processing: 'Em processamento', ready: 'Prontos', failed: 'Falharam', pending_without_file: 'Pendentes sem arquivo', ready_without_chunks: 'Prontos sem trechos indexados', potentially_stuck: 'Possivelmente parados'}[key], value])],
         ['Integrações', [['Total', data.integrations.total], ['Ativas', data.integrations.active], ['Inativas', data.integrations.inactive]]],
         ['Feedback · últimos 30 dias', [['Positivos', data.feedback_30_days.positive], ['Negativos', data.feedback_30_days.negative], ['Total', data.feedback_30_days.total]]],
       ];
@@ -147,11 +146,6 @@ export function createPanelUI(doc = document) {
         for (const [label, value] of values) list.append(el('dt', label), el('dd', value));
         card.append(list); metrics.append(card);
       }
-      const activity = byId('summary-activity'); activity.replaceChildren(el('h3', 'Atividade agregada de Conversas'));
-      const disclosure = data.conversations.chat;
-      activity.append(el('p', `Mês calendário UTC encerrado: ${data.conversations.window_start.slice(0, 10)} até ${data.conversations.window_end.slice(0, 10)} (fim exclusivo).`));
-      activity.append(el('p', disclosure.count === null ? 'Chat: contagem suprimida para proteger grupos pequenos.' : `Chat: ${disclosure.count} Conversas.`));
-      activity.append(el('p', 'A contagem exige cinco usuários distintos ou ausência de atividade. Widget e Integrações são omitidos. Sem recortes por pessoa, Assistente ou períodos sobrepostos. Isso reduz riscos de identificação, sem garantir anonimato absoluto.'));
       const attention = byId('summary-attention'); attention.replaceChildren();
       if (!data.attention.length) attention.append(el('p', 'Nenhum item de atenção nos estados verificados.'));
       for (const item of data.attention) {
@@ -166,7 +160,7 @@ export function createPanelUI(doc = document) {
         }));
         attention.append(card);
       }
-      byId('summary-limitations').textContent = `Atenção: até 10 itens. Processamento é sinalizado após ${data.stuck_after_minutes} minutos sem atualização. Não confirma falha; atualize o estado antes de agir. Widget desabilitado pode ser uma decisão intencional.`;
+      byId('summary-limitations').textContent = `Atenção: até 10 itens. Processamento é sinalizado após ${data.stuck_after_minutes} minutos sem atualização. Não confirma falha; atualize o estado antes de agir.`;
     },
     list(section, page, state) {
       const root = byId(`${section}-list`), active = doc.activeElement;
@@ -202,6 +196,7 @@ export function createPanelUI(doc = document) {
       byId('assistant-selection').value = String(item.id);
       for (const name of ['name', 'description', 'system_prompt', 'widget_primary_color', 'widget_greeting']) form.elements[name].value = item[name] || '';
       for (const name of ['is_active', 'widget_enabled']) form.elements[name].checked = item[name];
+      byId('assistant-widget-status').textContent = item.widget_enabled ? 'Widget publicado' : 'Widget não publicado';
       form.elements.widget_allowed_origins.value = item.widget_allowed_origins.join('\n');
     },
     assistantSaved() { /* Drafts are left intact, with persisted confirmation in aria-live. */ },
