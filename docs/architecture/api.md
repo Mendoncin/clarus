@@ -355,61 +355,80 @@ Full fields, privacy policy and operational setup:
 [institutional administration](../institutional-administration.md).
 
 
-## BK-019 Feedback Analytics — approved partial scope
+## BK-019 Analytics v2 — authorized quantitative scope
 
-`GET /api/institution/analytics/` requires Token or Django session authentication,
-IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin. It is read-only,
-private/no-store, with no result cache. Errors: 400 invalid filters; 401 missing or
-invalid authentication/inactive User; 403 member/internal staff without active
-institutional admin authority or inactive Institution; 404 missing/inaccessible
-Assistant; 429 per-User limit with Retry-After. Other methods follow DRF's 405/CSRF
-behavior. Dedicated `institution_analytics` throttle defaults to 30/min per User,
-configured by `CLARUS_ANALYTICS_RATE`, alongside the global User throttle.
+`GET /api/institution/analytics/` retains Token/SessionAuthentication,
+IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin, read-only methods,
+private/no-store and no result cache. The dedicated per-User institution_analytics
+throttle defaults to 30/min (`CLARUS_ANALYTICS_RATE`), alongside the global throttle.
+Errors remain 400 filters, 401 authentication/inactive User, 403 permissions/inactive
+Institution, 404 missing or foreign Assistant, 429 limit with Retry-After.
 
-Query parameters (no others or duplicates allowed):
+Parameters are unchanged: period=7d|30d|90d (default 30d), or paired inclusive UTC
+start/end YYYY-MM-DD dates up to 366 calendar days, plus optional institution-owned
+positive 64-bit Assistant ID (including inactive Assistants). Presets include today
+and N-1 prior UTC dates; the exclusive end is tomorrow midnight. Unknown/duplicate
+parameters, malformed/future/reversed dates and mixed period/custom dates return
+400. Future start/end errors attach to their respective fields. Foreign and
+nonexistent valid Assistant IDs share the same 404. Authority is never client-selected.
 
-- `period=7d|30d|90d`, default 30d. UTC calendar days including today; start midnight
-  N-1 days ago, end_exclusive tomorrow midnight.
-- Or paired `start=YYYY-MM-DD&end=YYYY-MM-DD`, inclusive UTC dates, maximum 366
-  calendar days, no future dates. End is converted to next midnight exclusive.
-  Do not mix with period. Malformed/invalid/reversed ranges return 400.
-- Optional `assistant`: positive signed-64-bit ID resolved inside the authenticated
-  Institution, including inactive Assistants. Foreign/missing IDs share 404;
-  malformed IDs return 400. Institution authority never comes from parameters.
-
-Exact response shape (types, not placeholder metrics):
+Exact response shape:
 
 ```text
 {
-  definitions_version: 1,
+  definitions_version: 2,
   window: {start: UTC ISO datetime, end_exclusive: UTC ISO datetime, timezone: "UTC"},
   scope: {assistant_id: integer | null},
+  conversations: {started: integer >= 0},
+  messages: {total: integer >= 0, user: integer >= 0, assistant: integer >= 0},
   feedback: {
-    positive: integer >= 0,
-    negative: integer >= 0,
-    total: integer >= 0,
-    positive_rate: number [0, 1] | null,
-    negative_rate: number [0, 1] | null
+    positive: integer >= 0, negative: integer >= 0, total: integer >= 0,
+    positive_rate: number [0, 1] | null, negative_rate: number [0, 1] | null
+  },
+  knowledge: {
+    fallback_count: integer >= 0, fallback_rate: number [0, 1] | null,
+    insufficient_context_count: integer >= 0
   }
 }
 ```
 
-All metrics select `start <= Feedback.created_at < end_exclusive`. They describe
-current ratings of records initially created in that window, not immutable voting
-events; later edits affect their original creation period. Rates are rating/total
-Feedback fractions, rounded half-even to four decimal places. With total=0,
-counts are zero and both rates null. Unrated answers are not negative votes.
-Feedback is voluntary, with no guaranteed statistical representativeness.
+All metrics share [start,end_exclusive), using metric-specific timestamps:
+Conversation start is the earliest persisted USER Message over full history, not
+Conversation.created_at. Empty/ASSISTANT-only Conversations do not count; subsequent
+turns in old Conversations do not count as new starts. Messages use their own
+created_at, total=user+assistant; failures can leave USER without ASSISTANT.
 
-The Institutions-domain service performs one conditional Feedback aggregation,
-plus one optional institution-scoped Assistant lookup. Ownership joins check the
-related Conversation/Assistant Institution and ASSISTANT role. It selects no
-comments, content, sources or identity fields and never aggregates Message or
-Conversation activity. Existing `/api/feedback/` and operational summary contracts
-are unchanged. No models, migrations, ETL, jobs, exports or provider calls.
+Feedback retains its exact v1 semantics: current ratings of Feedback initially
+created in the window, with rating/total Feedback denominators and no immutable
+rating-event history. Unrated Messages are not negatives. Feedback is voluntary.
 
-BK-018 remains binding: T01/T02 Conversation/Message volumes, T04 fallback volumes
-and T05 insufficient-knowledge counts/themes are unavailable, without null/zero
-placeholders or alternative proxies. This includes Widget and employee Integration
-traffic. T03/T06/T07/T08 are implemented for authorized Feedback only. See the
-[Analytics definitions and deferred-policy decisions](../institutional-administration.md).
+The shared Conversations classifier requires ASSISTANT role, sources=[] and exact
+INSUFFICIENT_CONTEXT_ANSWER content. Analytics compares this known constant inside
+SQL, without SELECTing individual content. Fallback uses Message.created_at and
+fallback_rate=fallback_count/messages.assistant. No ASSISTANT denominator means
+null. insufficient_context_count aliases the same count, with no duplicate query;
+it indicates quantitative insufficient context, not missing question themes.
+All rates are numeric fractions rounded half-even to four decimal places.
+Feedback rates are null when no Feedback exists.
+
+Three separate institution-scoped aggregates avoid Message/Feedback join fan-out;
+optional Assistant validation adds one lookup. Message scope follows Conversation's
+Institution; Feedback uses its direct Institution and validates related ownership.
+No comments/content/identities/source snapshots are selected into Analytics output.
+No new models, migrations, indexes, caches, providers or background infrastructure.
+
+Product-policy reconciliation: the original aggregate-versus-content distinction
+is restored by explicit authorization of exact institution/Assistant/period counts.
+Later BK-018 remediation wording had prohibited all volumes and produced Feedback-only
+v1. The subtraction incident remains real: exact counts can reveal activity through
+known-account subtraction, narrow windows or overlapping filters. This residual risk
+is explicitly accepted, not eliminated; counts are not anonymous and admin-only access
+or minimum group thresholds do not guarantee anonymity.
+
+There is no per-user/session/external-identity/channel breakdown, daily series,
+record drilldown, transcript or private question/answer access. Ownership APIs and
+`/api/institution/summary/` remain unchanged; that operational summary still does not
+query Conversation/Message activity. T01–T04/T06–T08 are delivered quantitatively.
+T05 is PARTIAL: quantitative insufficient context implemented; concrete themes deferred
+pending separately approved classification/retention/privacy design. No topic mining.
+See [the reconciled product policy](../institutional-administration.md).

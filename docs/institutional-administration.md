@@ -23,15 +23,17 @@ persistidos. Documentos, Assistentes e Integrações usam o estado atual.
 Feedback positivo/negativo/total usa `Feedback.created_at` nos últimos 30 dias
 móveis. Mudanças posteriores de avaliação afetam o resultado atual desse grupo.
 
-Por privacidade, o painel não disponibiliza estatísticas de conversas individuais
-ou de atividade dos usuários. O resumo não consulta Conversas nem Messages e não
+O resumo operacional não disponibiliza estatísticas de conversas individuais
+ou de atividade dos usuários. Esse endpoint não consulta Conversas nem Messages e não
 retorna contagens, períodos, recortes por Assistente/canal, usuários ativos,
 última atividade ou proxies derivados dessas atividades. O campo `conversations`
 (incluindo `policy`, `window_start`, `window_end`, `chat`, `widget`, `integration`,
 `count` e `disclosure`) foi removido da API. Não há limiar de divulgação substituto.
 A contagem mensal anteriormente divulgada permitia subtração da atividade conhecida
 de quatro contas para inferir a de uma quinta; ela deixou de estar disponível.
-Clientes devem remover a dependência desse campo.
+Clientes devem remover a dependência desse campo no resumo. A decisão posterior
+de produto permite agregados exatos somente no Analytics v2, com risco residual
+aceito; não restaura esse campo no resumo nem acesso a registros privados.
 
 Indicadores operacionais atuais:
 
@@ -267,9 +269,9 @@ eliminá-la exigiria outro desenho de identidade.
 
 ## Conversas e Feedback
 
-Administradores veem indicadores operacionais e Feedback autorizado. Não há
-estatísticas de atividade nem conteúdos privados de Conversas de outros usuários,
-Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
+Administradores veem indicadores operacionais, Feedback autorizado e os agregados
+institucionais exatos do Analytics v2. Não recebem conteúdo privado de Conversas
+de outros usuários, Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
 endpoints/links de revisão, exportação, impersonação ou override administrativo.
 Ler conteúdo privado exigiria política aprovada separada: canais, aviso aos
 usuários, base LGPD/legal, retenção, auditabilidade e papéis autorizados.
@@ -282,122 +284,151 @@ ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensí
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
 automático a partir deles.
 
-## Analytics de Produto — BK-019 (escopo aprovado parcial)
+## Analytics de Produto — BK-019, contrato quantitativo v2
 
-A seção **Analytics** e `GET /api/institution/analytics/` são exclusivos de
-administradores institucionais ativos, com Instituição ativa. Usam Token ou
-sessão Django existente. Membros, visitantes, staff interno sem Instituição,
-WidgetSession e IntegrationSession não recebem acesso. A API é somente leitura,
-com `Cache-Control: private, no-store`, sem cache de resultados ou polling.
-O resumo operacional BK-018 continua separado e inalterado.
+A implementação anterior entregava somente Feedback. O requisito original de
+produto distinguia estatísticas institucionais agregadas de acesso ao conteúdo
+privado. A redação posterior produzida na remediação BK-018 estendeu a restrição
+para todos os volumes e acabou sendo tratada como requisito original de BK-019.
+Esta entrega reconcilia essa diferença por **decisão explícita de produto**:
+administradores institucionais podem receber contagens agregadas exatas de uso,
+por período e Assistente autorizado, sem acesso individual a registros.
 
-### Avaliações e definição das taxas
+O incidente BK-018 continua relevante: conhecer a atividade de contas controladas
+permite subtrair seus valores de um agregado e inferir atividade de outra pessoa.
+**Esse risco residual foi explicitamente aceito nesta decisão; não foi eliminado
+tecnicamente.** Contagens exatas não são anônimas. Acesso admin-only, filtros de
+Assistente e janelas temporais não garantem anonimato. Não há limiar arbitrário
+que seja apresentado como proteção contra o ataque por subtração.
 
-O relatório agrega somente Feedback persistido, sem ler comentários nem textos,
-fontes ou identidades de Conversas. Retorna total, avaliações positivas e
-negativas, percentual de avaliações positivas e negativas. Cada percentual usa
-**o total de Feedback recebido na mesma janela** como denominador. Mensagens não
-avaliadas não contam como negativas. Feedback é voluntário e pode apresentar
-viés de seleção; a taxa positiva não é uma medida representativa da satisfação
-de todos os usuários.
+### Acesso, fronteira e escopo
 
-A API retorna taxas numéricas como frações de 0 a 1, arredondadas a quatro casas
-com half-even (empate para o dígito par). O painel mostra percentuais, por exemplo
-`80% de 100 avaliações`. Sem avaliações: total/positivas/negativas são zero,
-as duas taxas são `null`; o painel mostra `—` e `Sem avaliações no período`.
+A seção **Analytics** e `GET /api/institution/analytics/` são exclusivos de User
+administrador institucional ativo com Instituição ativa. Token e sessão Django
+continuam independentes de WidgetSession e IntegrationSession, que não autenticam
+nesse endpoint. Membros, visitantes e staff interno sem contexto institucional
+não recebem acesso. A Instituição vem somente de `request.user.institution_id`.
+Assistentes são resolvidos dentro dela; inexistentes e estrangeiros têm o mesmo
+404, sem enumeração. Assistentes inativos podem ter histórico contabilizado.
 
-O filtro usa exclusivamente `Feedback.created_at`: o relatório representa o
-**estado atual das avaliações inicialmente criadas no período**. Alterar uma
-avaliação positiva de outubro para negativa em novembro modifica o relatório de
-outubro. `updated_at` não muda o período de inclusão e não existe histórico de
-votos ou eventos imutáveis. O relatório BK-017 `/api/feedback/` permanece a
-interface autorizada para consultar comentários individuais; Analytics não o duplica.
+As contagens incluem os três modos de ownership (Chat, Widget e Integrações),
+sem recortes por canal, User, sessão ou identidade externa. Integrações podem
+representar funcionários; seu uso não é presumido público ou anônimo. Não há
+série diária, exportação, drilldown, impersonação ou acesso a históricos pessoais.
+Nenhum ID individual, conteúdo de pergunta/resposta, snapshot de fonte, metadata
+ou comentário de Feedback é retornado. Os endpoints pessoais conservam seus
+querysets de ownership, inclusive a ausência de override administrativo.
 
-### Filtros e UTC
+A API continua somente leitura, `Cache-Control: private, no-store`, sem cache de
+resultados ou polling. O resumo operacional BK-018 permanece separado e inalterado,
+sem consultas ou métricas de Conversation/Message. O relatório BK-017 de Feedback
+continua sendo a interface autorizada para comentários individuais.
 
-- `period=7d|30d|90d`, padrão `30d`: inclui hoje e os 6/29/89 dias anteriores em
-  UTC. Início à meia-noite do primeiro dia; fim exclusivo à meia-noite de amanhã.
-- Alternativa: `start=AAAA-MM-DD&end=AAAA-MM-DD`, ambos obrigatórios juntos.
-  O início é inclusivo e a data final inclui o dia inteiro; `end_exclusive`
-  é a meia-noite UTC seguinte. Um intervalo pode conter até 366 dias de calendário.
-- `assistant=<ID positivo de 64 bits>` é opcional e resolvido somente na
-  Instituição autenticada. Assistentes inativos também podem ter Feedback histórico.
-  ID válido inexistente ou de outra Instituição retorna o mesmo 404.
-- Formatos/calendários inválidos, datas futuras, intervalos invertidos ou maiores,
-  parâmetros desconhecidos/repetidos e combinação `period` com datas retornam 400.
-  A rejeição de parâmetros repetidos inclui valores iguais, evitando ambiguidades.
+### Utilização
 
-Todas as métricas de Analytics usam a mesma janela `start <= created_at <
-end_exclusive`; a resposta e o painel identificam UTC explicitamente. A Instituição
-não possui configuração de fuso. A janela de Analytics é de calendário; o resumo
-operacional existente mantém os últimos 30 dias móveis, sem alteração de contrato.
+- **Conversas iniciadas** (`conversations.started`): primeira USER Message
+  persistida da Conversa em `[start, end_exclusive)`, examinando todo o histórico
+  antes de aplicar a janela. Conversas vazias e histórico somente ASSISTANT não
+  contam. A data da linha Conversation não define o início. Uma Conversa antiga
+  pode começar agora, e novos turnos de uma Conversa já iniciada não são novo início.
+  Não é uma contagem de pessoas/visitantes únicos.
+- **Mensagens totais**, **Perguntas enviadas** e **Respostas do assistente**:
+  Messages persistidas por seu próprio `created_at`, nos papéis USER/ASSISTANT.
+  Total é a soma dos dois papéis. Falhas técnicas podem deixar USER sem resposta;
+  nenhuma resposta é fabricada e nenhum pareamento de turnos é inferido.
 
-No painel, selecione o período/Assistente ou aplique as datas personalizadas.
-Trocar filtros limpa o resultado anterior; respostas antigas são descartadas.
-Requisições idênticas ainda pendentes são compartilhadas. Atualização é explícita,
-sem monitoramento automático. Erros de validação, acesso, limite, rede e timeout
-são apresentados sem detalhes internos, preservando controles e foco do teclado.
+### Qualidade — Feedback preservado
 
-### Escopo, autorização e limites
+O filtro continua exclusivamente em `Feedback.created_at`: estado **atual** das
+avaliações inicialmente criadas no período. Uma avaliação positiva criada em
+outubro e alterada para negativa em novembro muda o relatório de outubro.
+`updated_at` não muda sua inclusão e não há histórico de eventos de voto.
 
-A resposta contém exatamente `definitions_version`, `window`, `scope` e
-`feedback`; consulte o contrato API para os campos internos. A Instituição vem
-somente de `request.user.institution_id`. A consulta inicia em Feedback dessa
-Instituição e confirma a Instituição da Conversa e do Assistente relacionados.
-JOINs validam relacionamentos; não calculam atividade privada. Não há N+1 nem
-carregamento de avaliações para contar em Python: uma agregação condicional SQL,
-mais uma consulta limitada para validar o Assistente quando fornecido.
+Positivas/negativas/total e taxas usam somente Feedback recebido na mesma janela
+como denominador. Mensagens não avaliadas não são negativas. Feedback é voluntário,
+com viés de seleção possível, sem garantia de representatividade da satisfação.
+As taxas são frações JSON de 0 a 1, arredondadas half-even a quatro casas decimais.
+Com total zero, contagens são zero e taxas `null`; o painel mostra `—` e
+`Sem avaliações no período`. Nenhum comentário é carregado para agregação.
 
-Limite dedicado `institution_analytics`, por User autenticado, padrão `30/min`,
-configurável por `CLARUS_ANALYTICS_RATE`; aplica-se também o throttle global
-existente. Excesso retorna 429 com `Retry-After`. Esses throttles seguem as
-limitações concorrentes do mecanismo DRF/cache existente, sem quotas transacionais
-novas. Consultas não consomem budgets de geração Widget/Integration nem chamam
-provedores. Nenhum serviço externo, job, tabela, migração ou índice foi adicionado.
+### Conhecimento — nível quantitativo
 
-### Política preservada e tarefas adiadas
+Fallback exige simultaneamente role ASSISTANT, `sources=[]` e conteúdo exatamente
+igual a `INSUFFICIENT_CONTEXT_ANSWER`. Um helper compartilhado em Conversations
+fornece a regra para objetos e o predicado ORM usado no banco. Chat autenticado,
+Widget, Integration e Analytics usam a mesma classificação. Não há substring,
+classificador LLM, campo persistido ou backfill.
 
-BK-019 **não altera** a decisão de privacidade de BK-018. O ataque por subtração
-não é resolvido por um grupo mínimo: saber a atividade de quatro contas pode
-revelar a de uma quinta quando um total privado é divulgado. Não há métricas,
-placeholders, séries, taxas, booleanos ou proxies de atividade privada no novo
-endpoint ou no painel. A ausência desses números impede repetir aquele ataque
-por esse contrato. Feedback permanece o conjunto de avaliações autorizado.
-Isso vale também para Widget e Integrações: identidades externas podem representar
-funcionários, e outro esquema de autenticação não autoriza divulgar sua atividade.
-Administradores continuam sem acesso ao histórico pessoal de outros usuários.
+O PostgreSQL compara a coluna content com essa constante dentro do agregado;
+Analytics **não seleciona nem devolve texto individual**. Não seria correto dizer
+que o banco nunca examina content. Uma resposta com fontes que expresse incerteza
+não é esse fallback; um erro técnico sem ASSISTANT Message também não é fallback.
 
-| Tarefa | Situação nesta entrega |
+- `knowledge.fallback_count`: respostas determinísticas na janela.
+- `knowledge.fallback_rate`: fallback / `messages.assistant`, na mesma janela e
+  escopo. Denominador zero produz `null`, não 0%; o painel mostra `—` e a explicação.
+  A taxa usa a mesma precisão numérica do Feedback; o painel mostra, por exemplo,
+  `14,3% de 280 respostas`.
+- `knowledge.insufficient_context_count`: exatamente o mesmo contador, sem outra
+  consulta. Rótulo: **Respostas sem contexto suficiente**. É uma interpretação
+  quantitativa do mesmo evento, não identificação das perguntas ou temas ausentes.
+
+**T05 permanece PARTIAL — indicadores quantitativos implementados; temas concretos
+adiados.** O painel informa: `Temas específicos das lacunas de conhecimento ainda
+não estão disponíveis.` Não mostra zero temas nem pressupõe análise de assuntos.
+Não há categoria persistida ou relação pergunta–resposta confiável sob concorrência.
+Agrupar, classificar, embeddar ou exibir perguntas/temas exige aprovação futura de
+classificação, retenção e tratamento de privacidade. Texto individual e identidades
+não estão autorizados pelo escopo atual.
+
+### Filtros, consistência e UTC
+
+- `period=7d|30d|90d`, padrão `30d`: hoje e os 6/29/89 dias anteriores em UTC,
+  desde a primeira meia-noite até a meia-noite de amanhã exclusiva.
+- Ou `start=AAAA-MM-DD&end=AAAA-MM-DD`: ambos obrigatórios, datas inclusivas;
+  `end_exclusive` é a meia-noite seguinte. Máximo de 366 dias de calendário.
+- Sem datas futuras, intervalo invertido, parâmetros desconhecidos/repetidos ou
+  mistura de `period` com datas. IDs malformados retornam 400. Uma data inicial
+  futura é associada ao campo start, e uma final futura ao campo end.
+
+Todos os indicadores compartilham os limites `[start, end_exclusive)` UTC:
+início usa primeira USER Message; Messages/fallback usam Message.created_at;
+Feedback usa Feedback.created_at. Não existe configuração de fuso da Instituição.
+O resumo operacional conserva sua janela móvel de Feedback, sem mudança de contrato.
+Filtros estreitos/sobrepostos e Assistentes podem facilitar inferência indireta;
+filtragem não é garantia de anonimato.
+
+A seção existente agora agrupa **Utilização**, **Qualidade** e **Conhecimento**.
+Editar filtros limpa resultados anteriores; respostas antigas são descartadas e
+requisições idênticas pendentes são compartilhadas. Atualização é explícita. Erros,
+loading, foco do teclado, CSP e layout móvel seguem o painel existente.
+
+### Consultas e limites
+
+A resposta mantém Feedback e acrescenta `conversations`, `messages`, `knowledge`,
+com `definitions_version=2`. Três agregações separadas evitam multiplicação de linhas:
+Conversas com MIN filtrado de todo o histórico USER; Messages com fallback;
+Feedback. Uma consulta opcional valida o Assistente. Todos os querysets são
+institucionais antes da agregação; Messages passam pelo FK da Conversation.
+Não há N+1 nem carregamento de tabelas em Python. Testes medem contagens de queries
+e EXPLAIN ANALYZE em banco isolado populado, usando os índices existentes.
+
+O limite `institution_analytics` continua por User, padrão `30/min`, configurável
+por `CLARUS_ANALYTICS_RATE`, além do throttle global. Excesso retorna 429 e Retry-After.
+Seguem as limitações concorrentes do DRF/cache existente. Não consome quotas de
+geração Widget/Integration, não chama OpenAI e não adiciona cache, tarefas,
+modelos, migrações ou índices.
+
+| Tarefa | Estado atual |
 | --- | --- |
-| T01 — Conversas por período | Adiada pela política de produto/privacidade BK-018. |
-| T02 — Messages por período | Adiada pela mesma política. |
-| T03 — Feedback positivo/negativo | Implementada no escopo aprovado. |
-| T04 — Fallback | Tecnicamente derivável; divulgação de volume/taxas adiada. |
-| T05 — Lacunas de conhecimento | Adiada: política não permite temas/conteúdo e os dados não sustentam classificação confiável. |
-| T06 — Filtros temporais | Implementada para Feedback autorizado. |
-| T07 — Painel Analytics | Implementada para Feedback autorizado. |
-| T08 — Isolamento institucional | Implementado e testado. |
-
-Definições para trabalho futuro, **sem cálculo em produção nesta entrega**:
-Conversas iniciadas devem usar o primeiro USER Message persistido dentro da janela,
-e não simplesmente `Conversation.created_at`, pois há Conversas vazias. Messages
-devem usar seu próprio `created_at` e ownership da Conversa; totais USER e ASSISTANT
-podem diferir por falhas técnicas. Fallback determinístico é tecnicamente
-identificável por role ASSISTANT, fontes vazias e igualdade exata com
-`INSUFFICIENT_CONTEXT_ANSWER`; não por substring, sentimento ou LLM. O comportamento
-atual de RAG/Chat/Widget/Integration permanece inalterado, sem campo persistido novo.
-
-Uma resposta `insufficient_context` não equivale a um tema de lacuna de conhecimento,
-falha técnica ou expressão de incerteza em resposta válida. Não há relação explícita
-confiável pergunta–resposta (turnos concorrentes podem intercalar e falhas deixam
-perguntas sem resposta), nem categoria normalizada de perguntas. Analytics não lê,
-classifica, agrupa, embeda ou exibe perguntas/temas e não usa LLMs.
-
-Liberar volumes de Conversas, Messages, fallback ou insuficiência, ou temas de
-lacunas, exige decisão explícita futura: canais, identidades afetadas, métricas,
-granularidade, avisos/base legal e de privacidade, risco de reidentificação,
-retenção e auditabilidade; temas podem exigir também dados de classificação
-explicitamente aprovados. O EPIC BK-019 permanece parcial.
+| T01 | Implementada: Conversas iniciadas pelo primeiro USER Message. |
+| T02 | Implementada: Messages persistidas por papel e período. |
+| T03 | Preservada: Feedback e seu próprio denominador. |
+| T04 | Implementada: fallback determinístico compartilhado. |
+| T05 | PARTIAL: nível 1 quantitativo entregue; nível 2 de temas concretos adiado; texto individual não autorizado. |
+| T06 | Preservada e aplicada à janela comum; associação de erro futuro corrigida. |
+| T07 | Estendida nos três grupos, sem acesso a registros individuais. |
+| T08 | Estendida para todos os agregados, sem alterar ownership. |
 
 ## Verificação
 
@@ -409,6 +440,8 @@ O smoke opcional usa Chrome via CDP e servidor/DB descartáveis:
 ```bash
 # Somente no PostgreSQL isolado; nunca no banco nativo/de produção.
 python backend/tests/panel_browser_server.py
+# Node v24.14.0 verificado: --test-timeout limita testes a 30s.
+node --test --test-timeout=30000 backend/tests/js/*.test.mjs
 # Em outro terminal, Node 24 + Chrome:
 node backend/tests/js/panel-browser-smoke.mjs
 ```
@@ -416,3 +449,8 @@ node backend/tests/js/panel-browser-smoke.mjs
 O servidor de smoke usa e-mails de teste locmem e processamento/RAG simulados,
 sem chamadas reais a provedores. Seu endpoint de fixture permite consultar o
 convite apenas no processo de teste, nunca é carregado pelo aplicativo.
+
+Testes Node com promises adiadas de Analytics também usam timeout explícito de 2s.
+A disponibilidade de --test-timeout foi conferida no Node instalado e uma prova
+negativa com promise não resolvida terminou com código 1 e diagnóstico de timeout.
+Não é necessário Jest/Vitest/npm. O smoke continua com esperas explicitamente limitadas.

@@ -283,33 +283,50 @@ those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
 visible; the panel never links them to private Messages or Conversations.
 
 
-## BK-019: authorized Feedback Analytics, deferred private reporting
+## BK-019: aggregate/content policy reconciliation and quantitative Analytics
 
-The dedicated Institutions service `analytics.py` reports only current-state
-Feedback aggregates for Feedback.created_at UTC windows, optionally scoped to an
-institution-owned Assistant. No comments/question/answer/source content is loaded.
-Relationship JOINs validate ownership; no Message/Conversation activity is counted.
-The operational summary and all three personal-history ownership modes remain
-unchanged. The BK-018 subtraction-attack policy remains in force for Chat, Widget
-and Integration traffic, including employee identities.
+The original product boundary distinguished institutional aggregates from private
+Conversation content. Later agent-authored BK-018 remediation wording extended the
+restriction to all activity counts, leading to Feedback-only Analytics v1. The
+current explicit product decision authorizes exact institution-level counts, with
+period and authorized Assistant filters, without granting access to underlying
+records. The prior subtraction incident is retained as a real residual risk:
+known-account subtraction can infer other activity. Exact aggregates are not
+anonymous; admin-only access, filters or arbitrary thresholds do not remove that risk.
+The product decision accepts it for these limited aggregate metrics.
 
-T03 Feedback, T06 temporal filters, T07 Feedback Analytics UI and T08 isolation are
-the approved implementation. T01 Conversation counts, T02 Message counts and T04
-fallback reporting remain deferred; no hidden calculations/placeholders are added.
-Future Conversations-started semantics would use first persisted USER Message in
-the window (empty Conversations do not qualify), while Messages would use their
-own created_at; failure paths can produce different USER/ASSISTANT totals.
+`/api/institution/analytics/` v2 counts Conversations started by their first
+persisted USER Message, computed over full history before the window. Empty
+Conversations in all three channels do not count, nor do later turns create new
+starts. Persisted Messages use their own created_at and USER/ASSISTANT roles.
+Technical failure can leave an initiated Conversation and USER Message without an
+ASSISTANT response; counts do not reconstruct turn pairs.
 
-T04 is technically derivable from ASSISTANT role, empty sources and exact
-INSUFFICIENT_CONTEXT_ANSWER equality. Existing channel status reconstruction and
-RAG behavior are preserved; there is no refactor or persisted fallback flag here.
-T05 knowledge-gap themes are not equivalent to fallback responses, technical
-failures or uncertainty language. There is no reliable explicit question–answer
-link under concurrent turns, and no normalized topic data. No question text is
-read, serialized, grouped, embedded or classified for Analytics.
+`classification.py` shares is_insufficient_context and insufficient_context_predicate
+across authenticated Chat, Widget, Integration and Analytics: ASSISTANT role,
+sources exactly [], and content exactly INSUFFICIENT_CONTEXT_ANSWER. Existing RAG
+persistence semantics and HTTP contracts are unchanged; historical rows require no
+backfill. Technical failures without a response are not fallbacks. Generated
+uncertainty with sources is not a fallback. The Analytics SQL predicate examines
+content for static equality but never selects or serializes individual text.
 
-Future disclosure requires explicit approved channel/identity scope, metrics and
-granularity, notices/legal and privacy basis, reidentification review, retention
-and audit requirements. Theme classification would additionally require approved
-data/product design. BK-019 does not imply that approval and remains partial.
-See [the institutional Analytics guide](../institutional-administration.md).
+Fallback count and insufficient_context_count describe the same persisted event;
+one conditional aggregate calculates it. Fallback rate uses ASSISTANT Messages in
+the same UTC window/Assistant scope, null when no answers exist. Feedback remains
+current-state ratings selected by Feedback.created_at and uses only Feedback as its
+denominator. Separate aggregates prevent Feedback/Message join multiplication.
+
+T01/T02/T03/T04/T06/T07/T08 are implemented for the quantitative product contract.
+T05 is PARTIAL: Level 1 insufficient-context counts delivered; Level 2 concrete
+knowledge-gap themes deferred. There is no reliable persisted question–answer FK
+under concurrent turns or normalized topic data. Analytics does not read/classify
+USER text, cluster themes, embed questions or use an LLM. Future themes require
+separate product/privacy approval for classification and retention. Individual
+question/answer text and identities remain outside the authorized scope.
+
+No per-user/session/external-identity/channel breakdowns, daily series, histories,
+exports or drilldown are introduced. Three-way ownership, personal-history
+querysets, Feedback uniqueness and source snapshots remain intact. In particular,
+`/api/institution/summary/` remains an operational summary with no Conversation or
+Message queries; its privacy tests remain unchanged.
+See [the reconciled administration guide](../institutional-administration.md).

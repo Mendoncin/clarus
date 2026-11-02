@@ -58,12 +58,19 @@ for server-side credential exchange, temporary sessions, persistent identity-own
 history and credential rotation. Authenticated iframe embedding is deferred.
 
 Institutional administrators can open `/painel/` from Chat to manage Documents,
-configured Assistants, institutional users and Feedback. The dashboard shows
-operational indicators and authorized Feedback, without private Conversation
-activity metrics. The Analytics section adds UTC period/Assistant filters and
-voluntary Feedback totals/rates; BK-019 remains partial, with private activity
-and knowledge-gap reporting deferred. Django Admin stays internal. Configure the trusted public HTTPS
-URL and Django SMTP mailer before inviting users; delivery failure preserves the
-account for controlled resend. See the
-[institutional administration guide](docs/institutional-administration.md) and
-[Accounts contracts](docs/architecture/accounts.md).
+configured Assistants, institutional users and Feedback. The operational summary
+stays separate from Analytics v2, which reports exact institution-level usage,
+Feedback and deterministic insufficient-context indicators with UTC period and
+Assistant filters. Exact counts carry explicitly accepted indirect activity-inference
+risk; they are not anonymous and provide no access to private records or identities.
+Concrete knowledge-gap themes remain deferred (T05 partial). Django Admin stays
+internal. Configure the trusted public HTTPS URL and Django SMTP mailer before
+inviting users; delivery failure preserves the account for controlled resend.
+See the [institutional administration guide](docs/institutional-administration.md)
+and [Accounts contracts](docs/architecture/accounts.md).
+
+Node v24.14.0 verification uses bounded tests without npm dependencies:
+
+```bash
+node --test --test-timeout=30000 backend/tests/js/*.test.mjs
+```
