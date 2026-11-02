@@ -85,7 +85,7 @@
     </section>
     <section data-section="analytics" hidden aria-labelledby="analytics-title">
       <div class="section-heading"><h1 id="analytics-title">Analytics</h1><button id="analytics-refresh" type="button" data-refresh>Atualizar Analytics</button></div>
-      <p id="analytics-privacy" class="panel-card">Por privacidade, este painel não apresenta estatísticas de atividade individual nem volumes de conversas privadas. Não inspeciona textos de Conversas nem expõe volumes de Messages ou de respostas sem contexto.</p>
+      <p id="analytics-privacy" class="panel-card">Os indicadores são agregados por instituição e não permitem consultar o conteúdo de conversas. Contagens exatas podem, em alguns cenários, permitir inferências indiretas de atividade.</p>
       <form id="analytics-filters" class="filters" aria-describedby="analytics-definitions">
         <div class="field"><label for="analytics-period">Período (UTC)</label><select id="analytics-period" name="period"><option value="7d">7 dias</option><option value="30d" selected>30 dias</option><option value="90d">90 dias</option><option value="custom">Personalizado</option></select></div>
         <div class="field"><label for="analytics-assistant">Assistente</label><select id="analytics-assistant" name="assistant" data-assistant-select><option value="">Todos</option></select></div>
@@ -95,10 +95,11 @@
           <div class="field"><label for="analytics-end">Data final inclusiva (UTC)</label><input id="analytics-end" name="end" type="date" disabled></div>
         </div>
       </form>
-      <p id="analytics-definitions">Os períodos predefinidos incluem hoje e os dias anteriores em UTC. Percentuais usam somente as avaliações recebidas como denominador; uma resposta não avaliada não é negativa. Feedback é voluntário e não representa necessariamente a satisfação de todos. Uma alteração de avaliação modifica o período em que ela foi criada; não há histórico de mudanças de votos.</p>
+      <p id="analytics-definitions">Os períodos incluem hoje e os dias anteriores em UTC. Conversas iniciadas usam a primeira pergunta persistida e excluem Conversas vazias; não contam pessoas. Messages representam registros persistidos; perguntas e respostas podem diferir por falhas técnicas. Fallback é a resposta determinística com fontes vazias e texto exato de contexto insuficiente, não qualquer expressão de incerteza. A taxa usa respostas do assistente. Fallback e respostas sem contexto suficiente contabilizam o mesmo evento. Percentuais de Feedback usam somente avaliações recebidas como denominador; uma resposta não avaliada não é negativa. Feedback é voluntário e não representa necessariamente a satisfação de todos. Alterar uma avaliação modifica seu período de criação; não há histórico de mudanças de votos.</p>
+      <p id="analytics-themes">Temas específicos das lacunas de conhecimento ainda não estão disponíveis. O indicador quantitativo não identifica perguntas ou assuntos concretos.</p>
       <p id="analytics-loading" role="status" aria-live="polite"></p><p id="analytics-error" class="error" role="alert"></p>
       <p id="analytics-window"></p><p id="analytics-empty" role="status"></p>
-      <div id="analytics-metrics" class="metric-grid" aria-busy="false"></div>
+      <div id="analytics-metrics" aria-busy="false"></div>
     </section>
     <section data-section="feedbacks" hidden aria-labelledby="feedback-title">
       <div class="section-heading"><h1 id="feedback-title">Feedbacks</h1><button id="feedbacks-refresh" type="button" data-refresh>Atualizar Feedbacks</button></div>

@@ -140,13 +140,32 @@ export function createPanelUI(doc = document) {
       const f = data.feedback;
       byId('analytics-window').textContent = `UTC: ${data.window.start.slice(0, 10)} (início inclusivo) até ${data.window.end_exclusive.slice(0, 10)} (fim exclusivo).`;
       if (f.total === 0) byId('analytics-empty').textContent = 'Sem avaliações no período';
-      const percent = rate => rate === null ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 2}).format(rate)} de ${f.total} avaliações`;
-      for (const [label, value] of [
-        ['Total de avaliações', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative],
-        ['Percentual de avaliações positivas', percent(f.positive_rate)], ['Percentual de avaliações negativas', percent(f.negative_rate)],
-      ]) {
-        const card = el('article', null, {class: 'panel-card'});
-        card.append(el('h2', label), el('p', value)); root.append(card);
+      const percent = (rate, total, noun, precision = 2) => rate === null ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: precision}).format(rate)} de ${total} ${noun}`;
+      const groups = [
+        ['Utilização', [
+          ['Conversas iniciadas', data.conversations.started], ['Mensagens totais', data.messages.total],
+          ['Perguntas enviadas', data.messages.user], ['Respostas do assistente', data.messages.assistant],
+        ]],
+        ['Qualidade', [
+          ['Avaliações recebidas', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative],
+          ['Percentual de avaliações positivas', percent(f.positive_rate, f.total, 'avaliações')], ['Percentual de avaliações negativas', percent(f.negative_rate, f.total, 'avaliações')],
+        ]],
+        ['Conhecimento', [
+          ['Respostas com fallback', data.knowledge.fallback_count],
+          ['Taxa de fallback', percent(data.knowledge.fallback_rate, data.messages.assistant, 'respostas', 1)],
+          ['Respostas sem contexto suficiente', data.knowledge.insufficient_context_count],
+        ]],
+      ];
+      for (const [title, values] of groups) {
+        const group = el('section', null, {'aria-label': title}); group.append(el('h2', title));
+        const cards = el('div', null, {class: 'metric-grid'});
+        for (const [label, value] of values) {
+          const card = el('article', null, {class: 'panel-card'});
+          card.append(el('h3', label), el('p', value)); cards.append(card);
+        }
+        group.append(cards);
+        if (title === 'Conhecimento' && data.messages.assistant === 0) group.append(el('p', 'Sem respostas do assistente no período; taxa de fallback indefinida.'));
+        root.append(group);
       }
     },
     summary(data) {

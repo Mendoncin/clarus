@@ -27,8 +27,10 @@ def main():
     from apps.accounts.invitation_logging import INVITATION_PATH
     from apps.accounts.models import User
     from apps.assistants.models import Assistant
+    from apps.conversations import turns
     from apps.conversations.models import Conversation, Feedback, Message
     from apps.documents.models import Document, DocumentFile
+    from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult
     from apps.documents.tasks import process_document
     from apps.institutions.models import Institution
     from django.conf import settings
@@ -50,6 +52,9 @@ def main():
     openai.OpenAI.__init__ = forbidden
     openai.AsyncOpenAI.__init__ = forbidden
     process_document.delay = lambda *args, **kwargs: None
+    turns.answer_question = lambda **kwargs: RAGResult(
+        "insufficient_context", INSUFFICIENT_CONTEXT_ANSWER, (), None, None
+    )
     settings.OPENAI_API_KEY = ""
     settings.DEBUG = True
     settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
@@ -98,6 +103,11 @@ def main():
                     message=message,
                     rating="positive",
                     comment="<script>literal feedback</script>",
+                )
+                turns.ask(
+                    user=member,
+                    conversation_id=conversation.pk,
+                    question="CPF 123... PRIVATE QUESTION",
                 )
                 if slug == "panel-a":
                     empty_assistant = Assistant.objects.create(
