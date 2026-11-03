@@ -82,8 +82,12 @@ masked BEFORE payload validation, preserving separately authorized Feedback and
 protected utilization and avoiding leaks through JSON/HTML/old snapshots. Stored
 snapshots remain untouched for recovery; revoking domain approval also masks them.
 
-Retention semantics remain unchanged: cleanup after publication, unpublished months
-preserved for consolidation, no retroactive Conversation/Message retention policy.
+N2/D8 retention now also bounds unpublished months: the earlier of publication
++ 30 days or UTC month closure + 45 days. Capture is independently server-gated,
+off by default. Purge invalidates coverage atomically; no historical reconstruction
+or retroactive Conversation/Message/Feedback retention is introduced. Production
+scheduling must be configured/verified externally. See the
+[retention remediation](../bk-019-d8-retention-remediation.md).
 
 ## Evaluation
 

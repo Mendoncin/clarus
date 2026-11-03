@@ -311,9 +311,11 @@ excluded/unmatched text. Taxonomy v1 is controlled exclusively by reviewed code;
 no extra OpenAI calls, embeddings or queues. No historical topic reconstruction.
 
 Migration seeds capture epoch; earlier or partially captured months and recorded
-failures are not_classified. Derivative cleanup runs only after the corresponding
-month has a publication and retention deadline, preserving unpublished months and
-all Conversation/Message records. Atomic response/mark persistence minimizes
+failures are not_classified. N2/D8 adds independent capture authorization (off by
+default) and derivative expiry at the earlier of publication + 30 days or UTC
+month closure + 45 days, including unpublished months. Coverage invalidation and
+purge commit together; expired marks cannot be recaptured or newly consolidated.
+Conversation/Message/Feedback and existing snapshots are preserved. Atomic response/mark persistence minimizes
 crash gaps, but failed best-effort coverage markers still require operational
 review before release. The public coverage warning always remains partial.
 
@@ -336,3 +338,8 @@ private activity. V1 data is excluded without
 Message ordering/proximity reconstruction. Category assignment remains separate
 from independently validated, explicitly approved, date-scoped aggregate release.
 All production theme locks are closed. See the [domain policy](knowledge-gap-categories-proposal.md).
+
+D8 capture-control details and the proposed external cleanup schedule are documented
+in the [retention report](../bk-019-d8-retention-remediation.md). Capture blocked by
+server configuration records only coarse coverage-failure metadata, never a
+KnowledgeGapMark or copied question. No change to the N1 classification algorithm.

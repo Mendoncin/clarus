@@ -1,5 +1,10 @@
 # BK-019 v4 — N2 Sensitive Question Misclassification
 
+> Numeração histórica: este relatório trata da classificação sensível, chamada
+> N1 na revisão atual. A retenção N2/D8 foi tratada separadamente no
+> [relatório de retenção](bk-019-d8-retention-remediation.md), que substitui as
+> observações antigas sobre preservação indefinida de meses não publicados.
+
 Status: **TECHNICAL REMEDIATION COMPLETE WITH NOTES — PUBLICATION STILL DISABLED**.
 
 This report records a local technical remediation, not independent validation or

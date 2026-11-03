@@ -155,15 +155,29 @@ Ver [política/domínios](architecture/knowledge-gap-categories-proposal.md) e
 bloqueio até validação/aprovação. PROPOSED: parâmetros e perfis futuros. VERIFIED:
 somente os testes documentados. PENDING: validação externa e aprovação de liberação.
 
-Retenção proposta: até 30 dias após `published_at`, configurável de 0 a 30. A
-limpeza é idempotente, bloqueia a instituição e só exclui marcas de meses com
-publicação existente. Não remove Conversation/Message. Registra cobertura
-indisponível após excluir, impedindo que futuras definições interpretem ausência
-de marcas apagadas como ausência observada de lacunas. Snapshots existentes
-continuam estáveis. **Meses nunca publicados são preservados** para consolidação,
-inclusive enquanto a liberação está bloqueada; podem permanecer mais de 30 dias
-no total. Esse acúmulo exige decisão de retenção para meses permanentemente
-retidos, e não é apresentado como TTL absoluto de 30 dias desde a captura.
+### D8 / finding N2 — captura e retenção limitada
+
+A numeração atual identifica classificação sensível como N1 (relatório histórico
+com nome N2) e retenção como N2/D8. A captura possui autorização própria de servidor,
+`CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False`, independente de publicação e não exposta
+a usuários/admins institucionais. Bloqueada, não classifica nem grava marcas; só
+registra metadado mensal de cobertura incompleta sem link para conversa/texto.
+
+Prazos PROPOSED: menor entre fechamento UTC do mês + 45 dias e primeira publicação
++ 30 dias, considerando todas as definições. São configuráveis no servidor dentro
+desses limites; alteração/implantação exige confirmação de produto. Meses sem
+publicação expiram também. A limpeza funciona com todas as flags desligadas,
+antes de tentativas de publicação, ou diretamente via `--cleanup-only`.
+
+Exclusão e invalidação de cobertura são atômicas, com trava institucional
+compartilhada com captura/publicação. Marcas vencidas não podem ser recriadas nem
+usadas para nova consolidação; meses expurgados ficam indisponíveis para temas,
+sem reconstrução histórica. Conversation, Message, Feedback e snapshots existentes
+são preservados. A lógica N1 e todos os bloqueios de divulgação permanecem.
+
+Não foi instalado nem verificado agendamento de produção: expurgo físico exige
+rotina externa bem-sucedida. `--check-retention` verifica só os parâmetros. Consulte
+[implementação, testes e procedimento operacional N2/D8](bk-019-d8-retention-remediation.md).
 
 ## D10: bloqueio de produção
 

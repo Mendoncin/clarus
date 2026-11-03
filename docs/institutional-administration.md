@@ -320,8 +320,12 @@ JavaScript. O endpoint usa mês, sem filtros de usuário, sessão ou Assistant.
 Operação: migrations normais; `python backend/manage.py analytics_monthly` publica
 somente meses elegíveis autorizados e limpa marcas vencidas; `--cleanup-only`
 limpa sem publicar. Não há scheduler adicional. Publicação só a partir do oitavo
-dia do mês seguinte. Limpeza até 30 dias após publicação, preservando meses ainda
-não publicados; não é retenção absoluta de 30 dias desde captura. Não há `--force`.
+dia do mês seguinte. Captura começa desligada em configuração independente do
+servidor. Marcas expiram no menor prazo entre publicação + 30 dias e fechamento
+UTC do mês + 45 dias, mesmo sem publicação. Não há `--force`. `--check-retention`
+verifica parâmetros; um agendamento externo ainda precisa ser instalado e
+verificado. O [procedimento N2/D8](bk-019-d8-retention-remediation.md) não declara
+expurgo automático sem essa configuração.
 Não executar configurações isoladas de teste em produção.
 
 Consulte [contrato API](architecture/api.md#bk-019-analytics-v4),

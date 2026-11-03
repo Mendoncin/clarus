@@ -82,9 +82,14 @@ historical question reconstruction. See the
 [historical implementation report](docs/bk-019-v4-implementation-report.md).
 
 Apply migrations using the normal deployment procedure. The operator command
-`python backend/manage.py analytics_monthly` publishes only permitted eligible
-months and cleans derived marks after up to 30 days from publication; it has no
-force/enable bypass. Unpublished months are preserved. No new scheduler is needed.
+Capture is separately authorized by server setting
+`CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False` by default. The operator command
+`python backend/manage.py analytics_monthly --cleanup-only` removes expired marks
+without publication: the earlier of first publication + 30 days or UTC month
+closure + 45 days. `--check-retention` verifies server parameters, not scheduling.
+The normal command cleans before attempting publication and has no force/enable
+bypass. An external periodic job must be installed and verified; none is supplied
+as an active schedule. See [N2/D8 retention policy and operations](docs/bk-019-d8-retention-remediation.md).
 Operational BK-018 summary and BK-017 Feedback report remain unchanged. Django
 Admin stays internal. Configure trusted HTTPS and SMTP before invitations.
 See [institutional administration](docs/institutional-administration.md) and
