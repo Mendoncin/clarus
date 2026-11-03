@@ -40,3 +40,26 @@ class AnalyticsMonthlyPublication(models.Model):
                 name="analytics_month_definition_unique",
             )
         ]
+
+
+class AnalyticsPrivacyRelease(models.Model):
+    """Permanent release tombstone/accounting; deliberately no FK to snapshots.
+
+    Deleting a snapshot must not authorize another independent draw. Legacy
+    releases have unknown privacy cost and are explicitly outside DP claims.
+    """
+
+    institution = models.ForeignKey(Institution, on_delete=models.PROTECT)
+    month = models.DateField()
+    legacy = models.BooleanField(default=False)
+    profile_digest = models.CharField(max_length=64, blank=True)
+    profile = models.JSONField(default=dict)
+    charge_ratio = models.TextField(default="unknown")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month"], name="analytics_privacy_month_unique"
+            )
+        ]
