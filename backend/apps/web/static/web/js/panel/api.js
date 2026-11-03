@@ -3,7 +3,7 @@ const pageNumber = value => positiveId(value) ?? 1;
 const pageSize = value => Math.min(100, pageNumber(value));
 
 const codes = new Set(['self_modification_forbidden', 'last_institution_admin', 'invitation_ineligible', 'file_conflict', 'file_missing', 'file_blob_missing', 'storage_unavailable']);
-const fields = new Set(['email', 'first_name', 'last_name', 'role', 'is_active', 'name', 'description', 'assistant', 'file', 'status', 'system_prompt', 'widget_allowed_origins', 'widget_primary_color', 'widget_greeting', 'widget_enabled', 'period', 'start', 'end']);
+const fields = new Set(['email', 'first_name', 'last_name', 'role', 'is_active', 'name', 'description', 'assistant', 'file', 'status', 'system_prompt', 'widget_allowed_origins', 'widget_primary_color', 'widget_greeting', 'widget_enabled', 'month']);
 export function errorMessage(result) {
   const messages = {
     self_modification_forbidden: 'Você não pode remover seu próprio acesso administrativo.',
@@ -18,7 +18,7 @@ export function errorMessage(result) {
   if (result.kind === 'timeout' && !result.uncertain) return 'A consulta demorou além do esperado. Atualize para tentar novamente.';
   if (result.kind === 'network' && !result.uncertain) return 'Não foi possível conectar. Verifique sua conexão e atualize.';
   if (result.uncertain) return 'Resultado não confirmado. Atualize a lista e verifique o estado antes de repetir a ação. Nenhuma tentativa automática foi feita.';
-  const labels = {email: 'e-mail', file: 'arquivo', assistant: 'Assistente', name: 'nome', widget_allowed_origins: 'origens permitidas', widget_primary_color: 'cor do Widget', system_prompt: 'instruções', period: 'período', start: 'data inicial', end: 'data final'};
+  const labels = {email: 'e-mail', file: 'arquivo', assistant: 'Assistente', name: 'nome', widget_allowed_origins: 'origens permitidas', widget_primary_color: 'cor do Widget', system_prompt: 'instruções', month: 'mês UTC'};
   const suffix = result.fields?.length ? ` Campos: ${result.fields.map(f => labels[f] || f).join(', ')}.` : '';
   return (statuses[result.status] || 'Não foi possível concluir. Tente atualizar os dados.') + suffix;
 }
@@ -55,11 +55,9 @@ export function createPanelApi({fetchImpl = globalThis.fetch, csrfToken = '', ti
   return {
     me: () => request('/api/me/'),
     summary: () => request('/api/institution/summary/'),
-    analytics: ({period = '30d', assistant, start, end} = {}) => {
+    analytics: ({month} = {}) => {
       const params = new URLSearchParams();
-      if (period === 'custom') { params.set('start', start || ''); params.set('end', end || ''); }
-      else params.set('period', period);
-      if (assistant) params.set('assistant', id(assistant));
+      if (month) params.set('month', month);
       return request(`/api/institution/analytics/?${params}`);
     },
     documents: filters => request(`/api/documents/?${query(filters)}`),

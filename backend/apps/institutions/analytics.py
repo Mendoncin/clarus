@@ -1,18 +1,13 @@
-"""Restricted institutional Analytics: authorized Feedback aggregates only."""
+"""Monthly institutional Analytics v4; Feedback remains live current state."""
 
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiResponse,
-    OpenApiTypes,
-    extend_schema,
-)
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -23,66 +18,7 @@ from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.models import Assistant
 from apps.conversations.models import Feedback
 
-PERIODS = {"7d": 7, "30d": 30, "90d": 90}
-FILTERS = {"period", "start", "end", "assistant"}
-
-
-def analytics_filters(params, *, now):
-    """Return one validated UTC window and a bounded optional Assistant ID."""
-    if set(params) - FILTERS or any(len(values) != 1 for _, values in params.lists()):
-        raise serializers.ValidationError(
-            {"non_field_errors": "Parâmetros desconhecidos ou repetidos."}
-        )
-    today = now.astimezone(UTC).date()
-    custom = "start" in params or "end" in params
-    if custom:
-        if "period" in params or not {"start", "end"} <= set(params):
-            raise serializers.ValidationError(
-                {
-                    "non_field_errors": "Informe início e fim juntos, sem período predefinido."
-                }
-            )
-        dates = {}
-        for field in ("start", "end"):
-            value = params[field]
-            try:
-                if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-                    raise ValueError
-                dates[field] = date.fromisoformat(value)
-            except ValueError:
-                raise serializers.ValidationError(
-                    {field: "Informe uma data válida no formato AAAA-MM-DD."}
-                ) from None
-        start, end = dates["start"], dates["end"]
-        future = {
-            field: "Datas futuras não são permitidas."
-            for field, day in dates.items()
-            if day > today
-        }
-        if future:
-            raise serializers.ValidationError(future)
-        if start > end or (end - start).days + 1 > 366:
-            raise serializers.ValidationError(
-                {"start": "Use um intervalo ordenado de até 366 dias de calendário."}
-            )
-    else:
-        period = params.get("period", "30d")
-        if period not in PERIODS:
-            raise serializers.ValidationError({"period": "Escolha 7d, 30d ou 90d."})
-        start, end = today - timedelta(days=PERIODS[period] - 1), today
-    assistant_id = None
-    if "assistant" in params:
-        value = params["assistant"]
-        if not re.fullmatch(r"[1-9][0-9]{0,18}", value) or int(value) >= 2**63:
-            raise serializers.ValidationError(
-                {"assistant": "Informe um ID positivo válido."}
-            )
-        assistant_id = int(value)
-    return (
-        datetime.combine(start, datetime.min.time(), tzinfo=UTC),
-        datetime.combine(end + timedelta(days=1), datetime.min.time(), tzinfo=UTC),
-        assistant_id,
-    )
+from . import disclosure
 
 
 def rounded_rate(numerator, denominator):
@@ -120,21 +56,11 @@ def feedback_analytics(*, institution_id, start, end_exclusive, assistant_id=Non
     for rating in ("positive", "negative"):
         counts[f"{rating}_rate"] = rounded_rate(counts[rating], counts["total"])
     return {
-        "definitions_version": 3,
+        "definitions_version": 4,
         "window": {"start": start, "end_exclusive": end_exclusive, "timezone": "UTC"},
         "scope": {"assistant_id": assistant_id},
         "feedback": counts,
     }
-
-
-class AnalyticsWindowSerializer(serializers.Serializer):
-    start = serializers.DateTimeField(default_timezone=UTC)
-    end_exclusive = serializers.DateTimeField(default_timezone=UTC)
-    timezone = serializers.CharField()
-
-
-class AnalyticsScopeSerializer(serializers.Serializer):
-    assistant_id = serializers.IntegerField(allow_null=True)
 
 
 class AnalyticsFeedbackSerializer(serializers.Serializer):
@@ -145,11 +71,148 @@ class AnalyticsFeedbackSerializer(serializers.Serializer):
     negative_rate = serializers.FloatField(min_value=0, max_value=1, allow_null=True)
 
 
-class InstitutionAnalyticsSerializer(serializers.Serializer):
-    definitions_version = serializers.IntegerField(min_value=3, max_value=3)
-    window = AnalyticsWindowSerializer()
-    scope = AnalyticsScopeSerializer()
+class DisclosureSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=disclosure.STATES)
+    code = serializers.ChoiceField(
+        choices=[code for _, code in disclosure.BANDS], required=False
+    )
+    approximate = serializers.BooleanField(required=False)
+    lower_percent = serializers.IntegerField(min_value=0, max_value=95, required=False)
+    upper_percent = serializers.IntegerField(min_value=5, max_value=100, required=False)
+    upper_inclusive = serializers.BooleanField(required=False)
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict) or set(data) - set(self.fields):
+            raise serializers.ValidationError("Invalid disclosure fields.")
+        return super().to_internal_value(data)
+
+    def validate(self, attrs):
+        code = attrs["state"]
+        expected = {"state"}
+        if code == "band":
+            expected |= {"code", "approximate"}
+        elif code == "interval":
+            expected |= {
+                "lower_percent",
+                "upper_percent",
+                "upper_inclusive",
+                "approximate",
+            }
+            lower, upper = (
+                attrs.get("lower_percent", -1),
+                attrs.get("upper_percent", -1),
+            )
+            if (
+                lower % 5
+                or upper != lower + 5
+                or attrs.get("upper_inclusive") != (upper == 100)
+            ):
+                raise serializers.ValidationError("Invalid disclosure interval.")
+        if set(attrs) != expected or (
+            code in {"band", "interval"} and attrs.get("approximate") is not True
+        ):
+            raise serializers.ValidationError("Invalid disclosure shape.")
+        return attrs
+
+
+class AnalyticsUtilizationSerializer(serializers.Serializer):
+    conversations_started = DisclosureSerializer()
+    messages = DisclosureSerializer()
+
+
+class AnalyticsThemeSerializer(serializers.Serializer):
+    category = serializers.ChoiceField(
+        choices=[
+            "service_channels",
+            "required_documents",
+            "deadlines",
+            "procedures",
+            "requirements",
+        ]
+    )
+    state = serializers.ChoiceField(choices=["recurring"])
+
+
+class AnalyticsKnowledgeSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(
+        choices=[
+            "classified",
+            "insufficient_data",
+            "not_classified",
+            "not_consolidated",
+            "withheld_by_policy",
+        ]
+    )
+    taxonomy_version = serializers.IntegerField(min_value=1, max_value=1)
+    coverage = serializers.ChoiceField(choices=["partial"])
+    themes = AnalyticsThemeSerializer(many=True)
+
+
+class AnalyticsQualitySerializer(serializers.Serializer):
     feedback = AnalyticsFeedbackSerializer()
+    feedback_semantics = serializers.ChoiceField(
+        choices=["current_state_by_created_at"]
+    )
+    fallback = DisclosureSerializer()
+
+
+class AnalyticsPublicationSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(
+        choices=["published", "not_consolidated", "withheld_by_policy"]
+    )
+    published_at = serializers.DateTimeField(required=False)
+
+
+class InstitutionAnalyticsSerializer(serializers.Serializer):
+    definitions_version = serializers.IntegerField(min_value=4, max_value=4)
+    policy_version = serializers.CharField()
+    month = serializers.RegexField(r"^[0-9]{4}-[0-9]{2}$")
+    available_months = serializers.ListField(child=serializers.CharField())
+    publication = AnalyticsPublicationSerializer()
+    utilization = AnalyticsUtilizationSerializer()
+    quality = AnalyticsQualitySerializer()
+    knowledge = AnalyticsKnowledgeSerializer()
+
+
+def validate_public_payload(payload):
+    """Reject unknown fields and inappropriate states before persistence/response.
+
+    DRF output projection alone would silently discard an accidentally raw field.
+    """
+    from apps.conversations.knowledge_gaps import CATEGORIES
+
+    if set(payload) != {"utilization", "fallback", "knowledge"}:
+        raise ValueError("Invalid publication payload")
+    if set(payload["utilization"]) != {"conversations_started", "messages"}:
+        raise ValueError("Invalid utilization payload")
+    for metric in [*payload["utilization"].values(), payload["fallback"]]:
+        serializer = DisclosureSerializer(data=metric)
+        if not serializer.is_valid():
+            raise ValueError("Invalid disclosure payload")
+    for metric in payload["utilization"].values():
+        if metric["state"] in {"interval", "recurring", "not_classified"}:
+            raise ValueError("Invalid count disclosure")
+    if payload["fallback"]["state"] in {"band", "recurring", "not_classified"}:
+        raise ValueError("Invalid rate disclosure")
+    knowledge = payload["knowledge"]
+    serializer = AnalyticsKnowledgeSerializer(data=knowledge)
+    if (
+        set(knowledge) != {"state", "coverage", "taxonomy_version", "themes"}
+        or not serializer.is_valid()
+    ):
+        raise ValueError("Invalid knowledge payload")
+    codes = []
+    for theme in knowledge["themes"]:
+        if set(theme) != {"category", "state"}:
+            raise ValueError("Invalid theme payload")
+        codes.append(theme["category"])
+    if len(set(codes)) != len(codes) or codes != sorted(
+        codes, key=lambda c: CATEGORIES[c]
+    ):
+        raise ValueError("Invalid theme order")
+    if knowledge["state"] != "classified" and codes:
+        raise ValueError("Invalid suppressed themes")
+    return payload
 
 
 class InstitutionAnalyticsView(APIView):
@@ -166,69 +229,57 @@ class InstitutionAnalyticsView(APIView):
     @extend_schema(
         parameters=[
             OpenApiParameter(
-                "period",
+                "month",
                 str,
-                enum=list(PERIODS),
-                description="Padrão 30d. Dias de calendário UTC incluindo hoje. Não combine com start/end.",
-            ),
-            OpenApiParameter(
-                "start",
-                OpenApiTypes.DATE,
-                description="AAAA-MM-DD UTC, inclusivo. Exige end; sem period. Até 366 dias, sem datas futuras.",
-            ),
-            OpenApiParameter(
-                "end",
-                OpenApiTypes.DATE,
-                description="AAAA-MM-DD UTC, dia final inclusivo; end_exclusive é a meia-noite seguinte.",
-            ),
-            OpenApiParameter(
-                "assistant",
-                int,
-                description="ID positivo de Assistente da Instituição autenticada. Inacessível/inexistente: 404.",
-            ),
+                pattern=r"^[0-9]{4}-[0-9]{2}$",
+                description="Mês UTC completo, YYYY-MM. Sem mês: último elegível no calendário. Disponível no oitavo dia do mês seguinte.",
+            )
         ],
         description=(
-            "Somente administradores institucionais ativos. Token ou sessão Django. "
-            "Estado atual de Feedback criado em start <= created_at < end_exclusive, UTC. "
-            "Alterar uma avaliação modifica seu período original, sem histórico de votos. "
-            "Taxas: avaliação/total de Feedback, frações JSON [0,1], arredondamento half-even "
-            "a quatro casas; null quando total=0. Feedback é voluntário, sem representatividade garantida. "
-            "v3: volumes e taxas de Conversation/Message/fallback não estão autorizados e foram "
-            "removidos do contrato, sem placeholders ou cálculos ocultos. Feedback usa somente seu "
-            "próprio total como denominador. Não retorna comentários, conteúdo ou identidades. "
-            "Isolamento institucional não elimina inferência interna; não há alegação de anonimato "
-            "ou aceitação de risco de divulgação irrestrita. O resumo operacional não muda. "
-            "Parâmetros desconhecidos, "
-            "repetidos e combinações ambíguas retornam 400. Sem cache. Limite institution_analytics "
-            "por usuário (padrão 30/min), além do limite global."
+            "Analytics v4 institucional administrativo. Somente month; period/start/end/assistant são rejeitados (400). "
+            "Atividade mensal consolidada e aproximada, com faixas/supressão e liberação backend bloqueada por padrão. "
+            "Feedback mantém estado atual por Feedback.created_at; sem histórico de votos. "
+            "Meses disponíveis derivam do calendário/implantação, nunca de atividade. Sem identidades ou textos privados; "
+            "sem alegação de anonimato ou privacidade diferencial. Cache-Control: private, no-store."
         ),
         responses={
             200: InstitutionAnalyticsSerializer,
-            400: OpenApiResponse(
-                description="Filtros inválidos, desconhecidos, repetidos ou ambíguos."
-            ),
-            401: OpenApiResponse(
-                description="Token ou sessão Django válidos necessários."
-            ),
-            403: OpenApiResponse(
-                description="Administrador institucional e Instituição ativa necessários."
-            ),
-            404: OpenApiResponse(
-                description="Assistente inexistente ou inacessível na Instituição autenticada."
-            ),
-            429: OpenApiResponse(
-                description="Limite por usuário excedido; Retry-After quando disponível."
-            ),
+            **{
+                code: OpenApiResponse(description=description)
+                for code, description in {
+                    400: "Mês inválido, incompleto/futuro ou parâmetro incompatível/repetido.",
+                    401: "Autenticação necessária.",
+                    403: "Administrador e instituição ativos necessários.",
+                    404: "Mês anterior ao início do suporte no calendário.",
+                    429: "Limite de consultas excedido.",
+                    503: "Publicação indisponível por falha operacional.",
+                }.items()
+            },
         },
     )
     def get(self, request):
-        start, end, assistant_id = analytics_filters(
-            request.query_params, now=timezone.now()
-        )
-        data = feedback_analytics(
-            institution_id=request.user.institution_id,
-            start=start,
-            end_exclusive=end,
-            assistant_id=assistant_id,
+        from .monthly import analytics_month, monthly_report
+
+        now = timezone.now()
+        if set(request.query_params) - {"month"} or any(
+            len(v) != 1 for _, v in request.query_params.lists()
+        ):
+            raise serializers.ValidationError(
+                {"month": "Use somente month=AAAA-MM, sem repetição."}
+            )
+        value = request.query_params.get("month")
+        month = None
+        if value is not None:
+            try:
+                if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
+                    raise ValueError
+                month = date.fromisoformat(value + "-01")
+            except ValueError:
+                raise serializers.ValidationError(
+                    {"month": "Informe um mês válido no formato AAAA-MM."}
+                ) from None
+        month = analytics_month(month, now=now)
+        data = monthly_report(
+            institution_id=request.user.institution_id, month=month, now=now
         )
         return Response(InstitutionAnalyticsSerializer(data).data)

@@ -16,18 +16,10 @@ byId('document-filters').addEventListener('submit', event => { event.preventDefa
 byId('feedback-filters').addEventListener('submit', event => { event.preventDefault(); panel.filter('feedbacks', values(event.target)); });
 const analyticsForm = byId('analytics-filters');
 analyticsForm.addEventListener('submit', event => { event.preventDefault(); panel.filter('analytics', values(analyticsForm)); });
-byId('analytics-period').addEventListener('change', () => {
-  const custom = byId('analytics-period').value === 'custom';
-  byId('analytics-custom').hidden = !custom;
-  for (const field of ['start', 'end']) { analyticsForm.elements[field].disabled = !custom; analyticsForm.elements[field].required = custom; }
+byId('analytics-month').addEventListener('change', () => {
   panel.analyticsDraft(values(analyticsForm));
-  if (!custom) panel.filter('analytics', values(analyticsForm));
+  panel.filter('analytics', values(analyticsForm));
 });
-byId('analytics-assistant').addEventListener('change', () => {
-  panel.analyticsDraft(values(analyticsForm));
-  if (analyticsForm.checkValidity()) panel.filter('analytics', values(analyticsForm));
-});
-for (const field of ['start', 'end']) analyticsForm.elements[field].addEventListener('input', () => panel.analyticsDraft(values(analyticsForm)));
 byId('document-create').addEventListener('submit', event => {
   event.preventDefault(); const form = event.target;
   panel.createDocument({name: form.elements.name.value, description: form.elements.description.value, assistant: Number(form.elements.assistant.value)}, form.elements.file.files[0]);

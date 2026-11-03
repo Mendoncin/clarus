@@ -150,6 +150,12 @@ def main():
                         "document": ready.pk,
                     }
 
+            closed_month = (
+                timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                - timedelta(days=1)
+            ).replace(day=15)
+            Feedback.objects.update(created_at=closed_month)
+
             def fixture(request):
                 # Test-only mailbox observation, not an application/admin API.
                 invitation = next(

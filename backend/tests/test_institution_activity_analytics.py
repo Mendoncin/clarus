@@ -1,4 +1,4 @@
-"""Restricted disclosure and shared channel classification, without usage reporting."""
+"""Protected disclosure, shared channel classification and real capture regressions."""
 
 from datetime import timedelta
 from importlib import import_module
@@ -6,22 +6,25 @@ from types import SimpleNamespace
 
 import pytest
 from apps.assistants.generation import GenerationError
-from apps.assistants.models import Assistant
 from apps.conversations import turns
 from apps.conversations.classification import (
     insufficient_context_predicate,
     is_insufficient_context,
 )
-from apps.conversations.models import Conversation, Feedback, Message, WidgetSession
+from apps.conversations.models import (
+    Conversation,
+    Feedback,
+    KnowledgeGapMark,
+    Message,
+    WidgetSession,
+)
 from apps.documents.embeddings import EmbeddingError
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult, RAGSource
 from apps.institutions import analytics
 from apps.integrations.models import Integration
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 
 from .test_feedback import env as feedback_fixture
-from .test_institution_analytics import NOW, metrics
+from .test_institution_analytics import NOW, REPORT_NOW, metrics
 from .test_institution_users_api import institution_env as institution_fixture
 
 institution_env = institution_fixture
@@ -33,7 +36,7 @@ END = NOW.replace(hour=0, minute=0) + timedelta(days=1)
 
 @pytest.fixture(autouse=True)
 def fixed_clock(monkeypatch):
-    monkeypatch.setattr(analytics, "timezone", SimpleNamespace(now=lambda: NOW))
+    monkeypatch.setattr(analytics, "timezone", SimpleNamespace(now=lambda: REPORT_NOW))
 
 
 def conversation(env, *, assistant=None, channel="chat", created=NOW):
@@ -176,80 +179,35 @@ def test_three_real_channel_paths_use_shared_classifier_without_analytics_disclo
         else:
             assert persisted.sources  # Including LLM-written uncertainty.
     data = metrics(e.client)
+    marks = KnowledgeGapMark.objects.filter(conversation=c.conversation)
+    assert marks.count() == int(outcome == "fallback")
+    if outcome == "fallback":
+        assert marks.get().category == "unknown"  # CPF is deliberately excluded.
+        assert marks.get().institution_id == e.institution.pk
     assert len(classified) == int(success)
-    assert data["feedback"]["total"] == 0
-    assert "knowledge" not in data and "messages" not in data
+    assert data["quality"]["feedback"]["total"] == 0
+    assert data["knowledge"]["state"] == "withheld_by_policy"
+    assert data["utilization"]["messages"] == {"state": "withheld_by_policy"}
     assert "CPF 123" not in str(data)
 
 
-def test_empty_window_and_future_error_fields(institution_env):
-    a, _ = institution_env
-    data = metrics(a.api, start="2024-02-29", end="2024-02-29")
-    assert data["feedback"] == {
-        "total": 0,
-        "positive": 0,
-        "negative": 0,
-        "positive_rate": None,
-        "negative_rate": None,
-    }
-    for start, end, fields in (
-        ("2026-11-02", "2026-11-01", {"start"}),
-        ("2026-11-01", "2026-11-02", {"end"}),
-        ("2026-11-02", "2026-11-03", {"start", "end"}),
-    ):
-        response = a.api.get(
-            "/api/institution/analytics/", {"start": start, "end": end}
-        )
-        assert response.status_code == 400 and set(response.json()) == fields
-
-
 @pytest.mark.parametrize("channel", ["chat", "widget", "integration"])
-def test_private_activity_cannot_be_recovered_for_any_feedback_window_or_assistant(
+def test_private_activity_cannot_be_recovered_while_release_gated(
     institution_env, channel, caplog
 ):
     a, b = institution_env
-    other = Assistant.objects.create(
-        institution=a.institution, name="Other", is_active=False
-    )
-    filters = [
-        {"period": period, **({"assistant": assistant.pk} if assistant else {})}
-        for period in ("7d", "30d", "90d")
-        for assistant in (None, a.assistant, other)
-    ]
-    filters += [
-        {"start": "2026-10-01", "end": "2026-10-01"},
-        {"start": "2026-11-01", "end": "2026-11-01", "assistant": other.pk},
-    ]
-    before = [metrics(a.api, **query) for query in filters]
-    for env, assistant in ((a, a.assistant), (a, other), (b, b.assistant)):
-        for when in (START - timedelta(days=120), START, NOW, END):
-            conv = conversation(env, assistant=assistant, channel=channel)
-            message(conv, "user", when)
-            message(conv, "assistant", when, content=INSUFFICIENT_CONTEXT_ANSWER)
-            message(
-                conv,
-                "assistant",
-                when,
-                content="CPF 123... PRIVATE ANSWER",
-                sources=[{"document_id": 1}],
-            )
+    before = metrics(a.api, month="2026-10")
+    for env in (a, b):
+        for _ in range(35):
+            conv = conversation(env, channel=channel)
+            message(conv, "user")
+            message(conv, "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
             assert a.api.get(f"/api/conversations/{conv.pk}/").status_code == 404
-    assert [metrics(a.api, **query) for query in filters] == before
-    assert a.api.get("/api/institution/analytics/1/").status_code == 404
-    assert "CPF 123" not in caplog.text
-    for forbidden in (
-        "conversation",
-        "message",
-        "knowledge",
-        "fallback",
-        "insufficient",
-        "user_id",
-        "session",
-        "external_user",
-        "PRIVATE",
-        "CPF 123",
-    ):
-        assert forbidden not in str(before)
+    assert metrics(a.api, month="2026-10") == before
+    for metric in before["utilization"].values():
+        assert metric == {"state": "withheld_by_policy"}
+    assert before["quality"]["fallback"] == {"state": "withheld_by_policy"}
+    assert "PRIVATE" not in str(before) and "CPF" not in caplog.text
 
 
 def test_feedback_report_still_authorized_while_analytics_excludes_comments(
@@ -267,8 +225,8 @@ def test_feedback_report_still_authorized_while_analytics_excludes_comments(
                 comment="AUTHORIZED FEEDBACK COMMENT",
             )
             Feedback.objects.filter(pk=rating.pk).update(created_at=NOW)
-    assert metrics(a.api)["feedback"]["total"] == 2
-    assert metrics(b.api)["feedback"]["total"] == 20
+    assert metrics(a.api)["quality"]["feedback"]["total"] == 2
+    assert metrics(b.api)["quality"]["feedback"]["total"] == 20
     assert "AUTHORIZED FEEDBACK COMMENT" not in str(metrics(a.api))
     report = a.api.get("/api/feedback/")
     assert report.status_code == 200 and report.json()["count"] == 2
@@ -279,39 +237,21 @@ def test_feedback_report_still_authorized_while_analytics_excludes_comments(
     assert a.member_api.get("/api/feedback/").status_code == 403
 
 
-def test_only_feedback_is_aggregated_with_legitimate_relationship_joins(
-    institution_env, django_assert_num_queries
-):
-    a, _ = institution_env
-    conv = conversation(a)
-    for _ in range(40):
-        message(conv, "user")
-        message(conv, "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
-    for query, count in (({}, 3), ({"assistant": a.assistant.pk}, 4)):
-        with (
-            django_assert_num_queries(count),
-            CaptureQueriesContext(connection) as captured,
-        ):
-            metrics(a.api, **query)
-        aggregates = [
-            row["sql"]
-            for row in captured
-            if any(
-                operator in row["sql"]
-                for operator in ("COUNT(", "MIN(", "MAX(", "SUM(", "AVG(")
-            )
-        ]
-        assert len(aggregates) == 1
-        sql = aggregates[0]
-        assert 'FROM "conversations_feedback"' in sql
-        assert 'COUNT("conversations_feedback"."id")' in sql
-        for row in captured:
-            for field in (
-                '"content"',
-                '"comment"',
-                '"sources"',
-                "MIN(",
-                'COUNT("conversations_message"',
-                'COUNT("conversations_conversation"',
-            ):
-                assert field not in row["sql"]
+def test_feedback_report_filters_preserved(institution_env):
+    a, b = institution_env
+    for env in (a, b):
+        conv = conversation(env)
+        row = message(conv, "assistant")
+        Feedback.objects.create(
+            institution=env.institution,
+            message=row,
+            rating="positive",
+            comment="AUTHORIZED",
+        )
+    result = a.api.get(
+        "/api/feedback/", {"assistant": a.assistant.pk, "rating": "positive"}
+    )
+    assert result.status_code == 200 and result.json()["count"] == 1
+    assert (
+        a.api.get("/api/feedback/", {"assistant": b.assistant.pk}).json()["count"] == 0
+    )

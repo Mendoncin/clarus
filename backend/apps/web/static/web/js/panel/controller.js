@@ -69,7 +69,7 @@ export function createPanelController({api, ui, state = createPanelState(), conf
     },
     refresh: load,
     analyticsDraft(filters) {
-      state.filters.analytics = {period: '30d', assistant: '', start: '', end: '', ...filters};
+      state.filters.analytics = {month: filters.month || ''};
       state.versions.analytics = (state.versions.analytics || 0) + 1;
       state.analytics = null; ui.analytics(null); ui.loading('analytics', false); ui.error('analytics', '');
     },

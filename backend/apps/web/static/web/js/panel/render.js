@@ -137,17 +137,34 @@ export function createPanelUI(doc = document) {
       byId('analytics-window').textContent = '';
       byId('analytics-empty').textContent = '';
       if (!data) return;
-      const f = data.feedback;
-      byId('analytics-window').textContent = `UTC: ${data.window.start.slice(0, 10)} (início inclusivo) até ${data.window.end_exclusive.slice(0, 10)} (fim exclusivo).`;
-      if (f.total === 0) byId('analytics-empty').textContent = 'Sem avaliações no período';
-      const percent = rate => rate === null ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 2}).format(rate)} de ${f.total} avaliações`;
-      for (const [label, value] of [
-        ['Avaliações recebidas', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative],
-        ['Percentual de avaliações positivas', percent(f.positive_rate)], ['Percentual de avaliações negativas', percent(f.negative_rate)],
-      ]) {
-        const card = el('article', null, {class: 'panel-card'});
-        card.append(el('h2', label), el('p', value)); root.append(card);
+      const f = data.quality.feedback;
+      byId('analytics-window').textContent = `Mês UTC: ${data.month}. Atividade segue consolidação mensal; Feedback representa o estado atual das avaliações.`;
+      const select = byId('analytics-month');
+      if (select) {
+        const months = [...new Set([data.month, ...data.available_months])].filter(m => /^[0-9]{4}-[0-9]{2}$/.test(m));
+        select.replaceChildren(...months.map(m => el('option', m, {value: m})));
+        select.value = data.month;
       }
+      if (f.total === 0) byId('analytics-empty').textContent = 'Sem avaliações no mês';
+      const percent = rate => rate === null ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 2}).format(rate)} de ${f.total} avaliações`;
+      const states = {insufficient_data: 'Dados insuficientes', not_consolidated: 'Mês não consolidado', not_classified: 'Não classificado', withheld_by_policy: 'Divulgação bloqueada pela política'};
+      const bands = {'30_99': '30–99', '100_249': '100–249', '250_499': '250–499', '500_999': '500–999', '1000_4999': '1 mil–4,9 mil', '5000_plus': '5 mil ou mais'};
+      function protectedValue(metric) {
+        if (metric?.state === 'band' && bands[metric.code] && metric.approximate === true) return `Aproximadamente ${bands[metric.code]}`;
+        if (metric?.state === 'interval' && metric.approximate === true && Number.isInteger(metric.lower_percent) && metric.lower_percent % 5 === 0 && metric.lower_percent >= 0 && metric.upper_percent === metric.lower_percent + 5 && metric.upper_percent <= 100) return `Intervalo aproximado [${metric.lower_percent}%,${metric.upper_percent}%${metric.upper_inclusive ? ']' : ')'}`;
+        return states[metric?.state] || 'Indicador indisponível';
+      }
+      function group(title, values) {
+        const card = el('article', null, {class: 'panel-card'}); card.append(el('h2', title));
+        const list = el('dl');
+        for (const [label, value] of values) list.append(el('dt', label), el('dd', value));
+        card.append(list); root.append(card);
+      }
+      group('Utilização', [['Conversas iniciadas', protectedValue(data.utilization.conversations_started)], ['Mensagens totais', protectedValue(data.utilization.messages)]]);
+      group('Qualidade', [['Avaliações recebidas', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative], ['Proporção positiva', percent(f.positive_rate)], ['Proporção negativa', percent(f.negative_rate)], ['Taxa de fallback', protectedValue(data.quality.fallback)]]);
+      const names = {service_channels: 'Canais de atendimento', required_documents: 'Documentação exigida', deadlines: 'Prazos', procedures: 'Procedimentos', requirements: 'Requisitos'};
+      const themes = data.knowledge.state === 'classified' ? data.knowledge.themes.filter(t => names[t.category] && t.state === 'recurring').map(t => [names[t.category], 'Recorrente (indicação aproximada)']) : [['Classificação temática', states[data.knowledge.state] || 'Indicador indisponível']];
+      group('Conhecimento', themes);
     },
     summary(data) {
       const metrics = byId('summary-metrics'); metrics.replaceChildren();

@@ -1,4 +1,4 @@
-"""Restricted Analytics v3 contains Feedback only; no private activity schema."""
+"""v4 documents protected states; operational BK-018 remains unchanged."""
 
 from drf_spectacular.generators import SchemaGenerator
 from drf_spectacular.validation import validate_schema
@@ -7,63 +7,46 @@ from drf_spectacular.validation import validate_schema
 def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
     schema = SchemaGenerator().get_schema(request=None, public=True)
     validate_schema(schema)
-    path = schema["paths"]["/api/institution/analytics/"]
-    assert set(path) == {"get"}
-    operation = path["get"]
+    operation = schema["paths"]["/api/institution/analytics/"]["get"]
     assert operation["security"] == [{"tokenAuth": []}, {"cookieAuth": []}]
-    assert set(operation["responses"]) == {"200", "400", "401", "403", "404", "429"}
-    params = {param["name"]: param for param in operation["parameters"]}
-    assert set(params) == {"period", "start", "end", "assistant"}
-    assert set(params["period"]["schema"]["enum"]) == {"7d", "30d", "90d"}
-    assert (
-        params["start"]["schema"]["format"]
-        == params["end"]["schema"]["format"]
-        == "date"
-    )
-    components = schema["components"]["schemas"]
-    expected = {
-        "InstitutionAnalytics": {
-            "definitions_version",
-            "window",
-            "scope",
-            "feedback",
-        },
-        "AnalyticsWindow": {"start", "end_exclusive", "timezone"},
-        "AnalyticsScope": {"assistant_id"},
-        "AnalyticsFeedback": {
-            "positive",
-            "negative",
-            "total",
-            "positive_rate",
-            "negative_rate",
-        },
+    assert set(operation["responses"]) == {
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "429",
+        "503",
     }
-    for name, fields in expected.items():
-        assert set(components[name]["properties"]) == fields
-    for name in ("positive_rate", "negative_rate"):
-        field = components["AnalyticsFeedback"]["properties"][name]
-        assert field["type"] == "number" and field["nullable"]
-        assert field["minimum"] == 0 and field["maximum"] == 1
-    assert (
-        components["InstitutionAnalytics"]["properties"]["definitions_version"][
-            "minimum"
-        ]
-        == 3
-    )
+    assert [p["name"] for p in operation["parameters"]] == ["month"]
+    components = schema["components"]["schemas"]
+    assert set(components["InstitutionAnalytics"]["properties"]) == {
+        "definitions_version",
+        "policy_version",
+        "month",
+        "available_months",
+        "publication",
+        "utilization",
+        "quality",
+        "knowledge",
+    }
     assert (
         components["InstitutionAnalytics"]["properties"]["definitions_version"][
             "maximum"
         ]
-        == 3
+        == 4
     )
-    for removed in (
-        "AnalyticsConversations",
-        "AnalyticsMessages",
-        "AnalyticsKnowledge",
-    ):
-        assert removed not in components
-    assert components["AnalyticsScope"]["properties"]["assistant_id"]["nullable"]
-    # The independently approved operational summary contract stays untouched.
+    assert set(components["AnalyticsUtilization"]["properties"]) == {
+        "conversations_started",
+        "messages",
+    }
+    assert set(components["AnalyticsFeedback"]["properties"]) == {
+        "positive",
+        "negative",
+        "total",
+        "positive_rate",
+        "negative_rate",
+    }
     assert set(components["InstitutionSummary"]["properties"]) == {
         "assistants",
         "documents",
@@ -72,3 +55,6 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
         "attention",
         "stuck_after_minutes",
     }
+    assert not {"count", "denominator", "raw", "user_id", "conversation_id"} & set(
+        components["Disclosure"]["properties"]
+    )
