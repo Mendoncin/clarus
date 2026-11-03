@@ -283,42 +283,43 @@ those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
 visible; the panel never links them to private Messages or Conversations.
 
 
-## BK-019: restricted Analytics and preserved channel classification
+## BK-019 v4: monthly Analytics and derived knowledge gaps
 
-The explicit current product decision does not approve exact Conversation, Message
-or fallback counts/rates for institutional Analytics. Earlier agent-authored claims
-of accepted residual risk were not formal product-owner approval. The prior BK-018
-subtraction incident remains relevant: known-account activity and precise totals can
-reveal another person's activity. Narrow windows/Assistant filters and small groups
-increase exposure. Tenant isolation does not ensure anonymity within the tenant.
-No group threshold or bucket is claimed to solve this risk.
+Activity is calculated only with backend release authorization. First persisted
+USER across the entire conversation history determines the started month; empty
+and ASSISTANT-only conversations do not count. Messages count persisted USER and
+ASSISTANT by created_at. Provider errors leave the committed USER without inventing
+an ASSISTANT. Tenant scope is applied to Conversation and Assistant ownership.
 
-Analytics v3 returns only authorized Feedback counts/rates with UTC creation-time
-windows and scoped Assistant filtering. It does not calculate private-activity counts,
-return placeholders or provide another disclosure endpoint. Message/Conversation
-JOINs are limited to validating/filtering Feedback relationships. Comments, text,
-identities and source snapshots are not loaded for aggregation. BK-017 reporting,
-three-way ownership and personal-history querysets remain unchanged; institutional
-admins have no private-history override. Widget/Integration identities are not
-presumed anonymous. The operational summary and its privacy tests stay unchanged.
+The shared Python/SQL formal fallback rule is ASSISTANT + sources exactly [] +
+content exactly INSUFFICIENT_CONTEXT_ANSWER. No heuristic paraphrase or LLM
+uncertainty is counted. Denominator is persisted ASSISTANT responses in the UTC
+month, never USER messages. All three channel consumers retain this classifier.
 
-classification.py still provides is_insufficient_context and
-insufficient_context_predicate: persisted ASSISTANT role, sources exactly [], exact
-INSUFFICIENT_CONTEXT_ANSWER content. Chat, Widget and Integration all use the shared
-object rule to reconstruct existing HTTP response statuses. Direct tests cover
-object/ORM parity, normal sources, textual uncertainty, wrong role, near-match text
-and real channel requests with mocked RAG. Errors without an ASSISTANT response do
-not classify as fallback; USER-before-RAG persistence and historical semantics stay
-intact. The ORM predicate remains available for internal classification tests; its
-existence is not permission to publish counts. Analytics does not import or use it.
+On RAG INSUFFICIENT_CONTEXT, `_run_turn` passes its own in-memory question and
+persisted response to `knowledge_gaps.capture` within the response transaction.
+A savepoint contains classification errors and records a month coverage failure
+when possible. No provider call runs under these locks. Concurrent turns cannot
+pair questions by proximity or message ordering: they carry their own question.
 
-T01/T02 are technically computable but not permitted institutional disclosures.
-T04 retains classification capability without published volumes. Fallback and
-insufficient_context are the same deterministic event, not independent measurements.
-T05 remains PARTIAL / PENDING PRODUCT EVOLUTION: recurring knowledge-gap subjects
-are not identified. No topic field or reliable historical question–answer link exists
-under concurrency. The [future proposal](knowledge-gap-categories-proposal.md)
-considers controlled categories at the original turn boundary, without implementing
-classification, raw-text reporting, embeddings, providers or new persistence.
-Individual question/history access remains unauthorized. See the
-[formal disclosure decision](../analytics-disclosure-decision.md).
+KnowledgeGapMark stores only Institution, Conversation, UTC month of the response,
+category and taxonomy version (unique by conversation/month/category/version).
+It does not duplicate question/answer, user/session/external identity, sources
+or Feedback. It is potentially personal derived data because of the internal FK.
+No Admin or individual endpoint is introduced. Unknown handles ambiguity and
+excluded/unmatched text. Taxonomy v1 is controlled exclusively by reviewed code;
+no extra OpenAI calls, embeddings or queues. No historical topic reconstruction.
+
+Migration seeds capture epoch; earlier or partially captured months and recorded
+failures are not_classified. Derivative cleanup runs only after the corresponding
+month has a publication and retention deadline, preserving unpublished months and
+all Conversation/Message records. Atomic response/mark persistence minimizes
+crash gaps, but failed best-effort coverage markers still require operational
+review before release. The public coverage warning always remains partial.
+
+Publication exposes approximate bands/rate intervals/controlled recurrence only;
+Feedback retains current-state creation-month semantics outside snapshots.
+Flags and code release locks remain closed in production. See
+[policy](../analytics-disclosure-decision.md), [taxonomy and evaluation](knowledge-gap-categories-proposal.md),
+[API v4](api.md#bk-019-analytics-v4) and
+[preexisting sequential ID finding](public-identifiers-proposal.md).

@@ -32,8 +32,9 @@ retorna contagens, períodos, recortes por Assistente/canal, usuários ativos,
 A contagem mensal anteriormente divulgada permitia subtração da atividade conhecida
 de quatro contas para inferir a de uma quinta; ela deixou de estar disponível.
 Clientes devem remover a dependência desse campo no resumo. A política vigente
-restringe também o Analytics v3: volumes exatos de Conversation/Message/fallback
-não estão aprovados. A afirmação anterior de risco aceito não é aprovação formal.
+permite a implementação v4 com divulgação sensível bloqueada: volumes exatos de
+Conversation/Message/fallback continuam não aprovados. A afirmação anterior de
+risco aceito não é aprovação formal.
 
 Indicadores operacionais atuais:
 
@@ -283,135 +284,48 @@ ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensí
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
 automático a partir deles.
 
-## Analytics de Produto — BK-019, divulgação restrita v3
+## Analytics de Produto — BK-019 v4
 
-**Exact aggregate Conversation/Message/fallback disclosure to institutional
-administrators is not approved in the current BK-019 scope.** A decisão explícita
-atual do proprietário é restringir esses volumes. Texto anterior gerado por agentes
-que declarou aceitação do risco não constitui aprovação formal. A história do
-incidente e das versões permanece documentada na [decisão de divulgação](analytics-disclosure-decision.md).
+A seção utiliza Django Templates e JavaScript puro, com seletor de mês UTC completo,
+atualização explícita e três grupos: **Utilização**, **Qualidade** e **Conhecimento**.
+O relatório de Feedback BK-017 mantém seus filtros e comentários autorizados.
+Analytics não inclui comentários, textos privados, identidades ou drilldown.
 
-Administradores podem controlar contas/conhecer atividade e subtrair valores de
-totais exatos; Instituições pequenas, janelas estreitas/sobrepostas e filtros por
-Assistente ampliam oportunidades de inferência. Agregação não garante anonimato e
-isolamento entre Instituições não impede inferência dentro da mesma Instituição.
-Nenhum limiar, bucket ou granularidade alternativa está automaticamente aprovado.
+Utilização apresenta faixas aproximadas de conversas iniciadas e mensagens totais
+persistidas dos dois papéis. Qualidade mantém Feedback positivo/negativo/total e
+proporções sobre avaliações recebidas, além do intervalo protegido de fallback.
+Conhecimento apresenta categorias controladas recorrentes, sem volumes exatos,
+ranking ou soma residual. A interface diferencia dados insuficientes, mês não
+consolidado, não classificado, divulgação bloqueada e erro operacional. Supressão
+nunca aparece como zero. Estados de carregamento, foco, respostas atrasadas e
+renderização por texto são preservados.
 
-### Contrato e compatibilidade
+Feedback é estado atual atribuído por `Feedback.created_at`; votos posteriores
+podem alterar o mês original. Atividade é consolidada, imutável por definição.
+Primeira USER considera todo o histórico da conversa. Fallback significa apenas
+a resposta formal de contexto insuficiente, não toda resposta insatisfatória.
+Temas têm cobertura parcial e não são reconstruídos historicamente.
 
-`GET /api/institution/analytics/` responde exclusivamente com
-`definitions_version=3`, `window`, `scope` e `feedback`. A remoção de
-`conversations`, `messages` e `knowledge` de v2 é uma mudança incompatível e
-intencional; clientes devem retirar dependências dos campos. Não há placeholders
-zero/null, metadados ocultos, endpoint alternativo ou cálculos de atividade no caminho
-da requisição. Ficam indisponíveis contagens/taxas de Conversas, Messages, fallback
-e insufficient_context, para Chat, Widget e Integrações. Funcionários autenticados
-por integração não são presumidos anônimos.
+**APPROVED:** direção funcional com privacidade. **PROPOSED:** parâmetros de faixas,
+limiares, HMAC, taxonomia e retenção. **VERIFIED:** somente evidências registradas
+no relatório. **PENDING:** riscos de fronteiras, qualidade temática em conjunto
+aprovado, retenção definitiva e IDs sequenciais. Não há autorização de produção.
 
-Continuam IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin, Token e sessão
-Django, somente leitura, Cache-Control private/no-store, sem cache de resultados ou
-polling. Membros, visitantes, staff sem contexto institucional e credenciais
-Widget/IntegrationSession não recebem acesso. Institution vem exclusivamente de
-request.user.institution_id. Assistentes são validados dentro dela, inclusive
-inativos; estrangeiros e inexistentes recebem o mesmo 404.
+Flags backend começam desligadas e têm bloqueios adicionais no código. Um admin
+institucional não pode ativá-las. Com a política fechada, aparecem estados
+`withheld_by_policy`; Feedback segue disponível, sem erro operacional fictício.
+Não existem métricas exatas escondidas em HTML, atributos, JSON de atividade ou
+JavaScript. O endpoint usa mês, sem filtros de usuário, sessão ou Assistant.
 
-O resumo operacional BK-018 continua separado e inalterado, com Assistentes,
-Documentos, Integrações e estados autorizados. Não é duplicado na seção Analytics.
-O relatório BK-017 continua autorizado para comentários individuais de Feedback;
-Analytics não carrega esses comentários nem textos/snapshots/identidades privadas.
-Feedback não é declarado anônimo. Ownership pessoal e ausência de override
-administrativo sobre Conversas permanecem intactos.
+Operação: migrations normais; `python backend/manage.py analytics_monthly` publica
+somente meses elegíveis autorizados e limpa marcas vencidas; `--cleanup-only`
+limpa sem publicar. Não há scheduler adicional. Publicação só a partir do oitavo
+dia do mês seguinte. Limpeza até 30 dias após publicação, preservando meses ainda
+não publicados; não é retenção absoluta de 30 dias desde captura. Não há `--force`.
+Não executar configurações isoladas de teste em produção.
 
-### Feedback e períodos
-
-São mantidos positive/negative/total e taxas sobre o próprio total de Feedback.
-A janela seleciona Feedback.created_at e representa o estado atual dos registros
-inicialmente criados no período. Uma alteração em novembro de avaliação criada em
-outubro modifica outubro; não há histórico de eventos de voto. Mensagens sem
-avaliação não são negativas. Feedback é voluntário e tem viés de seleção possível,
-sem garantia de representar a satisfação de todos.
-
-Taxas JSON são frações de 0 a 1, half-even a quatro casas. Total zero produz
-contagens zero e taxas null; a interface mostra `—` e `Sem avaliações no período`.
-
-- period=7d/30d/90d, padrão 30d: hoje e N-1 dias anteriores em UTC, desde a primeira
-  meia-noite até amanhã exclusivo.
-- Ou start/end AAAA-MM-DD pareados e inclusivos, até 366 dias; end_exclusive é a
-  meia-noite seguinte. A Instituição não ganha configuração de fuso.
-- Sem datas futuras/invertidas, parâmetros desconhecidos/repetidos ou mistura com
-  period. Erros futuros pertencem a start/end respectivamente. ID malformado: 400.
-- Assistant opcional filtra apenas Feedback autorizado, não uso privado.
-
-A consulta parte de Feedback da Instituição autenticada e valida relacionamentos
-com Message/Conversation/Assistant por JOIN. Esses JOINs não contam atividade:
-há somente uma agregação condicional de Feedback, mais uma consulta opcional do
-Assistente, sem N+1 ou carregamento de avaliações para somar em Python.
-
-O throttle institution_analytics permanece 30/min por User, configurável por
-CLARUS_ANALYTICS_RATE, junto ao global. Excesso retorna 429 e Retry-After; valem as
-limitações concorrentes do DRF/cache existente. Nenhum budget de geração, provedor,
-cache de métricas, modelo, migração, índice ou job novo é introduzido.
-
-### Painel e classificação preservados
-
-A seção Analytics mantém filtros, atualização explícita, estados loading/erro/vazio,
-foco e layout móvel. Editar um draft limpa os números antigos, sem requisição
-prematura; guardas de versão descartam respostas antigas e consultas idênticas
-pendentes são compartilhadas. Só os cinco indicadores de Feedback são renderizados.
-
-A regra compartilhada de insufficient_context continua nos três canais: ASSISTANT,
-sources exatamente [] e texto exatamente INSUFFICIENT_CONTEXT_ANSWER. Não há
-substring, LLM, backfill ou novo campo de status. Resposta com fontes expressando
-incerteza e erro técnico sem ASSISTANT não são fallback. Testes diretos confirmam
-paridade objeto/ORM e chamadas reais dos três consumidores. Analytics v3 não usa
-o predicado para agregar volumes. Fallback e insufficient_context descrevem o mesmo
-evento técnico, não conceitos independentes e não temas recorrentes.
-
-**T05: PARTIAL / PENDING PRODUCT EVOLUTION.** O classificador técnico existe;
-volumes não são publicados e assuntos concretos não são identificados. A
-[proposta de nível 2](architecture/knowledge-gap-categories-proposal.md) avalia
-classificação no turno, taxonomia controlada, minimização, retenção, custos,
-inferência e impacto de schema, sem implementar processamento ou persistência.
-Texto individual e históricos continuam fora do escopo autorizado.
-
-| Tarefa | Capacidade e divulgação atual |
-| --- | --- |
-| T01 | Tecnicamente calculável; contagens de Conversas não aprovadas nem calculadas no Analytics. |
-| T02 | Tecnicamente calculável; contagens de Messages não aprovadas nem calculadas no Analytics. |
-| T03 | Implementada: contagens/taxas de Feedback autorizadas. |
-| T04 | Classificador compartilhado preservado; volumes/taxas institucionais não aprovados. |
-| T05 | PARTIAL / PENDING PRODUCT EVOLUTION: temas recorrentes pendentes; sem segundo contador ou texto administrativo. |
-| T06 | Preservada para Feedback, UTC, presets, datas e Assistente. |
-| T07 | Interface restrita de Feedback entregue; sem duplicar resumo ou exibir uso privado. |
-| T08 | Isolamento, RBAC, ausência de conteúdo/identidade e credenciais externas negadas. |
-
-## Verificação
-
-Os novos testes cobrem PostgreSQL/pgvector real, isolamento adversarial, locks
-observados via pg_stat_activity/pg_blocking_pids, concorrência de papéis,
-duplicidade de e-mail e resgate de convites. Node testa os módulos reais sem npm.
-O smoke opcional usa Chrome via CDP e servidor/DB descartáveis:
-
-```bash
-# Somente no PostgreSQL isolado; nunca no banco nativo/de produção.
-python backend/tests/panel_browser_server.py
-# Node v24.14.0 verificado: --test-timeout limita testes a 30s.
-node --test --test-timeout=30000 backend/tests/js/*.test.mjs
-# Em outro terminal, Node 24 + Chrome:
-node backend/tests/js/panel-browser-smoke.mjs
-```
-
-O servidor de smoke usa e-mails de teste locmem e processamento/RAG simulados,
-sem chamadas reais a provedores. Seu endpoint de fixture permite consultar o
-convite apenas no processo de teste, nunca é carregado pelo aplicativo.
-
-Testes Node com promises adiadas de Analytics também usam timeout explícito de 2s.
-A disponibilidade de --test-timeout foi conferida no Node instalado e uma prova
-negativa com promise não resolvida terminou com código 1 e diagnóstico de timeout.
-Não é necessário Jest/Vitest/npm. O smoke continua com esperas explicitamente limitadas.
-
-A execução Node validada usa Node v24.14.0 e termina naturalmente, sem force-exit.
-Não foi encontrado uso de --test-force-exit nos scripts do projeto. Timeouts
-produzem erro visível; não substituem teardown. Requests limpam timers no finally;
-o smoke fecha sockets, encerra seu Chrome e remove o perfil temporário. O servidor
-Django de smoke é desligado explicitamente e seu banco descartável é removido.
+Consulte [contrato API](architecture/api.md#bk-019-analytics-v4),
+[política e requisitos de liberação](analytics-disclosure-decision.md),
+[taxonomia](architecture/knowledge-gap-categories-proposal.md),
+[IDs opacos](architecture/public-identifiers-proposal.md) e
+[relatório verificável](bk-019-v4-implementation-report.md).

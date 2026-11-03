@@ -355,66 +355,81 @@ Full fields, privacy policy and operational setup:
 [institutional administration](../institutional-administration.md).
 
 
-## BK-019 Analytics v3 — restricted disclosure
+## BK-019 Analytics v4
 
-The explicit current product decision does not approve exact institutional
-Conversation/Message/fallback volumes or rates. Prior agent-authored risk-acceptance
-wording is not formal authorization. Known-account subtraction, small institutions,
-narrow windows and Assistant filters can expose individual activity. Tenant isolation
-and admin-only access do not remove within-tenant inference risk; aggregates are not
-automatically anonymous. No thresholds/buckets are approved as a substitute.
+`GET /api/institution/analytics/?month=YYYY-MM` accepts one complete UTC month.
+No month selects the latest calendar-eligible month (or the last closed month
+while the first publication is not consolidated). Only `month` is accepted.
+`period/start/end/assistant` and unknown/repeated parameters now return 400.
+This is a deliberate breaking v3→v4 change; the panel consumer is migrated.
+BK-017 `/api/feedback/` and BK-018 `/api/institution/summary/` are unchanged.
 
-GET /api/institution/analytics/ retains Token/Session authentication,
-IsAuthenticated + HasActiveInstitution + IsInstitutionAdmin, read-only methods,
-Cache-Control private/no-store and no result cache. The per-User institution_analytics
-throttle remains 30/min by default (CLARUS_ANALYTICS_RATE), plus the global throttle.
-Errors: 400 filters; 401 authentication/inactive User; 403 permissions/inactive
-Institution; 404 missing or foreign Assistant; 429 limit with Retry-After.
+Token/session authentication, active institutional admin RBAC, user and scoped
+`institution_analytics` throttling (default 30/min), and `private, no-store`
+headers remain. Widget/Integration tokens do not grant this access. Institution
+comes from the authorized account. 401/403/429 retain existing meanings; 404
+means month before configured calendar support; 503 means operational publication
+failure, without private details. Gated disclosure is a normal 200 state.
 
-Parameters remain period=7d|30d|90d (30d default), or paired inclusive UTC start/end
-YYYY-MM-DD dates, maximum 366 calendar days, plus optional institution-owned positive
-64-bit Assistant ID, including inactive Assistants. Presets include today and N-1
-prior UTC days, ending at tomorrow midnight exclusive. Unknown/duplicate parameters,
-malformed/future/reversed dates and mixed preset/custom dates are rejected. Future
-start/end errors retain their respective fields. Scope never comes from client input.
+Response with flags off (synthetic Feedback example):
 
-Exact response shape:
-
-```text
+```json
 {
-  definitions_version: 3,
-  window: {start: UTC ISO datetime, end_exclusive: UTC ISO datetime, timezone: "UTC"},
-  scope: {assistant_id: integer | null},
-  feedback: {
-    positive: integer >= 0, negative: integer >= 0, total: integer >= 0,
-    positive_rate: number [0, 1] | null, negative_rate: number [0, 1] | null
-  }
+  "definitions_version": 4,
+  "policy_version": "v4-proposed-1-<parameter-digest>",
+  "month": "2026-10",
+  "available_months": ["2026-10"],
+  "publication": {"state": "withheld_by_policy"},
+  "utilization": {
+    "conversations_started": {"state": "withheld_by_policy"},
+    "messages": {"state": "withheld_by_policy"}
+  },
+  "quality": {
+    "feedback_semantics": "current_state_by_created_at",
+    "feedback": {"positive": 0, "negative": 0, "total": 0, "positive_rate": null, "negative_rate": null},
+    "fallback": {"state": "withheld_by_policy"}
+  },
+  "knowledge": {"state": "withheld_by_policy", "taxonomy_version": 1, "coverage": "partial", "themes": []}
 }
 ```
 
-Breaking change from v2: conversations/messages/knowledge and all their fields are
-removed, not zero/null placeholders. Update clients; no alternate disclosure endpoint
-exists. Only Feedback is aggregated. Relationship JOINs validate evaluated Message,
-Conversation and Assistant ownership; no Conversation/Message activity aggregation,
-content comparison or raw-content/comment projection is performed by Analytics.
+`null` only preserves the approved undefined Feedback proportion for no ratings;
+it is never used for a suppressed activity value. With flags enabled **in isolated
+tests only**, an eligible month creates an immutable publication. The publication
+state becomes `published` plus `published_at`. Example protected values:
 
-Feedback remains current ratings of records initially created in
-[start,end_exclusive) by Feedback.created_at; updated_at does not move their original
-period. Rates divide by Feedback total, rounded half-even to four decimal places.
-With no Feedback, counts are zero and both rates null. Unrated answers are not
-negative votes. Feedback is voluntary and is not described as anonymous or
-statistically representative. The existing BK-017 comment report is unchanged.
+```json
+{
+  "conversations_started": {"state": "band", "code": "30_99", "approximate": true},
+  "messages": {"state": "band", "code": "100_249", "approximate": true},
+  "fallback": {"state": "interval", "lower_percent": 10, "upper_percent": 15, "upper_inclusive": false, "approximate": true}
+}
+```
 
-Private question/answer content, identities, metadata, source snapshots, user/session/
-external-identity/channel breakdowns, daily series and drilldown remain unavailable.
-No exception is made for Widget or employee Integration activity. The operational
-summary remains separate and unchanged. No models, migrations, new storage, cache,
-indices, providers or background infrastructure are introduced.
+These are example fields from their respective groups, not another endpoint.
+Band codes: `30_99`, `100_249`, `250_499`, `500_999`, `1000_4999`, `5000_plus`.
+Intervals mean `[lower%,upper%)`, except `[95%,100%]` includes 100. Both counts
+and rates are approximate due to deterministic secret perturbation. Counts below
+30 and fallback denominators below 100 are `insufficient_data`, with no values.
+A theme can only be `{category: "deadlines", state: "recurring"}` from the
+controlled taxonomy, alphabetically ordered. No exact topic count/unknown/other/
+residual/total is returned. Empty protected themes use `insufficient_data`.
+Historical/partial/failed coverage uses `not_classified`. No publication before
+seven full UTC consolidation days: `not_consolidated`. Current/future months are
+invalid, not an unfinished rolling window.
 
-The shared deterministic fallback classifier remains in Chat, Widget and Integration;
-it does not authorize institutional fallback-volume reporting. T01/T02 remain
-technically computable but disclosure is not approved; T04 classification is retained,
-not its reporting. T05 is PARTIAL / PENDING PRODUCT EVOLUTION: concrete themes are
-not identified and no categorization pipeline exists. See the
-[formal restricted decision](../analytics-disclosure-decision.md) and
-[future Level 2 proposal](knowledge-gap-categories-proposal.md).
+`available_months` depends exclusively on the configured deployment calendar
+(`CLARUS_ANALYTICS_FIRST_MONTH`, baseline 2026-10) and eligibility, not activity
+or whether a snapshot already exists. No cumulative/overlapping/arbitrary
+windows or Assistant activity filters are supported. Feedback is outside the
+snapshot and may change after rating edits; its own total is its only denominator.
+
+Publications are unique by institution/month/definitions version. First access
+and `analytics_monthly` share the backend gate and transaction with parent row
+lock. Payload allowlist validation rejects raw/unknown fields before persistence
+and response. Policy mismatch with an existing definition is withheld, never
+silently recomputed. Corrections/key changes need explicit version/governance.
+The separate activity/theme flags default off; code approval locks remain closed.
+See [disclosure decision](../analytics-disclosure-decision.md) for test isolation,
+retention, release requirements and residual inference, and
+[opaque ID proposal](public-identifiers-proposal.md) for the preexisting blocker.

@@ -58,18 +58,29 @@ for server-side credential exchange, temporary sessions, persistent identity-own
 history and credential rotation. Authenticated iframe embedding is deferred.
 
 Institutional administrators can open /painel/ from Chat to manage Documents,
-configured Assistants, institutional users and authorized Feedback. Analytics v3
-reports only Feedback counts/rates with UTC period and Assistant filters; private
-Conversation/Message/fallback activity counts are not approved and are not calculated
-or exposed. Earlier agent-authored statements of risk acceptance are superseded by
-the [restricted product decision](docs/analytics-disclosure-decision.md). Exact
-aggregates are not automatically anonymous; tenant isolation does not prevent
-within-institution inference. Operational resource counts remain in the separate
-BK-018 summary. The shared fallback classifier remains in all three conversation
-channels. T05 recurring-theme identification is partial/pending product evolution;
-its [Level 2 proposal](docs/architecture/knowledge-gap-categories-proposal.md) is not
-implemented. Django Admin stays internal. Configure trusted HTTPS and Django SMTP
-before invitations; delivery failure preserves accounts for controlled resend.
+Assistants, institutional users and authorized Feedback. Analytics v4 provides
+Utilization, Quality and Knowledge with a complete UTC month selector. Activity
+uses immutable monthly publications, approximate bands, suppression and protected
+fallback intervals; recurring gaps use a small controlled taxonomy captured at the
+original turn. Feedback keeps its current-state semantics outside snapshots.
+
+**Sensitive disclosure is disabled by default and code-locked pending privacy
+review**, including the preexisting sequential public ID issue. Backend flags,
+server-only HMAC key, isolated test mode and release conditions are documented in
+[the disclosure decision](docs/analytics-disclosure-decision.md). Implementation
+is not production authorization or a claim of anonymity/differential privacy.
+T05 capture/classification/publication code is implemented; production thematic
+publication and quality on an approved corpus remain pending. See the
+[taxonomy/evaluation](docs/architecture/knowledge-gap-categories-proposal.md),
+[API v4](docs/architecture/api.md#bk-019-analytics-v4) and
+[implementation report](docs/bk-019-v4-implementation-report.md).
+
+Apply migrations using the normal deployment procedure. The operator command
+`python backend/manage.py analytics_monthly` publishes only permitted eligible
+months and cleans derived marks after up to 30 days from publication; it has no
+force/enable bypass. Unpublished months are preserved. No new scheduler is needed.
+Operational BK-018 summary and BK-017 Feedback report remain unchanged. Django
+Admin stays internal. Configure trusted HTTPS and SMTP before invitations.
 See [institutional administration](docs/institutional-administration.md) and
 [Accounts contracts](docs/architecture/accounts.md).
 

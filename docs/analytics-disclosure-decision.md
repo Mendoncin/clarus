@@ -1,62 +1,155 @@
-# BK-019 — decisão de divulgação restrita
+# BK-019 v4 — implementação e decisão de divulgação
 
-## Decisão vigente
+Reconciliado em 2026-11-02 a partir de `feat/bk-019-product-analytcs`,
+HEAD inicial `df5b12d`, árvore inicialmente limpa. A v2 publicava volumes exatos;
+a v3 (`definitions_version=3`) removeu utilização/fallback e preservou Feedback.
+A v4 implementa os oito itens com controle de liberação. Código entregue não é
+aprovação para divulgar dados em produção. Não se afirma anonimização nem
+privacidade diferencial.
 
-**Exact aggregate Conversation/Message/fallback disclosure to institutional
-administrators is not approved in the current BK-019 scope.**
+## Estados de decisão
 
-A decisão explícita do proprietário do produto nesta remediação é restringir a
-divulgação. Ela substitui as afirmações anteriores de aceitação presentes na
-documentação gerada por agentes. Prompts anteriores, texto de agentes, existência
-do EPIC, permissões admin-only e testes verdes não constituem aceitação formal de
-risco. Não há aprovação de publicação irrestrita de volumes exatos de atividade.
+- **APPROVED:** direção funcional: Analytics institucional completo em Utilização,
+  Qualidade e Conhecimento; acesso administrativo à própria instituição; ausência
+  de históricos individuais, textos de perguntas e identidades no Analytics;
+  períodos fechados, granularidade limitada, faixas e supressão. BK-017 e a
+  semântica atual de Feedback permanecem autorizados.
+- **PROPOSED:** faixas/limiares, perturbação HMAC, intervalos, taxonomia v1,
+  início de calendário suportado e retenção descritos abaixo são baseline de
+  implementação/teste. Não foram aceitos como garantia de segurança pelo produto.
+- **VERIFIED:** propriedades sustentadas pelos testes e comandos identificados no
+  [relatório de implementação](bk-019-v4-implementation-report.md). Ausência de
+  volumes exatos de atividade, isolamento e mitigação de inferência são verificações distintas.
+- **PENDING:** aceitação fundamentada de riscos nas fronteiras; qualidade temática
+  em corpus aprovado e validação de sensibilidade; retenção definitiva e operação
+  de limpeza; solução/decisão formal sobre IDs globais sequenciais (D10); revisão
+  conjunta antes de qualquer desbloqueio. Nenhuma destas aprovações é presumida.
 
-## Evidência e risco
+## Controle obrigatório de liberação
 
-O review BK-018 demonstrou inferência por subtração: um administrador que controla
-contas ou conhece sua atividade pode deduzir atividade de outra pessoa a partir
-de totais exatos. Instituições pequenas, filtros por Assistente e janelas estreitas
-ou sobrepostas ampliam oportunidades de inferência. Agregação não implica anonimato.
-Isolamento entre Instituições não impede inferência sobre indivíduos da mesma
-Instituição; são propriedades de segurança diferentes. O risco não depende de
-acesso direto ao texto de Conversas e não foi tecnicamente eliminado.
+`apps/institutions/disclosure.py` contém dois bloqueios de código,
+`ACTIVITY_RELEASE_APPROVED=False` e `THEMES_RELEASE_APPROVED=False`. As flags Django
+`CLARUS_ANALYTICS_ACTIVITY_ENABLED` e `CLARUS_ANALYTICS_THEMES_ENABLED` também
+começam em `False`. Não existem rotas, campos administrativos, opções de comando
+ou variáveis de ambiente que removam os bloqueios de código. A chave sozinha não
+ativa divulgação. Uma futura liberação exige revisão e alteração explícita do
+código, com decisão formal anexada. **Não fazer essa alteração nesta entrega.**
 
-## Alternativas e escolha
+A única exceção é teste isolado: módulo de configuração efetivo por ambiente
+`config.settings.test`, `CLARUS_ANALYTICS_ISOLATED_TEST_MODE=True`, banco com nome
+`test_*`, flags explícitas, chave de teste com pelo menos 32 caracteres e key ID.
+Configuração de teste nunca deve ser usada para servir produção. Isso permite
+verificar publicação/concorrência sem criar um mecanismo de ativação institucional.
 
-- **A — Permitir contagens exatas:** exigiria nova autorização explícita e
-  documentada do produto, com ciência de subtração por contas controladas,
-  exposição em grupos pequenos, filtros, ausência de anonimato e limites da
-  confiança nos administradores. **Não escolhida e não aprovada.**
-- **B — Restringir atividade:** **escolhida**. Analytics v3 não publica nem calcula
-  volumes ou taxas de Conversation, Message, fallback ou insufficient_context.
-  Não os substitui por zero, null, metadados ocultos, buckets ou limiares.
+Com a política fechada não se calculam contagens privadas, não se cria publicação
+e retorna-se `withheld_by_policy`. Feedback continua sendo calculado ao vivo. O
+comando usa a mesma função de publicação da API, sem `--force` ou `--enable`.
+Revogar a flag também oculta publicações já existentes. Publicações previamente
+legítimas permanecem imutáveis no banco; revogação não é exclusão automática.
 
-Grupos mínimos não solucionaram a reprodução anterior. Esta decisão tampouco
-aprova buckets, granularidade reduzida ou filtros restritos como solução. Qualquer
-futura divulgação de uso precisa de aprovação própria e análise adversarial.
+## D1–D3: mecanismo proposto de divulgação
 
-## Divulgação autorizada e compatibilidade
+Faixas de contagem: menos de 30 → `insufficient_data`; 30–99, 100–249,
+250–499, 500–999, 1.000–4.999 e ≥5.000. A instituição recebe apenas códigos de
+faixa. Os rótulos são aproximações, nunca intervalos garantidos do valor bruto.
+Mensagens representam USER + ASSISTANT persistidas por `created_at`, sem divisão
+por papel e sem denominador público. Nenhuma resposta é criada para compensar falhas.
 
-Continuam autorizados os recursos operacionais de BK-018 (Assistentes, Documentos,
-Integrações e seus estados) no resumo existente, sem duplicá-lo em Analytics.
-Feedback mantém contagens e taxas autorizadas de BK-017/BK-019, com seu próprio
-denominador. Comentários continuam somente no relatório administrativo BK-017;
-Feedback não é declarado anônimo.
+Um HMAC-SHA256 com chave exclusivamente no servidor deriva deslocamento fixo por
+instituição, mês, métrica e versão da política. O valor bruto não integra a chave.
+Deslocamentos de contagens: inteiro em [-10,+10]; taxa: [-250,+250] pontos-base;
+temas: [-3,+3] conversas. São configuráveis apenas no backend, com limites de
+configuração validados e impressão digital dos parâmetros no `policy_version`.
+A chave deve vir de `CLARUS_ANALYTICS_DISCLOSURE_KEY`; `KEY_ID` é configuração do
+operador. Ausência, chave curta ou configuração inválida falha fechada.
 
-Analytics v3 mantém window/scope/feedback, autenticação, RBAC, filtros UTC e throttle.
-Remove conversations/messages/knowledge de v2, uma mudança deliberadamente
-incompatível; clientes devem parar de depender desses campos. Não há outro endpoint
-para recuperá-los. O servidor não faz agregações ocultas de atividade privada.
+Os pisos brutos 30/100/10 permanecem obrigatórios. O deslocamento pode suprimir
+adicionalmente uma contagem/tema que cruze o piso proposto. A taxa exige ≥100
+ASSISTANT persistidas; publica intervalos de cinco pontos percentuais:
+`[10%,15%)`, por exemplo. O último é `[95%,100%]` para incluir 100. A taxa é
+aproximada e limitada a [0,100]; numerador, taxa exata e denominador não são
+retornados nem persistidos. O piso de 100 é aplicado ao denominador bruto; a
+perturbação da taxa não esconde a existência desse piso.
 
-A restrição vale para Chat, Widget e Integrações, inclusive funcionários de sistemas
-institucionais. Não há exceção por canal. Texto, identidades, sessões e históricos
-individuais não são autorizados. O classificador determinístico continua nos três
-canais de conversa, sem criar autorização para divulgar sua frequência.
+**Limitações demonstradas:** HMAC desloca fronteiras, não as elimina. Conhecer o
+deslocamento ou a própria contribuição pode permitir inferência; supressão também
+é um predicado observável. Colisões de deslocamento entre domínios são possíveis.
+A chave não impede inferência com conhecimento auxiliar. Métricas combinadas,
+meses consecutivos e Feedback/IDs de outros endpoints continuam relevantes.
+Snapshots impedem sondagem adaptativa da mesma publicação após consolidada, mas
+não fornecem proteção matemática entre meses/instituições/métricas. Publicação
+inicial pode ainda ser influenciada por atividade artificial ocorrida no mês.
 
-## Evolução pendente
+Rotação de chave exige novo key ID/política. Alterações de parâmetros mudam
+`policy_version`. Uma publicação da mesma definição nunca é substituída: política
+incompatível fica retida. Correção/republicação exige nova definição e análise de
+composição entre versões, sem expor ambas como mecanismo de subtração.
 
-T01/T02 são tecnicamente calculáveis, mas sua divulgação institucional não está
-aprovada. T04 preserva classificação; divulgação de volumes/taxas permanece vedada.
-T05 é **PARTIAL / PENDING PRODUCT EVOLUTION**: o status determinístico não identifica
-assuntos recorrentes. A [proposta de nível 2](architecture/knowledge-gap-categories-proposal.md)
-é somente desenho para decisão futura, sem implementação ou aprovação de divulgação.
+## D4–D5: Feedback e tempo
+
+Feedback é estado atual, atribuído a mês por `Feedback.created_at`, com as mesmas
+contagens/taxas e arredondamento half-even a quatro casas da v3. Seu denominador é
+somente Feedback recebido. Uma mudança de avaliação modifica o mês original,
+sem histórico inventado. Feedback é voluntário e não representa todos os usuários.
+Seus números exatos e comentários autorizados em BK-017 são um risco auxiliar
+preexistente, não prova de anonimato. O relatório BK-017 mantém os filtros próprios.
+
+API v4 aceita apenas `month=YYYY-MM` UTC completo. `period`, `start`, `end`,
+`assistant`, parâmetros desconhecidos ou repetidos retornam 400; mês incompleto ou
+futuro, 400. Antes de `CLARUS_ANALYTICS_FIRST_MONTH`, 404. Baseline do calendário:
+`2026-10` (histórico de atividade computável no repositório); operadores devem
+revisar esse suporte na implantação, sem derivá-lo da presença de mensagens.
+Sem mês: último elegível do calendário; se ainda nenhum for elegível, último mês
+fechado, com `not_consolidated` quando autorizado ou `withheld_by_policy` quando
+bloqueado. `available_months` contém só meses elegíveis desde o início configurado,
+mesmo vazios ou com flags desligadas. Não revela meses com atividade.
+
+## Consolidação e operação
+
+Mês fechado mais sete dias UTC completos: publicação de outubro a partir de
+8/novembro 00:00 UTC. No primeiro GET elegível autorizado, uma transação bloqueia
+a linha de Institution com `SELECT FOR UPDATE`, procura a publicação e insere uma
+única linha completa. Restrição única: instituição/mês/versão da definição. A
+publicação não contém Feedback, contagens brutas, textos ou identificadores
+individuais. Erros de banco/validação retornam 503 seguro; não produzem zero nem
+payload parcial. As consultas usam diretamente a instituição autorizada.
+
+Executar, no ambiente correto, `python backend/manage.py analytics_monthly`
+(ou `--month YYYY-MM`) para consolidar meses elegíveis permitidos e limpar marcas.
+`--cleanup-only` apenas limpa. Não há scheduler novo. Agendar externamente a
+limpeza continua sendo responsabilidade da operação. O comando fechado é um
+no-op de publicação e não constitui erro. Usar `migrate` no procedimento normal de
+implantação; a tarefa executou migrations em bancos de teste, não em produção.
+
+## D6–D9: temas e retenção
+
+Ver [taxonomia implementada e limitações](architecture/knowledge-gap-categories-proposal.md).
+Somente operadores alteram categorias por código/revisão. `unknown`, temas raros,
+residuais, totais e ranking numérico não são publicados. Recorrência é indicação
+aproximada com piso de dez conversas distintas e deslocamento HMAC; ordem
+alfabética dos rótulos. Uma conversa pode contribuir para categorias diferentes;
+essas categorias não formam uma partição que deva ser somada.
+
+`KnowledgeGapMark` continua sendo dado derivado potencialmente pessoal pela FK
+Conversation. Não existe endpoint ou registro no Admin. Capture epoch é persistido
+pela migration para a taxonomia v1; não se inventa histórico. Meses iniciados antes
+do epoch ou com falha registrada são `not_classified`. A interface sempre declara
+cobertura parcial. Implantação deve manter captura contínua; indisponibilidade
+sem marcador exige invalidar a cobertura do período antes de qualquer liberação.
+
+Retenção proposta: até 30 dias após `published_at`, configurável de 0 a 30. A
+limpeza é idempotente, bloqueia a instituição e só exclui marcas de meses com
+publicação existente. Não remove Conversation/Message. Registra cobertura
+indisponível após excluir, impedindo que futuras definições interpretem ausência
+de marcas apagadas como ausência observada de lacunas. Snapshots existentes
+continuam estáveis. **Meses nunca publicados são preservados** para consolidação,
+inclusive enquanto a liberação está bloqueada; podem permanecer mais de 30 dias
+no total. Esse acúmulo exige decisão de retenção para meses permanentemente
+retidos, e não é apresentado como TTL absoluto de 30 dias desde a captura.
+
+## D10: bloqueio de produção
+
+[Inventário e proposta de identificadores opacos](architecture/public-identifiers-proposal.md).
+O risco anterior ao BK-019 não foi aceito. Não houve migração global de IDs nesta
+entrega. Divulgação sensível v4 permanece bloqueada até solução ou decisão formal
+fundamentada, junto com revisão dos demais riscos pendentes.

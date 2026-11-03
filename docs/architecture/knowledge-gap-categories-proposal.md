@@ -1,85 +1,88 @@
-# T05 nível 2 — proposta futura de categorias de lacunas
+# T05 — taxonomia controlada implementada, publicação pendente
 
-**Status: proposta, não implementada. T05: PARTIAL / PENDING PRODUCT EVOLUTION.**
-A política vigente é a [divulgação restrita de BK-019](../analytics-disclosure-decision.md).
-Esta nota não autoriza processamento ou publicação de categorias.
+**APPROVED:** lacunas recorrentes por tipos amplos de necessidade, sem perguntas
+literais ou categorias livres. **PROPOSED:** taxonomia v1 e parâmetros abaixo.
+**PENDING:** corpus aprovado, validação de sensibilidade/qualidade em uso real,
+política de publicação e retenção. Consulte a [decisão de divulgação](../analytics-disclosure-decision.md).
 
-## Objetivo e níveis
+## Categorias e regras
 
-- Nível 1 técnico existente: reconhecer a resposta determinística insufficient_context.
-  Fallback e insufficient_context descrevem o mesmo evento; não são duas medições
-  independentes. Seu volume não é divulgado no Analytics restrito atual.
-- Nível 2 futuro: identificar categorias institucionais recorrentes de lacunas,
-  sem revelar as perguntas individuais. Exemplos ilustrativos como Alvarás ou
-  Documentação necessária não constituem uma taxonomia universal aprovada.
-- Nível 3 não autorizado: consultar perguntas privadas, buscar livremente assuntos
-  nas transcrições ou exportar Conversas e identidades.
+| Código estável | Rótulo | Correspondência controlada exemplificativa |
+|---|---|---|
+| service_channels | Canais de atendimento | canais/horários de atendimento, onde entrar em contato |
+| required_documents | Documentação exigida | documentos exigidos/necessários/obrigatórios |
+| deadlines | Prazos | prazo, data limite, até quando |
+| procedures | Procedimentos | como solicitar/requerer/fazer/proceder, passo a passo |
+| requirements | Requisitos | requisitos, critérios de elegibilidade, quem pode participar |
+| unknown | Nunca publicado | ausência, ambiguidade, exclusões e classificação insegura |
 
-## Fontes e momento de classificação
+O código em `apps/conversations/knowledge_gaps.py` é a fonte exata das expressões.
+As regras e o corpus local são em português; outros idiomas tendem a unknown.
+A normalização faz casefold, NFKD, remoção de acentos e contração de espaços.
+Uma única categoria correspondente; zero ou várias → unknown. Números, e-mail,
+URLs, negações, citações e texto >500 caracteres são rejeitados conservadoramente.
+Não há keywords configuráveis por instituição, classificação LLM, embeddings,
+filas ou transferência adicional de perguntas.
 
-Considerar a classificação no serviço de turno, quando o RAG retorna
-insufficient_context e a pergunta original e o resultado ainda estão disponíveis
-em memória. Isso evita reconstruir pares USER/ASSISTANT por ordem histórica, que
-não é confiável sob concorrência e falhas técnicas.
+A lista de exclusão inclui termos de saúde/diagnóstico, sexualidade/gênero,
+religião/política/sindicato/etnia, deficiência, violência/assédio, denúncia,
+disciplina/demissão, salários/renda/benefícios, identificação, imigração e questões
+criminais. **Uma lista lexical é incompleta**: sinônimos, contexto implícito e
+linguagem adversarial podem escapar; categorias amplas também podem implicar
+sensibilidade em instituições especializadas. A revisão de operadores deve avaliar
+o significado institucional e suspender publicação quando necessário. Não se
+aprova publicação de tema sensível pelo fato de seu rótulo ser genérico.
 
-Uma eventual classificação deve corresponder à resposta determinística realmente
-persistida. Falha técnica sem ASSISTANT Message não cria evento de lacuna. A
-persistência futura pode compartilhar a transação curta da resposta; nenhum lock
-de banco deve abranger chamada a provedor. Falha de categorização deve resultar em
-unknown/unclassified, sem bloquear ou alterar o resultado RAG existente.
+## Captura real e integridade
 
-## Abordagem mínima a avaliar
+Chat, Widget e Integration usam `_run_turn`. Quando o resultado RAG é
+INSUFFICIENT_CONTEXT, a pergunta daquele turn é classificada na memória, após
+criação da resposta e dentro de sua transação curta. Não há lock durante RAG.
+A marca usa o mês UTC de `assistant_message.created_at`, Institution/Conversation
+do contexto autorizado, categoria e versão. Unicidade por conversa/mês/categoria/
+versão impede repetição artificial de mensagem aumentar recorrência.
 
-Preferir taxonomia controlada, aprovada por Instituição e eventualmente Assistente,
-com códigos estáveis e versionados. Avaliar regras locais determinísticas sobre a
-pergunta transitória, sem outra chamada LLM, contra um conjunto de avaliação
-aprovado. Não derivar rótulos livres do texto e não reutilizar universalmente a
-mesma taxonomia. Ambiguidade/ausência de evidência produz categoria desconhecida,
-não um tema inventado. Categorias desconhecidas não devem ecoar texto da pergunta.
+A captura usa savepoint; falha não interrompe atendimento e tenta registrar
+`KnowledgeGapCoverageFailure` para o mês. Falhas simultâneas de armazenamento não
+permitem garantir esse marcador: exigem monitoramento operacional e invalidação
+de cobertura antes da liberação, que permanece bloqueada em código. Persistir
+resposta e marca na mesma transação reduz a lacuna em interrupção do processo.
+Não se reconstrói tema histórico por proximidade/ordenação de mensagens.
 
-Classificação por provedor não está aprovada: criaria novo processamento de texto
-privado, custo, latência e dependência. Uma decisão futura teria de especificar
-transferência de dados, finalidade, limites financeiros e de tempo, comportamento
-em falhas e avaliação de qualidade. Embeddings e filas também não são presumidos
-necessários nem autorizados por esta proposta.
+A migration grava `KnowledgeGapCaptureEpoch` no momento da implantação. Meses
+anteriores e o mês parcialmente capturado são `not_classified`. Falhas de cobertura
+e retenção também impedem nova consolidação temática desse mês. Unknown não é
+convertido em um tema nem exposto em total residual. Registro derivado tem FK para
+Conversation, portanto é potencialmente pessoal e não anônimo. Não duplica texto,
+resposta, usuário, sessão ou identidade externa; não é registrado no Admin/API.
 
-## Dados mínimos e impacto de schema esperado
+## Publicação e retenção
 
-A solução futura provavelmente exigiria migração para taxonomia/versionamento e
-um registro mínimo de categoria: Institution, Assistant, código aprovado, versão
-da taxonomia/classificador e referência temporal com granularidade aprovada.
+Com liberação autorizada apenas em teste isolado, agregam-se conversas distintas
+por categoria conhecida/mês/instituição. Piso 10 mais supressão HMAC proposta;
+divulga-se somente `recurring`, como aproximação, nunca o total. Ordem alfabética,
+sem unknown/outros/residual/somatório. Gate temático independente do de atividade;
+ambos bloqueados em produção. Snapshot fica imutável inclusive se outra flag for
+liberada depois: mudar a cobertura publicada exige definição nova e revisão.
 
-Idempotência e exclusão precisam de decisão: uma referência interna única ao
-ASSISTANT Message, ou outra chave de evento aprovada, pode evitar duplicação. Uma
-FK deve ficar estritamente interna, com política explícita de exclusão/retenção;
-nunca virar drilldown administrativo. Não duplicar pergunta, resposta, comentário,
-source snapshot, User, sessão ou identidade externa no registro de categoria.
-Nenhum modelo, migração, tarefa, fila ou endpoint é criado nesta remediação.
+Limpeza idempotente pelo comando mensal elimina marcas de meses publicados após
+até 30 dias, preservando meses ainda não publicados. Essa regra não é TTL absoluto
+para períodos retidos pela política. Registros de falha/epoch não contêm perguntas
+ou vínculos com indivíduos; sustentam a informação de cobertura. Conversation e
+Message não recebem nova retenção retroativa.
 
-## Controles de privacidade e operação
+## Qualidade efetivamente demonstrada
 
-- Ownership derivado do turno confiável; nenhuma Instituição vem de input cliente.
-- Somente códigos/rótulos aprovados, sem texto pessoal; revisar taxonomias e mudanças
-  para impedir rótulos contendo PII ou categorias feitas para identificar alguém.
-- Categorias pequenas podem facilitar inferência mesmo sem texto. Thresholds ou
-  buckets não garantem anonimato; publicação exige decisão separada e adversarial.
-- Definir prazo de retenção, descarte, efeito da exclusão da Conversa e acesso aos
-  dados internos antes de persistir. Não definir um prazo arbitrário nesta proposta.
-- Auditar alterações de taxonomia, classificador e política sem logar perguntas.
-- Informar aos administradores erro de classificação, cobertura e seleção da amostra;
-  ausência de categoria não prova ausência de lacuna. Comparações entre versões
-  precisam declarar mudanças de significado.
+**VERIFIED no corpus local sintético:** 45 exemplos, 26 predições publicáveis,
+25 corretas, precisão 25/26 = 96,15%; cobertura 26/45 = 57,78%; 25/26 intenções
+rotuladas detectadas corretamente = 96,15% de recall. Esses denominadores são do
+conjunto de teste sintético e não estatísticas de pessoas ou de produção.
 
-## Testes propostos e decisões pendentes
-
-Testar três canais, concorrência/idempotência, somente fallback real, respostas
-normais/incerteza/falhas, unknown, mudanças de versão, exclusão/retenção, isolamento
-institucional, rótulos com PII e ausência de texto/identidade em respostas e logs.
-Avaliar precisão e cobertura por taxonomia em dados de teste aprovados; testar
-reidentificação por categorias pequenas e filtros combinados.
-
-Antes de implementar: aprovar finalidade, taxonomia e mantenedores, base de
-processamento/avisos, retenção, schema/referência interna, orçamento, algoritmo,
-limites de qualidade, permissão de divulgação e granularidade. Não criar endpoint
-de perguntas, busca temática irrestrita ou exportação. O Analytics atual continua
-restrito a Feedback até nova decisão explícita.
+O conjunto não foi fornecido nem aprovado pelo proprietário do produto. Conserva
+um falso positivo conhecido (`Quais requisitos um diagrama UML representa?`) e um
+falso negativo (`O que devo levar para a matrícula?`). Contém ambiguidade,
+normalização e temas excluídos, além de testes de concorrência, deduplicação,
+falhas, isolamento, cobertura histórica e limpeza. Não demonstra ≥90% em um
+**conjunto aprovado**, não mede proteção real contra todos os temas sensíveis e
+não justifica liberar publicação. A meta técnica local foi atingida; a condição
+de liberação de qualidade permanece **PENDING**.
