@@ -8,8 +8,10 @@ from apps.conversations.models import KnowledgeGapMark
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult
 from apps.institutions import analytics, monthly
 from apps.institutions.models import AnalyticsMonthlyPublication
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH
 from .test_analytics_v4 import enabled as enabled_fixture
@@ -21,7 +23,16 @@ from .test_institution_users_api import institution_env as institution_fixture
 enabled = enabled_fixture
 institution_env = institution_fixture
 knowledge_domain = knowledge_domain_fixture
-pytestmark = pytest.mark.django_db(transaction=True)
+capture_enabled = capture_enabled_fixture
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("capture_enabled"),
+]
+
+
+@pytest.fixture(autouse=True)
+def retention_clock(monkeypatch):
+    monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
 
 
 def test_two_simultaneous_first_http_accesses_create_one_complete_snapshot(
@@ -99,12 +110,12 @@ def test_concurrent_capture_uniqueness_without_turn_failure(
     original = knowledge_gaps.classify
 
     def classify(question, **kwargs):
-        barrier.wait()
         return original(question, **kwargs)
 
     monkeypatch.setattr(knowledge_gaps, "classify", classify)
 
     def capture():
+        barrier.wait()
         knowledge_gaps.capture(
             conversation=conv,
             question="Qual é o prazo para a emissão do cartão da biblioteca?",

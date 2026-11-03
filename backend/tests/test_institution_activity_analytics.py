@@ -23,12 +23,14 @@ from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult, RAGSource
 from apps.institutions import analytics
 from apps.integrations.models import Integration
 
+from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .test_feedback import env as feedback_fixture
 from .test_institution_analytics import NOW, REPORT_NOW, metrics
 from .test_institution_users_api import institution_env as institution_fixture
 
 institution_env = institution_fixture
 feedback_env = feedback_fixture
+capture_enabled = capture_enabled_fixture
 pytestmark = pytest.mark.django_db
 START = NOW.replace(hour=0, minute=0) - timedelta(days=29)
 END = NOW.replace(hour=0, minute=0) + timedelta(days=1)
@@ -112,7 +114,7 @@ def test_historical_object_and_sql_classification_agree(
     "outcome", ["fallback", "answered", "uncertain", "generation", "retrieval"]
 )
 def test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure(
-    feedback_env, monkeypatch, channel, outcome
+    feedback_env, monkeypatch, channel, outcome, capture_enabled
 ):
     e = feedback_env
     c = e.channels[channel]

@@ -15,6 +15,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
+from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH
 from .test_analytics_v4 import enabled as enabled_fixture
@@ -26,6 +27,7 @@ institution_env = institution_fixture
 enabled = enabled_fixture
 knowledge_domain = knowledge_domain_fixture
 approved_themes = approved_themes_fixture
+capture_enabled = capture_enabled_fixture
 pytestmark = pytest.mark.django_db
 
 
@@ -240,7 +242,7 @@ def test_no_category_query_when_publication_is_withheld(enabled, institution_env
 
 
 def test_no_private_text_in_response_or_capture_failure_logs(
-    enabled, institution_env, monkeypatch, caplog
+    enabled, institution_env, monkeypatch, caplog, capture_enabled
 ):
     a, _ = institution_env
     conv = conversation(a)

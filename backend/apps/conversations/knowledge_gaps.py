@@ -10,12 +10,16 @@ import unicodedata
 from datetime import UTC
 
 from django.db import transaction
+from django.utils import timezone
+
+from apps.institutions.models import Institution
 
 # A closed positive language, not a sensitive-word blacklist. An entire question
 # must match one reviewed service + one approved intent in a trusted domain.
 # Unconsumed personal clauses, negation, mixed intents and near-misses all fail.
 from .knowledge_gap_domains import CATEGORIES as CATEGORIES
 from .knowledge_gap_domains import TAXONOMY_VERSION, domain_policy
+from .knowledge_gap_retention import capture_authorized, mark_deadline
 from .models import KnowledgeGapCoverageFailure, KnowledgeGapMark
 
 logger = logging.getLogger(__name__)
@@ -86,6 +90,19 @@ def capture(*, conversation, question, response):
     }
     try:
         with transaction.atomic():
+            # Same parent lock/order as publication and cleanup. No late writer
+            # can recreate expired marks after cleanup releases this lock.
+            Institution.objects.select_for_update().only("pk").get(
+                pk=conversation.institution_id
+            )
+            if not capture_authorized() or timezone.now() >= mark_deadline(
+                institution_id=conversation.institution_id, month=month
+            ):
+                # Configuration/coverage metadata only: no classifier, question,
+                # Conversation link or KnowledgeGapMark while capture is blocked.
+                # This also prevents an off/on transition hiding a missed turn.
+                KnowledgeGapCoverageFailure.objects.get_or_create(**scope)
+                return
             category = classify(
                 question,
                 institution_id=conversation.institution_id,

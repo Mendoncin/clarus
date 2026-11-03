@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 from django.conf import settings
 from django.db import DatabaseError, transaction
 from django.db.models import Count, Min, Q
+from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from apps.conversations.classification import insufficient_context_predicate
@@ -13,6 +14,7 @@ from apps.conversations.knowledge_gap_domains import (
     institution_policies,
     publishable_policies,
 )
+from apps.conversations.knowledge_gap_retention import mark_deadline, retention_days
 from apps.conversations.knowledge_gaps import CATEGORIES, TAXONOMY_VERSION
 from apps.conversations.models import (
     Conversation,
@@ -132,9 +134,18 @@ def withheld_payload(code="withheld_by_policy"):
     }
 
 
-def protected_knowledge(*, institution_id, month):
+def protected_knowledge(*, institution_id, month, now=None):
     if not policy.authorized("themes"):
         return knowledge_state("withheld_by_policy")
+    # An explicit request/command timestamp may predate waiting for the parent
+    # lock. It must never extend eligibility past the actual expiry instant.
+    checked_at = timezone.now()
+    if now is not None:
+        checked_at = max(checked_at, now)
+    if checked_at >= mark_deadline(institution_id=institution_id, month=month):
+        # Expired source data is unavailable even before the scheduled physical
+        # purge. Never consolidate a late snapshot from overdue derived records.
+        return knowledge_state("not_classified")
     start, _ = bounds(month)
     domains = publishable_policies(institution_id, start=start)
     if not domains:
@@ -230,7 +241,7 @@ def publish_month(*, institution_id, month, now):
                 counts["fallback"], counts["assistant"], **scope, metric="fallback"
             )
         payload["knowledge"] = protected_knowledge(
-            institution_id=institution_id, month=month
+            institution_id=institution_id, month=month, now=now
         )
         validate_public_payload(payload)
         # Recheck before the only persistence point, shared by API and command.
@@ -308,31 +319,33 @@ def monthly_report(*, institution_id, month, now):
 
 
 def cleanup_marks(*, now):
-    """Only published months, after <=30 days. Never remove source messages.
+    """Purge expired derived marks whether or not a publication exists.
 
-    Months whose publication remains gated are retained for consolidation. Cleanup
-    uses the SAME parent lock as publication; repeated execution is harmless.
+    Deletion and durable coverage invalidation commit together under the SAME
+    parent lock as capture/publication. Never remove Conversation/Message/Feedback.
     """
-    days = settings.CLARUS_KNOWLEDGE_RETENTION_DAYS
-    if type(days) is not int or not 0 <= days <= 30:
-        raise ValueError("Retention must be between zero and thirty days")
-    snapshots = AnalyticsMonthlyPublication.objects.filter(
-        definitions_version=policy.DEFINITIONS_VERSION,
-        published_at__lte=now - timedelta(days=days),
-    ).values_list("institution_id", "month")
+    retention_days()  # Validate configuration even when there are no records.
+    scopes = (
+        KnowledgeGapMark.objects.order_by()
+        .values_list("institution_id", "month")
+        .distinct()
+    )
     deleted = 0
-    for institution_id, month in snapshots.iterator():
+    for institution_id, month in scopes.iterator():
         with transaction.atomic():
             Institution.objects.select_for_update().get(pk=institution_id)
-            # Retention destroys coverage for future definition versions; do not
-            # later mistake deleted marks for an observed absence of themes.
-            KnowledgeGapCoverageFailure.objects.get_or_create(
-                institution_id=institution_id,
-                month=month,
-                taxonomy_version=TAXONOMY_VERSION,
-            )
-            count, _ = KnowledgeGapMark.objects.filter(
+            if now < mark_deadline(institution_id=institution_id, month=month):
+                continue
+            marks = KnowledgeGapMark.objects.filter(
                 institution_id=institution_id, month=month
-            ).delete()
+            )
+            versions = set(marks.values_list("taxonomy_version", flat=True).distinct())
+            for version in versions | {TAXONOMY_VERSION}:
+                KnowledgeGapCoverageFailure.objects.get_or_create(
+                    institution_id=institution_id,
+                    month=month,
+                    taxonomy_version=version,
+                )
+            count, _ = marks.delete()
             deleted += count
     return deleted

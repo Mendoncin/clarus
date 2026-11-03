@@ -19,6 +19,7 @@ from django.contrib import admin
 from django.utils import timezone
 
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
+from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH, scope
 from .test_analytics_v4 import enabled as enabled_fixture
@@ -30,7 +31,14 @@ enabled = enabled_fixture
 institution_env = institution_fixture
 knowledge_domain = knowledge_domain_fixture
 approved_themes = approved_themes_fixture
-pytestmark = pytest.mark.django_db
+capture_enabled = capture_enabled_fixture
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("capture_enabled")]
+
+
+@pytest.fixture(autouse=True)
+def retention_clock(monkeypatch):
+    monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
+
 
 # Hand-authored examples. A labeled false positive and false negative are retained
 # to prevent this fixture being mistaken for a real-world quality guarantee.
@@ -268,14 +276,14 @@ def test_theme_boundary_residual_is_explicit(approved_themes, institution_env):
     # This observable predicate still has a boundary: no claim of full protection.
 
 
-def test_cleanup_only_after_publication_idempotent_and_preserves_sources(
+def test_cleanup_published_deadline_idempotent_and_preserves_sources(
     enabled, institution_env
 ):
     a, _ = institution_env
     marks(a, "deadlines", 2)
     marks(a, "deadlines", 2, month=date(2026, 11, 1))
     before = Conversation.objects.count()
-    assert monthly.cleanup_marks(now=REPORT_NOW + timedelta(days=100)) == 0
+    assert monthly.cleanup_marks(now=REPORT_NOW) == 0
     publication = monthly.publish_month(
         institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
     )

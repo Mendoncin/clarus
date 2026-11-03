@@ -47,6 +47,9 @@ CLARUS_ANALYTICS_THEME_JITTER = 3
 # computable; thematic coverage starts only at the migration's capture epoch.
 CLARUS_ANALYTICS_FIRST_MONTH = "2026-10"
 CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+# Independent server authorization for derived capture; never a request/admin flag.
+CLARUS_KNOWLEDGE_CAPTURE_ENABLED = False
 
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL") or "redis://localhost:6379/0"
 CELERY_TASK_SERIALIZER = "json"

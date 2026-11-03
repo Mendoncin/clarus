@@ -45,3 +45,9 @@ def approved_themes(enabled, knowledge_domain, monkeypatch):
     )
     monkeypatch.setattr(domains, "DOMAIN_POLICIES", (policy,))
     return policy
+
+
+@pytest.fixture
+def capture_enabled(settings):
+    """Explicit server authorization in tests; no publication flags are changed."""
+    settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
