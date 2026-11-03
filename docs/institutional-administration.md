@@ -292,7 +292,7 @@ O relatório de Feedback BK-017 mantém seus filtros e comentários autorizados.
 Analytics não inclui comentários, textos privados, identidades ou drilldown.
 
 Utilização apresenta faixas aproximadas de conversas iniciadas e mensagens totais
-persistidas dos dois papéis. Qualidade mantém Feedback positivo/negativo/total e
+dos dois papéis, com contribuição limitada por Conversation/mês antes do ruído. Qualidade mantém Feedback positivo/negativo/total e
 proporções sobre avaliações recebidas, além do intervalo protegido de fallback.
 Conhecimento apresenta categorias controladas recorrentes, sem volumes exatos,
 ranking ou soma residual. A interface diferencia dados insuficientes, mês não
@@ -307,9 +307,13 @@ a resposta formal de contexto insuficiente, não toda resposta insatisfatória.
 Temas têm cobertura parcial e não são reconstruídos historicamente.
 
 **APPROVED:** direção funcional com privacidade. **PROPOSED:** parâmetros de faixas,
-limiares, HMAC, taxonomia e retenção. **VERIFIED:** somente evidências registradas
+limiares, orçamento/clipping do ruído geométrico, taxonomia e retenção. **VERIFIED:** somente evidências registradas
 no relatório. **PENDING:** riscos de fronteiras, qualidade temática em conjunto
-aprovado, retenção definitiva e IDs sequenciais. Não há autorização de produção.
+aprovado, retenção definitiva, Feedback exato e IDs sequenciais. Não há autorização
+de produção. O [relatório R1/R2](bk-019-r1-r2-remediation.md) limita a garantia ao
+mecanismo numérico; não inclui Feedback, IDs nem estados operacionais. Nenhum
+perfil vinculante de produção está configurado. Uma reserva mensal durável e o
+orçamento cumulativo impedem novas amostragens/reset por troca de versão/política.
 
 Flags backend começam desligadas e têm bloqueios adicionais no código. Um admin
 institucional não pode ativá-las. Com a política fechada, aparecem estados

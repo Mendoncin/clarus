@@ -65,16 +65,21 @@ endpoint. Capture failures use savepoints and fixed logs without exception text.
 `THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED=False` and
 `THEMES_PRODUCT_PRIVACY_APPROVED=False` are additional server code locks. They
 apply even to the ordinary isolated Analytics test mode. Existing themes release
-lock, backend flag and secret-key policy remain in force. Dedicated tests simulate
+lock and backend flag remain in force; the R1/R2 mechanism additionally requires
+an explicit privacy profile, absent in production defaults. Dedicated tests simulate
 approvals via monkeypatch only; no such approval exists in production code.
 
 Publication additionally requires per-domain independent validation, publication
 approval, an explicit `approved_from` date, effective coverage for the whole month,
 correct ownership and category scope. This considers ALL configured domains of
 the institution, not just a favorable individual category. Closed months, seven
-consolidation days, distinct-conversation minimum 10, deterministic suppression,
-alphabetical recurrence, no residual/ranking/raw counts and immutable snapshots
-remain. Classification and aggregate publication are different decisions.
+consolidation days, protected recurrence threshold 10, alphabetical ordering,
+no residual/ranking/raw counts and immutable snapshots remain. After R1/R2,
+one Conversation/month selects at most one eligible fixed category, and all bins
+(including raw zero) are protected before recurrence decisions. False positives
+and suppression are possible; this does not relax classifier approval.
+The [R1/R2 proof and utility report](../bk-019-r1-r2-remediation.md) scopes the
+numerical guarantee and preserves the N2 gate. Classification and aggregate publication are different decisions.
 
 When withheld, the API explicitly says withheld_by_policy, not zero/empty observed
 activity. An empty themes list is accompanied by that state. V1 snapshot themes are

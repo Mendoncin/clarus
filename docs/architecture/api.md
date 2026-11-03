@@ -376,7 +376,7 @@ Response with flags off (synthetic Feedback example):
 ```json
 {
   "definitions_version": 4,
-  "policy_version": "v4-proposed-1-<parameter-digest>",
+  "policy_version": "v4-geometric-1-<parameter-digest>",
   "month": "2026-10",
   "available_months": ["2026-10"],
   "publication": {"state": "withheld_by_policy"},
@@ -409,8 +409,11 @@ state becomes `published` plus `published_at`. Example protected values:
 These are example fields from their respective groups, not another endpoint.
 Band codes: `30_99`, `100_249`, `250_499`, `500_999`, `1000_4999`, `5000_plus`.
 Intervals mean `[lower%,upper%)`, except `[95%,100%]` includes 100. Both counts
-and rates are approximate due to deterministic secret perturbation. Counts below
-30 and fallback denominators below 100 are `insufficient_data`, with no values.
+and rates are post-processing of contribution-bounded, independently noised
+statistics. The experimental thresholds 30/100 apply only to protected values;
+insufficiency/recurrence must not be interpreted as an exact predicate of raw
+activity. The fallback also checks protected uncertainty and may be unavailable
+even at substantial volumes. Its 5 pp band is not a confidence interval.
 A theme can only be `{category: "deadlines", state: "recurring"}` from the
 controlled taxonomy, alphabetically ordered. No exact topic count/unknown/other/
 residual/total is returned. Empty protected themes use `insufficient_data`.
@@ -428,7 +431,11 @@ Publications are unique by institution/month/definitions version. First access
 and `analytics_monthly` share the backend gate and transaction with parent row
 lock. Payload allowlist validation rejects raw/unknown fields before persistence
 and response. Policy mismatch with an existing definition is withheld, never
-silently recomputed. Corrections/key changes need explicit version/governance.
+silently recomputed. A separate persistent reservation is unique by
+institution/month across ALL definitions/policies/key IDs; deletion of a snapshot
+cannot permit another draw. Releases across months consume an exact cumulative
+privacy budget, and a profile change cannot reset it. See the conditional proof
+and exclusions in the [R1/R2 report](../bk-019-r1-r2-remediation.md).
 The separate activity/theme flags default off; code approval locks remain closed.
 See [disclosure decision](../analytics-disclosure-decision.md) for test isolation,
 retention, release requirements and residual inference, and
@@ -444,6 +451,6 @@ Current withheld payloads identify classifier/domain policy version 2 via the
 existing taxonomy_version field. V1 marks cannot aggregate; v1 theme snapshots
 are masked before serialization/validation, including alternate renderers, while
 Feedback and protected usage retain their definitions. Query parameters cannot
-select approval, classifier version, domain or institution. No new endpoint, table/column, export or historical question reconstruction is
-introduced. A data-only migration records the independent v2 deployment epoch.
+select approval, classifier version, domain or institution. The classifier change introduced no new endpoint, export or historical question
+reconstruction. Later retention/privacy-accounting migrations add only scope metadata. A data-only migration records the independent v2 deployment epoch.
 See the [N2 report](../bk-019-n2-remediation-report.md).

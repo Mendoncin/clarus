@@ -48,3 +48,13 @@ além de comprovar que Analytics não fornece novos IDs individuais.
 Até completar a mudança ou registrar decisão formal fundamentada, **os bloqueios
 de código v4 permanecem False**. Não houve aceite tácito por testes verdes,
 admin-only, ausência de PII ou uso de faixas.
+
+## Relação com a remediação R1/R2
+
+O [mecanismo numérico R1/R2](../bk-019-r1-r2-remediation.md) não modifica nenhuma
+superfície de IDs acima. Sua derivação matemática exclui explicitamente IDs,
+Feedback exato e estados operacionais. Proteger um agregado não neutraliza os
+saltos de sequências ou referências individuais emitidos por outras APIs.
+A decisão de compatibilidade/segurança D10 continua **PENDING / BLOCKING** para
+uma alegação de privacidade institucional de ponta a ponta. Preservar o contrato
+legado é uma restrição desta entrega, não uma aceitação fundamentada do risco.

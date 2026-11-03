@@ -66,9 +66,15 @@ original turn. Feedback keeps its current-state semantics outside snapshots.
 
 **Sensitive disclosure is disabled by default and code-locked pending privacy
 review**, including the preexisting sequential public ID issue. Backend flags,
-server-only HMAC key, isolated test mode and release conditions are documented in
+explicit privacy profiles, isolated test mode and release conditions are documented in
 [the disclosure decision](docs/analytics-disclosure-decision.md). Implementation
-is not production authorization or a claim of anonymity/differential privacy.
+is not production authorization or a claim of anonymity/end-to-end privacy.
+The [R1/R2 numerical mechanism](docs/bk-019-r1-r2-remediation.md) clips each
+Conversation/month, samples full-support discrete noise with secure randomness,
+and accounts for immutable releases across metrics/months. Its proof is conditional
+and excludes Feedback, public IDs and operational states. No production privacy
+profile or budget is configured. A durable monthly reservation prevents resampling
+across definitions, policy/key changes or snapshot deletion.
 N2 remediation replaced broad keyword classification with a closed positive
 language scoped to an explicitly reviewed Institution/Assistant domain. No
 production domains are configured: uncertain, personal or unsupported questions

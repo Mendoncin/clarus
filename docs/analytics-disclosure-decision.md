@@ -1,11 +1,12 @@
 # BK-019 v4 — implementação e decisão de divulgação
 
-Reconciliado em 2026-11-02 a partir de `feat/bk-019-product-analytcs`,
+Atualizado para R1/R2 em 2026-11-03; baseline histórico reconciliado em 2026-11-02 a partir de `feat/bk-019-product-analytcs`,
 HEAD inicial `df5b12d`, árvore inicialmente limpa. A v2 publicava volumes exatos;
 a v3 (`definitions_version=3`) removeu utilização/fallback e preservou Feedback.
 A v4 implementa os oito itens com controle de liberação. Código entregue não é
-aprovação para divulgar dados em produção. Não se afirma anonimização nem
-privacidade diferencial.
+aprovação para divulgar dados em produção. Não se afirma anonimização ou privacidade de ponta a ponta.
+O [mecanismo R1/R2](bk-019-r1-r2-remediation.md) define uma garantia numérica
+condicional por contribuição de Conversation/mês, com prova e exclusões explícitas.
 
 ## Estados de decisão
 
@@ -14,7 +15,7 @@ privacidade diferencial.
   de históricos individuais, textos de perguntas e identidades no Analytics;
   períodos fechados, granularidade limitada, faixas e supressão. BK-017 e a
   semântica atual de Feedback permanecem autorizados.
-- **PROPOSED:** faixas/limiares, perturbação HMAC, intervalos, política de classificação/domínio v2,
+- **PROPOSED:** faixas/limiares, orçamento/clipping do mecanismo geométrico, intervalos, política de classificação/domínio v2,
   início de calendário suportado e retenção descritos abaixo são baseline de
   implementação/teste. Não foram aceitos como garantia de segurança pelo produto.
 - **VERIFIED:** propriedades sustentadas pelos testes e comandos identificados no
@@ -37,7 +38,7 @@ código, com decisão formal anexada. **Não fazer essa alteração nesta entreg
 
 Para atividade, a exceção é teste isolado: módulo de configuração efetivo por ambiente
 `config.settings.test`, `CLARUS_ANALYTICS_ISOLATED_TEST_MODE=True`, banco com nome
-`test_*`, flags explícitas, chave de teste com pelo menos 32 caracteres e key ID.
+`test_*`, flags explícitas e perfil de privacidade de teste completo e válido.
 Configuração de teste nunca deve ser usada para servir produção. Isso permite
 verificar publicação/concorrência sem criar um mecanismo de ativação institucional.
 Para temas, o modo isolado ordinário não vence as travas N2. Testes específicos
@@ -49,43 +50,39 @@ comando usa a mesma função de publicação da API, sem `--force` ou `--enable`
 Revogar a flag também oculta publicações já existentes. Publicações previamente
 legítimas permanecem imutáveis no banco; revogação não é exclusão automática.
 
-## D1–D3: mecanismo proposto de divulgação
+## D1–D3: mecanismo numérico experimental após R1/R2
 
-Faixas de contagem: menos de 30 → `insufficient_data`; 30–99, 100–249,
-250–499, 500–999, 1.000–4.999 e ≥5.000. A instituição recebe apenas códigos de
-faixa. Os rótulos são aproximações, nunca intervalos garantidos do valor bruto.
-Mensagens representam USER + ASSISTANT persistidas por `created_at`, sem divisão
-por papel e sem denominador público. Nenhuma resposta é criada para compensar falhas.
+Os pisos brutos e o HMAC de suporte limitado foram removidos. Contribuições são
+limitadas por Conversation/mês antes de aplicar ruído geométrico bilateral exato,
+amostrado com `secrets.randbelow`. O perfil de produção é `None`: nenhum ε,
+limite de contribuição, horizonte ou orçamento vinculante foi aprovado.
 
-Um HMAC-SHA256 com chave exclusivamente no servidor deriva deslocamento fixo por
-instituição, mês, métrica e versão da política. O valor bruto não integra a chave.
-Deslocamentos de contagens: inteiro em [-10,+10]; taxa: [-250,+250] pontos-base;
-temas: [-3,+3] conversas. São configuráveis apenas no backend, com limites de
-configuração validados e impressão digital dos parâmetros no `policy_version`.
-A chave deve vir de `CLARUS_ANALYTICS_DISCLOSURE_KEY`; `KEY_ID` é configuração do
-operador. Ausência, chave curta ou configuração inválida falha fechada.
+Cada métrica configura q racional; sua parcela ε é sensibilidade × ln(1/q).
+Conversations têm sensibilidade 1; Messages e respostas têm limites separados;
+fallback é subconjunto das respostas selecionadas; cada Conversation contribui
+para no máximo um bin do histograma fixo de temas, de sensibilidade L1 ≤ 1.
+Toda decisão numérica usa estatísticas protegidas: faixas, insuficiência,
+denominador de fallback, razão e recorrência. As faixas não são limites garantidos
+do volume bruto; referem-se a contribuições limitadas e ruidosas.
 
-Os pisos brutos 30/100/10 permanecem obrigatórios. O deslocamento pode suprimir
-adicionalmente uma contagem/tema que cruze o piso proposto. A taxa exige ≥100
-ASSISTANT persistidas; publica intervalos de cinco pontos percentuais:
-`[10%,15%)`, por exemplo. O último é `[95%,100%]` para incluir 100. A taxa é
-aproximada e limitada a [0,100]; numerador, taxa exata e denominador não são
-retornados nem persistidos. O piso de 100 é aplicado ao denominador bruto; a
-perturbação da taxa não esconde a existência desse piso.
+O fallback protege numerador e denominador separadamente, com composição
+explícita. Retorna insuficiência para denominador protegido inadequado ou
+incerteza excessiva para representar cinco pontos percentuais. Não se promete
+utilidade em instituições pequenas nem cobertura estatística da taxa verdadeira.
+O experimento mostra também falsos positivos temáticos: produto precisa decidir
+orçamento/limiares/representação, sem enfraquecimento silencioso da privacidade.
 
-**Limitações demonstradas:** HMAC desloca fronteiras, não as elimina. Conhecer o
-deslocamento ou a própria contribuição pode permitir inferência; supressão também
-é um predicado observável. Colisões de deslocamento entre domínios são possíveis.
-A chave não impede inferência com conhecimento auxiliar. Métricas combinadas,
-meses consecutivos e Feedback/IDs de outros endpoints continuam relevantes.
-Snapshots impedem sondagem adaptativa da mesma publicação após consolidada, mas
-não fornecem proteção matemática entre meses/instituições/métricas. Publicação
-inicial pode ainda ser influenciada por atividade artificial ocorrida no mês.
+A reserva persistente por instituição/mês impede outra amostragem após mudança
+de definição, política, key ID ou exclusão de snapshot. Custos são compostos
+entre meses contra um teto cumulativo exato; trocar o perfil não reinicia custos.
+Snapshots existentes são estáveis; políticas incompatíveis ficam retidas.
+Chaves HMAC antigas não participam da nova amostragem nem são geradas.
 
-Rotação de chave exige novo key ID/política. Alterações de parâmetros mudam
-`policy_version`. Uma publicação da mesma definição nunca é substituída: política
-incompatível fica retida. Correção/republicação exige nova definição e análise de
-composição entre versões, sem expor ambas como mecanismo de subtração.
+A garantia matemática se limita ao mecanismo numérico com vizinhança add/remove
+de um bundle mensal completo, parâmetros/autorizações/cobertura fixos e as
+suposições documentadas. Não é proteção por pessoa, da resposta HTTP completa ou
+de toda a plataforma. Feedback, IDs, estados operacionais e legado ficam fora.
+Ver [derivação, testes, utilidade e decisões pendentes](bk-019-r1-r2-remediation.md).
 
 ## D4–D5: Feedback e tempo
 
@@ -111,7 +108,9 @@ mesmo vazios ou com flags desligadas. Não revela meses com atividade.
 Mês fechado mais sete dias UTC completos: publicação de outubro a partir de
 8/novembro 00:00 UTC. No primeiro GET elegível autorizado, uma transação bloqueia
 a linha de Institution com `SELECT FOR UPDATE`, procura a publicação e insere uma
-única linha completa. Restrição única: instituição/mês/versão da definição. A
+única linha completa. A restrição do snapshot continua instituição/mês/versão da definição.
+A nova reserva de privacidade é única por instituição/mês, atravessando versões;
+reserva, orçamento e snapshot são atômicos sob a mesma trava. A
 publicação não contém Feedback, contagens brutas, textos ou identificadores
 individuais. Erros de banco/validação retornam 503 seguro; não produzem zero nem
 payload parcial. As consultas usam diretamente a instituição autorizada.
@@ -145,8 +144,8 @@ Feedback/utilização válidos. Não há reconstrução histórica de perguntas.
 v2 é registrado na implantação por migration somente de metadados, independente de atividade; datas efetivas e de aprovação por domínio impedem
 considerar elegíveis meses anteriores à revisão por simples ativação de flags.
 
-Temas continuam com piso de dez conversas distintas, supressão HMAC, indicação
-aproximada e ordenação alfabética. Não há unknown/outros, total residual, ranking,
+Temas usam o histograma de uma contribuição por Conversation/mês e comparam
+contagens protegidas ao limiar experimental dez, com ordenação alfabética. Não há unknown/outros, total residual, ranking,
 texto ou identificadores individuais públicos. Classificação correta não basta:
 a publicação precisa dos controles sobre o conjunto agregado da instituição.
 

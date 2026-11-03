@@ -287,14 +287,16 @@ visible; the panel never links them to private Messages or Conversations.
 
 Activity is calculated only with backend release authorization. First persisted
 USER across the entire conversation history determines the started month; empty
-and ASSISTANT-only conversations do not count. Messages count persisted USER and
+and ASSISTANT-only conversations do not count. Messages use contribution-bounded persisted USER and
 ASSISTANT by created_at. Provider errors leave the committed USER without inventing
 an ASSISTANT. Tenant scope is applied to Conversation and Assistant ownership.
 
 The shared Python/SQL formal fallback rule is ASSISTANT + sources exactly [] +
 content exactly INSUFFICIENT_CONTEXT_ANSWER. No heuristic paraphrase or LLM
-uncertainty is counted. Denominator is persisted ASSISTANT responses in the UTC
-month, never USER messages. All three channel consumers retain this classifier.
+uncertainty is counted. Analytics bounds Messages and selects its ASSISTANT
+subset before counting fallback; the denominator is that bounded ASSISTANT
+subset in the UTC month, never USER messages. All three channel consumers retain
+this classifier.
 
 On RAG INSUFFICIENT_CONTEXT, `_run_turn` passes its own in-memory question and
 persisted response to `knowledge_gaps.capture` within the response transaction.
@@ -343,3 +345,13 @@ D8 capture-control details and the proposed external cleanup schedule are docume
 in the [retention report](../bk-019-d8-retention-remediation.md). Capture blocked by
 server configuration records only coarse coverage-failure metadata, never a
 KnowledgeGapMark or copied question. No change to the N1 classification algorithm.
+
+
+R1/R2 numeric disclosure update: publication now bounds a Conversation/month to
+C_MESSAGES selected by `(created_at, pk)`, then to C_ASSISTANT answers within that
+selection. Fallback uses only those selected answers. Inputs across these metrics
+and the one-category histogram share one PostgreSQL statement snapshot. Private
+counts are never used as disclosure gates after the noise mechanism. See the
+[conditional proof, accounting and exclusions](../bk-019-r1-r2-remediation.md).
+This changes Analytics contribution semantics; it does not alter turn persistence,
+the formal fallback classifier, authorized Feedback, or the N2 theme gate.
