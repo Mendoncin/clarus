@@ -124,8 +124,10 @@ def test_populated_forward_migration_and_guarded_reverse():
             )
             assert "integration_id" in cursor.fetchone()[0]
     finally:
+        # A guarded downgrade can already have removed later dependent tables.
+        # Restore them before using the current ORM's cascading delete collector.
+        MigrationExecutor(connection).migrate(latest)
         if external_pk:
             from apps.conversations.models import Conversation
 
             Conversation.objects.filter(pk=external_pk).delete()
-        MigrationExecutor(connection).migrate(latest)

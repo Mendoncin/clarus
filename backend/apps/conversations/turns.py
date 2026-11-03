@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.assistants.generation import GenerationError
 from apps.assistants.models import Assistant
-from apps.documents.rag import answer_question
+from apps.documents.rag import INSUFFICIENT_CONTEXT, answer_question
 
 from .models import Conversation, Message, WidgetSession
 from .widget_sessions import (
@@ -90,6 +90,12 @@ def _run_turn(*, conversation, question):
         Conversation.objects.filter(pk=conversation.pk).update(
             updated_at=timezone.now()
         )
+        if getattr(result, "status", None) == INSUFFICIENT_CONTEXT:
+            from .knowledge_gaps import capture
+
+            capture(
+                conversation=conversation, question=question, response=assistant_message
+            )
     return user_message, assistant_message
 
 

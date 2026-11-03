@@ -241,3 +241,49 @@ class Feedback(models.Model):
         self._validate_target()
         self.comment = validate_feedback(self.rating, self.comment)
         return super().save(*args, **kwargs)
+
+
+class KnowledgeGapMark(models.Model):
+    """Derived potentially personal data; never register in Admin or an API."""
+
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    month = models.DateField()
+    category = models.CharField(max_length=32)
+    taxonomy_version = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation", "month", "category", "taxonomy_version"],
+                name="knowledge_gap_conversation_unique",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["institution", "month"], name="knowledge_gap_month")
+        ]
+
+
+class KnowledgeGapCaptureEpoch(models.Model):
+    """One deployment epoch per taxonomy; seeded by migration, never inferred."""
+
+    taxonomy_version = models.PositiveSmallIntegerField(primary_key=True)
+    started_at = models.DateTimeField()
+
+
+class KnowledgeGapCoverageFailure(models.Model):
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    month = models.DateField()
+    taxonomy_version = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month", "taxonomy_version"],
+                name="knowledge_gap_coverage_unique",
+            )
+        ]
