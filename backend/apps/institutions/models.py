@@ -23,3 +23,20 @@ class Institution(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class AnalyticsMonthlyPublication(models.Model):
+    institution = models.ForeignKey(Institution, on_delete=models.PROTECT)
+    month = models.DateField()
+    definitions_version = models.PositiveSmallIntegerField()
+    policy_version = models.CharField(max_length=64)
+    published_at = models.DateTimeField(auto_now_add=True)
+    payload = models.JSONField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month", "definitions_version"],
+                name="analytics_month_definition_unique",
+            )
+        ]

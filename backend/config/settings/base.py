@@ -34,6 +34,20 @@ CLARUS_RAG_TOP_K = 5
 CLARUS_RAG_MIN_SCORE = 0.30
 CLARUS_RAG_MAX_CONTEXT_CHARS = 8000
 
+# BK-019 v4: no environment switch can override the pending code release locks.
+CLARUS_ANALYTICS_ACTIVITY_ENABLED = False
+CLARUS_ANALYTICS_THEMES_ENABLED = False
+CLARUS_ANALYTICS_ISOLATED_TEST_MODE = False
+CLARUS_ANALYTICS_DISCLOSURE_KEY = os.environ.get("CLARUS_ANALYTICS_DISCLOSURE_KEY", "")
+CLARUS_ANALYTICS_KEY_ID = ""
+CLARUS_ANALYTICS_COUNT_JITTER = 10
+CLARUS_ANALYTICS_RATE_JITTER_BP = 250
+CLARUS_ANALYTICS_THEME_JITTER = 3
+# Calendar support begins here, independently of activity. Historical activity is
+# computable; thematic coverage starts only at the migration's capture epoch.
+CLARUS_ANALYTICS_FIRST_MONTH = "2026-10"
+CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL") or "redis://localhost:6379/0"
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
