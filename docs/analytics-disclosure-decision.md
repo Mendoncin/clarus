@@ -168,6 +168,10 @@ Prazos PROPOSED: menor entre fechamento UTC do mês + 45 dias e primeira publica
 desses limites; alteração/implantação exige confirmação de produto. Meses sem
 publicação expiram também. A limpeza funciona com todas as flags desligadas,
 antes de tentativas de publicação, ou diretamente via `--cleanup-only`.
+A remediação F2 persiste por instituição/mês o menor prazo estabelecido; aumentos
+de configuração, remoção de snapshots e outras versões não o estendem. O limite
+sobrevive ao expurgo e a reinicializações. A migration `0007` preenche escopos
+existentes e impede reversão que descartaria prazos já estabelecidos.
 
 Exclusão e invalidação de cobertura são atômicas, com trava institucional
 compartilhada com captura/publicação. Marcas vencidas não podem ser recriadas nem
@@ -176,7 +180,10 @@ sem reconstrução histórica. Conversation, Message, Feedback e snapshots exist
 são preservados. A lógica N1 e todos os bloqueios de divulgação permanecem.
 
 Não foi instalado nem verificado agendamento de produção: expurgo físico exige
-rotina externa bem-sucedida. `--check-retention` verifica só os parâmetros. Consulte
+rotina externa bem-sucedida. A saída de limpeza informa `status`, `completed_at`
+UTC, `deleted_marks`, `processed_scopes` e `affected_scopes`; conferir saída zero,
+`status=success` e timestamp recente no log do job. `--check-retention` continua
+somente leitura e verifica só os parâmetros. Consulte
 [implementação, testes e procedimento operacional N2/D8](bk-019-d8-retention-remediation.md).
 
 ## D10: bloqueio de produção

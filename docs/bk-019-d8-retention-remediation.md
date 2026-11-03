@@ -5,6 +5,10 @@ Numeração desta revisão: **N1 = classificação insegura**, já corrigida;
 `bk-019-n2-remediation-report.md` refere-se à correção de classificação (N1).
 Esta entrega não resolve R1, D10 ou autoriza Analytics sensível.
 
+**Atualização F2/F3:** a remediação final está na seção 9. As seções 1–8 registram
+a primeira entrega, anterior aos commits `39bd92f` e `65a1ed2`; a conclusão de que
+os modelos existentes bastavam foi substituída pela análise de F2 abaixo.
+
 ## 1. Causa raiz confirmada
 
 Na branch `feat/bk-019-product-analytcs`, HEAD inicial `bffc9a2`, a árvore estava
@@ -216,3 +220,149 @@ diff rastreado 178 adições / 50 remoções, com arquivos novos listados
 separadamente por Git. Nenhum commit, push, merge, PR, rebase, amend, staging ou
 reescrita de histórico foi realizado. Nenhuma flag sensível foi ativada em produção.
 
+
+
+## 9. Remediação final F2/F3 — expiração irreversível e saída operacional
+
+Estado inicial confirmado: branch `feat/bk-019-product-analytcs`, HEAD
+`65a1ed246f45073f9862604ce5195b11a28d1993`, árvore limpa. Esta atualização é
+pontual: não altera N1, fallback, contrato v4, R1, D10, RBAC, painel nem gates.
+Os limites 30/45 dias continuam **PROPOSED**; não há aprovação de produto nova,
+liberação de Analytics sensível nem ativação de captura em produção.
+
+### F2: decisão durável por instituição/mês
+
+Antes, `mark_deadline()` recalculava exclusivamente de configurações e snapshots
+presentes. Aumentar um parâmetro ou apagar a primeira publicação podia adiar a
+expiração, inclusive com marcas vencidas ainda existentes fisicamente.
+`KnowledgeGapCoverageFailure` só tornava uma perda durável durante a limpeza,
+por taxonomia; também representa falhas de captura, que não são expiração.
+`KnowledgeGapCaptureEpoch` é global por taxonomia, não por instituição/mês.
+Essas estruturas não preservavam um prazo anterior nem um limite entre versões.
+
+A pequena migration `0007_knowledge_gap_retention_scope` acrescenta
+`KnowledgeGapRetentionScope(institution, month, deadline)`, com unicidade por
+instituição/mês, sem texto, categoria, usuário ou vínculo com conversa/snapshot.
+O prazo UTC é estabelecido na primeira avaliação de captura, publicação ou
+limpeza e só pode diminuir: `min(prazo_persistido, política_atual)`. A primeira
+publicação também registra seu limite na mesma transação do snapshot, inclusive
+com temas retidos; usa como referência conservadora o instante imediatamente
+anterior à inserção. Uma nova definição ou taxonomia compartilha o mesmo limite.
+
+A primeira expiração ocorre em `now >= deadline`. Não depende de observar o
+instante exato: o prazo já persistido mantém as marcas inelegíveis mesmo após
+reiniciar, aumentar configurações, remover publicações ou adiar a limpeza física.
+A captura bloqueia antes de classificar; consolidação devolve `not_classified`,
+com temas vazios; a publicação verifica novamente o prazo ao final do cálculo.
+Snapshots legítimos existentes continuam imutáveis. O metadado de retenção
+permanece após o expurgo para impedir recriação por qualquer versão.
+
+Mudanças para prazos menores são incorporadas na próxima avaliação do escopo;
+valores maiores só podem valer para escopos ainda sem prazo estabelecido.
+Para aplicar uma redução a todos os registros existentes, executar a limpeza
+com a nova configuração antes de substituí-la. Não é possível reconstruir
+configurações históricas que nunca foram observadas/persistidas pelo sistema.
+
+A migration preenche a união dos escopos de marcas, publicações e falhas de
+cobertura com a configuração do deploy. Falhas antigas não distinguem perda por
+expurgo de captura incompleta: esses meses recebem conservadoramente um prazo
+já vencido, sem excluir marcas nem reconstruir perguntas. Implantar pelo
+procedimento normal, com a configuração revisada e sem writers da versão antiga.
+
+A reversão é permitida se não houver prazos persistidos. Com escopos preenchidos,
+lança `IrreversibleError` antes de remover a tabela: descartar esses limites
+violaria F2. Um rollback de código precisa preservar a migration/metadados e a
+proteção de retenção; não apagar a tabela para contornar a trava.
+
+Captura, publicação, cálculo temático e limpeza usam a mesma trava institucional.
+A atualização do menor prazo é transacional sob essa trava, inclusive quando
+chamada diretamente. Na limpeza, prazo, falhas de cobertura e exclusão são
+atômicos por instituição/mês; erro reverte todo esse escopo. Escopos anteriores
+já confirmados não são revertidos. Conversation, Message, Feedback e snapshots
+não são excluídos nem modificados pela rotina.
+
+### F3: contrato da saída de limpeza
+
+O comando emite um bloco ao terminar a fase de limpeza, antes de publicar:
+
+```text
+Analytics retention cleanup completed
+status=success
+completed_at=<timestamp ISO 8601 UTC terminado em Z>
+deleted_marks=<KnowledgeGapMark efetivamente excluídos>
+processed_scopes=<escopos confirmados>
+affected_scopes=<escopos confirmados com ao menos uma exclusão>
+```
+
+Um escopo é uma instituição/mês distinto encontrado na varredura das marcas,
+independentemente da taxonomia. `processed_scopes` inclui os ainda elegíveis
+que foram avaliados e os que outro cleaner já esvaziou após a varredura;
+`affected_scopes` só inclui exclusões reais desta execução. Escopos sem marcas
+na varredura não contam. As exclusões vêm do contador por modelo retornado pelo
+ORM, não de uma estimativa nem do total de cascatas. Zero exclusões é sucesso.
+
+Em falha da limpeza, o mesmo bloco vai para stderr com `status=failure`,
+timestamp UTC e somente contagens de escopos anteriores já confirmados. O
+comando termina com `CommandError`/exit code 1 e mensagem genérica, sem SQL ou
+conteúdo privado. O escopo revertido não conta. Não há identificadores,
+perguntas, categorias individuais ou exceções privadas no bloco.
+
+No comando normal, uma falha posterior de publicação pode produzir saída não
+zero após um bloco de limpeza com sucesso: o bloco descreve especificamente a
+fase de retenção já confirmada. Para monitorar apenas retenção, usar
+`--cleanup-only`; esse modo não publica snapshots. `--month` continua sendo
+filtro exclusivo de publicação. `--check-retention` não grava nem consulta
+registros e não atesta agendamento.
+
+Para verificar a operação: conferir exit code 0 e `status=success`, validar o
+`completed_at` UTC recente, acompanhar as três contagens e confirmar novas
+execuções no log do job externo. Em falha, corrigir a causa e repetir: a limpeza
+é idempotente. Não interpretar `deleted_marks=0` como ausência de execução.
+
+**Production retention readiness permanece PENDING:** aprovar a política,
+preparar a configuração, aplicar migration e instalar/verificar o agendamento
+externo no host real. Nenhum scheduler foi instalado ou declarado ativo.
+
+### Evidência desta atualização
+
+Os resultados das seções anteriores são históricos, não testes novos desta
+atualização. A rodada ampliada F2/F3 passou **198 testes em 32,17 s**, incluindo
+retenção, migrations, publicação, N1 e concorrência PostgreSQL real. A rodada de
+baseline, anterior às alterações, passou os **39 testes** existentes de retenção.
+A suíte completa final passou **1853 testes, 1 deselected, em 258,28 s**; o excluído
+é o opt-in Redis, não executado nesta remediação. Inclui regressões dos canais
+Chat/Widget/Integration, isolamento institucional e gates de divulgação. Log:
+`/tmp/clarus-f2-f3-full.log`. Node/Chrome não foram executados: não houve alteração
+de interfaces. Nenhuma chamada externa à OpenAI foi realizada.
+
+Smoke real do management command, em banco PostgreSQL temporário dedicado com
+marcas sintéticas (banco criado e removido pelo harness, sem mudar dados locais
+existentes), produziu:
+
+```text
+Analytics retention cleanup completed
+status=success
+completed_at=2026-11-03T03:57:35.823973Z
+deleted_marks=3
+processed_scopes=3
+affected_scopes=2
+```
+
+A reexecução retornou `status=success`,
+`completed_at=2026-11-03T03:57:35.843403Z`, `deleted_marks=0`,
+`processed_scopes=1`, `affected_scopes=0`: apenas o escopo recente ainda tinha
+marcas. Uma falha de banco sintética retornou `status=failure`,
+`completed_at=2026-11-03T03:57:35.867057Z`, contagens zero e exit code 1,
+sem vazar a exceção privada. Log: `/tmp/clarus-f2-f3-command.log`.
+
+A validação AST confirmou `normalize`, `INTENTS` e `classify` idênticos ao HEAD
+inicial. Django check passou sem problemas, `makemigrations --check --dry-run`
+retornou `No changes detected`, e Ruff check/format passou em 227 arquivos.
+`--check-retention` confirmou captura desabilitada, 30/45 dias e
+`schedule=external_not_verified`; o teste exige zero queries nesse modo.
+
+`git diff --check` passou. Estado Git final: mesma branch e HEAD inicial,
+**11 arquivos rastreados modificados + 2 novos = 13**, sem staging ou commits.
+A migration foi exercitada em bancos de teste/temporário, sem aplicação no host
+de produção ou modificação do banco local existente. Nenhum commit, push, merge,
+PR, rebase ou amend integra esta implementação.

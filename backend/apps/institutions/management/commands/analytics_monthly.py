@@ -1,6 +1,6 @@
 """No release/force/test switches: commands obey the exact API policy gate."""
 
-from datetime import date
+from datetime import UTC, date
 
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
@@ -10,7 +10,12 @@ from apps.conversations.knowledge_gap_retention import (
     retention_days,
 )
 from apps.institutions.models import Institution
-from apps.institutions.monthly import available_months, cleanup_marks, publish_month
+from apps.institutions.monthly import (
+    CleanupStats,
+    available_months,
+    cleanup_marks,
+    publish_month,
+)
 
 
 class Command(BaseCommand):
@@ -52,7 +57,14 @@ class Command(BaseCommand):
         # Cleanup never depends on successfully publishing anything, on release
         # flags, or on an active Institution. A later publication failure cannot
         # roll back a completed retention transaction.
-        cleanup_marks(now=now)
+        stats = CleanupStats()
+        try:
+            cleanup_marks(now=now, stats=stats)
+        except Exception:
+            self.cleanup_result("failure", stats, self.stderr)
+            # Never echo a database exception: it may contain private SQL values.
+            raise CommandError("Analytics retention cleanup failed.") from None
+        self.cleanup_result("success", stats, self.stdout)
         if not options["cleanup_only"]:
             for institution_id in (
                 Institution.objects.filter(is_active=True)
@@ -67,4 +79,15 @@ class Command(BaseCommand):
                     )
         self.stdout.write(
             "Analytics policy evaluated; eligible derived records cleaned."
+        )
+
+    def cleanup_result(self, status, stats, output):
+        completed_at = timezone.now().astimezone(UTC).isoformat().replace("+00:00", "Z")
+        output.write(
+            "Analytics retention cleanup completed\n"
+            f"status={status}\n"
+            f"completed_at={completed_at}\n"
+            f"deleted_marks={stats.deleted_marks}\n"
+            f"processed_scopes={stats.processed_scopes}\n"
+            f"affected_scopes={stats.affected_scopes}"
         )

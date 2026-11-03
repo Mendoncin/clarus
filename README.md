@@ -81,12 +81,18 @@ historical question reconstruction. See the
 [API v4](docs/architecture/api.md#bk-019-analytics-v4) and
 [historical implementation report](docs/bk-019-v4-implementation-report.md).
 
-Apply migrations using the normal deployment procedure. The operator command
+Apply migrations using the normal deployment procedure.
 Capture is separately authorized by server setting
 `CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False` by default. The operator command
 `python backend/manage.py analytics_monthly --cleanup-only` removes expired marks
 without publication: the earlier of first publication + 30 days or UTC month
-closure + 45 days. `--check-retention` verifies server parameters, not scheduling.
+closure + 45 days. A durable deadline per institution/month only decreases:
+increasing settings, removing publications or changing definition/taxonomy versions
+cannot reactivate expired marks. Migration `0007` backfills existing scopes and
+blocks rollback once deadlines exist. Cleanup reports status, UTC completion time,
+actual deleted marks, processed scopes and affected scopes; verify exit code 0,
+`status=success` and a recent `completed_at` in the job log.
+`--check-retention` remains read-only and verifies parameters, not scheduling.
 The normal command cleans before attempting publication and has no force/enable
 bypass. An external periodic job must be installed and verified; none is supplied
 as an active schedule. See [N2/D8 retention policy and operations](docs/bk-019-d8-retention-remediation.md).

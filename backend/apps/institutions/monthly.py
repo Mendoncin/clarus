@@ -1,6 +1,7 @@
 """Tenant-scoped monthly calculations and immutable, disclosure-only snapshots."""
 
 from copy import deepcopy
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from django.conf import settings
@@ -329,13 +330,24 @@ def monthly_report(*, institution_id, month, now):
     }
 
 
-def cleanup_marks(*, now):
+@dataclass
+class CleanupStats:
+    """Only successfully committed scopes contribute, including on partial failure."""
+
+    deleted_marks: int = 0
+    processed_scopes: int = 0
+    affected_scopes: int = 0
+
+
+def cleanup_marks(*, now, stats=None):
     """Purge expired derived marks whether or not a publication exists.
 
     Deletion and durable coverage invalidation commit together under the SAME
     parent lock as capture/publication. Never remove Conversation/Message/Feedback.
     """
     retention_days()  # Validate configuration even when there are no records.
+    if stats is None:
+        stats = CleanupStats()
     scopes = (
         KnowledgeGapMark.objects.order_by()
         .values_list("institution_id", "month")
@@ -345,18 +357,25 @@ def cleanup_marks(*, now):
     for institution_id, month in scopes.iterator():
         with transaction.atomic():
             Institution.objects.select_for_update().get(pk=institution_id)
-            if now < mark_deadline(institution_id=institution_id, month=month):
-                continue
-            marks = KnowledgeGapMark.objects.filter(
-                institution_id=institution_id, month=month
-            )
-            versions = set(marks.values_list("taxonomy_version", flat=True).distinct())
-            for version in versions | {TAXONOMY_VERSION}:
-                KnowledgeGapCoverageFailure.objects.get_or_create(
-                    institution_id=institution_id,
-                    month=month,
-                    taxonomy_version=version,
+            count = 0
+            if now >= mark_deadline(institution_id=institution_id, month=month):
+                marks = KnowledgeGapMark.objects.filter(
+                    institution_id=institution_id, month=month
                 )
-            count, _ = marks.delete()
-            deleted += count
+                versions = set(
+                    marks.values_list("taxonomy_version", flat=True).distinct()
+                )
+                for version in versions | {TAXONOMY_VERSION}:
+                    KnowledgeGapCoverageFailure.objects.get_or_create(
+                        institution_id=institution_id,
+                        month=month,
+                        taxonomy_version=version,
+                    )
+                _, details = marks.delete()
+                count = details.get(KnowledgeGapMark._meta.label, 0)
+        # The per-scope transaction has committed; failed scopes add no counts.
+        deleted += count
+        stats.deleted_marks += count
+        stats.processed_scopes += 1
+        stats.affected_scopes += int(count > 0)
     return deleted

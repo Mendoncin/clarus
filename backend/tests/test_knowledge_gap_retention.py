@@ -586,3 +586,146 @@ def test_expiry_after_deleted_old_definition_blocks_new_snapshot(
     )
     assert snapshot.payload["knowledge"]["state"] == "not_classified"
     assert KnowledgeGapMark.objects.count() == 20
+
+
+def test_cleanup_failure_rolls_back_new_deadline_and_deletion(
+    institution_env, monkeypatch
+):
+    from apps.conversations.models import KnowledgeGapRetentionScope
+
+    a, _ = institution_env
+    mark = seed(a)
+    from django.db.models.query import QuerySet
+
+    delete = QuerySet.delete
+
+    def fail_after_delete(query):
+        result = delete(query)
+        if query.model is KnowledgeGapMark:
+            raise OperationalError("Synthetic failure after physical deletion")
+        return result
+
+    monkeypatch.setattr(QuerySet, "delete", fail_after_delete)
+    stats = monthly.CleanupStats()
+    with pytest.raises(OperationalError):
+        monthly.cleanup_marks(now=DEADLINE, stats=stats)
+    assert KnowledgeGapMark.objects.filter(pk=mark.pk).exists()
+    assert not KnowledgeGapCoverageFailure.objects.exists()
+    assert not KnowledgeGapRetentionScope.objects.exists()
+    assert stats == monthly.CleanupStats()
+
+
+def cleanup_fields(output):
+    return dict(line.split("=", 1) for line in output.splitlines() if "=" in line)
+
+
+def test_cleanup_command_reports_exact_committed_counts_and_utc(
+    institution_env, monkeypatch
+):
+    a, b = institution_env
+    seed(a, version=1)
+    seed(a, version=2)
+    seed(b)
+    seed(a, month=date(2026, 11, 1))
+    monkeypatch.setattr(
+        timezone, "now", lambda: DEADLINE.astimezone(ZoneInfo("America/Bahia"))
+    )
+    out = StringIO()
+    call_command("analytics_monthly", cleanup_only=True, stdout=out)
+    fields = cleanup_fields(out.getvalue())
+    assert fields == {
+        "status": "success",
+        "completed_at": "2026-12-16T00:00:00Z",
+        "deleted_marks": "3",
+        "processed_scopes": "3",
+        "affected_scopes": "2",
+    }
+    assert datetime.fromisoformat(fields["completed_at"]).utcoffset() == timedelta(0)
+    assert KnowledgeGapMark.objects.count() == 1
+    assert not AnalyticsMonthlyPublication.objects.exists()
+    out = StringIO()
+    call_command("analytics_monthly", cleanup_only=True, stdout=out)
+    assert cleanup_fields(out.getvalue()) == {
+        **fields,
+        "deleted_marks": "0",
+        "processed_scopes": "1",
+        "affected_scopes": "0",
+    }
+    assert QUESTION not in out.getvalue() and "deadlines" not in out.getvalue()
+
+
+def test_empty_cleanup_is_success():
+    out = StringIO()
+    call_command("analytics_monthly", cleanup_only=True, stdout=out)
+    fields = cleanup_fields(out.getvalue())
+    assert fields["status"] == "success"
+    assert (
+        fields["deleted_marks"]
+        == fields["processed_scopes"]
+        == fields["affected_scopes"]
+        == "0"
+    )
+
+
+def test_cleanup_command_failure_has_nonzero_exit_and_sanitized_output(
+    institution_env, monkeypatch
+):
+    a, _ = institution_env
+    seed(a)
+    monkeypatch.setattr(timezone, "now", lambda: DEADLINE)
+
+    def fail(**kwargs):
+        raise OperationalError("PRIVATE SQL / question / conversation=99")
+
+    monkeypatch.setattr(KnowledgeGapCoverageFailure.objects, "get_or_create", fail)
+    out, err = StringIO(), StringIO()
+    with pytest.raises(CommandError) as error:
+        call_command("analytics_monthly", cleanup_only=True, stdout=out, stderr=err)
+    assert error.value.returncode == 1
+    fields = cleanup_fields(err.getvalue())
+    assert fields["status"] == "failure"
+    assert (
+        fields["deleted_marks"]
+        == fields["processed_scopes"]
+        == fields["affected_scopes"]
+        == "0"
+    )
+    assert "completed_at" in fields
+    assert "PRIVATE" not in err.getvalue() + str(error.value)
+    assert not out.getvalue()
+    assert KnowledgeGapMark.objects.count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_failed_cleanup_reports_only_scopes_already_committed(
+    institution_env, monkeypatch
+):
+    a, b = institution_env
+    seed(a)
+    seed(b)
+    seed(b)
+    original = KnowledgeGapCoverageFailure.objects.get_or_create
+    attempts = 0
+
+    def fail_second_scope(**kwargs):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 2:
+            raise OperationalError("PRIVATE failure in later scope")
+        return original(**kwargs)
+
+    monkeypatch.setattr(
+        KnowledgeGapCoverageFailure.objects, "get_or_create", fail_second_scope
+    )
+    monkeypatch.setattr(timezone, "now", lambda: DEADLINE)
+    err = StringIO()
+    with pytest.raises(CommandError):
+        call_command(
+            "analytics_monthly", cleanup_only=True, stdout=StringIO(), stderr=err
+        )
+    fields = cleanup_fields(err.getvalue())
+    assert fields["status"] == "failure"
+    assert int(fields["deleted_marks"]) == 3 - KnowledgeGapMark.objects.count()
+    assert int(fields["deleted_marks"]) > 0
+    assert fields["processed_scopes"] == fields["affected_scopes"] == "1"
+    assert "PRIVATE" not in err.getvalue()
