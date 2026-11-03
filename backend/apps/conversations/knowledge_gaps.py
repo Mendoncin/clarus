@@ -1,7 +1,7 @@
-"""Small operator-owned intent taxonomy. Conservative, incomplete lexical rules.
+"""Domain-scoped, closed-language classification. Unknown unless positively supported.
 
 No question copies, external calls, learned categories, personal identifiers or
-question fragments are persisted. Exclusion lists cannot detect all sensitivity.
+question fragments are persisted. Closed matching is not a real-world privacy guarantee.
 """
 
 import logging
@@ -11,44 +11,64 @@ from datetime import UTC
 
 from django.db import transaction
 
+# A closed positive language, not a sensitive-word blacklist. An entire question
+# must match one reviewed service + one approved intent in a trusted domain.
+# Unconsumed personal clauses, negation, mixed intents and near-misses all fail.
+from .knowledge_gap_domains import CATEGORIES as CATEGORIES
+from .knowledge_gap_domains import TAXONOMY_VERSION, domain_policy
 from .models import KnowledgeGapCoverageFailure, KnowledgeGapMark
 
-TAXONOMY_VERSION = 1
 logger = logging.getLogger(__name__)
-CATEGORIES = {
-    "service_channels": "Canais de atendimento",
-    "required_documents": "Documentação exigida",
-    "deadlines": "Prazos",
-    "procedures": "Procedimentos",
-    "requirements": "Requisitos",
+INTENTS = {
+    "required_documents": (
+        "quais documentos sao exigidos para",
+        "qual a documentacao necessaria para",
+    ),
+    "procedures": ("como solicitar", "qual o procedimento para solicitar"),
+    "requirements": ("quais sao os requisitos para", "quem pode solicitar"),
+    "deadlines": ("qual e o prazo para", "ate quando e possivel solicitar"),
+    "service_channels": (
+        "qual e o canal de atendimento para",
+        "onde obter informacoes institucionais sobre",
+    ),
 }
-RULES = {
-    "required_documents": r"\b(documentos? (exigidos?|necessarios?|obrigatorios?)|documentacao (exigida|necessaria|obrigatoria))\b",
-    "procedures": r"\b(como (solicitar|requerer|fazer|proceder)|procedimentos?|passo a passo)\b",
-    "requirements": r"\b(requisitos?|criterios? de elegibilidade|quem pode (solicitar|participar))\b",
-    "deadlines": r"\b(prazos?|data limite|ate quando)\b",
-    "service_channels": r"\b(canais? de atendimento|horarios? de atendimento|onde (obter atendimento|entrar em contato)|telefone de atendimento)\b",
-}
-EXCLUDED = re.compile(
-    r"\b(saude|medic\w*|diagnostic\w*|doenca\w*|hiv|aids|cancer|gravidez|"
-    r"gestante|aborto|sexual\w*|genero|relig\w*|politic\w*|sindica\w*|rac\w*|"
-    r"etnic\w*|deficien\w*|viol\w*|assedio|denuncia|disciplin\w*|demissao|"
-    r"salari\w*|renda|divida\w*|beneficio\w*|cpf|rg|passaporte|laudo\w*|"
-    r"psicol\w*|psiqu\w*|depress\w*|autis\w*|prisao|criminal\w*|imigr\w*)\b"
-)
 
 
-def classify(question):
-    text = unicodedata.normalize("NFKD", question.casefold())
-    text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = re.sub(r"\s+", " ", text).strip()
-    if EXCLUDED.search(text) or re.search(r"\d|@|https?://", text):
+def normalize(text):
+    text = unicodedata.normalize("NFKD", text.casefold())
+    # Strip only ordinary Portuguese accent marks. Dropping ALL combining
+    # characters can silently erase combining letters / hidden contextual data.
+    text = "".join(
+        ch for ch in text if ch not in "\u0300\u0301\u0302\u0303\u0308\u0327"
+    )
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def classify(question, *, institution_id=None, assistant_id=None):
+    """Only closed, unambiguous general service questions may be categorized.
+
+    No domain, generic vocabulary, personal clauses, unknown synonyms, uncertain
+    context or more than one meaning => unknown. We deliberately accept false
+    negatives. A category here is NOT permission to aggregate or publish it.
+    """
+    policy = domain_policy(institution_id=institution_id, assistant_id=assistant_id)
+    if policy is None or not isinstance(question, str) or len(question) > 500:
         return "unknown"
-    # Negation, quotation and long text make lexical intent unreliable.
-    if len(text) > 500 or re.search(r"\b(nao|nem|exceto|sem)\b|[\"“”]", text):
+    if any(unicodedata.category(ch).startswith("C") for ch in question):
         return "unknown"
-    matches = [code for code, pattern in RULES.items() if re.search(pattern, text)]
-    return matches[0] if len(matches) == 1 else "unknown"
+    text = normalize(question)
+    # Only one optional terminal question mark/period; do not remove contextual
+    # clauses, quotes, identifiers, negation or allegedly sensitive words.
+    if text.endswith(("?", ".")):
+        text = text[:-1].rstrip()
+    matches = {
+        category
+        for category in policy.categories
+        for prefix in INTENTS[category]
+        for subject in policy.subjects
+        if text == prefix + " " + normalize(subject)
+    }
+    return next(iter(matches)) if len(matches) == 1 else "unknown"
 
 
 def capture(*, conversation, question, response):
@@ -66,8 +86,15 @@ def capture(*, conversation, question, response):
     }
     try:
         with transaction.atomic():
+            category = classify(
+                question,
+                institution_id=conversation.institution_id,
+                assistant_id=conversation.assistant_id,
+            )
             KnowledgeGapMark.objects.get_or_create(
-                **scope, conversation=conversation, category=classify(question)
+                **scope,
+                conversation=conversation,
+                category=category,
             )
     except Exception:
         logger.warning("Knowledge gap capture failed; thematic coverage unavailable.")

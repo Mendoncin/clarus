@@ -10,6 +10,7 @@ from apps.institutions import analytics, monthly
 from apps.institutions.models import AnalyticsMonthlyPublication
 from rest_framework.test import APIClient
 
+from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH
 from .test_analytics_v4 import enabled as enabled_fixture
 from .test_document_processing_concurrency import _join, _start
@@ -19,6 +20,7 @@ from .test_institution_users_api import institution_env as institution_fixture
 
 enabled = enabled_fixture
 institution_env = institution_fixture
+knowledge_domain = knowledge_domain_fixture
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
@@ -52,7 +54,7 @@ def test_two_simultaneous_first_http_accesses_create_one_complete_snapshot(
 
 
 def test_parallel_turns_use_their_own_questions_and_months(
-    institution_env, monkeypatch
+    institution_env, monkeypatch, knowledge_domain
 ):
     a, _ = institution_env
     conv = conversation(a)
@@ -65,7 +67,10 @@ def test_parallel_turns_use_their_own_questions_and_months(
         )
 
     monkeypatch.setattr(turns, "answer_question", rag)
-    questions = ["Quais documentos exigidos?", "Qual o prazo?"]
+    questions = [
+        "Quais documentos são exigidos para a emissão do cartão da biblioteca?",
+        "Qual é o prazo para a emissão do cartão da biblioteca?",
+    ]
     workers = [
         _start(
             lambda question=q: turns.ask(
@@ -85,7 +90,7 @@ def test_parallel_turns_use_their_own_questions_and_months(
 
 
 def test_concurrent_capture_uniqueness_without_turn_failure(
-    institution_env, monkeypatch
+    institution_env, monkeypatch, knowledge_domain
 ):
     a, _ = institution_env
     conv = conversation(a)
@@ -93,15 +98,17 @@ def test_concurrent_capture_uniqueness_without_turn_failure(
     barrier = Barrier(2, timeout=5)
     original = knowledge_gaps.classify
 
-    def classify(question):
+    def classify(question, **kwargs):
         barrier.wait()
-        return original(question)
+        return original(question, **kwargs)
 
     monkeypatch.setattr(knowledge_gaps, "classify", classify)
 
     def capture():
         knowledge_gaps.capture(
-            conversation=conv, question="Qual o prazo?", response=response
+            conversation=conv,
+            question="Qual é o prazo para a emissão do cartão da biblioteca?",
+            response=response,
         )
 
     workers = [_start(capture), _start(capture)]

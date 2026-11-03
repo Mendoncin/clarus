@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.models import Assistant
+from apps.conversations.knowledge_gap_domains import TAXONOMY_VERSION
 from apps.conversations.models import Feedback
 
 from . import disclosure
@@ -143,7 +144,9 @@ class AnalyticsKnowledgeSerializer(serializers.Serializer):
             "withheld_by_policy",
         ]
     )
-    taxonomy_version = serializers.IntegerField(min_value=1, max_value=1)
+    taxonomy_version = serializers.IntegerField(
+        min_value=TAXONOMY_VERSION, max_value=TAXONOMY_VERSION
+    )
     coverage = serializers.ChoiceField(choices=["partial"])
     themes = AnalyticsThemeSerializer(many=True)
 

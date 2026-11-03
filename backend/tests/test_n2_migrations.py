@@ -1,0 +1,86 @@
+"""V2 deployment metadata is activity-independent; private history is preserved."""
+
+from datetime import UTC, date, datetime
+from importlib import import_module
+
+import pytest
+from apps.conversations.models import (
+    KnowledgeGapCaptureEpoch,
+    KnowledgeGapMark,
+    Message,
+)
+from apps.institutions import disclosure, monthly
+from apps.institutions.models import AnalyticsMonthlyPublication
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.utils import timezone
+
+from .test_institution_activity_analytics import conversation
+from .test_institution_users_api import institution_env as institution_fixture
+
+institution_env = institution_fixture
+pytestmark = pytest.mark.django_db(transaction=True)
+
+
+def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
+    a, _ = institution_env
+    conv = conversation(a)
+    Message.objects.create(
+        conversation=conv, role="user", content="Synthetic existing source"
+    )
+    KnowledgeGapMark.objects.create(
+        institution=a.institution,
+        conversation=conv,
+        month=date(2026, 10, 1),
+        category="deadlines",
+        taxonomy_version=1,
+    )
+    KnowledgeGapCaptureEpoch.objects.get_or_create(
+        taxonomy_version=1, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
+    )
+    AnalyticsMonthlyPublication.objects.create(
+        institution=a.institution,
+        month=date(2026, 10, 1),
+        definitions_version=4,
+        policy_version=disclosure.policy_version(),
+        payload=monthly.withheld_payload(),
+    )
+    sources = list(Message.objects.order_by("pk").values())
+    marks = list(KnowledgeGapMark.objects.order_by("pk").values())
+    snapshots = list(AnalyticsMonthlyPublication.objects.order_by("pk").values())
+    old_epoch = KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at
+    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    before = [
+        (
+            "conversations",
+            "0005_knowledgegapcaptureepoch_knowledgegapcoveragefailure_and_more",
+        )
+    ]
+    try:
+        MigrationExecutor(connection).migrate(before)
+        assert not KnowledgeGapCaptureEpoch.objects.filter(pk=2).exists()
+        start = timezone.now()
+        executor = MigrationExecutor(connection)
+        executor.migrate(latest)
+        epoch = KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at
+        assert start <= epoch <= timezone.now()
+        module = import_module(
+            "apps.conversations.migrations.0006_knowledge_gap_policy_v2_epoch"
+        )
+        with connection.schema_editor() as editor:
+            module.seed_v2_epoch(executor.loader.project_state(latest).apps, editor)
+        assert KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at == epoch
+        MigrationExecutor(connection).migrate(before)
+        assert not KnowledgeGapCaptureEpoch.objects.filter(pk=2).exists()
+        reapplied = timezone.now()
+        MigrationExecutor(connection).migrate(latest)
+        assert KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at >= reapplied
+        assert KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at == old_epoch
+        assert list(Message.objects.order_by("pk").values()) == sources
+        assert list(KnowledgeGapMark.objects.order_by("pk").values()) == marks
+        assert (
+            list(AnalyticsMonthlyPublication.objects.order_by("pk").values())
+            == snapshots
+        )
+    finally:
+        MigrationExecutor(connection).migrate(latest)
