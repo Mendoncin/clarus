@@ -95,9 +95,10 @@ def capture(*, conversation, question, response):
             Institution.objects.select_for_update().only("pk").get(
                 pk=conversation.institution_id
             )
-            if not capture_authorized() or timezone.now() >= mark_deadline(
+            deadline = mark_deadline(
                 institution_id=conversation.institution_id, month=month
-            ):
+            )
+            if not capture_authorized() or timezone.now() >= deadline:
                 # Configuration/coverage metadata only: no classifier, question,
                 # Conversation link or KnowledgeGapMark while capture is blocked.
                 # This also prevents an off/on transition hiding a missed turn.

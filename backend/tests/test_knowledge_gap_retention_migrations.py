@@ -1,0 +1,118 @@
+"""Backfill and guarded rollback must not erase established retention limits."""
+
+from datetime import UTC, date, datetime, timedelta
+from importlib import import_module
+
+import pytest
+from apps.conversations.models import (
+    KnowledgeGapCoverageFailure,
+    KnowledgeGapMark,
+    KnowledgeGapRetentionScope,
+    Message,
+)
+from apps.institutions.models import AnalyticsMonthlyPublication
+from django.db import connection
+from django.db.migrations.exceptions import IrreversibleError
+from django.db.migrations.executor import MigrationExecutor
+from django.utils import timezone
+
+from .test_institution_activity_analytics import conversation, message
+from .test_institution_users_api import institution_env as institution_fixture
+from .test_knowledge_gap_retention import MONTH, publication, seed
+
+institution_env = institution_fixture
+pytestmark = pytest.mark.django_db(transaction=True)
+BEFORE = [("conversations", "0006_knowledge_gap_policy_v2_epoch")]
+
+
+def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
+    institution_env, settings
+):
+    a, b = institution_env
+    conv = conversation(a)
+    message(conv, "user")
+    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    try:
+        MigrationExecutor(connection).migrate(BEFORE)
+        settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 1
+        settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+        seed(a, conv=conv, version=1)
+        seed(a, version=2)
+        seed(b)
+        early = datetime(2026, 11, 8, tzinfo=UTC)
+        publication(a, early, version=3)
+        publication(a, early + timedelta(days=1), version=4)
+        # A previous loss has no reason code: it must conservatively invalidate
+        # the whole scope, including future taxonomy versions.
+        recent = date(2026, 11, 1)
+        KnowledgeGapCoverageFailure.objects.create(
+            institution=a.institution, month=recent, taxonomy_version=1
+        )
+        models = (
+            KnowledgeGapMark,
+            Message,
+            AnalyticsMonthlyPublication,
+            KnowledgeGapCoverageFailure,
+        )
+        before = [list(model.objects.order_by("pk").values()) for model in models]
+        start = timezone.now()
+        executor = MigrationExecutor(connection)
+        executor.migrate(latest)
+        assert KnowledgeGapRetentionScope.objects.get(
+            institution=a.institution, month=MONTH
+        ).deadline == early + timedelta(days=1)
+        assert KnowledgeGapRetentionScope.objects.get(
+            institution=b.institution, month=MONTH
+        ).deadline == datetime(2026, 11, 11, tzinfo=UTC)
+        assert (
+            start
+            <= KnowledgeGapRetentionScope.objects.get(
+                institution=a.institution, month=recent
+            ).deadline
+            <= timezone.now()
+        )
+        assert [
+            list(model.objects.order_by("pk").values()) for model in models
+        ] == before
+        deadlines = list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
+        settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+        settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+        module = import_module(
+            "apps.conversations.migrations.0007_knowledge_gap_retention_scope"
+        )
+        with connection.schema_editor() as editor:
+            module.seed_deadlines(executor.loader.project_state(latest).apps, editor)
+        assert (
+            list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
+            == deadlines
+        )
+        with pytest.raises(IrreversibleError, match="retention deadlines"):
+            MigrationExecutor(connection).migrate(BEFORE)
+        assert (
+            list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
+            == deadlines
+        )
+        assert [
+            list(model.objects.order_by("pk").values()) for model in models
+        ] == before
+    finally:
+        MigrationExecutor(connection).migrate(latest)
+
+
+def test_empty_retention_metadata_can_reverse_and_reapply_preserving_source(
+    institution_env,
+):
+    a, _ = institution_env
+    conv = conversation(a)
+    message(conv, "user")
+    source = list(Message.objects.values())
+    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    try:
+        assert not KnowledgeGapRetentionScope.objects.exists()
+        MigrationExecutor(connection).migrate(BEFORE)
+        assert list(Message.objects.values()) == source
+        MigrationExecutor(connection).migrate(latest)
+        assert list(Message.objects.values()) == source
+        assert not KnowledgeGapRetentionScope.objects.exists()
+    finally:
+        MigrationExecutor(connection).migrate(latest)

@@ -446,3 +446,143 @@ def test_publication_failure_cannot_prevent_cleanup(institution_env, monkeypatch
     with pytest.raises(OperationalError):
         call_command("analytics_monthly", month="2026-10", stdout=StringIO())
     assert not KnowledgeGapMark.objects.exists()
+
+
+def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
+    institution_env, approved_themes, settings, monkeypatch
+):
+    from importlib import reload
+
+    from apps.conversations import knowledge_gap_retention as retention
+    from apps.conversations.models import KnowledgeGapRetentionScope
+
+    a, _ = institution_env
+    settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    KnowledgeGapCaptureEpoch.objects.update_or_create(
+        taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
+    )
+    # Real capture establishes the limit before expiry (no cleanup invocation).
+    for _ in range(20):
+        row = message(conversation(a), "assistant")
+        row.refresh_from_db()
+        knowledge_gaps.capture(
+            conversation=row.conversation, question=QUESTION, response=row
+        )
+    deadline = datetime(2026, 11, 11, tzinfo=UTC)
+    assert KnowledgeGapRetentionScope.objects.get().deadline == deadline
+    assert (
+        monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
+            "state"
+        ]
+        == "classified"
+    )
+    monkeypatch.setattr(timezone, "now", lambda: deadline)
+    assert (
+        monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
+            "state"
+        ]
+        == "not_classified"
+    )
+    assert KnowledgeGapMark.objects.count() == 20  # Physical records still exist.
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    reload(retention)  # Fresh module/execution, no cached expiry or deadline.
+    assert (
+        retention.mark_deadline(institution_id=a.institution.pk, month=MONTH)
+        == deadline
+    )
+    assert (
+        monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
+            "state"
+        ]
+        == "not_classified"
+    )
+    assert KnowledgeGapMark.objects.count() == 20
+    # Both a later definition and a later taxonomy remain blocked by the same scope.
+    monkeypatch.setattr(disclosure, "DEFINITIONS_VERSION", 5)
+    snapshot = monthly.publish_month(
+        institution_id=a.institution.pk, month=MONTH, now=deadline
+    )
+    assert snapshot.payload["knowledge"]["state"] == "not_classified"
+    assert snapshot.payload["knowledge"]["themes"] == []
+    monkeypatch.setattr(monthly, "TAXONOMY_VERSION", 3)
+    assert (
+        monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
+            "state"
+        ]
+        == "not_classified"
+    )
+    monkeypatch.setattr(knowledge_gaps, "TAXONOMY_VERSION", 3)
+    row = message(conversation(a), "assistant")
+    row.refresh_from_db()
+    monkeypatch.setattr(
+        knowledge_gaps,
+        "classify",
+        lambda *a, **k: pytest.fail("Expired capture classified"),
+    )
+    knowledge_gaps.capture(
+        conversation=row.conversation, question=QUESTION, response=row
+    )
+    assert KnowledgeGapMark.objects.count() == 20
+    assert monthly.cleanup_marks(now=deadline) == 20
+    assert monthly.cleanup_marks(now=deadline) == 0
+    assert KnowledgeGapRetentionScope.objects.get().deadline == deadline
+
+
+def test_established_deadline_cannot_extend_even_before_expiry(
+    institution_env, settings
+):
+    a, _ = institution_env
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    scope = {"institution_id": a.institution.pk, "month": MONTH}
+    first = mark_deadline(**scope)
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    assert mark_deadline(**scope) == first
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 5
+    tighter = mark_deadline(**scope)
+    assert tighter < first
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    assert mark_deadline(**scope) == tighter
+    # A separate recent month remains eligible under its own deadline.
+    assert (
+        mark_deadline(institution_id=a.institution.pk, month=date(2026, 11, 1))
+        > DEADLINE
+    )
+
+
+def test_real_publication_establishes_limit_before_snapshot_deletion(
+    institution_env, enabled, settings
+):
+    a, _ = institution_env
+    seed(a)
+    settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 1
+    snapshot = monthly.publish_month(
+        institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
+    )
+    expected = REPORT_NOW + timedelta(days=1)
+    snapshot.delete()
+    settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+    assert mark_deadline(institution_id=a.institution.pk, month=MONTH) == expected
+    assert KnowledgeGapMark.objects.count() == 1
+    assert monthly.cleanup_marks(now=expected) == 1
+
+
+def test_expiry_after_deleted_old_definition_blocks_new_snapshot(
+    institution_env, approved_themes, settings, monkeypatch
+):
+    a, _ = institution_env
+    for _ in range(20):
+        seed(a)
+    settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 0
+    snapshot = monthly.publish_month(
+        institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
+    )
+    assert snapshot.payload["knowledge"]["state"] == "not_classified"
+    snapshot.delete()
+    settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+    monkeypatch.setattr(disclosure, "DEFINITIONS_VERSION", 5)
+    snapshot = monthly.publish_month(
+        institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
+    )
+    assert snapshot.payload["knowledge"]["state"] == "not_classified"
+    assert KnowledgeGapMark.objects.count() == 20

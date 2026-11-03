@@ -172,3 +172,86 @@ def test_first_publication_and_cleanup_never_publish_expired_coverage(
     snapshot = AnalyticsMonthlyPublication.objects.get(pk=results[1])
     assert snapshot.payload["knowledge"]["state"] == "not_classified"
     assert not KnowledgeGapMark.objects.exists()
+
+
+def test_persisted_short_limit_survives_increase_during_publish_cleanup_race(
+    institution_env, approved_themes, settings, monkeypatch
+):
+    from datetime import UTC, datetime
+
+    from apps.conversations.knowledge_gap_retention import mark_deadline
+    from apps.conversations.models import KnowledgeGapRetentionScope
+    from apps.institutions.models import AnalyticsMonthlyPublication
+
+    assert connection.vendor == "postgresql"
+    a, _ = institution_env
+    for _ in range(20):
+        seed(a)
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    cutoff = datetime(2026, 11, 11, tzinfo=UTC)
+    assert mark_deadline(institution_id=a.institution.pk, month=MONTH) == cutoff
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    monkeypatch.setattr(timezone, "now", lambda: cutoff)
+    barrier = Barrier(3, timeout=5)
+
+    def clean():
+        barrier.wait()
+        return monthly.cleanup_marks(now=cutoff)
+
+    def publish():
+        barrier.wait()
+        return monthly.publish_month(
+            institution_id=a.institution.pk, month=MONTH, now=cutoff
+        ).pk
+
+    workers = [_start(clean), _start(publish), _start(publish)]
+    results = [_join(worker) for worker in workers]
+    assert results[0] == 20
+    assert results[1] == results[2]
+    assert (
+        AnalyticsMonthlyPublication.objects.get(pk=results[1]).payload["knowledge"][
+            "state"
+        ]
+        == "not_classified"
+    )
+    assert KnowledgeGapRetentionScope.objects.get().deadline == cutoff
+    assert not KnowledgeGapMark.objects.exists()
+
+
+def test_fresh_connection_and_late_capture_cannot_restore_short_expired_scope(
+    institution_env, capture_enabled, knowledge_domain, settings, monkeypatch
+):
+    from datetime import UTC, datetime
+
+    from apps.conversations.knowledge_gap_retention import mark_deadline
+
+    a, _ = institution_env
+    seed(a)
+    response = message(conversation(a), "assistant")
+    response.refresh_from_db()
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    cutoff = datetime(2026, 11, 11, tzinfo=UTC)
+    mark_deadline(institution_id=a.institution.pk, month=MONTH)
+    settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    monkeypatch.setattr(timezone, "now", lambda: cutoff)
+    monkeypatch.setattr(
+        knowledge_gaps,
+        "classify",
+        lambda *a, **k: pytest.fail("Expired classification"),
+    )
+    worker = _start(
+        lambda: knowledge_gaps.capture(
+            conversation=response.conversation, question=QUESTION, response=response
+        )
+    )
+    _join(worker)
+    assert KnowledgeGapMark.objects.count() == 1
+    assert KnowledgeGapCoverageFailure.objects.filter(
+        institution=a.institution, month=MONTH
+    ).exists()
+    assert (
+        _join(
+            _start(lambda: mark_deadline(institution_id=a.institution.pk, month=MONTH))
+        )
+        == cutoff
+    )

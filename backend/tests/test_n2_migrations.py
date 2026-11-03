@@ -50,6 +50,7 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
     snapshots = list(AnalyticsMonthlyPublication.objects.order_by("pk").values())
     old_epoch = KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    v2 = [("conversations", "0006_knowledge_gap_policy_v2_epoch")]
     before = [
         (
             "conversations",
@@ -61,19 +62,19 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
         assert not KnowledgeGapCaptureEpoch.objects.filter(pk=2).exists()
         start = timezone.now()
         executor = MigrationExecutor(connection)
-        executor.migrate(latest)
+        executor.migrate(v2)
         epoch = KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at
         assert start <= epoch <= timezone.now()
         module = import_module(
             "apps.conversations.migrations.0006_knowledge_gap_policy_v2_epoch"
         )
         with connection.schema_editor() as editor:
-            module.seed_v2_epoch(executor.loader.project_state(latest).apps, editor)
+            module.seed_v2_epoch(executor.loader.project_state(v2).apps, editor)
         assert KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at == epoch
         MigrationExecutor(connection).migrate(before)
         assert not KnowledgeGapCaptureEpoch.objects.filter(pk=2).exists()
         reapplied = timezone.now()
-        MigrationExecutor(connection).migrate(latest)
+        MigrationExecutor(connection).migrate(v2)
         assert KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at >= reapplied
         assert KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at == old_epoch
         assert list(Message.objects.order_by("pk").values()) == sources

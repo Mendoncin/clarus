@@ -266,6 +266,27 @@ class KnowledgeGapMark(models.Model):
         ]
 
 
+class KnowledgeGapRetentionScope(models.Model):
+    """Durable upper deadline shared by all taxonomy/publication versions.
+
+    Retain even after physical purge; ordinary operations may only shorten it.
+    Contains no question, category or link to an individual conversation.
+    """
+
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    month = models.DateField()
+    deadline = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month"], name="knowledge_gap_retention_unique"
+            )
+        ]
+
+
 class KnowledgeGapCaptureEpoch(models.Model):
     """One deployment epoch per taxonomy; seeded by migration, never inferred."""
 

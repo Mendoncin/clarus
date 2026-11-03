@@ -134,9 +134,11 @@ def withheld_payload(code="withheld_by_policy"):
     }
 
 
+@transaction.atomic
 def protected_knowledge(*, institution_id, month, now=None):
     if not policy.authorized("themes"):
         return knowledge_state("withheld_by_policy")
+    Institution.objects.select_for_update().only("pk").get(pk=institution_id)
     # An explicit request/command timestamp may predate waiting for the parent
     # lock. It must never extend eligibility past the actual expiry instant.
     checked_at = timezone.now()
@@ -218,6 +220,7 @@ def publish_month(*, institution_id, month, now):
         return None
     with transaction.atomic():
         Institution.objects.select_for_update().get(pk=institution_id)
+        mark_deadline(institution_id=institution_id, month=month)
         existing = AnalyticsMonthlyPublication.objects.filter(
             institution_id=institution_id,
             month=month,
@@ -247,6 +250,14 @@ def publish_month(*, institution_id, month, now):
         # Recheck before the only persistence point, shared by API and command.
         if not (policy.authorized("activity") or policy.authorized("themes")):
             return None
+        # Establish the first-publication limit in the SAME transaction as its
+        # snapshot, including when themes are withheld. Use the start of this
+        # insertion as a conservative bound on auto_now_add's published_at.
+        deadline = mark_deadline(
+            institution_id=institution_id, month=month, published_at=timezone.now()
+        )
+        if max(now, timezone.now()) >= deadline and policy.authorized("themes"):
+            payload["knowledge"] = knowledge_state("not_classified")
         return AnalyticsMonthlyPublication.objects.create(
             institution_id=institution_id,
             month=month,
