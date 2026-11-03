@@ -389,7 +389,7 @@ Response with flags off (synthetic Feedback example):
     "feedback": {"positive": 0, "negative": 0, "total": 0, "positive_rate": null, "negative_rate": null},
     "fallback": {"state": "withheld_by_policy"}
   },
-  "knowledge": {"state": "withheld_by_policy", "taxonomy_version": 1, "coverage": "partial", "themes": []}
+  "knowledge": {"state": "withheld_by_policy", "taxonomy_version": 2, "coverage": "partial", "themes": []}
 }
 ```
 
@@ -433,3 +433,17 @@ The separate activity/theme flags default off; code approval locks remain closed
 See [disclosure decision](../analytics-disclosure-decision.md) for test isolation,
 retention, release requirements and residual inference, and
 [opaque ID proposal](public-identifiers-proposal.md) for the preexisting blocker.
+
+### N2 thematic publication boundary
+
+Theme publication now additionally requires independent validation and explicit
+product/privacy approval in server code, plus dated approvals for every configured
+Institution/Assistant domain. All production locks remain False; the domain
+registry is empty. Ordinary isolated test mode is insufficient to enable themes.
+Current withheld payloads identify classifier/domain policy version 2 via the
+existing taxonomy_version field. V1 marks cannot aggregate; v1 theme snapshots
+are masked before serialization/validation, including alternate renderers, while
+Feedback and protected usage retain their definitions. Query parameters cannot
+select approval, classifier version, domain or institution. No new endpoint, table/column, export or historical question reconstruction is
+introduced. A data-only migration records the independent v2 deployment epoch.
+See the [N2 report](../bk-019-n2-remediation-report.md).

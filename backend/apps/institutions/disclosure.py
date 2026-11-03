@@ -15,6 +15,11 @@ from django.db import connection
 DEFINITIONS_VERSION = 4
 ACTIVITY_RELEASE_APPROVED = False
 THEMES_RELEASE_APPROVED = False
+# N2: passing tests / enabling the general flag is not independent approval.
+# These locks apply even to the ordinary isolated Analytics test mode. Dedicated
+# boundary tests may simulate approvals explicitly; no endpoint/command can do so.
+THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED = False
+THEMES_PRODUCT_PRIVACY_APPROVED = False
 BANDS = (
     (30, "30_99"),
     (100, "100_249"),
@@ -50,6 +55,10 @@ def policy_version():
 
 
 def authorized(kind):
+    if kind == "themes" and not (
+        THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED and THEMES_PRODUCT_PRIVACY_APPROVED
+    ):
+        return False
     flag = getattr(settings, f"CLARUS_ANALYTICS_{kind.upper()}_ENABLED", False)
     isolated = (
         os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.test"

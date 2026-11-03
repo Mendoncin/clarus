@@ -14,7 +14,7 @@ privacidade diferencial.
   de históricos individuais, textos de perguntas e identidades no Analytics;
   períodos fechados, granularidade limitada, faixas e supressão. BK-017 e a
   semântica atual de Feedback permanecem autorizados.
-- **PROPOSED:** faixas/limiares, perturbação HMAC, intervalos, taxonomia v1,
+- **PROPOSED:** faixas/limiares, perturbação HMAC, intervalos, política de classificação/domínio v2,
   início de calendário suportado e retenção descritos abaixo são baseline de
   implementação/teste. Não foram aceitos como garantia de segurança pelo produto.
 - **VERIFIED:** propriedades sustentadas pelos testes e comandos identificados no
@@ -27,7 +27,7 @@ privacidade diferencial.
 
 ## Controle obrigatório de liberação
 
-`apps/institutions/disclosure.py` contém dois bloqueios de código,
+`apps/institutions/disclosure.py` mantém os bloqueios originais de código,
 `ACTIVITY_RELEASE_APPROVED=False` e `THEMES_RELEASE_APPROVED=False`. As flags Django
 `CLARUS_ANALYTICS_ACTIVITY_ENABLED` e `CLARUS_ANALYTICS_THEMES_ENABLED` também
 começam em `False`. Não existem rotas, campos administrativos, opções de comando
@@ -35,11 +35,13 @@ ou variáveis de ambiente que removam os bloqueios de código. A chave sozinha n
 ativa divulgação. Uma futura liberação exige revisão e alteração explícita do
 código, com decisão formal anexada. **Não fazer essa alteração nesta entrega.**
 
-A única exceção é teste isolado: módulo de configuração efetivo por ambiente
+Para atividade, a exceção é teste isolado: módulo de configuração efetivo por ambiente
 `config.settings.test`, `CLARUS_ANALYTICS_ISOLATED_TEST_MODE=True`, banco com nome
 `test_*`, flags explícitas, chave de teste com pelo menos 32 caracteres e key ID.
 Configuração de teste nunca deve ser usada para servir produção. Isso permite
 verificar publicação/concorrência sem criar um mecanismo de ativação institucional.
+Para temas, o modo isolado ordinário não vence as travas N2. Testes específicos
+simulam aprovações explicitamente; não são aprovações reais.
 
 Com a política fechada não se calculam contagens privadas, não se cria publicação
 e retorna-se `withheld_by_policy`. Feedback continua sendo calculado ao vivo. O
@@ -121,21 +123,37 @@ limpeza continua sendo responsabilidade da operação. O comando fechado é um
 no-op de publicação e não constitui erro. Usar `migrate` no procedimento normal de
 implantação; a tarefa executou migrations em bancos de teste, não em produção.
 
-## D6–D9: temas e retenção
+## D6–D9: temas e retenção — N2
 
-Ver [taxonomia implementada e limitações](architecture/knowledge-gap-categories-proposal.md).
-Somente operadores alteram categorias por código/revisão. `unknown`, temas raros,
-residuais, totais e ranking numérico não são publicados. Recorrência é indicação
-aproximada com piso de dez conversas distintas e deslocamento HMAC; ordem
-alfabética dos rótulos. Uma conversa pode contribuir para categorias diferentes;
-essas categorias não formam uma partição que deva ser somada.
+A decisão do proprietário exige validação independente e aprovação explícita
+separada antes de publicar temas. A blacklist e o resultado sintético anterior
+não demonstravam segurança. O classificador genérico foi substituído por evidência
+positiva de domínio, em linguagem fechada; sem um perfil revisado da dupla
+Institution/Assistant ou com contexto adicional incerto, retorna unknown.
+O registro de perfis de produção permanece vazio.
 
-`KnowledgeGapMark` continua sendo dado derivado potencialmente pessoal pela FK
-Conversation. Não existe endpoint ou registro no Admin. Capture epoch é persistido
-pela migration para a taxonomia v1; não se inventa histórico. Meses iniciados antes
-do epoch ou com falha registrada são `not_classified`. A interface sempre declara
-cobertura parcial. Implantação deve manter captura contínua; indisponibilidade
-sem marcador exige invalidar a cobertura do período antes de qualquer liberação.
+Além das travas anteriores, `THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED=False` e
+`THEMES_PRODUCT_PRIVACY_APPROVED=False` são obrigatórias mesmo no modo ordinário
+de teste isolado. Cada domínio também requer validação, aprovação e data de início
+explícitas. Fixture que simula aprovação não é decisão real. As flags de atividade
+e Feedback preservam sua semântica própria; esta remediação não os libera.
+
+O campo existente taxonomy_version passa a 2 para novas capturas e para a política
+completa de classificação. Marcas v1 são excluídas; snapshots temáticos v1 são
+mascarados na leitura antes da validação do payload, sem apagar dados ou afetar
+Feedback/utilização válidos. Não há reconstrução histórica de perguntas. O epoch
+v2 é registrado na implantação por migration somente de metadados, independente de atividade; datas efetivas e de aprovação por domínio impedem
+considerar elegíveis meses anteriores à revisão por simples ativação de flags.
+
+Temas continuam com piso de dez conversas distintas, supressão HMAC, indicação
+aproximada e ordenação alfabética. Não há unknown/outros, total residual, ranking,
+texto ou identificadores individuais públicos. Classificação correta não basta:
+a publicação precisa dos controles sobre o conjunto agregado da instituição.
+
+Ver [política/domínios](architecture/knowledge-gap-categories-proposal.md) e
+[relatório N2](bk-019-n2-remediation-report.md). APPROVED: direção funcional e
+bloqueio até validação/aprovação. PROPOSED: parâmetros e perfis futuros. VERIFIED:
+somente os testes documentados. PENDING: validação externa e aprovação de liberação.
 
 Retenção proposta: até 30 dias após `published_at`, configurável de 0 a 30. A
 limpeza é idempotente, bloqueia a instituição e só exclui marcas de meses com

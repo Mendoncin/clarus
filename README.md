@@ -69,11 +69,17 @@ review**, including the preexisting sequential public ID issue. Backend flags,
 server-only HMAC key, isolated test mode and release conditions are documented in
 [the disclosure decision](docs/analytics-disclosure-decision.md). Implementation
 is not production authorization or a claim of anonymity/differential privacy.
-T05 capture/classification/publication code is implemented; production thematic
-publication and quality on an approved corpus remain pending. See the
-[taxonomy/evaluation](docs/architecture/knowledge-gap-categories-proposal.md),
+N2 remediation replaced broad keyword classification with a closed positive
+language scoped to an explicitly reviewed Institution/Assistant domain. No
+production domains are configured: uncertain, personal or unsupported questions
+remain `unknown`. Themes additionally require independent classifier validation,
+explicit product/privacy approval and dated domain approval; flags/test mode alone
+do not authorize them. Version-1 classifications/snapshots are excluded without
+historical question reconstruction. See the
+[N2 remediation and evaluation report](docs/bk-019-n2-remediation-report.md),
+[taxonomy policy](docs/architecture/knowledge-gap-categories-proposal.md),
 [API v4](docs/architecture/api.md#bk-019-analytics-v4) and
-[implementation report](docs/bk-019-v4-implementation-report.md).
+[historical implementation report](docs/bk-019-v4-implementation-report.md).
 
 Apply migrations using the normal deployment procedure. The operator command
 `python backend/manage.py analytics_monthly` publishes only permitted eligible

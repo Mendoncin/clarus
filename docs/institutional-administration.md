@@ -329,3 +329,14 @@ Consulte [contrato API](architecture/api.md#bk-019-analytics-v4),
 [taxonomia](architecture/knowledge-gap-categories-proposal.md),
 [IDs opacos](architecture/public-identifiers-proposal.md) e
 [relatório verificável](bk-019-v4-implementation-report.md).
+
+### N2 — classificação não validada e divulgação retida
+
+Temas permanecem retidos até validação independente e aprovação explícita de
+produto/privacidade, mesmo que uma flag ordinária esteja ligada. Não há perfil de
+domínio habilitado em produção. Administradores institucionais não configuram
+categorias, palavras-chave, aprovações ou domínios. Perguntas genéricas, ambíguas
+ou com contexto pessoal não suportado retornam unknown. O painel explica que
+withheld não significa zero lacunas. Marcas e snapshots temáticos v1 não são
+recuperados por essa seção; Feedback e utilização protegida mantêm seus contratos.
+Consulte o [relatório da remediação N2](bk-019-n2-remediation-report.md).

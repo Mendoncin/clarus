@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from apps.conversations import knowledge_gaps, turns
-from apps.conversations.knowledge_gaps import CATEGORIES, classify
+from apps.conversations.knowledge_gaps import classify
 from apps.conversations.models import (
     Conversation,
     KnowledgeGapCaptureEpoch,
@@ -18,6 +18,8 @@ from apps.institutions.models import AnalyticsMonthlyPublication
 from django.contrib import admin
 from django.utils import timezone
 
+from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
+from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH, scope
 from .test_analytics_v4 import enabled as enabled_fixture
 from .test_institution_activity_analytics import conversation, message
@@ -26,6 +28,8 @@ from .test_institution_users_api import institution_env as institution_fixture
 
 enabled = enabled_fixture
 institution_env = institution_fixture
+knowledge_domain = knowledge_domain_fixture
+approved_themes = approved_themes_fixture
 pytestmark = pytest.mark.django_db
 
 # Hand-authored examples. A labeled false positive and false negative are retained
@@ -81,21 +85,18 @@ CASES = [
 ]
 
 
-def test_local_quality_precision_and_known_errors():
-    predictions = [(text, expected, classify(text)) for text, expected in CASES]
-    public = [p for p in predictions if p[2] in CATEGORIES]
-    correct = sum(expected == actual for _, expected, actual in public)
-    assert len(CASES) == 45 and len(public) == 26 and correct == 25
-    assert correct / len(public) >= 0.90  # 96.15% local precision; unapproved corpus.
-    assert (
-        classify(CASES[-2][0]) == "requirements"
-    )  # Known FP: real quality is pending.
-    assert classify(CASES[-1][0]) == "unknown"  # Known FN; no inflated coverage.
+def test_legacy_corpus_without_domain_is_now_conservatively_unknown():
+    # Preserve the old cases, including the previously accepted false positive.
+    # The old precision number never established a safe institutional domain.
+    assert len(CASES) == 45
+    assert all(classify(text) == "unknown" for text, _ in CASES)
 
 
 @pytest.mark.parametrize("question,expected", CASES[:-2])
 def test_unambiguous_ambiguous_sensitive_and_unknown(question, expected):
-    assert classify(question) == expected
+    assert (
+        classify(question) == "unknown"
+    )  # Legacy context-free predictions are unsafe.
 
 
 @pytest.mark.parametrize(
@@ -105,7 +106,9 @@ def test_normalization_is_auditable(question):
     assert classify("  " + question.upper() + "  ") == classify(question)
 
 
-def test_turn_capture_dedup_no_private_fields_or_admin(institution_env, monkeypatch):
+def test_turn_capture_dedup_no_private_fields_or_admin(
+    institution_env, monkeypatch, knowledge_domain
+):
     a, _ = institution_env
     conv = conversation(a)
     monkeypatch.setattr(
@@ -119,7 +122,7 @@ def test_turn_capture_dedup_no_private_fields_or_admin(institution_env, monkeypa
         turns.ask(
             user=a.member,
             conversation_id=conv.pk,
-            question="Quais documentos exigidos?",
+            question="Quais documentos são exigidos para a emissão do cartão da biblioteca?",
         )
     mark = KnowledgeGapMark.objects.get(conversation=conv)
     assert (
@@ -152,7 +155,7 @@ def test_failures_do_not_interrupt_turn_and_block_coverage(
         ),
     )
 
-    def fail(_):
+    def fail(_, **kwargs):
         raise RuntimeError("PRIVATE question must not be logged")
 
     monkeypatch.setattr(knowledge_gaps, "classify", fail)
@@ -180,13 +183,15 @@ def test_capture_storage_failure_is_contained(institution_env, monkeypatch, capl
     assert "PRIVATE" not in caplog.text
 
 
-def test_no_reconstructing_historical_or_partial_months(enabled, institution_env):
+def test_no_reconstructing_historical_or_partial_months(
+    approved_themes, institution_env
+):
     a, _ = institution_env
     message(conversation(a), "user", content="Qual o prazo?")
     message(conversation(a), "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
     assert not KnowledgeGapMark.objects.exists()
     KnowledgeGapCaptureEpoch.objects.update_or_create(
-        taxonomy_version=1, defaults={"started_at": datetime(2026, 10, 2, tzinfo=UTC)}
+        taxonomy_version=2, defaults={"started_at": datetime(2026, 10, 2, tzinfo=UTC)}
     )
     assert (
         monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
@@ -194,11 +199,11 @@ def test_no_reconstructing_historical_or_partial_months(enabled, institution_env
         ]
         == "not_classified"
     )
-    KnowledgeGapCaptureEpoch.objects.filter(pk=1).update(
+    KnowledgeGapCaptureEpoch.objects.filter(pk=2).update(
         started_at=datetime(2026, 9, 1, tzinfo=UTC)
     )
     KnowledgeGapCoverageFailure.objects.create(
-        institution=a.institution, month=MONTH, taxonomy_version=1
+        institution=a.institution, month=MONTH, taxonomy_version=2
     )
     assert (
         monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
@@ -215,16 +220,16 @@ def marks(a, category, count, month=MONTH):
             conversation=conversation(a),
             month=month,
             category=category,
-            taxonomy_version=1,
+            taxonomy_version=2,
         )
 
 
 def test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic(
-    enabled, institution_env
+    approved_themes, institution_env
 ):
     a, b = institution_env
     KnowledgeGapCaptureEpoch.objects.update_or_create(
-        taxonomy_version=1, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
+        taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
     marks(a, "deadlines", 20)
     marks(a, "required_documents", 20)
@@ -241,7 +246,7 @@ def test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic(
             conversation=first.conversation,
             month=MONTH,
             category="procedures",
-            taxonomy_version=1,
+            taxonomy_version=2,
         )
     result = monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)
     assert result["themes"] == [
@@ -252,7 +257,7 @@ def test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic(
     assert "unknown" not in str(result) and "total" not in result
 
 
-def test_theme_boundary_residual_is_explicit(enabled, institution_env):
+def test_theme_boundary_residual_is_explicit(approved_themes, institution_env):
     a, _ = institution_env
     key = scope(a, "theme:deadlines")
     shift = disclosure.offset(**key, radius=3)
@@ -292,7 +297,7 @@ def test_cleanup_only_after_publication_idempotent_and_preserves_sources(
 
 
 def test_capture_to_monthly_theme_publication_end_to_end(
-    enabled, institution_env, monkeypatch
+    approved_themes, institution_env, monkeypatch
 ):
     from apps.institutions import analytics
 
@@ -300,7 +305,7 @@ def test_capture_to_monthly_theme_publication_end_to_end(
 
     a, _ = institution_env
     KnowledgeGapCaptureEpoch.objects.update_or_create(
-        taxonomy_version=1, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
+        taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
     monkeypatch.setattr(timezone, "now", lambda: NOW)
     monkeypatch.setattr(
@@ -312,7 +317,11 @@ def test_capture_to_monthly_theme_publication_end_to_end(
     )
     for _ in range(20):
         conv = conversation(a)
-        turns.ask(user=a.member, conversation_id=conv.pk, question="Qual o prazo?")
+        turns.ask(
+            user=a.member,
+            conversation_id=conv.pk,
+            question="Qual é o prazo para a emissão do cartão da biblioteca?",
+        )
     assert (
         KnowledgeGapMark.objects.filter(institution=a.institution, month=MONTH).count()
         == 20
@@ -345,13 +354,15 @@ def test_database_classifier_failure_rolls_back_savepoint_not_the_response(
         ),
     )
 
-    def database_failure(question):
+    def database_failure(question, **kwargs):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1 / 0")
 
     monkeypatch.setattr(knowledge_gaps, "classify", database_failure)
     _, response = turns.ask(
-        user=a.member, conversation_id=conv.pk, question="Qual o prazo?"
+        user=a.member,
+        conversation_id=conv.pk,
+        question="Qual é o prazo para a emissão do cartão da biblioteca?",
     )
     assert Message.objects.filter(pk=response.pk, role="assistant").exists()
     assert KnowledgeGapCoverageFailure.objects.filter(

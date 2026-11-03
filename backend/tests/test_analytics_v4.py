@@ -12,12 +12,16 @@ from apps.institutions.models import AnalyticsMonthlyPublication
 from django.core.management import call_command
 from django.db import OperationalError
 
+from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
+from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_feedback import env as feedback_fixture
 from .test_institution_activity_analytics import conversation, message
 from .test_institution_analytics import NOW, REPORT_NOW, feedback, metrics
 from .test_institution_users_api import institution_env as institution_fixture
 
 institution_env = institution_fixture
+knowledge_domain = knowledge_domain_fixture
+approved_themes = approved_themes_fixture
 feedback_env = feedback_fixture
 pytestmark = pytest.mark.django_db
 MONTH = date(2026, 10, 1)
@@ -386,7 +390,7 @@ def test_member_cannot_create_publications_even_in_isolated_mode(
 
 
 def test_independent_theme_gate_does_not_compute_activity(
-    enabled, institution_env, settings, monkeypatch
+    approved_themes, institution_env, settings, monkeypatch
 ):
     a, _ = institution_env
     settings.CLARUS_ANALYTICS_ACTIVITY_ENABLED = False

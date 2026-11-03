@@ -323,3 +323,16 @@ Flags and code release locks remain closed in production. See
 [policy](../analytics-disclosure-decision.md), [taxonomy and evaluation](knowledge-gap-categories-proposal.md),
 [API v4](api.md#bk-019-analytics-v4) and
 [preexisting sequential ID finding](public-identifiers-proposal.md).
+
+### N2: domain-scoped classification policy v2
+
+The original keyword classifier is no longer trusted. Capture passes the trusted
+Conversation institution and Assistant IDs into a closed positive matcher. Without
+a reviewed domain policy the category is unknown; personal/ambiguous clauses and
+generic terms alone do not match. There is no asynchronous question transport or
+external classifier. Existing taxonomy_version stores the complete policy version
+2; its epoch is recorded by a data-only deployment migration, independently of
+private activity. V1 data is excluded without
+Message ordering/proximity reconstruction. Category assignment remains separate
+from independently validated, explicitly approved, date-scoped aggregate release.
+All production theme locks are closed. See the [domain policy](knowledge-gap-categories-proposal.md).

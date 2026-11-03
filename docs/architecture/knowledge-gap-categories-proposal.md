@@ -1,88 +1,100 @@
-# T05 — taxonomia controlada implementada, publicação pendente
+# T05 — N2 conservative domain classification; publication disabled
 
-**APPROVED:** lacunas recorrentes por tipos amplos de necessidade, sem perguntas
-literais ou categorias livres. **PROPOSED:** taxonomia v1 e parâmetros abaixo.
-**PENDING:** corpus aprovado, validação de sensibilidade/qualidade em uso real,
-política de publicação e retenção. Consulte a [decisão de divulgação](../analytics-disclosure-decision.md).
+**Authoritative product decision:** no themes may be published until independent
+validation and separate explicit product/privacy approval. Tests do not authorize
+publication. N2 supersedes the earlier generic lexical classifier and its local
+96.15% precision claim. That corpus did not establish safety for personal inputs.
 
-## Categorias e regras
+## Classification policy version 2
 
-| Código estável | Rótulo | Correspondência controlada exemplificativa |
-|---|---|---|
-| service_channels | Canais de atendimento | canais/horários de atendimento, onde entrar em contato |
-| required_documents | Documentação exigida | documentos exigidos/necessários/obrigatórios |
-| deadlines | Prazos | prazo, data limite, até quando |
-| procedures | Procedimentos | como solicitar/requerer/fazer/proceder, passo a passo |
-| requirements | Requisitos | requisitos, critérios de elegibilidade, quem pode participar |
-| unknown | Nunca publicado | ausência, ambiguidade, exclusões e classificação insegura |
+Category kinds remain Canais de atendimento, Documentação exigida, Prazos,
+Procedimentos and Requisitos. These are NOT a global fallback taxonomy. Only a
+reviewed `DomainPolicy` in `knowledge_gap_domains.py` can associate an explicit
+Institution/Assistant pair with benign institutional service subjects and a
+subset of category kinds. The production registry is empty. Institutional admins
+cannot create/edit profiles, keywords, grammar or approval flags.
 
-O código em `apps/conversations/knowledge_gaps.py` é a fonte exata das expressões.
-As regras e o corpus local são em português; outros idiomas tendem a unknown.
-A normalização faz casefold, NFKD, remoção de acentos e contração de espaços.
-Uma única categoria correspondente; zero ou várias → unknown. Números, e-mail,
-URLs, negações, citações e texto >500 caracteres são rejeitados conservadoramente.
-Não há keywords configuráveis por instituição, classificação LLM, embeddings,
-filas ou transferência adicional de perguntas.
+`classify(question, institution_id=..., assistant_id=...)` returns unknown when
+scope is absent/foreign, no policy matches, the policy is ambiguous or the whole
+question lacks sufficient positive domain evidence. A generic term such as prazo,
+requisitos, atendimento, documento, procedimento, processo, emissão or renovação
+is never sufficient. No free-form categories, provider calls, embeddings or queues
+are introduced. The classifier uses a deliberately small closed language:
 
-A lista de exclusão inclui termos de saúde/diagnóstico, sexualidade/gênero,
-religião/política/sindicato/etnia, deficiência, violência/assédio, denúncia,
-disciplina/demissão, salários/renda/benefícios, identificação, imigração e questões
-criminais. **Uma lista lexical é incompleta**: sinônimos, contexto implícito e
-linguagem adversarial podem escapar; categorias amplas também podem implicar
-sensibilidade em instituições especializadas. A revisão de operadores deve avaliar
-o significado institucional e suspender publicação quando necessário. Não se
-aprova publicação de tema sensível pelo fato de seu rótulo ser genérico.
+- An approved intent expression (such as a general request for required documents).
+- One complete, explicitly reviewed benign institutional service description.
+- The ENTIRE normalized question must match, with at most one terminal `?`/`.`.
 
-## Captura real e integridade
+No arbitrary suffix/prefix slots or discarded contextual clauses exist. Negation,
+conflicting intents, personal/family/employment/medical context, quotations,
+unrecognized synonyms and spelling variants fail closed. This intentionally
+accepts false negatives. Category presence or service-domain membership is not
+blanket authorization to publish personal situations involving that service.
 
-Chat, Widget e Integration usam `_run_turn`. Quando o resultado RAG é
-INSUFFICIENT_CONTEXT, a pergunta daquele turn é classificada na memória, após
-criação da resposta e dentro de sua transação curta. Não há lock durante RAG.
-A marca usa o mês UTC de `assistant_message.created_at`, Institution/Conversation
-do contexto autorizado, categoria e versão. Unicidade por conversa/mês/categoria/
-versão impede repetição artificial de mensagem aumentar recorrência.
+Normalization: casefold and NFKD, ordinary Portuguese accent removal and whitespace
+normalization. Only the ordinary accent set is removed; combining letters are
+retained so normalization cannot silently erase that contextual data. Unicode
+control/format/surrogate characters are rejected. Mixed-script near-misses and
+unconsumed invisible characters do not match. This is NOT general-purpose content
+moderation or a guarantee of understanding every Unicode/semantic attack.
 
-A captura usa savepoint; falha não interrompe atendimento e tenta registrar
-`KnowledgeGapCoverageFailure` para o mês. Falhas simultâneas de armazenamento não
-permitem garantir esse marcador: exigem monitoramento operacional e invalidação
-de cobertura antes da liberação, que permanece bloqueada em código. Persistir
-resposta e marca na mesma transação reduz a lacuna em interrupção do processo.
-Não se reconstrói tema histórico por proximidade/ordenação de mensagens.
+## Capture and provenance without a schema migration
 
-A migration grava `KnowledgeGapCaptureEpoch` no momento da implantação. Meses
-anteriores e o mês parcialmente capturado são `not_classified`. Falhas de cobertura
-e retenção também impedem nova consolidação temática desse mês. Unknown não é
-convertido em um tema nem exposto em total residual. Registro derivado tem FK para
-Conversation, portanto é potencialmente pessoal e não anônimo. Não duplica texto,
-resposta, usuário, sessão ou identidade externa; não é registrado no Admin/API.
+The existing `taxonomy_version` column now versions the complete classifier/domain
+policy (value 2). Labels alone did not change, but trust/meaning did. New captures
+are tagged 2; every rule/domain/subject revision must use a new version. V1 rows
+are unvalidated and excluded by aggregation, never silently relabeled or backfilled.
+The source turn passes its trusted Conversation institution/Assistant scope and
+its own in-memory question. No historical Message pairing by ID/order/proximity.
 
-## Publicação e retenção
+A data-only migration records the version-2 deployment epoch in the existing
+epoch model, independently of private activity. Coverage is never backdated to
+the v1 migration epoch. An
+additional reviewed effective date and approval date per domain prevent pre-review
+months from becoming eligible by simply toggling publication flags. Missing,
+partial or failed coverage remains unavailable. No new tables/columns are needed. The migration only inserts the missing v2
+epoch; no existing classification or snapshot is deleted or rewritten. A metadata-only
+rollback invalidates the v2 epoch; reapplication records a fresh deployment date.
 
-Com liberação autorizada apenas em teste isolado, agregam-se conversas distintas
-por categoria conhecida/mês/instituição. Piso 10 mais supressão HMAC proposta;
-divulga-se somente `recurring`, como aproximação, nunca o total. Ordem alfabética,
-sem unknown/outros/residual/somatório. Gate temático independente do de atividade;
-ambos bloqueados em produção. Snapshot fica imutável inclusive se outra flag for
-liberada depois: mudar a cobertura publicada exige definição nova e revisão.
+Marks remain potentially personal derived data through their Conversation FK;
+there are no question/answer copies, user/session fields, Admin or individual
+endpoint. Capture failures use savepoints and fixed logs without exception text.
 
-Limpeza idempotente pelo comando mensal elimina marcas de meses publicados após
-até 30 dias, preservando meses ainda não publicados. Essa regra não é TTL absoluto
-para períodos retidos pela política. Registros de falha/epoch não contêm perguntas
-ou vínculos com indivíduos; sustentam a informação de cobertura. Conversation e
-Message não recebem nova retenção retroativa.
+## Separate publication boundary
 
-## Qualidade efetivamente demonstrada
+`THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED=False` and
+`THEMES_PRODUCT_PRIVACY_APPROVED=False` are additional server code locks. They
+apply even to the ordinary isolated Analytics test mode. Existing themes release
+lock, backend flag and secret-key policy remain in force. Dedicated tests simulate
+approvals via monkeypatch only; no such approval exists in production code.
 
-**VERIFIED no corpus local sintético:** 45 exemplos, 26 predições publicáveis,
-25 corretas, precisão 25/26 = 96,15%; cobertura 26/45 = 57,78%; 25/26 intenções
-rotuladas detectadas corretamente = 96,15% de recall. Esses denominadores são do
-conjunto de teste sintético e não estatísticas de pessoas ou de produção.
+Publication additionally requires per-domain independent validation, publication
+approval, an explicit `approved_from` date, effective coverage for the whole month,
+correct ownership and category scope. This considers ALL configured domains of
+the institution, not just a favorable individual category. Closed months, seven
+consolidation days, distinct-conversation minimum 10, deterministic suppression,
+alphabetical recurrence, no residual/ranking/raw counts and immutable snapshots
+remain. Classification and aggregate publication are different decisions.
 
-O conjunto não foi fornecido nem aprovado pelo proprietário do produto. Conserva
-um falso positivo conhecido (`Quais requisitos um diagrama UML representa?`) e um
-falso negativo (`O que devo levar para a matrícula?`). Contém ambiguidade,
-normalização e temas excluídos, além de testes de concorrência, deduplicação,
-falhas, isolamento, cobertura histórica e limpeza. Não demonstra ≥90% em um
-**conjunto aprovado**, não mede proteção real contra todos os temas sensíveis e
-não justifica liberar publicação. A meta técnica local foi atingida; a condição
-de liberação de qualidade permanece **PENDING**.
+When withheld, the API explicitly says withheld_by_policy, not zero/empty observed
+activity. An empty themes list is accompanied by that state. V1 snapshot themes are
+masked BEFORE payload validation, preserving separately authorized Feedback and
+protected utilization and avoiding leaks through JSON/HTML/old snapshots. Stored
+snapshots remain untouched for recovery; revoking domain approval also masks them.
+
+Retention semantics remain unchanged: cleanup after publication, unpublished months
+preserved for consolidation, no retroactive Conversation/Message retention policy.
+
+## Evaluation
+
+The original Claude artifact was recovered read-only; 23 sensitive probes are
+versioned separately from 10 additional context-free probes and the new 134-case
+synthetic acceptance candidate. The new acceptance corpus is separate from rule
+and tuning fixtures and uses different benign service subjects. It is a locally
+maintained candidate, **not independent reviewer approval**. Results and corpus
+provenance are in the [N2 report](../bk-019-n2-remediation-report.md).
+
+Zero unsafe categorizations in that corpus is necessary to consider release, never
+proof of zero real-world error, anonymity, or publication authorization. Actual
+profiles, broader evaluation, cross-metric inference, D10 identifiers and all
+remaining privacy decisions still require review.

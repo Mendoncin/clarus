@@ -5,10 +5,14 @@ from datetime import UTC, date, datetime, timedelta
 
 from django.conf import settings
 from django.db import DatabaseError, transaction
-from django.db.models import Count, Min
+from django.db.models import Count, Min, Q
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from apps.conversations.classification import insufficient_context_predicate
+from apps.conversations.knowledge_gap_domains import (
+    institution_policies,
+    publishable_policies,
+)
 from apps.conversations.knowledge_gaps import CATEGORIES, TAXONOMY_VERSION
 from apps.conversations.models import (
     Conversation,
@@ -132,6 +136,13 @@ def protected_knowledge(*, institution_id, month):
     if not policy.authorized("themes"):
         return knowledge_state("withheld_by_policy")
     start, _ = bounds(month)
+    domains = publishable_policies(institution_id, start=start)
+    if not domains:
+        return knowledge_state(
+            "withheld_by_policy"
+            if institution_policies(institution_id)
+            else "not_classified"
+        )
     epoch = KnowledgeGapCaptureEpoch.objects.filter(
         taxonomy_version=TAXONOMY_VERSION
     ).first()
@@ -145,6 +156,12 @@ def protected_knowledge(*, institution_id, month):
         ).exists()
     ):
         return knowledge_state("not_classified")
+    domain_scope = Q(pk__in=[])
+    for domain in domains:
+        domain_scope |= Q(
+            conversation__assistant_id=domain.assistant_id,
+            category__in=domain.categories,
+        )
     counts = (
         KnowledgeGapMark.objects.filter(
             institution_id=institution_id,
@@ -154,6 +171,7 @@ def protected_knowledge(*, institution_id, month):
             taxonomy_version=TAXONOMY_VERSION,
             category__in=CATEGORIES,
         )
+        .filter(domain_scope)
         .values("category")
         .annotate(total=Count("conversation_id", distinct=True))
     )
@@ -242,7 +260,21 @@ def monthly_report(*, institution_id, month, now):
                     institution_id=institution_id, month=month, now=now
                 )
                 if snapshot and snapshot.policy_version == policy.policy_version():
-                    payload = deepcopy(validate_public_payload(snapshot.payload))
+                    payload = deepcopy(snapshot.payload)
+                    # Sanitize at the read boundary BEFORE validation. Old theme
+                    # payloads must neither leak nor break authorized Feedback /
+                    # utilization when the classifier/schema has changed.
+                    knowledge = payload.get("knowledge", {})
+                    if (
+                        not policy.authorized("themes")
+                        or not isinstance(knowledge, dict)
+                        or knowledge.get("taxonomy_version") != TAXONOMY_VERSION
+                        or not publishable_policies(
+                            institution_id, start=bounds(month)[0]
+                        )
+                    ):
+                        payload["knowledge"] = knowledge_state("withheld_by_policy")
+                    validate_public_payload(payload)
                     publication = {
                         "state": "published",
                         "published_at": snapshot.published_at,

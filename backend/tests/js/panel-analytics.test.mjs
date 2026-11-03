@@ -5,7 +5,7 @@ import {createPanelApi, errorMessage} from '../../apps/web/static/web/js/panel/a
 import {createPanelController} from '../../apps/web/static/web/js/panel/controller.js';
 import {createPanelUI} from '../../apps/web/static/web/js/panel/render.js';
 const state = name => ({state:name});
-const report = (total=3) => ({definitions_version:4,policy_version:'v4-proposed-test',month:'2026-10',available_months:['2026-10','2026-09'],publication:state('withheld_by_policy'),utilization:{conversations_started:state('withheld_by_policy'),messages:state('withheld_by_policy')},quality:{feedback_semantics:'current_state_by_created_at',feedback:{total,positive:total?total-1:0,negative:total?1:0,positive_rate:total?Math.round((total-1)/total*10000)/10000:null,negative_rate:total?Math.round(1/total*10000)/10000:null},fallback:state('withheld_by_policy')},knowledge:{state:'withheld_by_policy',coverage:'partial',taxonomy_version:1,themes:[]}});
+const report = (total=3) => ({definitions_version:4,policy_version:'v4-proposed-test',month:'2026-10',available_months:['2026-10','2026-09'],publication:state('withheld_by_policy'),utilization:{conversations_started:state('withheld_by_policy'),messages:state('withheld_by_policy')},quality:{feedback_semantics:'current_state_by_created_at',feedback:{total,positive:total?total-1:0,negative:total?1:0,positive_rate:total?Math.round((total-1)/total*10000)/10000:null,negative_rate:total?Math.round(1/total*10000)/10000:null},fallback:state('withheld_by_policy')},knowledge:{state:'withheld_by_policy',coverage:'partial',taxonomy_version:2,themes:[]}});
 const ok = data => ({ok:true,data});
 const reply = (data={},status=200) => ({ok:status<400,status,json:async()=>data});
 const deferred = () => {let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});return {promise,resolve,reject};};
@@ -124,7 +124,7 @@ test('rendering retains month/form focus and uses safe text',()=>{
 
 test('template contains only a month selector and documents semantics and partial coverage',async()=>{
   const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
-  assert.match(template,/for="analytics-month"/);assert.match(template,/Feedback é voluntário/);assert.match(template,/denominador/);assert.match(template,/cobertura parcial/);
+  assert.match(template,/for="analytics-month"/);assert.match(template,/Feedback é voluntário/);assert.match(template,/denominador/);assert.match(template,/cobertura parcial/);assert.match(template,/validação independente/);assert.match(template,/aprovação explícita/);assert.match(template,/não significa ausência de lacunas/);
   for(const old of ['analytics-period','analytics-assistant','analytics-start','analytics-end'])assert.equal(template.includes(old),false);
   assert.match(template,/id="feedback-assistant"/);
 });

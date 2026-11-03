@@ -1,5 +1,9 @@
 # BK-019 v4 — relatório de implementação e verificação
 
+> Registro histórico da entrega inicial. A remediação [N2](bk-019-n2-remediation-report.md)
+> substitui o classificador v1, sua avaliação local e as regras atuais de liberação
+> temática. Os resultados abaixo não constituem validação do classificador atual.
+
 Data: 2026-11-02. Relatório de código local; **não autoriza divulgação sensível em
 produção**. A direção funcional está **APPROVED**; os parâmetros são **PROPOSED**;
 as propriedades abaixo têm evidências **VERIFIED**; riscos e liberações indicados
