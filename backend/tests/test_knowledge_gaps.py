@@ -244,7 +244,7 @@ def test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic(
     marks(a, "procedures", 9)
     marks(a, "unknown", 100)
     marks(b, "requirements", 100)
-    # Same conversation can contribute to two categories, not additive partitions.
+    # Duplicate marks never increase one conversation's contribution.
     first = KnowledgeGapMark.objects.filter(
         institution=a.institution, category="procedures"
     ).first()
@@ -265,15 +265,21 @@ def test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic(
     assert "unknown" not in str(result) and "total" not in result
 
 
-def test_theme_boundary_residual_is_explicit(approved_themes, institution_env):
+def test_theme_boundary_depends_on_protected_count(
+    approved_themes, institution_env, monkeypatch
+):
+    from apps.institutions import privacy
+
     a, _ = institution_env
     key = scope(a, "theme:deadlines")
-    shift = disclosure.offset(**key, radius=3)
-    transition = max(10, 10 - shift)
-    assert not disclosure.theme_recurs(9, **key)
-    assert not disclosure.theme_recurs(transition - 1, **key)
-    assert disclosure.theme_recurs(transition, **key)
-    # This observable predicate still has a boundary: no claim of full protection.
+    monkeypatch.setattr(privacy, "discrete_laplace", lambda q: 1)
+    assert disclosure.theme_recurs(9, **key)
+    monkeypatch.setattr(privacy, "discrete_laplace", lambda q: -1)
+    assert not disclosure.theme_recurs(10, **key)
+    monkeypatch.setattr(privacy, "discrete_laplace", lambda q: 100)
+    assert disclosure.theme_recurs(
+        0, **key
+    )  # Full-support noise includes false positives.
 
 
 def test_cleanup_published_deadline_idempotent_and_preserves_sources(

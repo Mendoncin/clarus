@@ -40,9 +40,8 @@ CLARUS_ANALYTICS_THEMES_ENABLED = False
 CLARUS_ANALYTICS_ISOLATED_TEST_MODE = False
 CLARUS_ANALYTICS_DISCLOSURE_KEY = os.environ.get("CLARUS_ANALYTICS_DISCLOSURE_KEY", "")
 CLARUS_ANALYTICS_KEY_ID = ""
-CLARUS_ANALYTICS_COUNT_JITTER = 10
-CLARUS_ANALYTICS_RATE_JITTER_BP = 250
-CLARUS_ANALYTICS_THEME_JITTER = 3
+# No product-approved privacy parameters: absence always fails closed.
+CLARUS_ANALYTICS_PRIVACY_PROFILE = None
 # Calendar support begins here, independently of activity. Historical activity is
 # computable; thematic coverage starts only at the migration's capture epoch.
 CLARUS_ANALYTICS_FIRST_MONTH = "2026-10"

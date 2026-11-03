@@ -14,6 +14,7 @@ from django.db import OperationalError
 
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
+from .privacy_fixtures import test_profile as synthetic_profile
 from .test_feedback import env as feedback_fixture
 from .test_institution_activity_analytics import conversation, message
 from .test_institution_analytics import NOW, REPORT_NOW, feedback, metrics
@@ -28,7 +29,13 @@ MONTH = date(2026, 10, 1)
 
 
 @pytest.fixture
-def enabled(settings):
+def enabled(settings, monkeypatch):
+    from apps.institutions import privacy
+
+    settings.CLARUS_ANALYTICS_PRIVACY_PROFILE = synthetic_profile()
+    # Deterministic zero-noise only for ordinary behavior regression tests.
+    # Mechanism/adversarial tests explicitly inject/exercise other distributions.
+    monkeypatch.setattr(privacy, "discrete_laplace", lambda q: 0)
     settings.CLARUS_ANALYTICS_ACTIVITY_ENABLED = True
     settings.CLARUS_ANALYTICS_THEMES_ENABLED = True
     settings.CLARUS_ANALYTICS_ISOLATED_TEST_MODE = True
@@ -49,6 +56,7 @@ def scope(a, metric="messages", month=MONTH):
 
 def test_first_user_entire_history_empty_assistant_only_and_technical_failure(
     institution_env,
+    enabled,
 ):
     a, b = institution_env
     start, end = monthly.bounds(MONTH)
@@ -71,7 +79,9 @@ def test_first_user_entire_history_empty_assistant_only_and_technical_failure(
 
 
 @pytest.mark.parametrize("channel", ["chat", "widget", "integration"])
-def test_counts_channels_and_formal_fallback_denominator(institution_env, channel):
+def test_counts_channels_and_formal_fallback_denominator(
+    institution_env, channel, enabled
+):
     a, b = institution_env
     conv = conversation(a, channel=channel)
     for _ in range(3):
@@ -95,31 +105,31 @@ def test_counts_channels_and_formal_fallback_denominator(institution_env, channe
 
 
 @pytest.mark.parametrize("value", [0, 1, 19, 20, 29])
-def test_hard_count_minimum(enabled, institution_env, value):
+def test_protected_count_minimum_with_injected_zero_noise(
+    enabled, institution_env, value
+):
     assert disclosure.count_band(value, **scope(institution_env[0])) == {
         "state": "insufficient_data"
     }
 
 
 @pytest.mark.parametrize("boundary", [30, 100, 250, 500, 1000, 5000])
-def test_all_band_boundaries_are_approximate_and_deterministic(
-    enabled, institution_env, boundary
+def test_all_bands_use_only_protected_values(
+    enabled, institution_env, boundary, monkeypatch
 ):
-    a, _ = institution_env
-    shift = disclosure.offset(**scope(a), radius=10)
-    for raw in range(boundary - 11, boundary + 12):
-        expected = {"state": "insufficient_data"}
-        if raw >= 30 and raw + shift >= 30:
-            code = next(c for n, c in reversed(disclosure.BANDS) if raw + shift >= n)
-            expected = {"state": "band", "code": code, "approximate": True}
-        assert disclosure.count_band(raw, **scope(a)) == expected
-        assert disclosure.count_band(raw, **scope(a)) == expected
-        assert set(expected) <= {"state", "code", "approximate"}
+    from apps.institutions import privacy
+
+    for noise in [-100, -1, 0, 1, 100]:
+        monkeypatch.setattr(privacy, "discrete_laplace", lambda q: noise)
+        for raw in range(max(0, boundary - 2), boundary + 3):
+            assert disclosure.count_band(
+                raw, **scope(institution_env[0])
+            ) == disclosure.band_from_protected(raw + noise)
 
 
-@pytest.mark.parametrize("denominator", [0, 1, 99, 100, 101, 10000])
+@pytest.mark.parametrize("denominator", [0, 1, 99, 100, 101, 100000])
 @pytest.mark.parametrize("fraction", [0, 0.1, 0.15, 0.99, 1])
-def test_rate_minimum_intervals_and_no_denominator(
+def test_rate_protected_utility_gate_intervals_and_no_denominator(
     enabled, institution_env, denominator, fraction
 ):
     value = disclosure.fallback_interval(
@@ -127,33 +137,34 @@ def test_rate_minimum_intervals_and_no_denominator(
         denominator,
         **scope(institution_env[0], "fallback"),
     )
-    if denominator < 100:
+    if denominator < 100000:
         assert value == {"state": "insufficient_data"}
     else:
         assert value["state"] == "interval" and value["approximate"]
         assert value["lower_percent"] % 5 == 0
         assert value["upper_percent"] == value["lower_percent"] + 5
         assert value["upper_inclusive"] == (value["upper_percent"] == 100)
-        assert "denominator" not in value and "rate" not in value
+    assert "denominator" not in value and "rate" not in value
 
 
-def test_secret_domain_separation_no_privacy_differential_claim(
-    enabled, institution_env
+def test_full_support_replaces_key_derived_deterministic_offsets(
+    enabled, institution_env, monkeypatch
 ):
-    a, b = institution_env
-    # PRF domain differs for tenants, months, metrics, policy/key revisions.
-    domains = [
-        scope(a),
-        scope(b),
-        scope(a, "conversations"),
-        scope(a, month=date(2026, 11, 1)),
-    ]
-    assert len({disclosure.offset(**d, radius=10**9) for d in domains}) == 4
+    from apps.institutions import privacy
+
+    assert not hasattr(disclosure, "offset")
+    draws = iter([-10000, 10000])
+    monkeypatch.setattr(privacy, "discrete_laplace", lambda q: next(draws))
+    assert (
+        disclosure.count_band(99, **scope(institution_env[0]))["state"]
+        == "insufficient_data"
+    )
+    assert disclosure.count_band(99, **scope(institution_env[0]))["code"] == "5000_plus"
 
 
 @pytest.mark.parametrize(
     "change",
-    ["flag", "key", "test_mode", "wrong_settings_module", "production_database"],
+    ["flag", "profile", "test_mode", "wrong_settings_module", "production_database"],
 )
 def test_gates_are_fail_closed_even_with_flags(
     enabled, institution_env, settings, monkeypatch, change
@@ -162,8 +173,8 @@ def test_gates_are_fail_closed_even_with_flags(
     if change == "flag":
         settings.CLARUS_ANALYTICS_ACTIVITY_ENABLED = False
         settings.CLARUS_ANALYTICS_THEMES_ENABLED = False
-    elif change == "key":
-        settings.CLARUS_ANALYTICS_DISCLOSURE_KEY = ""
+    elif change == "profile":
+        settings.CLARUS_ANALYTICS_PRIVACY_PROFILE = None
     elif change == "test_mode":
         settings.CLARUS_ANALYTICS_ISOLATED_TEST_MODE = False
     elif change == "wrong_settings_module":
@@ -248,7 +259,7 @@ def test_policy_change_requires_new_definition_no_overwrite(
 ):
     a, _ = institution_env
     first = metrics(a.api)
-    settings.CLARUS_ANALYTICS_COUNT_JITTER = 11
+    settings.CLARUS_ANALYTICS_KEY_ID = "changed-test-id"
     after = metrics(a.api)
     assert after["publication"]["state"] == "withheld_by_policy"
     assert after["policy_version"] != first["policy_version"]
@@ -316,20 +327,15 @@ def test_adversarial_controlled_accounts_bands_limit_subtraction_but_do_not_elim
     data = metrics(a.api)
     assert data["utilization"]["conversations_started"]["state"] == "band"
     assert "count" not in data["utilization"]["conversations_started"]
-    # Residual: knowing the offset/own contributions still permits a transition
-    # attack in a different, unfrozen data set. HMAC moves, never removes boundaries.
-    shift = disclosure.offset(**scope(a), radius=10)
-    left, right = 100 - shift - 1, 100 - shift
-    assert disclosure.count_band(left, **scope(a))["code"] == "30_99"
-    assert disclosure.count_band(right, **scope(a))["code"] == "100_249"
-    # Hard suppression threshold leaks an eligibility predicate too.
+    # Neighboring raw inputs have overlapping protected output support.
+    # Exact distribution bounds are tested separately; snapshots stop resampling.
     assert (
         disclosure.fallback_interval(0, 99, **scope(a, "fallback"))["state"]
         == "insufficient_data"
     )
     assert (
         disclosure.fallback_interval(0, 100, **scope(a, "fallback"))["state"]
-        == "interval"
+        == "insufficient_data"
     )
     for _ in range(70):
         message(conv, "user")
@@ -355,11 +361,8 @@ def test_adversarial_combined_metrics_consecutive_months_and_feedback_residual(
             )
     reports = [metrics(a.api, month=m) for m in ["2026-09", "2026-10"]]
     for report in reports:
-        assert set(report["utilization"]["messages"]) == {
-            "state",
-            "code",
-            "approximate",
-        }
+        # One conversation with 200 Messages contributes only C_MESSAGES=20.
+        assert report["utilization"]["messages"] == {"state": "insufficient_data"}
         assert "denominator" not in report["quality"]["fallback"]
     row = feedback(a, ["positive"])[0]
     report = a.api.get("/api/feedback/").json()

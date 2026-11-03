@@ -584,7 +584,13 @@ def test_expiry_after_deleted_old_definition_blocks_new_snapshot(
     snapshot = monthly.publish_month(
         institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
     )
-    assert snapshot.payload["knowledge"]["state"] == "not_classified"
+    assert snapshot is None  # A spent month cannot obtain another independent release.
+    assert (
+        monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
+            "state"
+        ]
+        == "not_classified"
+    )
     assert KnowledgeGapMark.objects.count() == 20
 
 

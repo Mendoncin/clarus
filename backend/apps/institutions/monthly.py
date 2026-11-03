@@ -6,11 +6,9 @@ from datetime import UTC, date, datetime, timedelta
 
 from django.conf import settings
 from django.db import DatabaseError, transaction
-from django.db.models import Count, Min, Q
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
-from apps.conversations.classification import insufficient_context_predicate
 from apps.conversations.knowledge_gap_domains import (
     institution_policies,
     publishable_policies,
@@ -18,15 +16,16 @@ from apps.conversations.knowledge_gap_domains import (
 from apps.conversations.knowledge_gap_retention import mark_deadline, retention_days
 from apps.conversations.knowledge_gaps import CATEGORIES, TAXONOMY_VERSION
 from apps.conversations.models import (
-    Conversation,
     KnowledgeGapCaptureEpoch,
     KnowledgeGapCoverageFailure,
     KnowledgeGapMark,
-    Message,
 )
 
 from . import disclosure as policy
-from .models import AnalyticsMonthlyPublication, Institution
+from .analytics_contributions import bounded_inputs
+from .models import AnalyticsMonthlyPublication, AnalyticsPrivacyRelease, Institution
+from .privacy import privacy_profile
+from .privacy_accounting import reserve_release
 
 
 class PublicationUnavailable(APIException):
@@ -82,37 +81,11 @@ def analytics_month(month, *, now):
 
 
 def activity_counts(*, institution_id, month):
-    """Private intermediate values; never log, serialize or store in snapshots."""
-    start, end = bounds(month)
-    # MIN applies to ALL USER history before the monthly predicate (HAVING).
-    conversations = (
-        Conversation.objects.filter(
-            institution_id=institution_id,
-            assistant__institution_id=institution_id,
-            messages__role=Message.Role.USER,
-        )
-        .annotate(first_user=Min("messages__created_at"))
-        .filter(
-            first_user__gte=start,
-            first_user__lt=end,
-        )
-        .count()
+    """Bounded private intermediate values, never persisted or serialized."""
+    counts = bounded_inputs(
+        institution_id=institution_id, month=month, profile=privacy_profile()
     )
-    messages = Message.objects.filter(
-        conversation__institution_id=institution_id,
-        conversation__assistant__institution_id=institution_id,
-        created_at__gte=start,
-        created_at__lt=end,
-        role__in=[Message.Role.USER, Message.Role.ASSISTANT],
-    )
-    from django.db.models import Q
-
-    counts = messages.aggregate(
-        total=Count("pk"),
-        assistant=Count("pk", filter=Q(role=Message.Role.ASSISTANT)),
-        fallback=Count("pk", filter=insufficient_context_predicate()),
-    )
-    return {"conversations": conversations, **counts}
+    return {key: value for key, value in counts.items() if key != "topics"}
 
 
 def knowledge_state(code):
@@ -136,9 +109,9 @@ def withheld_payload(code="withheld_by_policy"):
 
 
 @transaction.atomic
-def protected_knowledge(*, institution_id, month, now=None):
+def knowledge_context(*, institution_id, month, now=None):
     if not policy.authorized("themes"):
-        return knowledge_state("withheld_by_policy")
+        return (), "withheld_by_policy"
     Institution.objects.select_for_update().only("pk").get(pk=institution_id)
     # An explicit request/command timestamp may predate waiting for the parent
     # lock. It must never extend eligibility past the actual expiry instant.
@@ -148,15 +121,13 @@ def protected_knowledge(*, institution_id, month, now=None):
     if checked_at >= mark_deadline(institution_id=institution_id, month=month):
         # Expired source data is unavailable even before the scheduled physical
         # purge. Never consolidate a late snapshot from overdue derived records.
-        return knowledge_state("not_classified")
+        return (), "not_classified"
     start, _ = bounds(month)
     domains = publishable_policies(institution_id, start=start)
     if not domains:
-        return knowledge_state(
-            "withheld_by_policy"
-            if institution_policies(institution_id)
-            else "not_classified"
-        )
+        return (), "withheld_by_policy" if institution_policies(
+            institution_id
+        ) else "not_classified"
     epoch = KnowledgeGapCaptureEpoch.objects.filter(
         taxonomy_version=TAXONOMY_VERSION
     ).first()
@@ -169,36 +140,43 @@ def protected_knowledge(*, institution_id, month, now=None):
             taxonomy_version=TAXONOMY_VERSION,
         ).exists()
     ):
-        return knowledge_state("not_classified")
-    domain_scope = Q(pk__in=[])
-    for domain in domains:
-        domain_scope |= Q(
-            conversation__assistant_id=domain.assistant_id,
-            category__in=domain.categories,
-        )
-    counts = (
-        KnowledgeGapMark.objects.filter(
-            institution_id=institution_id,
-            conversation__institution_id=institution_id,
-            conversation__assistant__institution_id=institution_id,
-            month=month,
-            taxonomy_version=TAXONOMY_VERSION,
-            category__in=CATEGORIES,
-        )
-        .filter(domain_scope)
-        .values("category")
-        .annotate(total=Count("conversation_id", distinct=True))
+        return (), "not_classified"
+    return domains, None
+
+
+@transaction.atomic
+def protected_knowledge(
+    *, institution_id, month, now=None, inputs=None, context=None, profile=None
+):
+    if not policy.authorized("themes"):
+        return knowledge_state("withheld_by_policy")
+    Institution.objects.select_for_update().only("pk").get(pk=institution_id)
+    domains, unavailable = (
+        context
+        if context is not None
+        else knowledge_context(institution_id=institution_id, month=month, now=now)
     )
-    categories = [
-        row["category"]
-        for row in counts
-        if policy.theme_recurs(
-            row["total"],
+    if unavailable:
+        return knowledge_state(unavailable)
+    profile = profile or privacy_profile()
+    if inputs is None:
+        inputs = bounded_inputs(
             institution_id=institution_id,
             month=month,
-            metric="theme:" + row["category"],
+            profile=profile,
+            domains=domains,
+            include_activity=False,
         )
-    ]
+    # Iterate the ENTIRE fixed domain, including zero raw counts. Selecting a
+    # category/recurrence state is exclusively post-processing protected counts.
+    allowed_categories = {code for domain in domains for code in domain.categories}
+    categories = []
+    for code in CATEGORIES:
+        recurring = policy.theme_recurs(inputs["topics"][code], profile=profile)
+        # Public domain approval is deterministic post-processing; noise must
+        # never authorize a category outside that domain's reviewed allowlist.
+        if recurring and code in allowed_categories:
+            categories.append(code)
     result = knowledge_state("classified" if categories else "insufficient_data")
     result["themes"] = [
         {"category": code, "state": "recurring"}
@@ -210,8 +188,8 @@ def protected_knowledge(*, institution_id, month, now=None):
 def publish_month(*, institution_id, month, now):
     """No force option. A parent row lock serializes simultaneous first access.
 
-    Existing snapshots are never updated; definition changes require explicit
-    versioning. All calculation and insertion errors roll back the entire row.
+    Existing snapshots are never updated. A new definition/configuration cannot
+    redraw a spent month. Calculation errors roll back snapshot AND budget.
     """
     from .analytics import validate_public_payload
 
@@ -223,33 +201,77 @@ def publish_month(*, institution_id, month, now):
         Institution.objects.select_for_update().get(pk=institution_id)
         mark_deadline(institution_id=institution_id, month=month)
         existing = AnalyticsMonthlyPublication.objects.filter(
-            institution_id=institution_id,
-            month=month,
-            definitions_version=policy.DEFINITIONS_VERSION,
+            institution_id=institution_id, month=month
+        )
+        snapshot = existing.filter(
+            definitions_version=policy.DEFINITIONS_VERSION
         ).first()
-        if existing:
-            return existing
+        if snapshot:
+            AnalyticsPrivacyRelease.objects.get_or_create(
+                institution_id=institution_id,
+                month=month,
+                defaults={"legacy": True, "charge_ratio": "unknown"},
+            )
+            return snapshot
+        authorizations = (policy.authorized("activity"), policy.authorized("themes"))
+        if not any(authorizations):
+            return None
+        profile = privacy_profile()
+        version = policy.policy_version()
+        # Legacy rows count as spent too, even if they bypassed normal writers.
+        if (
+            existing.exists()
+            or reserve_release(institution_id=institution_id, month=month) is None
+        ):
+            return None
+        context = knowledge_context(institution_id=institution_id, month=month, now=now)
+        counts = None
+        if authorizations[0] or context[0]:
+            counts = bounded_inputs(
+                institution_id=institution_id,
+                month=month,
+                profile=profile,
+                domains=context[0],
+                include_activity=authorizations[0],
+            )
         payload = withheld_payload()
-        if policy.authorized("activity"):
-            counts = activity_counts(institution_id=institution_id, month=month)
+        if authorizations[0]:
             scope = {"institution_id": institution_id, "month": month}
             payload["utilization"] = {
                 "conversations_started": policy.count_band(
-                    counts["conversations"], **scope, metric="conversations"
+                    counts["conversations"],
+                    **scope,
+                    metric="conversations",
+                    profile=profile,
                 ),
                 "messages": policy.count_band(
-                    counts["total"], **scope, metric="messages"
+                    counts["total"], **scope, metric="messages", profile=profile
                 ),
             }
             payload["fallback"] = policy.fallback_interval(
-                counts["fallback"], counts["assistant"], **scope, metric="fallback"
+                counts["fallback"],
+                counts["assistant"],
+                **scope,
+                metric="fallback",
+                profile=profile,
             )
         payload["knowledge"] = protected_knowledge(
-            institution_id=institution_id, month=month, now=now
+            institution_id=institution_id,
+            month=month,
+            now=now,
+            inputs=counts,
+            context=context,
+            profile=profile,
         )
         validate_public_payload(payload)
         # Recheck before the only persistence point, shared by API and command.
-        if not (policy.authorized("activity") or policy.authorized("themes")):
+        if (
+            (policy.authorized("activity"), policy.authorized("themes"))
+            != authorizations
+            or privacy_profile().fingerprint != profile.fingerprint
+            or policy.policy_version() != version
+        ):
+            transaction.set_rollback(True)
             return None
         # Establish the first-publication limit in the SAME transaction as its
         # snapshot, including when themes are withheld. Use the start of this
@@ -263,7 +285,7 @@ def publish_month(*, institution_id, month, now):
             institution_id=institution_id,
             month=month,
             definitions_version=policy.DEFINITIONS_VERSION,
-            policy_version=policy.policy_version(),
+            policy_version=version,
             payload=payload,
         )
 
@@ -282,7 +304,11 @@ def monthly_report(*, institution_id, month, now):
                 snapshot = publish_month(
                     institution_id=institution_id, month=month, now=now
                 )
-                if snapshot and snapshot.policy_version == policy.policy_version():
+                if (
+                    snapshot
+                    and snapshot.definitions_version == policy.DEFINITIONS_VERSION
+                    and snapshot.policy_version == policy.policy_version()
+                ):
                     payload = deepcopy(snapshot.payload)
                     # Sanitize at the read boundary BEFORE validation. Old theme
                     # payloads must neither leak nor break authorized Feedback /
