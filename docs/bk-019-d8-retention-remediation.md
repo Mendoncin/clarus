@@ -1,5 +1,16 @@
 # BK-019 — remediação isolada N2 / D8: retenção de KnowledgeGapMark
 
+**Atualização N1 — oráculo de cobertura:** este documento preserva a evidência
+histórica de D8/F2/F3. A dependência pública de CoverageFailure descrita nas
+seções anteriores foi substituída pelo [histórico operacional independente](bk-019-n1-coverage-remediation.md). A migration `0008` não inventa cobertura
+histórica. Prazos já encurtados e expurgos permanecem irreversíveis; não há
+restauração de dados. Meses prospectivos usam a menor política registrada
+independentemente do tráfego. Captura privada não avança o relógio operacional.
+Configuração runtime incompatível impede a limpeza antes de mutações. O formato
+F3 e `--check-retention` somente leitura permanecem. Agendamento externo e
+autorização de publicação continuam pendentes.
+
+
 Numeração desta revisão: **N1 = classificação insegura**, já corrigida;
 **N2/D8 = acúmulo indefinido de marcas**, objeto desta entrega. O nome histórico
 `bk-019-n2-remediation-report.md` refere-se à correção de classificação (N1).

@@ -241,6 +241,8 @@ class InstitutionAnalyticsView(APIView):
         description=(
             "Analytics v4 institucional administrativo. Somente month; period/start/end/assistant são rejeitados (400). "
             "Atividade mensal consolidada e aproximada, com faixas/supressão e liberação backend bloqueada por padrão. "
+            "Conhecimento usa histórico operacional independente; coverage=partial não garante processamento completo. "
+            "Falhas individuais não determinam disponibilidade temática. "
             "Feedback mantém estado atual por Feedback.created_at; sem histórico de votos. "
             "Meses disponíveis derivam do calendário/implantação, nunca de atividade. Sem identidades ou textos privados; "
             "sem alegação de anonimato ou privacidade diferencial. Cache-Control: private, no-store."

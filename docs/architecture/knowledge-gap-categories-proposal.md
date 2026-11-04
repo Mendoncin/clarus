@@ -38,7 +38,7 @@ control/format/surrogate characters are rejected. Mixed-script near-misses and
 unconsumed invisible characters do not match. This is NOT general-purpose content
 moderation or a guarantee of understanding every Unicode/semantic attack.
 
-## Capture and provenance without a schema migration
+## Classification v2 capture and provenance (historical migration)
 
 The existing `taxonomy_version` column now versions the complete classifier/domain
 policy (value 2). Labels alone did not change, but trust/meaning did. New captures
@@ -52,7 +52,10 @@ epoch model, independently of private activity. Coverage is never backdated to
 the v1 migration epoch. An
 additional reviewed effective date and approval date per domain prevent pre-review
 months from becoming eligible by simply toggling publication flags. Missing,
-partial or failed coverage remains unavailable. No new tables/columns are needed. The migration only inserts the missing v2
+partial operational coverage remains unavailable. Individual classification failures
+do not determine public availability. The classifier-v2 migration needed no new
+tables/columns; N1 subsequently adds independent operational intervals. That earlier
+migration only inserts the missing v2
 epoch; no existing classification or snapshot is deleted or rewritten. A metadata-only
 rollback invalidates the v2 epoch; reapplication records a fresh deployment date.
 
@@ -89,7 +92,8 @@ snapshots remain untouched for recovery; revoking domain approval also masks the
 
 N2/D8 retention now also bounds unpublished months: the earlier of publication
 + 30 days or UTC month closure + 45 days. Capture is independently server-gated,
-off by default. Purge invalidates coverage atomically; no historical reconstruction
+off by default. Purge and legacy internal diagnostics commit atomically; prospective public
+retention eligibility follows independent operational policy history; no historical reconstruction
 or retroactive Conversation/Message/Feedback retention is introduced. Production
 scheduling must be configured/verified externally. See the
 [retention remediation](../bk-019-d8-retention-remediation.md).
@@ -107,3 +111,16 @@ Zero unsafe categorizations in that corpus is necessary to consider release, nev
 proof of zero real-world error, anonymity, or publication authorization. Actual
 profiles, broader evaluation, cross-metric inference, D10 identifiers and all
 remaining privacy decisions still require review.
+
+
+## N1 operational availability
+
+The [N1 coverage history](../bk-019-n1-coverage-remediation.md) replaces public
+availability based on individual CoverageFailure markers. A compatible, independently
+certified global operational timeline must cover the UTC month. Classifier epoch
+and domain approvals remain necessary, but do not prove capture activation.
+Individual errors contribute no valid category and do not discard other captures.
+The public methodology always describes valid captured classifications with partial
+processing coverage. Unknown categories and error counts are not disclosed.
+The numeric R1/R2 mechanism and all classifier/publication approval gates remain
+unchanged; configuration certification is not production disclosure approval.

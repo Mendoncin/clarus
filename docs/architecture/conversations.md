@@ -300,8 +300,9 @@ this classifier.
 
 On RAG INSUFFICIENT_CONTEXT, `_run_turn` passes its own in-memory question and
 persisted response to `knowledge_gaps.capture` within the response transaction.
-A savepoint contains classification errors and records a month coverage failure
-when possible. No provider call runs under these locks. Concurrent turns cannot
+A savepoint contains classification/storage errors while parent locks remain
+held. Recovery records an internal diagnostic when possible; that diagnostic
+never controls public thematic availability. No provider call runs under these locks. Concurrent turns cannot
 pair questions by proximity or message ordering: they carry their own question.
 
 KnowledgeGapMark stores only Institution, Conversation, UTC month of the response,
@@ -312,8 +313,10 @@ No Admin or individual endpoint is introduced. Unknown handles ambiguity and
 excluded/unmatched text. Taxonomy v1 is controlled exclusively by reviewed code;
 no extra OpenAI calls, embeddings or queues. No historical topic reconstruction.
 
-Migration seeds capture epoch; earlier or partially captured months and recorded
-failures are not_classified. N2/D8 adds independent capture authorization (off by
+Migration seeds the classifier epoch. N1 additionally requires independently
+recorded, certified operational intervals; unknown/partial operational months are
+not_classified. Individual capture failures are internal and do not change public
+availability. N2/D8 adds independent capture authorization (off by
 default) and derivative expiry at the earlier of publication + 30 days or UTC
 month closure + 45 days, including unpublished months. Coverage invalidation and
 purge commit together; expired marks cannot be recaptured or newly consolidated.
@@ -355,3 +358,11 @@ counts are never used as disclosure gates after the noise mechanism. See the
 [conditional proof, accounting and exclusions](../bk-019-r1-r2-remediation.md).
 This changes Analytics contribution semantics; it does not alter turn persistence,
 the formal fallback classifier, authorized Feedback, or the N2 theme gate.
+
+
+N1 adds `KnowledgeGapCaptureInterval` and the internal `knowledge_gap_capture`
+CLI. No private turn creates/closes/certifies an interval. Production defaults stay
+off; a revision matching the recorded global deployment is necessary for capture.
+Closed intervals are immutable, no enabled history is backfilled, and certification
+concerns configuration stability, not individual processing completeness. See the
+[operational protocol and tests](../bk-019-n1-coverage-remediation.md).

@@ -417,7 +417,8 @@ even at substantial volumes. Its 5 pp band is not a confidence interval.
 A theme can only be `{category: "deadlines", state: "recurring"}` from the
 controlled taxonomy, alphabetically ordered. No exact topic count/unknown/other/
 residual/total is returned. Empty protected themes use `insufficient_data`.
-Historical/partial/failed coverage uses `not_classified`. No publication before
+Unknown or partial independent operational coverage uses `not_classified`;
+individual classification failures never select this public state. No publication before
 seven full UTC consolidation days: `not_consolidated`. Current/future months are
 invalid, not an unfinished rolling window.
 
@@ -454,3 +455,19 @@ Feedback and protected usage retain their definitions. Query parameters cannot
 select approval, classifier version, domain or institution. The classifier change introduced no new endpoint, export or historical question
 reconstruction. Later retention/privacy-accounting migrations add only scope metadata. A data-only migration records the independent v2 deployment epoch.
 See the [N2 report](../bk-019-n2-remediation-report.md).
+
+
+### N1 operational coverage compatibility
+
+The thematic response shape and five state names remain unchanged. `not_classified`
+represents independent operational/domain/temporal unavailability, never the
+existence of a private classification-failure marker. `coverage` remains `partial`:
+indicators use valid captured classifications, without a processing-completeness
+claim. No error counts, interval records or private reasons enter the API.
+
+A static `:kg-op1` publication-policy suffix is separate from the numeric profile.
+Compatible prior numeric releases retain activity/fallback, while all old thematic
+details are uniformly `withheld_by_policy`. Snapshot contents and consumed budgets
+remain unchanged; no repeat draw is permitted for a spent month. See the
+[N1 operational protocol](../bk-019-n1-coverage-remediation.md). No new endpoint,
+Assistant filter or institutional permission was introduced.

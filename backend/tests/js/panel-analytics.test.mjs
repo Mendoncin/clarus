@@ -139,3 +139,19 @@ test('zero positive votes is 0%, no evaluations is undefined',()=>{
   const doc=dom(),ui=createPanelUI(doc);ui.analytics(report(1));assert.match(text(doc.getElementById('analytics-metrics')),/0% de 1 avaliações/);
   ui.analytics(report(0));assert.doesNotMatch(text(doc.getElementById('analytics-metrics')),/0%/);
 });
+
+
+test('N1 methodology is fixed across classified, insufficient and unavailable reports',async()=>{
+  const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
+  const methodology=template.match(/<p id="analytics-themes">([^<]+)<\/p>/)[1];
+  assert.match(methodology,/classificações válidas capturadas/);
+  assert.match(methodology,/cobertura parcial de processamento/);
+  assert.match(methodology,/ausência de temas não significa ausência de perguntas/);
+  assert.doesNotMatch(methodology,/falha|erro|completude garantida|cobertura completa/i);
+  const doc=dom(),ui=createPanelUI(doc);
+  for(const state of ['classified','insufficient_data','not_classified','withheld_by_policy']){
+    const data=report();data.knowledge={state,coverage:'partial',taxonomy_version:2,themes:[]};
+    ui.analytics(data);
+    assert.equal(doc.getElementById('analytics-metrics').children.length,3);
+  }
+});

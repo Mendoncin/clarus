@@ -1,5 +1,17 @@
 # BK-019 v4 — R1/R2: mecanismo numérico privado experimental
 
+**Atualização N1 — disponibilidade temática:** este relatório mantém a prova e
+a evidência histórica do mecanismo numérico R1/R2. A decisão de disponibilidade
+por falha individual era um canal fora dessa proteção; a [remediação N1](bk-019-n1-coverage-remediation.md) separa cobertura operacional independente
+e classificações válidas. Clipping, ruído, fingerprint do perfil numérico,
+reporting_version, composição e consumo do ledger não mudam. A política estática
+`:kg-op1` mascara uniformemente detalhes temáticos de releases antigos sem
+reamostrar nem reembolsar orçamento; atividade/fallback numericamente compatíveis
+continuam sujeitos aos gates existentes. Não se desfazem inferências anteriores.
+Feedback, D10 e os limites por Conversation/mês permanecem fora de uma alegação
+de privacidade de ponta a ponta. Publicação continua desabilitada.
+
+
 **REMEDIATION COMPLETE WITH LIMITATIONS — RELEASE DISABLED.**
 Implementação para revisão independente; não é autorização de divulgação.
 `CLARUS_ANALYTICS_ACTIVITY_ENABLED=False`, `CLARUS_ANALYTICS_THEMES_ENABLED=False`,

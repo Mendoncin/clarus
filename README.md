@@ -88,6 +88,14 @@ historical question reconstruction. See the
 [historical implementation report](docs/bk-019-v4-implementation-report.md).
 
 Apply migrations using the normal deployment procedure.
+The [N1 operational-coverage protocol](docs/bk-019-n1-coverage-remediation.md)
+now requires independently recorded global configuration intervals. Individual
+classification errors are internal diagnostics and cannot disable monthly themes.
+An enabled interval is provisional until closed and independently certified;
+unknown history/deployments fail closed. No enabled history is backfilled.
+The new `knowledge_gap_capture` command is server-only and cannot enable
+publication. Production capture still defaults off, its revision is empty, and
+all Analytics release gates remain closed.
 Capture is separately authorized by server setting
 `CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False` by default. The operator command
 `python backend/manage.py analytics_monthly --cleanup-only` removes expired marks

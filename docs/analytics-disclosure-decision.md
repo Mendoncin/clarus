@@ -26,6 +26,25 @@ condicional por contribuição de Conversation/mês, com prova e exclusões expl
   de limpeza; solução/decisão formal sobre IDs globais sequenciais (D10); revisão
   conjunta antes de qualquer desbloqueio. Nenhuma destas aprovações é presumida.
 
+## N1: disponibilidade temática independente
+
+A [remediação N1](bk-019-n1-coverage-remediation.md) substitui a decisão pública
+por existência de falhas por histórico global de configuração operacional.
+Intervalos UTC habilitados, compatíveis, fechados e certificados precisam cobrir
+o mês inteiro. A ausência de eventos não cria nem prova cobertura. Configuração
+corrente incompatível, gaps e períodos não certificados falham fechados.
+
+Uma falha individual gera somente diagnóstico interno e nenhuma categoria válida;
+não invalida contribuições de outras Conversations. `coverage=partial` permanece:
+a fonte é o conjunto de classificações válidas capturadas, não a garantia de que
+todas as perguntas foram processadas. A explicação pública é constante.
+
+`kg-op1` versiona disponibilidade sem alterar o perfil/fingerprint/orçamento DP.
+Temas de snapshots anteriores são retidos uniformemente na leitura; atividade
+numérica compatível pode permanecer. Não se reescrevem snapshots nem se reamostram
+meses consumidos. A certificação de frota/configuração é atestação operacional
+externa, não descoberta automática de workers. Os gates continuam fechados.
+
 ## Controle obrigatório de liberação
 
 `apps/institutions/disclosure.py` mantém os bloqueios originais de código,
@@ -160,7 +179,9 @@ A numeração atual identifica classificação sensível como N1 (relatório his
 com nome N2) e retenção como N2/D8. A captura possui autorização própria de servidor,
 `CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False`, independente de publicação e não exposta
 a usuários/admins institucionais. Bloqueada, não classifica nem grava marcas; só
-registra metadado mensal de cobertura incompleta sem link para conversa/texto.
+registra somente diagnóstico interno mensal, sem link para conversa/texto. Esse
+marcador não decide disponibilidade. A captura requer também histórico operacional
+compatível e revisão explícita, sem inicialização pela primeira pergunta.
 
 Prazos PROPOSED: menor entre fechamento UTC do mês + 45 dias e primeira publicação
 + 30 dias, considerando todas as definições. São configuráveis no servidor dentro
@@ -173,7 +194,9 @@ sobrevive ao expurgo e a reinicializações. A migration `0007` preenche escopos
 existentes e impede reversão que descartaria prazos já estabelecidos.
 
 Exclusão e invalidação de cobertura são atômicas, com trava institucional
-compartilhada com captura/publicação. Marcas vencidas não podem ser recriadas nem
+compartilhada com captura/publicação. Invalidações legadas permanecem internas;
+meses prospectivos usam política temporal registrada independentemente do tráfego.
+Marcas vencidas não podem ser recriadas nem
 usadas para nova consolidação; meses expurgados ficam indisponíveis para temas,
 sem reconstrução histórica. Conversation, Message, Feedback e snapshots existentes
 são preservados. A lógica N1 e todos os bloqueios de divulgação permanecem.
