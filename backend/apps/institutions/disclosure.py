@@ -57,6 +57,14 @@ def policy_version():
     return f"v4-geometric-1-{digest}"
 
 
+# Availability compatibility only. Numeric profile/fingerprint/budget unchanged.
+KNOWLEDGE_AVAILABILITY_VERSION = "kg-op1"
+
+
+def publication_policy_version():
+    return f"{policy_version()}:{KNOWLEDGE_AVAILABILITY_VERSION}"
+
+
 def authorized(kind):
     if kind not in {"activity", "themes"}:
         return False

@@ -23,7 +23,9 @@ from django.core.management.base import CommandError
 from django.db import OperationalError
 from django.utils import timezone
 
+from .knowledge_gap_coverage_fixtures import ensure_operational_history
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
+from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import enabled as enabled_fixture
 from .test_feedback import env as feedback_fixture
@@ -36,6 +38,7 @@ feedback_env = feedback_fixture
 enabled = enabled_fixture
 knowledge_domain = knowledge_domain_fixture
 approved_themes = approved_themes_fixture
+capture_enabled = capture_enabled_fixture
 pytestmark = pytest.mark.django_db
 MONTH = date(2026, 10, 1)
 DEADLINE = datetime(2026, 12, 16, tzinfo=UTC)
@@ -110,7 +113,7 @@ def test_only_explicit_server_boolean_authorizes_capture(
 
 
 def test_authorized_capture_is_independent_of_publication(
-    knowledge_domain, institution_env, settings
+    knowledge_domain, institution_env, settings, capture_enabled
 ):
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
@@ -138,6 +141,7 @@ def test_real_channel_turns_work_with_capture_on_or_off(
 ):
     e = feedback_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = capture
+    ensure_operational_history(settings)
     monkeypatch.setattr(
         turns,
         "answer_question",
@@ -306,7 +310,9 @@ def test_deletion_and_coverage_invalidation_roll_back_together(
     assert KnowledgeGapMark.objects.filter(pk=mark.pk).exists()
 
 
-def test_expired_marks_cannot_be_recaptured(institution_env, settings, monkeypatch):
+def test_expired_marks_cannot_be_recaptured(
+    institution_env, settings, monkeypatch, capture_enabled
+):
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
     row = message(conversation(a), "assistant")
@@ -373,7 +379,7 @@ def test_purged_or_overdue_month_never_consolidates_as_complete(
     assert pub.payload["knowledge"]["state"] == "not_classified"
 
 
-def test_disabled_then_enabled_capture_does_not_hide_missing_coverage(
+def test_unrecorded_capture_transition_fails_closed(
     approved_themes, institution_env, settings
 ):
     a, _ = institution_env
@@ -386,7 +392,7 @@ def test_disabled_then_enabled_capture_does_not_hide_missing_coverage(
     knowledge_gaps.capture(
         conversation=row.conversation, question=QUESTION, response=row
     )
-    assert KnowledgeGapMark.objects.filter(conversation=row.conversation).exists()
+    assert not KnowledgeGapMark.objects.filter(conversation=row.conversation).exists()
     KnowledgeGapCaptureEpoch.objects.update_or_create(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
@@ -459,6 +465,9 @@ def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    from apps.conversations.knowledge_gap_coverage import record_transition
+
+    record_transition(workers_quiesced=True, certify_previous=True)
     KnowledgeGapCaptureEpoch.objects.update_or_create(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
@@ -486,6 +495,7 @@ def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
     )
     assert KnowledgeGapMark.objects.count() == 20  # Physical records still exist.
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+    record_transition(workers_quiesced=True, certify_previous=True)
     reload(retention)  # Fresh module/execution, no cached expiry or deadline.
     assert (
         retention.mark_deadline(institution_id=a.institution.pk, month=MONTH)

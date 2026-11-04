@@ -9,6 +9,13 @@ from django.db import DatabaseError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
+from apps.conversations.knowledge_gap_coverage import (
+    coverage_lock,
+    current_interval,
+    month_covered,
+    observe_operational_time,
+    public_deadline,
+)
 from apps.conversations.knowledge_gap_domains import (
     institution_policies,
     publishable_policies,
@@ -17,6 +24,7 @@ from apps.conversations.knowledge_gap_retention import mark_deadline, retention_
 from apps.conversations.knowledge_gaps import CATEGORIES, TAXONOMY_VERSION
 from apps.conversations.models import (
     KnowledgeGapCaptureEpoch,
+    KnowledgeGapCaptureInterval,
     KnowledgeGapCoverageFailure,
     KnowledgeGapMark,
 )
@@ -118,7 +126,14 @@ def knowledge_context(*, institution_id, month, now=None):
     checked_at = timezone.now()
     if now is not None:
         checked_at = max(checked_at, now)
-    if checked_at >= mark_deadline(institution_id=institution_id, month=month):
+    coverage_lock()
+    checked_at = observe_operational_time(checked_at)
+    if not month_covered(month=month, now=checked_at):
+        return (), "not_classified"
+    deadline = public_deadline(
+        institution_id=institution_id, month=month, now=checked_at
+    )
+    if deadline is None or checked_at >= deadline:
         # Expired source data is unavailable even before the scheduled physical
         # purge. Never consolidate a late snapshot from overdue derived records.
         return (), "not_classified"
@@ -131,15 +146,7 @@ def knowledge_context(*, institution_id, month, now=None):
     epoch = KnowledgeGapCaptureEpoch.objects.filter(
         taxonomy_version=TAXONOMY_VERSION
     ).first()
-    if (
-        not epoch
-        or epoch.started_at > start
-        or KnowledgeGapCoverageFailure.objects.filter(
-            institution_id=institution_id,
-            month=month,
-            taxonomy_version=TAXONOMY_VERSION,
-        ).exists()
-    ):
+    if not epoch or epoch.started_at > start:
         return (), "not_classified"
     return domains, None
 
@@ -217,7 +224,7 @@ def publish_month(*, institution_id, month, now):
         if not any(authorizations):
             return None
         profile = privacy_profile()
-        version = policy.policy_version()
+        version = policy.publication_policy_version()
         # Legacy rows count as spent too, even if they bypassed normal writers.
         if (
             existing.exists()
@@ -269,17 +276,26 @@ def publish_month(*, institution_id, month, now):
             (policy.authorized("activity"), policy.authorized("themes"))
             != authorizations
             or privacy_profile().fingerprint != profile.fingerprint
-            or policy.policy_version() != version
+            or policy.publication_policy_version() != version
         ):
             transaction.set_rollback(True)
             return None
         # Establish the first-publication limit in the SAME transaction as its
         # snapshot, including when themes are withheld. Use the start of this
         # insertion as a conservative bound on auto_now_add's published_at.
-        deadline = mark_deadline(
-            institution_id=institution_id, month=month, published_at=timezone.now()
+        published_at = timezone.now()
+        mark_deadline(
+            institution_id=institution_id, month=month, published_at=published_at
         )
-        if max(now, timezone.now()) >= deadline and policy.authorized("themes"):
+        deadline = public_deadline(
+            institution_id=institution_id,
+            month=month,
+            now=max(now, published_at),
+            published_at=published_at,
+        )
+        if (
+            deadline is None or max(now, timezone.now()) >= deadline
+        ) and policy.authorized("themes"):
             payload["knowledge"] = knowledge_state("not_classified")
         return AnalyticsMonthlyPublication.objects.create(
             institution_id=institution_id,
@@ -307,7 +323,8 @@ def monthly_report(*, institution_id, month, now):
                 if (
                     snapshot
                     and snapshot.definitions_version == policy.DEFINITIONS_VERSION
-                    and snapshot.policy_version == policy.policy_version()
+                    and snapshot.policy_version
+                    in {policy.policy_version(), policy.publication_policy_version()}
                 ):
                     payload = deepcopy(snapshot.payload)
                     # Sanitize at the read boundary BEFORE validation. Old theme
@@ -315,7 +332,8 @@ def monthly_report(*, institution_id, month, now):
                     # utilization when the classifier/schema has changed.
                     knowledge = payload.get("knowledge", {})
                     if (
-                        not policy.authorized("themes")
+                        snapshot.policy_version != policy.publication_policy_version()
+                        or not policy.authorized("themes")
                         or not isinstance(knowledge, dict)
                         or knowledge.get("taxonomy_version") != TAXONOMY_VERSION
                         or not publishable_policies(
@@ -342,7 +360,7 @@ def monthly_report(*, institution_id, month, now):
         raise PublicationUnavailable() from None
     return {
         "definitions_version": policy.DEFINITIONS_VERSION,
-        "policy_version": policy.policy_version(),
+        "policy_version": policy.publication_policy_version(),
         "month": month.strftime("%Y-%m"),
         "available_months": available_months(now=now),
         "publication": publication,
@@ -372,6 +390,16 @@ def cleanup_marks(*, now, stats=None):
     parent lock as capture/publication. Never remove Conversation/Message/Feedback.
     """
     retention_days()  # Validate configuration even when there are no records.
+    with transaction.atomic():
+        coverage_lock()
+        if (
+            KnowledgeGapCaptureInterval.objects.exists()
+            and current_interval(now=timezone.now()) is None
+        ):
+            raise ValueError(
+                "Capture runtime does not match recorded operational configuration"
+            )
+        now = observe_operational_time(now)
     if stats is None:
         stats = CleanupStats()
     scopes = (
@@ -384,7 +412,9 @@ def cleanup_marks(*, now, stats=None):
         with transaction.atomic():
             Institution.objects.select_for_update().get(pk=institution_id)
             count = 0
-            if now >= mark_deadline(institution_id=institution_id, month=month):
+            if now >= mark_deadline(
+                institution_id=institution_id, month=month, now=now
+            ):
                 marks = KnowledgeGapMark.objects.filter(
                     institution_id=institution_id, month=month
                 )

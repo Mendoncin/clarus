@@ -4,13 +4,13 @@ No question content, category counts or publication permissions are involved.
 The unpublished deadline is a hard cap even if a late publication exists.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Min
+from django.utils import timezone
 
-from apps.institutions.models import AnalyticsMonthlyPublication, Institution
+from apps.institutions.models import Institution
 
 from .models import KnowledgeGapRetentionScope
 
@@ -32,7 +32,7 @@ def retention_days():
 
 
 @transaction.atomic
-def mark_deadline(*, institution_id, month, published_at=None):
+def mark_deadline(*, institution_id, month, published_at=None, now=None):
     """Establish/tighten a durable deadline; it can NEVER move forward.
 
     The parent lock is also held by capture, publication and cleanup. No FK to
@@ -40,19 +40,25 @@ def mark_deadline(*, institution_id, month, published_at=None):
     Calling this function is a write; --check-retention only uses retention_days.
     """
     Institution.objects.select_for_update().only("pk").get(pk=institution_id)
-    published_days, unpublished_days = retention_days()
-    closed_at = datetime(
-        month.year + (month.month == 12), month.month % 12 + 1, 1, tzinfo=UTC
+    from .knowledge_gap_coverage import (
+        coverage_lock,
+        deadline_from_policy,
+        effective_time,
+        policy_history,
     )
-    deadline = closed_at + timedelta(days=unpublished_days)
-    # Any publication may only SHORTEN retention. Across definition versions,
-    # the earliest publication is the most restrictive. Never inspect its payload.
-    first_publication = AnalyticsMonthlyPublication.objects.filter(
-        institution_id=institution_id, month=month
-    ).aggregate(first=Min("published_at"))["first"]
-    for instant in (first_publication, published_at):
-        if instant is not None:
-            deadline = min(deadline, instant + timedelta(days=published_days))
+
+    coverage_lock()
+    checked_at = timezone.now().astimezone(UTC)
+    if now is not None:
+        checked_at = max(checked_at, now)
+    checked_at = effective_time(checked_at)
+    configured = retention_days()  # Also validate legacy settings.
+    # For prospective months, the global record is authoritative. Unrecorded
+    # setting changes cannot first shorten a private scope and later revive it.
+    days = policy_history(month=month, now=checked_at) or configured
+    deadline = deadline_from_policy(
+        institution_id=institution_id, month=month, days=days, published_at=published_at
+    )
     scope, _ = KnowledgeGapRetentionScope.objects.get_or_create(
         institution_id=institution_id, month=month, defaults={"deadline": deadline}
     )

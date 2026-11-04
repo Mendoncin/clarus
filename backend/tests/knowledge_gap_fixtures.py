@@ -30,7 +30,10 @@ def knowledge_domain(institution_env, monkeypatch):
 
 
 @pytest.fixture
-def approved_themes(enabled, knowledge_domain, monkeypatch):
+def approved_themes(enabled, knowledge_domain, monkeypatch, settings, request):
+    from .knowledge_gap_coverage_fixtures import ensure_operational_history
+
+    ensure_operational_history(settings, request)
     # Simulate BOTH approvals only to exercise aggregate disclosure controls.
     # This is not an actual independent approval or a production configuration.
     monkeypatch.setattr(disclosure, "THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED", True)
@@ -48,6 +51,9 @@ def approved_themes(enabled, knowledge_domain, monkeypatch):
 
 
 @pytest.fixture
-def capture_enabled(settings):
+def capture_enabled(settings, request):
     """Explicit server authorization in tests; no publication flags are changed."""
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
+    from .knowledge_gap_coverage_fixtures import ensure_operational_history
+
+    ensure_operational_history(settings, request)

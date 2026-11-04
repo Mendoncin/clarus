@@ -14,13 +14,20 @@ from django.utils import timezone
 
 from apps.institutions.models import Institution
 
+from .knowledge_gap_coverage import capture_configured, coverage_lock
+
 # A closed positive language, not a sensitive-word blacklist. An entire question
 # must match one reviewed service + one approved intent in a trusted domain.
 # Unconsumed personal clauses, negation, mixed intents and near-misses all fail.
 from .knowledge_gap_domains import CATEGORIES as CATEGORIES
 from .knowledge_gap_domains import TAXONOMY_VERSION, domain_policy
-from .knowledge_gap_retention import capture_authorized, mark_deadline
-from .models import KnowledgeGapCoverageFailure, KnowledgeGapMark
+from .knowledge_gap_retention import mark_deadline
+from .models import (
+    Conversation,
+    KnowledgeGapCaptureEpoch,
+    KnowledgeGapCoverageFailure,
+    KnowledgeGapMark,
+)
 
 logger = logging.getLogger(__name__)
 INTENTS = {
@@ -75,12 +82,24 @@ def classify(question, *, institution_id=None, assistant_id=None):
     return next(iter(matches)) if len(matches) == 1 else "unknown"
 
 
-def capture(*, conversation, question, response):
-    """Called with THIS turn's in-memory question and persisted response.
+def _diagnose(scope):
+    """Internal only; never changes operational history or public eligibility."""
+    try:
+        with transaction.atomic():
+            Institution.objects.select_for_update().only("pk").get(
+                pk=scope["institution_id"]
+            )
+            coverage_lock()
+            KnowledgeGapCoverageFailure.objects.get_or_create(**scope)
+    except Exception:
+        logger.error("Knowledge gap internal diagnostic could not be recorded.")
 
-    A savepoint isolates classification/storage failures within the response
-    transaction. A coverage failure blocks publication when recording is possible.
-    Never log an exception that could embed SQL/text from a private question.
+
+def capture(*, conversation, question, response):
+    """Contain a failed turn contribution, never invalidate other contributions.
+
+    Parent locks outlive the classifier/storage savepoint. Recovery writes only
+    private diagnostics; no unknown/positive mark is recreated after expiry.
     """
     month = response.created_at.astimezone(UTC).date().replace(day=1)
     scope = {
@@ -90,36 +109,62 @@ def capture(*, conversation, question, response):
     }
     try:
         with transaction.atomic():
-            # Same parent lock/order as publication and cleanup. No late writer
-            # can recreate expired marks after cleanup releases this lock.
             Institution.objects.select_for_update().only("pk").get(
                 pk=conversation.institution_id
             )
-            deadline = mark_deadline(
-                institution_id=conversation.institution_id, month=month
-            )
-            if not capture_authorized() or timezone.now() >= deadline:
-                # Configuration/coverage metadata only: no classifier, question,
-                # Conversation link or KnowledgeGapMark while capture is blocked.
-                # This also prevents an off/on transition hiding a missed turn.
-                KnowledgeGapCoverageFailure.objects.get_or_create(**scope)
-                return
-            category = classify(
-                question,
+            coverage_lock()
+            checked_at = timezone.now()
+            epoch = KnowledgeGapCaptureEpoch.objects.filter(
+                taxonomy_version=TAXONOMY_VERSION
+            ).first()
+            owned = Conversation.objects.filter(
+                pk=conversation.pk,
                 institution_id=conversation.institution_id,
                 assistant_id=conversation.assistant_id,
-            )
-            KnowledgeGapMark.objects.get_or_create(
-                **scope,
-                conversation=conversation,
-                category=category,
-            )
+                assistant__institution_id=conversation.institution_id,
+            ).exists()
+            if not owned or response.conversation_id != conversation.pk:
+                return
+            if epoch is None or response.created_at < epoch.started_at:
+                _diagnose(scope)
+                return
+            if not capture_configured(event_at=response.created_at, now=checked_at):
+                _diagnose(scope)
+                return
+            if checked_at >= mark_deadline(
+                institution_id=conversation.institution_id, month=month
+            ):
+                _diagnose(scope)
+                return
+            try:
+                with transaction.atomic():
+                    category = classify(
+                        question,
+                        institution_id=conversation.institution_id,
+                        assistant_id=conversation.assistant_id,
+                    )
+                    # A classification may cross the UTC expiry instant. The
+                    # parent/global locks remain held; recheck before writing.
+                    written_at = timezone.now()
+                    if not capture_configured(
+                        event_at=response.created_at, now=written_at
+                    ) or written_at >= mark_deadline(
+                        institution_id=conversation.institution_id, month=month
+                    ):
+                        _diagnose(scope)
+                        return
+                    KnowledgeGapMark.objects.get_or_create(
+                        **scope,
+                        conversation=conversation,
+                        category=category,
+                    )
+            except Exception:
+                logger.warning(
+                    "Knowledge gap contribution unavailable; internal diagnostic recorded when possible."
+                )
+                _diagnose(scope)
     except Exception:
-        logger.warning("Knowledge gap capture failed; thematic coverage unavailable.")
-        try:
-            with transaction.atomic():
-                KnowledgeGapCoverageFailure.objects.get_or_create(**scope)
-        except Exception:
-            # A database outage cannot be repaired by this best-effort capture.
-            # The code release lock remains closed pending operational validation.
-            logger.error("Knowledge gap coverage failure could not be recorded.")
+        logger.warning(
+            "Knowledge gap contribution unavailable; internal diagnostic recorded when possible."
+        )
+        _diagnose(scope)

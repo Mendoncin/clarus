@@ -188,10 +188,19 @@ def test_persisted_short_limit_survives_increase_during_publish_cleanup_race(
     for _ in range(20):
         seed(a)
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    from apps.conversations.knowledge_gap_coverage import record_transition
+
+    monkeypatch.setattr(
+        timezone,
+        "now",
+        lambda: datetime(2026, 11, 10, tzinfo=UTC),
+    )
+    record_transition(workers_quiesced=True, certify_previous=True)
     cutoff = datetime(2026, 11, 11, tzinfo=UTC)
     assert mark_deadline(institution_id=a.institution.pk, month=MONTH) == cutoff
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
     monkeypatch.setattr(timezone, "now", lambda: cutoff)
+    record_transition(workers_quiesced=True, certify_previous=True)
     barrier = Barrier(3, timeout=5)
 
     def clean():
@@ -230,10 +239,19 @@ def test_fresh_connection_and_late_capture_cannot_restore_short_expired_scope(
     response = message(conversation(a), "assistant")
     response.refresh_from_db()
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    from apps.conversations.knowledge_gap_coverage import record_transition
+
+    monkeypatch.setattr(
+        timezone,
+        "now",
+        lambda: datetime(2026, 11, 10, tzinfo=UTC),
+    )
+    record_transition(workers_quiesced=True, certify_previous=True)
     cutoff = datetime(2026, 11, 11, tzinfo=UTC)
     mark_deadline(institution_id=a.institution.pk, month=MONTH)
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
     monkeypatch.setattr(timezone, "now", lambda: cutoff)
+    record_transition(workers_quiesced=True, certify_previous=True)
     monkeypatch.setattr(
         knowledge_gaps,
         "classify",

@@ -191,7 +191,7 @@ def test_capture_storage_failure_is_contained(institution_env, monkeypatch, capl
     assert "PRIVATE" not in caplog.text
 
 
-def test_no_reconstructing_historical_or_partial_months(
+def test_epoch_gate_is_independent_of_internal_diagnostics(
     approved_themes, institution_env
 ):
     a, _ = institution_env
@@ -217,7 +217,7 @@ def test_no_reconstructing_historical_or_partial_months(
         monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
             "state"
         ]
-        == "not_classified"
+        == "insufficient_data"
     )
 
 
