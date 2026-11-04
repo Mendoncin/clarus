@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Length
@@ -306,5 +308,84 @@ class KnowledgeGapCoverageFailure(models.Model):
             models.UniqueConstraint(
                 fields=["institution", "month", "taxonomy_version"],
                 name="knowledge_gap_coverage_unique",
+            )
+        ]
+
+
+class KnowledgeGapCaptureInterval(models.Model):
+    """Global operational configuration, never created/closed by private turns.
+
+    Open intervals are provisional. Only an independent operator certification
+    at closure can establish retrospective operational coverage, not completeness.
+    Immutable history is enforced by the migration's database trigger.
+    """
+
+    taxonomy_version = models.PositiveSmallIntegerField()
+    revision = models.CharField(max_length=64)
+    enabled = models.BooleanField()
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    certified = models.BooleanField(default=False)
+    retention_checked_at = models.DateTimeField(null=True)
+    published_retention_days = models.PositiveSmallIntegerField()
+    unpublished_retention_days = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ended_at__isnull=True)
+                | models.Q(ended_at__gt=models.F("started_at")),
+                name="kg_interval_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(certified=False) | models.Q(ended_at__isnull=False),
+                name="kg_interval_certified_closed",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    published_retention_days__lte=30,
+                    unpublished_retention_days__lte=45,
+                    taxonomy_version__gt=0,
+                )
+                & ~models.Q(revision=""),
+                name="kg_interval_valid_policy",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(retention_checked_at__isnull=True)
+                | (
+                    models.Q(retention_checked_at__gte=models.F("started_at"))
+                    & (
+                        models.Q(ended_at__isnull=True)
+                        | models.Q(retention_checked_at__lte=models.F("ended_at"))
+                    )
+                ),
+                name="kg_interval_clock_bounds",
+            ),
+            models.UniqueConstraint(
+                models.Value(1),
+                condition=models.Q(ended_at__isnull=True),
+                name="kg_interval_one_open",
+            ),
+            ExclusionConstraint(
+                name="kg_interval_no_overlap",
+                expressions=[
+                    (
+                        models.Func(
+                            "started_at",
+                            "ended_at",
+                            models.Value("[)"),
+                            function="TSTZRANGE",
+                            output_field=DateTimeRangeField(),
+                        ),
+                        RangeOperators.OVERLAPS,
+                    )
+                ],
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["taxonomy_version", "started_at"],
+                name="kg_interval_version_start",
             )
         ]
