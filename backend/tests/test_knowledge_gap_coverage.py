@@ -1,18 +1,26 @@
 """N1 neighboring-world reproduction and regression (synthetic faults only)."""
 
 from copy import deepcopy
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from apps.conversations import knowledge_gaps, turns
-from apps.conversations.models import KnowledgeGapCaptureEpoch, KnowledgeGapMark
+from apps.conversations.knowledge_gap_coverage import record_transition
+from apps.conversations.models import (
+    KnowledgeGapCaptureEpoch,
+    KnowledgeGapCaptureInterval,
+    KnowledgeGapCoverageFailure,
+    KnowledgeGapMark,
+)
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult
 from apps.institutions import monthly
 from apps.institutions.models import (
     AnalyticsMonthlyPublication,
     AnalyticsPrivacyRelease,
 )
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.utils import timezone
 
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
@@ -33,6 +41,162 @@ MONTH = date(2026, 10, 1)
 TURN_AT = datetime(2026, 10, 10, tzinfo=UTC)
 QUESTION = "Qual é o prazo para a emissão do cartão da biblioteca?"
 FAULT = "SYNTHETIC_CLASSIFIER_FAULT"
+
+
+@pytest.fixture
+def current_capture_interval(capture_enabled, knowledge_domain, monkeypatch):
+    """Real transition with a watermark strictly before every new private event."""
+    started = datetime(2026, 11, 2, tzinfo=UTC)
+    monkeypatch.setattr(timezone, "now", lambda: started)
+    interval = record_transition(workers_quiesced=True, certify_previous=True)
+    monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 11, 10, tzinfo=UTC))
+    monkeypatch.setattr(
+        turns,
+        "answer_question",
+        lambda **kwargs: RAGResult(
+            "insufficient_context", INSUFFICIENT_CONTEXT_ANSWER, (), None, None
+        ),
+    )
+    return interval
+
+
+@pytest.mark.parametrize("mismatch", ["missing_revision", "revision", "retention"])
+def test_t2_global_flag_alone_cannot_authorize_capture(
+    institution_env, current_capture_interval, settings, monkeypatch, mismatch
+):
+    a, _ = institution_env
+    classifier = Mock(wraps=knowledge_gaps.classify)
+    monkeypatch.setattr(knowledge_gaps, "classify", classifier)
+
+    # Positive control: the real classifier and storage accept this same domain,
+    # clock and question when the worker matches the operational configuration.
+    valid = conversation(a)
+    turns.ask(user=a.member, conversation_id=valid.pk, question=QUESTION)
+    assert KnowledgeGapMark.objects.get(conversation=valid).category == "deadlines"
+    classifier.assert_called_once()
+    marks = list(KnowledgeGapMark.objects.order_by("pk").values())
+    history = list(KnowledgeGapCaptureInterval.objects.order_by("pk").values())
+    classifier.reset_mock()
+
+    if mismatch == "missing_revision":
+        settings.CLARUS_KNOWLEDGE_CAPTURE_REVISION = ""
+    elif mismatch == "revision":
+        settings.CLARUS_KNOWLEDGE_CAPTURE_REVISION = "unrecorded-worker"
+    else:
+        settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
+    assert settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED is True
+
+    invalid = conversation(a)
+    turns.ask(user=a.member, conversation_id=invalid.pk, question=QUESTION)
+    # N19 can still be stopped by the second guard before persistence. Checking
+    # that classification never began also detects bypass of the first guard.
+    classifier.assert_not_called()
+    assert list(KnowledgeGapMark.objects.order_by("pk").values()) == marks
+    assert list(KnowledgeGapCaptureInterval.objects.order_by("pk").values()) == history
+    assert KnowledgeGapCoverageFailure.objects.filter(
+        institution=a.institution, month=date(2026, 11, 1), taxonomy_version=2
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "outcome,clock_skew_days",
+    [
+        ("classified", 0),
+        ("classified", 1),
+        ("classifier_error", 0),
+        ("classifier_error", 1),
+        ("storage_error", 1),
+        ("future_event", -1),
+    ],
+)
+def test_t3_private_turn_and_recovery_do_not_advance_operational_watermark(
+    institution_env, current_capture_interval, monkeypatch, outcome, clock_skew_days
+):
+    a, _ = institution_env
+    event_at = timezone.now()
+    capture_at = event_at + timedelta(days=clock_skew_days)
+    interval = current_capture_interval
+    assert (
+        interval.started_at == interval.retention_checked_at < min(event_at, capture_at)
+    )
+    history = list(KnowledgeGapCaptureInterval.objects.order_by("pk").values())
+    # Message timestamps follow the event clock; only the capture worker has the
+    # controlled skew. Both clocks remain after the start of the open interval.
+    monkeypatch.setattr(
+        knowledge_gaps, "timezone", SimpleNamespace(now=lambda: capture_at)
+    )
+    classifier = Mock(wraps=knowledge_gaps.classify)
+    if outcome == "classifier_error":
+        classifier.side_effect = RuntimeError("Synthetic classifier fault")
+    elif outcome == "storage_error":
+        monkeypatch.setattr(
+            KnowledgeGapMark.objects,
+            "get_or_create",
+            Mock(side_effect=OperationalError("Synthetic mark storage fault")),
+        )
+    monkeypatch.setattr(knowledge_gaps, "classify", classifier)
+
+    conv = conversation(a, created=event_at)
+    user, response = turns.ask(
+        user=a.member, conversation_id=conv.pk, question=QUESTION
+    )
+    user.refresh_from_db()
+    response.refresh_from_db()
+    assert user.created_at == response.created_at == event_at
+    assert user.content == QUESTION and response.content == INSUFFICIENT_CONTEXT_ANSWER
+    if outcome == "future_event":
+        classifier.assert_not_called()
+    else:
+        classifier.assert_called_once()
+    if outcome == "classified":
+        assert KnowledgeGapMark.objects.get(conversation=conv).category == "deadlines"
+        assert not KnowledgeGapCoverageFailure.objects.exists()
+    else:
+        assert not KnowledgeGapMark.objects.exists()
+        assert KnowledgeGapCoverageFailure.objects.filter(
+            institution=a.institution, month=date(2026, 11, 1), taxonomy_version=2
+        ).exists()
+    interval.refresh_from_db()
+    assert interval.retention_checked_at == interval.started_at
+    assert list(KnowledgeGapCaptureInterval.objects.order_by("pk").values()) == history
+
+    # Positive control for the permitted operator path in this scenario.
+    transition_at = max(event_at, capture_at) + timedelta(days=1)
+    monkeypatch.setattr(timezone, "now", lambda: transition_at)
+    with pytest.raises(ValueError, match="Drain"):
+        record_transition()
+    assert list(KnowledgeGapCaptureInterval.objects.order_by("pk").values()) == history
+    next_interval = record_transition(workers_quiesced=True, certify_previous=True)
+    interval.refresh_from_db()
+    assert interval.ended_at == next_interval.started_at == transition_at
+    assert interval.retention_checked_at == interval.started_at
+    assert next_interval.retention_checked_at == transition_at
+
+
+@pytest.mark.parametrize("clock_skew_days", [-1, 0, 1])
+def test_t3_private_diagnostic_alone_does_not_advance_operational_watermark(
+    institution_env, current_capture_interval, monkeypatch, clock_skew_days
+):
+    a, _ = institution_env
+    diagnostic_at = timezone.now() + timedelta(days=clock_skew_days)
+    interval = current_capture_interval
+    assert interval.started_at == interval.retention_checked_at < diagnostic_at
+    monkeypatch.setattr(
+        knowledge_gaps, "timezone", SimpleNamespace(now=lambda: diagnostic_at)
+    )
+    history = list(KnowledgeGapCaptureInterval.objects.order_by("pk").values())
+    scope = dict(
+        institution_id=a.institution.pk, month=date(2026, 11, 1), taxonomy_version=2
+    )
+    # Exercise both a new diagnostic and an idempotent repeat, without a turn or
+    # public report that could conceal which operation advanced the watermark.
+    for _ in range(2):
+        knowledge_gaps._diagnose(scope)
+        assert KnowledgeGapCoverageFailure.objects.filter(**scope).count() == 1
+        assert (
+            list(KnowledgeGapCaptureInterval.objects.order_by("pk").values()) == history
+        )
+    assert not KnowledgeGapMark.objects.exists()
 
 
 def neighboring_worlds(

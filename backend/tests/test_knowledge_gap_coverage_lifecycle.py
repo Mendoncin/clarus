@@ -76,6 +76,35 @@ def test_n1_c_d_enabled_disabled_and_partial_months(
     assert month_covered(month=MONTH, now=END) is enabled
 
 
+@pytest.mark.parametrize("second_half", ["enabled", "disabled", "uncertified", "open"])
+def test_t1_certified_first_half_does_not_authorize_the_whole_month(
+    operational_clock, settings, second_half
+):
+    """A certified prefix must not short-circuit validation of the month suffix."""
+    first = record()
+    middle = START + timedelta(days=15)
+    operational_clock(middle)
+    settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = second_half != "disabled"
+    second = record(certify_previous=True)
+    first.refresh_from_db()
+    assert first.enabled and first.certified
+    assert first.started_at == START and first.ended_at == middle
+
+    operational_clock(END)
+    if second_half != "open":
+        settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
+        record(certify_previous=second_half != "uncertified")
+    second.refresh_from_db()
+    assert second.started_at == middle
+    assert second.ended_at == (None if second_half == "open" else END)
+
+    # Keep the current runtime and retention history valid in every case. The
+    # disabled/open suffix must fail on coverage, not on an unrelated guard.
+    assert capture_configured(event_at=END, now=END)
+    assert policy_history(month=MONTH, now=END) == (30, 45)
+    assert month_covered(month=MONTH, now=END) is (second_half == "enabled")
+
+
 def test_half_open_adjacent_intervals_compose_and_boundary_belongs_to_next(
     operational_clock,
 ):
