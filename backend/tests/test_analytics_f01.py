@@ -236,7 +236,14 @@ def test_modern_snapshot_requires_verifiable_accounting(
             "wrong_profile": ("profile", {}),
             "zero_denominator": ("charge_ratio", "1/0"),
         }[evidence]
-        AnalyticsPrivacyRelease.objects.filter(pk=release.pk).update(**{field: value})
+        # Corruption now requires schema-owner privileges; the reader must still
+        # fail closed if an administrator bypasses the database trigger.
+        from .analytics_db_owner import owner_maintenance
+
+        with owner_maintenance(trigger="analytics_release_immutable"):
+            AnalyticsPrivacyRelease.objects.filter(pk=release.pk).update(
+                **{field: value}
+            )
     else:
         AnalyticsMonthlyPublication.objects.create(
             institution=a.institution,

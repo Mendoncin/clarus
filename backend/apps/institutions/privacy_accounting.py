@@ -7,7 +7,7 @@ requires an explicit reviewed migration for future parameter transitions.
 
 from fractions import Fraction
 
-from .models import AnalyticsPrivacyRelease
+from .models import AnalyticsCohortRelease, AnalyticsPrivacyRelease
 from .privacy import privacy_profile, profile_from_dict
 
 
@@ -33,6 +33,9 @@ def validate_release(release):
 
 
 def reserve_release(*, institution_id, month):
+    # Incompatible v1 draws cannot overlap an existing v2 cohort history.
+    if AnalyticsCohortRelease.objects.filter(institution_id=institution_id).exists():
+        return None
     profile = privacy_profile()
     releases = AnalyticsPrivacyRelease.objects.filter(institution_id=institution_id)
     if releases.filter(month=month).exists():

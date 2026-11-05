@@ -78,3 +78,25 @@ def setup_widget(monkeypatch):
         rag=rag,
         client=APIClient(),
     )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def append_only_database_owner_teardown():
+    """Django flush uses privileged TRUNCATE; permit it only during teardown.
+
+    Triggers remain enabled throughout every test, including ordinary TRUNCATE
+    assertions. This harness exercises the documented schema-owner exception.
+    """
+    from django.test import TransactionTestCase
+
+    from .analytics_db_owner import owner_maintenance
+
+    original = TransactionTestCase._fixture_teardown
+
+    def teardown(self):
+        with owner_maintenance(trigger="analytics_release_truncate_guard"):
+            return original(self)
+
+    TransactionTestCase._fixture_teardown = teardown
+    yield
+    TransactionTestCase._fixture_teardown = original
