@@ -255,6 +255,10 @@ class KnowledgeGapMark(models.Model):
     month = models.DateField()
     category = models.CharField(max_length=32)
     taxonomy_version = models.PositiveSmallIntegerField()
+    # Prospective evidence only. NULL historical marks cannot be reconstructed
+    # from Message ordering and are never eligible for v2 inputs.
+    cohort_month = models.DateField(null=True, blank=True)
+    observation_days = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [

@@ -147,7 +147,10 @@ def test_turn_capture_dedup_no_private_fields_or_admin(
         "month",
         "category",
         "taxonomy_version",
+        "cohort_month",
+        "observation_days",
     }
+    assert mark.cohort_month is None and mark.observation_days is None
     assert KnowledgeGapMark not in admin.site._registry
     assert a.api.get("/api/knowledge-gap-marks/").status_code == 404
 

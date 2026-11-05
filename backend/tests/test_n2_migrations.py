@@ -46,7 +46,16 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
         payload=monthly.withheld_payload(),
     )
     sources = list(Message.objects.order_by("pk").values())
-    marks = list(KnowledgeGapMark.objects.order_by("pk").values())
+    # Compare the schema under test, without selecting later additive fields.
+    mark_fields = (
+        "id",
+        "institution_id",
+        "conversation_id",
+        "month",
+        "category",
+        "taxonomy_version",
+    )
+    marks = list(KnowledgeGapMark.objects.order_by("pk").values(*mark_fields))
     snapshots = list(AnalyticsMonthlyPublication.objects.order_by("pk").values())
     old_epoch = KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
@@ -78,7 +87,9 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
         assert KnowledgeGapCaptureEpoch.objects.get(pk=2).started_at >= reapplied
         assert KnowledgeGapCaptureEpoch.objects.get(pk=1).started_at == old_epoch
         assert list(Message.objects.order_by("pk").values()) == sources
-        assert list(KnowledgeGapMark.objects.order_by("pk").values()) == marks
+        assert (
+            list(KnowledgeGapMark.objects.order_by("pk").values(*mark_fields)) == marks
+        )
         assert (
             list(AnalyticsMonthlyPublication.objects.order_by("pk").values())
             == snapshots

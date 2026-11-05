@@ -6,7 +6,6 @@ import pytest
 from apps.conversations.models import (
     KnowledgeGapCaptureInterval,
     KnowledgeGapCoverageFailure,
-    KnowledgeGapMark,
 )
 from apps.institutions.models import (
     AnalyticsMonthlyPublication,
@@ -32,10 +31,18 @@ def test_populated_upgrade_preserves_data_without_enabled_backfill_and_empty_rev
     response = message(conv, "assistant")
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:
-        MigrationExecutor(connection).migrate(BEFORE)
+        executor = MigrationExecutor(connection)
+        executor.migrate(BEFORE)
+        Mark = executor.loader.project_state(BEFORE).apps.get_model(
+            "conversations", "KnowledgeGapMark"
+        )
         scope = {"institution": a.institution, "month": date(2026, 10, 1)}
-        KnowledgeGapMark.objects.create(
-            **scope, conversation=conv, category="unknown", taxonomy_version=2
+        Mark.objects.create(
+            institution_id=a.institution.pk,
+            month=scope["month"],
+            conversation_id=conv.pk,
+            category="unknown",
+            taxonomy_version=2,
         )
         KnowledgeGapCoverageFailure.objects.create(**scope, taxonomy_version=2)
         AnalyticsMonthlyPublication.objects.create(
@@ -46,7 +53,7 @@ def test_populated_upgrade_preserves_data_without_enabled_backfill_and_empty_rev
         )
         AnalyticsPrivacyRelease.objects.create(**scope, legacy=True)
         models = (
-            KnowledgeGapMark,
+            Mark,
             KnowledgeGapCoverageFailure,
             AnalyticsMonthlyPublication,
             AnalyticsPrivacyRelease,

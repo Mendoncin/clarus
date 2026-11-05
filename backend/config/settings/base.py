@@ -42,6 +42,11 @@ CLARUS_ANALYTICS_DISCLOSURE_KEY = os.environ.get("CLARUS_ANALYTICS_DISCLOSURE_KE
 CLARUS_ANALYTICS_KEY_ID = ""
 # No product-approved privacy parameters: absence always fails closed.
 CLARUS_ANALYTICS_PRIVACY_PROFILE = None
+# F04: independent cohort profiles require product/privacy approval. No default
+# observation window or budget is installed in any production configuration.
+CLARUS_ANALYTICS_COHORT_PROFILE = None
+CLARUS_ANALYTICS_COHORT_ENABLED = False
+CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS = None
 # Calendar support begins here, independently of activity. Historical activity is
 # computable; thematic coverage starts only at the migration's capture epoch.
 CLARUS_ANALYTICS_FIRST_MONTH = "2026-10"

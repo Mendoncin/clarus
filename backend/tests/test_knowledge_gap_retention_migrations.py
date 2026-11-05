@@ -6,7 +6,6 @@ from importlib import import_module
 import pytest
 from apps.conversations.models import (
     KnowledgeGapCoverageFailure,
-    KnowledgeGapMark,
     KnowledgeGapRetentionScope,
     Message,
 )
@@ -18,7 +17,7 @@ from django.utils import timezone
 
 from .test_institution_activity_analytics import conversation, message
 from .test_institution_users_api import institution_env as institution_fixture
-from .test_knowledge_gap_retention import MONTH, publication, seed
+from .test_knowledge_gap_retention import MONTH, publication
 
 institution_env = institution_fixture
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -33,12 +32,25 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
     message(conv, "user")
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:
-        MigrationExecutor(connection).migrate(BEFORE)
+        executor = MigrationExecutor(connection)
+        executor.migrate(BEFORE)
+        Mark = executor.loader.project_state(BEFORE).apps.get_model(
+            "conversations", "KnowledgeGapMark"
+        )
         settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 1
         settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
-        seed(a, conv=conv, version=1)
-        seed(a, version=2)
-        seed(b)
+        for tenant, target, version in (
+            (a, conv, 1),
+            (a, conversation(a), 2),
+            (b, conversation(b), 2),
+        ):
+            Mark.objects.create(
+                institution_id=tenant.institution.pk,
+                conversation_id=target.pk,
+                month=MONTH,
+                category="deadlines",
+                taxonomy_version=version,
+            )
         early = datetime(2026, 11, 8, tzinfo=UTC)
         publication(a, early, version=3)
         publication(a, early + timedelta(days=1), version=4)
@@ -49,7 +61,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             institution=a.institution, month=recent, taxonomy_version=1
         )
         models = (
-            KnowledgeGapMark,
+            Mark,
             Message,
             AnalyticsMonthlyPublication,
             KnowledgeGapCoverageFailure,

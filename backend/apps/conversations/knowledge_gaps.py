@@ -7,8 +7,9 @@ question fragments are persisted. Closed matching is not a real-world privacy gu
 import logging
 import re
 import unicodedata
-from datetime import UTC
+from datetime import UTC, timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -27,6 +28,7 @@ from .models import (
     KnowledgeGapCaptureEpoch,
     KnowledgeGapCoverageFailure,
     KnowledgeGapMark,
+    Message,
 )
 
 logger = logging.getLogger(__name__)
@@ -157,6 +159,7 @@ def capture(*, conversation, question, response):
                         **scope,
                         conversation=conversation,
                         category=category,
+                        defaults=cohort_metadata(conversation, response),
                     )
             except Exception:
                 logger.warning(
@@ -168,3 +171,39 @@ def capture(*, conversation, question, response):
             "Knowledge gap contribution unavailable; internal diagnostic recorded when possible."
         )
         _diagnose(scope)
+
+
+def cohort_metadata(conversation, response):
+    """No backfill, copies or guessed question/answer pairing.
+
+    The caller supplies the actual persisted response from the original turn.
+    Existing marks are never upgraded by get_or_create. Original event-month
+    retention is unchanged, including cross-month cohort associations.
+    """
+    from .classification import insufficient_context_predicate
+
+    days = settings.CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS
+    if type(days) is not int or not 1 <= days <= 32767:
+        return {}
+    if response.pk is None or response.conversation_id != conversation.pk:
+        return {}
+    event_at = (
+        Message.objects.filter(pk=response.pk, conversation_id=conversation.pk)
+        .filter(insufficient_context_predicate())
+        .values_list("created_at", flat=True)
+        .first()
+    )
+    if event_at is None:
+        return {}
+    first = (
+        Message.objects.filter(conversation_id=conversation.pk, role=Message.Role.USER)
+        .order_by("created_at", "pk")
+        .values_list("created_at", flat=True)
+        .first()
+    )
+    if first is None or not first <= event_at < first + timedelta(days=days):
+        return {}
+    return {
+        "cohort_month": first.astimezone(UTC).date().replace(day=1),
+        "observation_days": days,
+    }
