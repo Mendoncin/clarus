@@ -395,8 +395,9 @@ Response with flags off (synthetic Feedback example):
 
 `null` only preserves the approved undefined Feedback proportion for no ratings;
 it is never used for a suppressed activity value. With flags enabled **in isolated
-tests only**, an eligible month creates an immutable publication. The publication
-state becomes `published` plus `published_at`. Example protected values:
+tests only**, the internal `analytics_monthly` command can create an immutable
+publication. GET and HEAD only read committed results. A compatible publication
+has state `published` plus `published_at`. Example protected values:
 
 ```json
 {
@@ -422,21 +423,36 @@ individual classification failures never select this public state. No publicatio
 seven full UTC consolidation days: `not_consolidated`. Current/future months are
 invalid, not an unfinished rolling window.
 
+F01 decisions adopted for this consolidation: (D1) an institutionally eligible
+month without snapshot or release returns 200 with `publication.state=not_published`,
+unavailable protected metrics and authorized live Feedback; (D2) publication is an
+internal Clarus command, with no institutional write endpoint/button; (D3) the
+Institution creation month is allowed and may be partial, while new publication
+of a month ending at/before creation is rejected. Existing historical snapshots
+remain subject to their established compatibility/masking contract.
+
 `available_months` depends exclusively on the configured deployment calendar
 (`CLARUS_ANALYTICS_FIRST_MONTH`, baseline 2026-10) and eligibility, not activity
-or whether a snapshot already exists. No cumulative/overlapping/arbitrary
+or whether a snapshot already exists. It does not assert institutional eligibility
+or publication existence. No cumulative/overlapping/arbitrary
 windows or Assistant activity filters are supported. Feedback is outside the
 snapshot and may change after rating edits; its own total is its only denominator.
 
-Publications are unique by institution/month/definitions version. First access
-and `analytics_monthly` share the backend gate and transaction with parent row
-lock. Payload allowlist validation rejects raw/unknown fields before persistence
+Publications are unique by institution/month/definitions version. Only the internal
+publisher uses the backend gate, Institution row lock and accounting transaction;
+the command establishes a durable outer transaction for each publication. GET/HEAD
+never call a writer, reconcile a ledger, mutate retention or advance operational
+history. Payload allowlist validation rejects raw/unknown fields before persistence
 and response. Policy mismatch with an existing definition is withheld, never
 silently recomputed. A separate persistent reservation is unique by
 institution/month across ALL definitions/policies/key IDs; deletion of a snapshot
 cannot permit another draw. Releases across months consume an exact cumulative
 privacy budget, and a profile change cannot reset it. See the conditional proof
 and exclusions in the [R1/R2 report](../bk-019-r1-r2-remediation.md).
+Modern snapshots lacking verifiable accounting return a safe 503 without repair.
+Genuine legacy snapshots require their existing legacy tombstone and retain uniform
+thematic masking. A consumed release without snapshot remains withheld; absence
+never authorizes another sample. Errors after commit leave the release consumed.
 The separate activity/theme flags default off; code approval locks remain closed.
 See [disclosure decision](../analytics-disclosure-decision.md) for test isolation,
 retention, release requirements and residual inference, and

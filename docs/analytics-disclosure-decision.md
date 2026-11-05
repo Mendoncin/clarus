@@ -124,21 +124,59 @@ mesmo vazios ou com flags desligadas. Não revela meses com atividade.
 
 ## Consolidação e operação
 
+### Decisões F01 — adotadas nesta consolidação
+
+Estas decisões substituem a publicação no primeiro GET; não eram decisões
+históricas anteriores ao F01:
+
+- **D1:** mês elegível sem snapshot nem release retorna HTTP 200 com
+  `publication.state=not_published`. Indicadores protegidos ficam indisponíveis,
+  nunca zero; Feedback autorizado permanece ao vivo.
+- **D2:** publicação é operação interna Clarus pelo comando `analytics_monthly`.
+  Administradores institucionais consultam; painel, GET e HEAD não publicam.
+  Não há endpoint/botão de publicação institucional ou scheduler novo.
+- **D3:** admite-se o mês UTC da criação institucional, potencialmente parcial.
+  Uma nova publicação é rejeitada se `next_month_start <= Institution.created_at`.
+  Snapshots e releases históricos não são modificados, reembolsados ou apagados.
+
 Mês fechado mais sete dias UTC completos: publicação de outubro a partir de
-8/novembro 00:00 UTC. No primeiro GET elegível autorizado, uma transação bloqueia
-a linha de Institution com `SELECT FOR UPDATE`, procura a publicação e insere uma
-única linha completa. A restrição do snapshot continua instituição/mês/versão da definição.
+8/novembro 00:00 UTC. O comando usa transação durável por instituição/mês; chamadas
+dentro de transação de aplicação externa são rejeitadas antes de publicar aquele
+escopo. O serviço interno `publish_month` é transacional e pode ser composto por
+outros serviços confiáveis; seu retorno dentro de savepoint não comprova commit
+externo e jamais deve ser exposto antes dele. A linha de Institution é bloqueada
+com `SELECT FOR UPDATE`; atividade institucional, autorização e elegibilidade são
+revalidadas após a espera. Datas internas precisam representar o primeiro dia.
+A restrição do snapshot continua instituição/mês/versão da definição.
 A nova reserva de privacidade é única por instituição/mês, atravessando versões;
 reserva, orçamento e snapshot são atômicos sob a mesma trava. A
 publicação não contém Feedback, contagens brutas, textos ou identificadores
-individuais. Erros de banco/validação retornam 503 seguro; não produzem zero nem
-payload parcial. As consultas usam diretamente a instituição autorizada.
+individuais. GET/HEAD somente leem snapshots e Feedback: não reservam orçamento,
+reconciliam ledger, atualizam retenção ou avançam watermark operacional.
+As consultas usam diretamente a instituição autorizada.
+
+`available_months` permanece calendário global elegível, independente de tráfego,
+e não enumera snapshots existentes nem garante elegibilidade de cada Institution.
+Mês inteiramente anterior ao tenant sem publicação existente fica retido.
+Snapshot incompatível e release consumida sem snapshot ficam `withheld_by_policy`,
+sem outro draw. Snapshot moderno sem release verificável retorna 503 genérico,
+sem reparo automático. Tombstone legado precisa já existir e ter custo `unknown`;
+não autentica snapshot moderno com marcador `:kg-op1`. Releases medidas validam
+perfil, fingerprint e custo persistidos sem alterar a composição matemática.
+
+Falhas anteriores ao commit desfazem reserva e snapshot. Erro de resposta ou de
+saída operacional após commit não devolve orçamento: retry reutiliza o snapshot.
+Nenhuma transação SQL desfaz informação já observada externamente.
 
 Executar, no ambiente correto, `python backend/manage.py analytics_monthly`
 (ou `--month YYYY-MM`) para consolidar meses elegíveis permitidos e limpar marcas.
 `--cleanup-only` apenas limpa. Não há scheduler novo. Agendar externamente a
 limpeza continua sendo responsabilidade da operação. O comando fechado é um
-no-op de publicação e não constitui erro. Usar `migrate` no procedimento normal de
+no-op de publicação e não constitui erro; informa snapshots disponíveis/reutilizados
+e tentativas ignoradas. Falhas de integridade/publicação encerram com erro genérico.
+Nenhuma publicação automática durante a criação de Institution foi reproduzida;
+o defeito temporal corrigido tratava de períodos anteriores à criação, não de
+cobrança anterior ao INSERT institucional. Usar `migrate` no procedimento normal de
 implantação; a tarefa executou migrations em bancos de teste, não em produção.
 
 ## D6–D9: temas e retenção — N2
