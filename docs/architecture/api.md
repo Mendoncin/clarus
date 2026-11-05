@@ -487,3 +487,45 @@ details are uniformly `withheld_by_policy`. Snapshot contents and consumed budge
 remain unchanged; no repeat draw is permitted for a spent month. See the
 [N1 operational protocol](../bk-019-n1-coverage-remediation.md). No new endpoint,
 Assistant filter or institutional permission was introduced.
+
+## Proposed cohort Analytics v5 (F04; release disabled)
+
+`GET|HEAD /api/institution/analytics/cohorts/?month=YYYY-MM` uses the existing
+active Institution/admin permissions, throttles and `private, no-store` policy.
+Only a single `month` parameter is accepted. It performs no business writes.
+The existing `/api/institution/analytics/` and default panel remain v4.
+
+The new explicit schema has `definitions_version=5` and separates these periods:
+
+| Field | Period | Proposed estimand |
+|---|---|---|
+| `utilization.conversations_started` | `cohort_month` | Protected Conversation-volume coverage interval (`lower`, `upper`) |
+| `utilization.question_intensity` | `cohort_month` | Protected proportions in `one_question_bp`, `two_to_four_bp`, `five_plus_bp` |
+| `conversation_fallback` | `quarter` | Answered Conversations with at least one deterministic fallback; interval in basis points |
+| `knowledge_gaps` | `quarter` | Protected themes; currently always withheld |
+| `feedback` | `feedback_month` | Existing current-state Feedback by creation time, outside the cohort mechanism |
+
+Basis points represent percentages: 10000 = 100%. The protected intensity
+proportions are point estimates; they do not have the coverage guarantee of the
+Conversation-volume interval. No `utilization.messages` alias exists in v5.
+The fallback field is separate from the response-level v4 estimand.
+
+States distinguish `not_published`, `not_consolidated`, `withheld_by_policy`,
+`insufficient_protected_evidence` and reserved `classification_unavailable`.
+Withheld fields have no numeric values. Themes are an empty array in this contract
+until the independent classifier and cohort coverage requirements are resolved.
+
+For F, `coverage_percent=95` is qualified by
+`coverage_scope=unconditional_with_withholding`: withheld outputs correspond to
+the full [0,1] confidence set in the coverage procedure. It is **not** a guarantee
+of 95% coverage conditional on an interval being released. Selection can cause
+severe conditional undercoverage; see the exact F04 counterexample.
+
+The Conversation is the unit, with its first persisted USER Message defining its
+UTC cohort and a fixed observation window. W=7, thresholds and P1/P2/P3 are test
+candidates, not approved product parameters. Calendar finalization uses month end
+plus W+1 days. No protected production profile is configured.
+
+See [the F04 report](../bk-019-f04-implementation-report.md),
+[exact test-only utility evidence](../bk-019-f04-utility-test-only.json) and
+[the unexecuted production audit procedure](../audits/bk-019-f04-legacy-read-only.sql).
