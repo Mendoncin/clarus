@@ -20,6 +20,7 @@ from apps.institutions.models import (
 from django.db import connection, transaction
 from django.utils import timezone
 
+from .analytics_fixtures import institution_history as institution_history
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture

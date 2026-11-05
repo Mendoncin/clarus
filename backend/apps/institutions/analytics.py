@@ -161,7 +161,7 @@ class AnalyticsQualitySerializer(serializers.Serializer):
 
 class AnalyticsPublicationSerializer(serializers.Serializer):
     state = serializers.ChoiceField(
-        choices=["published", "not_consolidated", "withheld_by_policy"]
+        choices=["published", "not_consolidated", "withheld_by_policy", "not_published"]
     )
     published_at = serializers.DateTimeField(required=False)
 
@@ -241,10 +241,15 @@ class InstitutionAnalyticsView(APIView):
         description=(
             "Analytics v4 institucional administrativo. Somente month; period/start/end/assistant são rejeitados (400). "
             "Atividade mensal consolidada e aproximada, com faixas/supressão e liberação backend bloqueada por padrão. "
+            "GET e HEAD somente consultam: não publicam nem alteram orçamento, retenção ou cobertura. "
+            "Publicação é operação interna Clarus. not_published indica mês elegível sem snapshot nem release; "
+            "not_consolidated indica prazo mensal ainda aberto; withheld_by_policy indica bloqueio ou incompatibilidade. "
+            "O mês de criação institucional pode ser parcial; meses inteiramente anteriores não admitem nova publicação. "
             "Conhecimento usa histórico operacional independente; coverage=partial não garante processamento completo. "
             "Falhas individuais não determinam disponibilidade temática. "
             "Feedback mantém estado atual por Feedback.created_at; sem histórico de votos. "
-            "Meses disponíveis derivam do calendário/implantação, nunca de atividade. Sem identidades ou textos privados; "
+            "available_months representa elegibilidade do calendário global, não existência de publicação nem elegibilidade institucional. "
+            "Sem identidades ou textos privados; "
             "sem alegação de anonimato ou privacidade diferencial. Cache-Control: private, no-store."
         ),
         responses={
@@ -257,7 +262,7 @@ class InstitutionAnalyticsView(APIView):
                     403: "Administrador e instituição ativos necessários.",
                     404: "Mês anterior ao início do suporte no calendário.",
                     429: "Limite de consultas excedido.",
-                    503: "Publicação indisponível por falha operacional.",
+                    503: "Publicação indisponível por falha operacional ou evidência contábil inconsistente; sem reparo automático.",
                 }.items()
             },
         },

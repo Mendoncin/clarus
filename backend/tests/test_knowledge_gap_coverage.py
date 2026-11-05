@@ -23,6 +23,8 @@ from apps.institutions.models import (
 from django.db import OperationalError, transaction
 from django.utils import timezone
 
+from .analytics_fixtures import institution_history as institution_history
+from .analytics_fixtures import publish
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
@@ -270,6 +272,7 @@ def neighboring_worlds(
             assert not AnalyticsMonthlyPublication.objects.exists()
             assert not AnalyticsPrivacyRelease.objects.exists()
             monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
+            assert publish(a) is not None
             response = a.api.get("/api/institution/analytics/", {"month": "2026-10"})
             assert response.status_code == 200
             worlds.append((deepcopy(response.json()), dict(response.items())))
@@ -356,6 +359,7 @@ def test_n1_h_late_diagnostics_do_not_change_snapshot_or_spend_again(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
+    assert publish(a) is not None
     before = metrics(a.api, month="2026-10")
     snapshot = AnalyticsMonthlyPublication.objects.get()
     release = AnalyticsPrivacyRelease.objects.get()
@@ -394,6 +398,7 @@ def test_n1_i_other_tenant_failure_does_not_change_report_or_budget(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
+    assert publish(b) is not None
     before = metrics(b.api, month="2026-10")
     budget = list(AnalyticsPrivacyRelease.objects.values())
     response = message(conversation(a), "assistant")
@@ -476,6 +481,9 @@ def test_old_thematic_releases_are_uniformly_masked_without_resampling(
         policy_version=disclosure.policy_version(),
         payload=payload,
     )
+    AnalyticsPrivacyRelease.objects.create(
+        institution=a.institution, month=MONTH, legacy=True
+    )
     monkeypatch.setattr(
         privacy, "discrete_laplace", lambda q: pytest.fail("Old release resampled")
     )
@@ -532,6 +540,7 @@ def test_absence_of_failure_marker_and_positive_marks_cannot_invent_history(
         )
     assert not KnowledgeGapCoverageFailure.objects.exists()
     assert not KnowledgeGapCaptureInterval.objects.exists()
+    assert publish(a) is not None
     result = metrics(a.api, month="2026-10")
     assert result["knowledge"]["state"] == "not_classified"
     assert not KnowledgeGapCaptureInterval.objects.exists()
@@ -567,6 +576,7 @@ def test_publication_never_reads_private_failure_diagnostics(
     a, _ = institution_env
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
     with CaptureQueriesContext(connection) as queries:
+        assert publish(a) is not None
         metrics(a.api, month="2026-10")
     assert not any(
         '"conversations_knowledgegapcoveragefailure"' in query["sql"]

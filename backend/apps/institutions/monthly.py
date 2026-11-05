@@ -33,7 +33,7 @@ from . import disclosure as policy
 from .analytics_contributions import bounded_inputs
 from .models import AnalyticsMonthlyPublication, AnalyticsPrivacyRelease, Institution
 from .privacy import privacy_profile
-from .privacy_accounting import reserve_release
+from .privacy_accounting import reserve_release, validate_release
 
 
 class PublicationUnavailable(APIException):
@@ -58,6 +58,28 @@ def bounds(month):
 
 def eligible(month, *, now):
     return now.astimezone(UTC) >= bounds(month)[1] + timedelta(days=7)
+
+
+def institution_month_eligible(institution, month):
+    """F01 D3: include the creation month, never an entirely preceding month."""
+    return bounds(month)[1] > institution.created_at.astimezone(UTC)
+
+
+def validate_snapshot_accounting(snapshot, release):
+    validate_release(release)
+    if release.legacy and snapshot.policy_version.endswith(
+        f":{policy.KNOWLEDGE_AVAILABILITY_VERSION}"
+    ):
+        # This availability marker postdates the durable ledger migration.
+        # A legacy tombstone cannot authenticate a modern publication.
+        raise ValueError("Modern publication requires a measured privacy release")
+    if (
+        not release.legacy
+        and snapshot.policy_version
+        in {policy.policy_version(), policy.publication_policy_version()}
+        and release.profile_digest != privacy_profile().fingerprint
+    ):
+        raise ValueError("Publication and accounting profile mismatch")
 
 
 def first_month():
@@ -193,20 +215,26 @@ def protected_knowledge(
 
 
 def publish_month(*, institution_id, month, now):
-    """No force option. A parent row lock serializes simultaneous first access.
+    """Internal transactional writer, never called by report readers.
 
     Existing snapshots are never updated. A new definition/configuration cannot
     redraw a spent month. Calculation errors roll back snapshot AND budget.
+    The operational command owns the outer durable transaction. Other internal
+    callers must not expose this result until THEIR outer transaction commits.
     """
     from .analytics import validate_public_payload
 
+    if type(month) is not date or month.day != 1:
+        raise ValueError("Analytics month must be a canonical first-of-month date")
     if not (policy.authorized("activity") or policy.authorized("themes")):
         return None
     if month < first_month() or not eligible(month, now=now):
         return None
     with transaction.atomic():
-        Institution.objects.select_for_update().get(pk=institution_id)
-        mark_deadline(institution_id=institution_id, month=month)
+        institution = Institution.objects.select_for_update().get(pk=institution_id)
+        authorizations = (policy.authorized("activity"), policy.authorized("themes"))
+        if not any(authorizations) or not institution.is_active:
+            return None
         existing = AnalyticsMonthlyPublication.objects.filter(
             institution_id=institution_id, month=month
         )
@@ -214,14 +242,19 @@ def publish_month(*, institution_id, month, now):
             definitions_version=policy.DEFINITIONS_VERSION
         ).first()
         if snapshot:
-            AnalyticsPrivacyRelease.objects.get_or_create(
-                institution_id=institution_id,
-                month=month,
-                defaults={"legacy": True, "charge_ratio": "unknown"},
+            validate_snapshot_accounting(
+                snapshot,
+                AnalyticsPrivacyRelease.objects.filter(
+                    institution_id=institution_id, month=month
+                ).first(),
             )
-            return snapshot
-        authorizations = (policy.authorized("activity"), policy.authorized("themes"))
-        if not any(authorizations):
+            return (
+                snapshot
+                if snapshot.policy_version
+                in {policy.policy_version(), policy.publication_policy_version()}
+                else None
+            )
+        if not institution_month_eligible(institution, month):
             return None
         profile = privacy_profile()
         version = policy.publication_policy_version()
@@ -231,6 +264,7 @@ def publish_month(*, institution_id, month, now):
             or reserve_release(institution_id=institution_id, month=month) is None
         ):
             return None
+        mark_deadline(institution_id=institution_id, month=month)
         context = knowledge_context(institution_id=institution_id, month=month, now=now)
         counts = None
         if authorizations[0] or context[0]:
@@ -271,7 +305,7 @@ def publish_month(*, institution_id, month, now):
             profile=profile,
         )
         validate_public_payload(payload)
-        # Recheck before the only persistence point, shared by API and command.
+        # Recheck before snapshot persistence in the internal publisher.
         if (
             (policy.authorized("activity"), policy.authorized("themes"))
             != authorizations
@@ -307,6 +341,7 @@ def publish_month(*, institution_id, month, now):
 
 
 def monthly_report(*, institution_id, month, now):
+    """Read persisted publications and live Feedback; no business-state writes."""
     from .analytics import feedback_analytics, validate_public_payload
 
     payload = withheld_payload()
@@ -317,15 +352,29 @@ def monthly_report(*, institution_id, month, now):
                 payload = withheld_payload("not_consolidated")
                 publication = {"state": "not_consolidated"}
             else:
-                snapshot = publish_month(
-                    institution_id=institution_id, month=month, now=now
+                publications = AnalyticsMonthlyPublication.objects.filter(
+                    institution_id=institution_id, month=month
                 )
+                snapshot = publications.filter(
+                    definitions_version=policy.DEFINITIONS_VERSION
+                ).first()
+                release = AnalyticsPrivacyRelease.objects.filter(
+                    institution_id=institution_id, month=month
+                ).first()
+                if snapshot:
+                    validate_snapshot_accounting(snapshot, release)
+                elif not publications.exists() and release is None:
+                    institution = Institution.objects.get(pk=institution_id)
+                    if institution_month_eligible(institution, month):
+                        publication = {"state": "not_published"}
                 if (
                     snapshot
                     and snapshot.definitions_version == policy.DEFINITIONS_VERSION
                     and snapshot.policy_version
                     in {policy.policy_version(), policy.publication_policy_version()}
                 ):
+                    if not isinstance(snapshot.payload, dict):
+                        raise ValueError("Invalid publication payload")
                     payload = deepcopy(snapshot.payload)
                     # Sanitize at the read boundary BEFORE validation. Old theme
                     # payloads must neither leak nor break authorized Feedback /

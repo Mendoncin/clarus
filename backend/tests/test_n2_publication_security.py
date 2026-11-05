@@ -10,10 +10,14 @@ from apps.conversations import knowledge_gaps, turns
 from apps.conversations.models import KnowledgeGapCaptureEpoch, KnowledgeGapMark
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult
 from apps.institutions import analytics, disclosure, monthly
-from apps.institutions.models import AnalyticsMonthlyPublication
+from apps.institutions.models import (
+    AnalyticsMonthlyPublication,
+    AnalyticsPrivacyRelease,
+)
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
+from .analytics_fixtures import institution_history as institution_history
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
@@ -53,6 +57,11 @@ def mark(a, *, version=2, category="deadlines", owner=None):
 
 
 def planted_snapshot(a, *, version=1):
+    # Historical migration provenance is represented by its existing tombstone,
+    # never reconstructed by the HTTP reader.
+    AnalyticsPrivacyRelease.objects.create(
+        institution=a.institution, month=MONTH, legacy=True
+    )
     payload = monthly.withheld_payload()
     payload["utilization"]["messages"] = {
         "state": "band",

@@ -11,6 +11,7 @@ from apps.institutions.models import AnalyticsMonthlyPublication
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from .analytics_fixtures import institution_history as institution_history
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import MONTH
@@ -35,13 +36,23 @@ def retention_clock(monkeypatch):
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
 
 
-def test_two_simultaneous_first_http_accesses_create_one_complete_snapshot(
-    enabled, institution_env, monkeypatch
+@pytest.mark.parametrize("published", [False, True])
+def test_two_simultaneous_http_reads_never_publish(
+    enabled, institution_env, monkeypatch, published
 ):
     a, _ = institution_env
     monkeypatch.setattr(analytics.timezone, "now", lambda: REPORT_NOW)
     for _ in range(40):
         message(conversation(a), "user")
+    if published:
+        assert monthly.publish_month(
+            institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
+        )
+    from apps.institutions import privacy
+
+    monkeypatch.setattr(
+        privacy, "discrete_laplace", lambda q: pytest.fail("HTTP reader sampled")
+    )
     barrier = Barrier(2, timeout=5)
 
     def request():
@@ -55,13 +66,12 @@ def test_two_simultaneous_first_http_accesses_create_one_complete_snapshot(
     workers = [_start(request), _start(request)]
     results = [_join(w) for w in workers]
     assert results[0] == results[1]
-    assert (
-        AnalyticsMonthlyPublication.objects.filter(institution=a.institution).count()
-        == 1
+    assert AnalyticsMonthlyPublication.objects.filter(
+        institution=a.institution
+    ).count() == int(published)
+    assert results[0]["publication"]["state"] == (
+        "published" if published else "not_published"
     )
-    assert monthly.publish_month(
-        institution_id=a.institution.pk, month=MONTH, now=REPORT_NOW
-    ).payload
 
 
 def test_parallel_turns_use_their_own_questions_and_months(

@@ -12,6 +12,8 @@ from apps.institutions.models import AnalyticsMonthlyPublication
 from django.core.management import call_command
 from django.db import OperationalError
 
+from .analytics_fixtures import institution_history as institution_history
+from .analytics_fixtures import publish
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .privacy_fixtures import test_profile as synthetic_profile
@@ -201,6 +203,7 @@ def test_monthly_publication_stable_feedback_live_and_revocation(
     for _ in range(45):
         message(conversation(a), "user")
     row = feedback(a, ["positive"])[0]
+    assert publish(a) is not None
     first = metrics(a.api)
     snapshot = AnalyticsMonthlyPublication.objects.get(institution=a.institution)
     assert first["publication"]["state"] == "published"
@@ -240,9 +243,11 @@ def test_eligibility_utc_seven_complete_days_and_calendar_list(
     assert data["publication"]["state"] == "not_consolidated"
     assert not AnalyticsMonthlyPublication.objects.exists()
     assert data["available_months"] == ["2026-09"]
+    assert publish(a, month=date(2026, 9, 1), now=before) is not None
     assert metrics(a.api)["month"] == "2026-09"
     at = datetime(2026, 11, 8, tzinfo=UTC)
     monkeypatch.setattr(analytics.timezone, "now", lambda: at)
+    assert publish(a, now=at) is not None
     data = metrics(a.api)
     assert data["month"] == "2026-10"
     assert (
@@ -258,6 +263,7 @@ def test_policy_change_requires_new_definition_no_overwrite(
     enabled, institution_env, settings
 ):
     a, _ = institution_env
+    assert publish(a) is not None
     first = metrics(a.api)
     settings.CLARUS_ANALYTICS_KEY_ID = "changed-test-id"
     after = metrics(a.api)
@@ -275,8 +281,11 @@ def test_operational_failure_is_503_without_partial_payload(
         raise OperationalError("PRIVATE database details")
 
     monkeypatch.setattr(monthly, "protected_knowledge", fail)
-    response = a.api.get("/api/institution/analytics/")
-    assert response.status_code == 503 and "PRIVATE" not in str(response.data)
+    from django.core.management.base import CommandError
+
+    with pytest.raises(CommandError, match="Analytics publication failed") as error:
+        call_command("analytics_monthly", month="2026-10", stdout=StringIO())
+    assert "PRIVATE" not in str(error.value)
     assert not AnalyticsMonthlyPublication.objects.exists()
 
 
@@ -324,6 +333,7 @@ def test_adversarial_controlled_accounts_bands_limit_subtraction_but_do_not_elim
             institution=a.institution, assistant=a.assistant, user=owner
         )
         message(conv, "user")
+    assert publish(a) is not None
     data = metrics(a.api)
     assert data["utilization"]["conversations_started"]["state"] == "band"
     assert "count" not in data["utilization"]["conversations_started"]
@@ -359,6 +369,8 @@ def test_adversarial_combined_metrics_consecutive_months_and_feedback_residual(
                 datetime.combine(month, datetime.min.time(), tzinfo=UTC),
                 content=INSUFFICIENT_CONTEXT_ANSWER,
             )
+    for month in [date(2026, 9, 1), MONTH]:
+        assert publish(a, month=month) is not None
     reports = [metrics(a.api, month=m) for m in ["2026-09", "2026-10"]]
     for report in reports:
         # One conversation with 200 Messages contributes only C_MESSAGES=20.
@@ -374,6 +386,7 @@ def test_adversarial_combined_metrics_consecutive_months_and_feedback_residual(
 
 def test_corrupt_stored_payload_is_not_serialized(enabled, institution_env):
     a, _ = institution_env
+    assert publish(a) is not None
     metrics(a.api)
     snapshot = AnalyticsMonthlyPublication.objects.get(institution=a.institution)
     data = snapshot.payload
@@ -402,6 +415,7 @@ def test_independent_theme_gate_does_not_compute_activity(
         raise AssertionError("Activity was computed with its gate closed")
 
     monkeypatch.setattr(monthly, "activity_counts", forbidden)
+    assert publish(a) is not None
     result = metrics(a.api)
     assert result["publication"]["state"] == "published"
     assert result["utilization"]["messages"] == {"state": "withheld_by_policy"}
@@ -414,6 +428,7 @@ def test_activity_publication_never_retroactively_adds_themes(
 ):
     a, _ = institution_env
     settings.CLARUS_ANALYTICS_THEMES_ENABLED = False
+    assert publish(a) is not None
     first = metrics(a.api)
     assert first["knowledge"]["state"] == "withheld_by_policy"
     settings.CLARUS_ANALYTICS_THEMES_ENABLED = True

@@ -8,7 +8,28 @@ requires an explicit reviewed migration for future parameter transitions.
 from fractions import Fraction
 
 from .models import AnalyticsPrivacyRelease
-from .privacy import privacy_profile
+from .privacy import privacy_profile, profile_from_dict
+
+
+def validate_release(release):
+    """Verify persisted accounting, never manufacture or repair missing evidence."""
+    if release is None or release.month.day != 1:
+        raise ValueError("Missing or invalid Analytics accounting")
+    if release.legacy:
+        if (
+            release.charge_ratio != "unknown"
+            or release.profile
+            or release.profile_digest
+        ):
+            raise ValueError("Invalid legacy Analytics accounting")
+        return
+    profile = profile_from_dict(release.profile)
+    try:
+        charge = Fraction(release.charge_ratio)
+    except (ValueError, TypeError, ZeroDivisionError):
+        raise ValueError("Invalid Analytics privacy charge") from None
+    if release.profile_digest != profile.fingerprint or charge != profile.release_ratio:
+        raise ValueError("Invalid Analytics privacy charge")
 
 
 def reserve_release(*, institution_id, month):
@@ -18,6 +39,7 @@ def reserve_release(*, institution_id, month):
         return None
     composed = profile.release_ratio
     for release in releases.filter(legacy=False):
+        validate_release(release)
         if release.profile_digest != profile.fingerprint:
             return None
         # Persisted ratios are public privacy charges, never private counts/noise.

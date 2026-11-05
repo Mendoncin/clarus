@@ -20,6 +20,17 @@ def test_analytics_openapi_exact_scope_filters_responses_and_authentication():
     }
     assert [p["name"] for p in operation["parameters"]] == ["month"]
     components = schema["components"]["schemas"]
+    publication = components["AnalyticsPublication"]["properties"]["state"]
+    if "$ref" in publication:
+        publication = components[publication["$ref"].split("/")[-1]]
+    assert set(publication["enum"]) == {
+        "published",
+        "not_consolidated",
+        "withheld_by_policy",
+        "not_published",
+    }
+    assert set(schema["paths"]["/api/institution/analytics/"]) == {"get"}
+    assert "GET e HEAD somente consultam" in operation["description"]
     assert set(components["InstitutionAnalytics"]["properties"]) == {
         "definitions_version",
         "policy_version",

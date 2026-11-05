@@ -23,6 +23,7 @@ from django.core.management.base import CommandError
 from django.db import OperationalError
 from django.utils import timezone
 
+from .analytics_fixtures import institution_history as institution_history
 from .knowledge_gap_coverage_fixtures import ensure_operational_history
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
@@ -449,7 +450,7 @@ def test_publication_failure_cannot_prevent_cleanup(institution_env, monkeypatch
         raise OperationalError("Synthetic publication failure")
 
     monkeypatch.setattr(command, "publish_month", fail)
-    with pytest.raises(OperationalError):
+    with pytest.raises(CommandError, match="Analytics publication failed"):
         call_command("analytics_monthly", month="2026-10", stdout=StringIO())
     assert not KnowledgeGapMark.objects.exists()
 

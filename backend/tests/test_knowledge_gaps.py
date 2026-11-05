@@ -18,6 +18,8 @@ from apps.institutions.models import AnalyticsMonthlyPublication
 from django.contrib import admin
 from django.utils import timezone
 
+from .analytics_fixtures import institution_history as institution_history
+from .analytics_fixtures import publish
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
@@ -341,6 +343,7 @@ def test_capture_to_monthly_theme_publication_end_to_end(
         == 20
     )
     monkeypatch.setattr(analytics.timezone, "now", lambda: REPORT_NOW)
+    assert publish(a) is not None
     result = metrics(a.api, month="2026-10")
     assert result["knowledge"]["state"] == "classified"
     assert result["knowledge"]["themes"] == [

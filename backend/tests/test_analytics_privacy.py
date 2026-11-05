@@ -23,6 +23,8 @@ from django.core.management import call_command
 from django.db import OperationalError
 from django.utils import timezone
 
+from .analytics_fixtures import institution_history as institution_history
+from .analytics_fixtures import publish
 from .knowledge_gap_fixtures import approved_themes as approved_themes_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .privacy_fixtures import test_profile as synthetic_profile
@@ -206,6 +208,7 @@ def test_spent_month_cannot_resample_after_changes_or_snapshot_deletion(
     enabled, institution_env, settings, monkeypatch, change
 ):
     a, _ = institution_env
+    assert publish(a) is not None
     first = metrics(a.api)
     snapshot = AnalyticsMonthlyPublication.objects.get()
     release = AnalyticsPrivacyRelease.objects.get()
@@ -237,6 +240,7 @@ def test_restart_reuses_persisted_snapshot_without_sampling(
     enabled, institution_env, monkeypatch
 ):
     a, _ = institution_env
+    assert publish(a) is not None
     first = metrics(a.api)
     reload(disclosure)
     monkeypatch.setattr(
@@ -289,9 +293,11 @@ def test_failed_publication_rolls_back_budget_and_snapshot(
         raise OperationalError("Synthetic failure after budget reservation")
 
     monkeypatch.setattr(monthly, "protected_knowledge", fail)
-    assert a.api.get("/api/institution/analytics/").status_code == 503
+    with pytest.raises(OperationalError):
+        publish(a)
     assert not AnalyticsPrivacyRelease.objects.exists()
     assert not AnalyticsMonthlyPublication.objects.exists()
+    assert metrics(a.api)["publication"]["state"] == "not_published"
 
 
 def test_missing_profile_and_closed_code_gates_block_api_and_command(
@@ -335,6 +341,7 @@ def test_themes_only_never_select_activity_messages(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )
     with CaptureQueriesContext(connection) as queries:
+        assert publish(a) is not None
         report = metrics(a.api)
     assert report["utilization"]["messages"]["state"] == "withheld_by_policy"
     # Feedback live reporting has its approved Message join; the bounded input

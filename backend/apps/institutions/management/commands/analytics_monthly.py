@@ -3,6 +3,7 @@
 from datetime import UTC, date
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 
 from apps.conversations.knowledge_gap_retention import (
@@ -48,6 +49,7 @@ class Command(BaseCommand):
             )
             return
         months = []
+        available = skipped = 0
         if not options["cleanup_only"]:
             months = available_months(now=now)
             if options["month"]:
@@ -72,11 +74,23 @@ class Command(BaseCommand):
                 .iterator()
             ):
                 for value in months:
-                    publish_month(
-                        institution_id=institution_id,
-                        month=date.fromisoformat(value + "-01"),
-                        now=now,
-                    )
+                    try:
+                        # A successful inner savepoint is not a committed release.
+                        # Reject enclosing application transactions; report success
+                        # only after this scope's outer durable commit succeeds.
+                        with transaction.atomic(durable=True):
+                            snapshot = publish_month(
+                                institution_id=institution_id,
+                                month=date.fromisoformat(value + "-01"),
+                                now=now,
+                            )
+                    except (DatabaseError, ValueError, KeyError, TypeError):
+                        raise CommandError("Analytics publication failed.") from None
+                    available += int(snapshot is not None)
+                    skipped += int(snapshot is None)
+            self.stdout.write(
+                f"Analytics publication results: available_snapshots={available}; skipped={skipped}."
+            )
         self.stdout.write(
             "Analytics policy evaluated; eligible derived records cleaned."
         )

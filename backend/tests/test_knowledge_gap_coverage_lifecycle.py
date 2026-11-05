@@ -329,3 +329,31 @@ def test_cleanup_rejects_unrecorded_retention_revision_without_changing_history(
     from apps.conversations.models import KnowledgeGapMark
 
     assert KnowledgeGapMark.objects.count() == 1
+
+
+@pytest.mark.parametrize("suffix", ["unknown", "incompatible_taxonomy"])
+def test_t1_certified_prefix_cannot_cover_unknown_or_incompatible_suffix(
+    operational_clock, suffix
+):
+    middle = START + timedelta(days=15)
+    common = dict(
+        taxonomy_version=2,
+        revision="isolated-deployment-1",
+        enabled=True,
+        published_retention_days=30,
+        unpublished_retention_days=45,
+    )
+    KnowledgeGapCaptureInterval.objects.create(
+        **common, started_at=START, ended_at=middle, certified=True
+    )
+    if suffix == "incompatible_taxonomy":
+        KnowledgeGapCaptureInterval.objects.create(
+            **{**common, "taxonomy_version": 1},
+            started_at=middle,
+            ended_at=END,
+            certified=True,
+        )
+    KnowledgeGapCaptureInterval.objects.create(**common, started_at=END)
+    operational_clock(END)
+    assert capture_configured(event_at=END, now=END)
+    assert not month_covered(month=MONTH, now=END)
