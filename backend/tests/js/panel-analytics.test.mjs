@@ -155,3 +155,30 @@ test('N1 methodology is fixed across classified, insufficient and unavailable re
     assert.equal(doc.getElementById('analytics-metrics').children.length,3);
   }
 });
+
+test('unpublished month retains live Feedback and hides even stale protected values',()=>{
+  const doc=dom(),ui=createPanelUI(doc),data=report();
+  data.publication=state('not_published');
+  data.utilization.messages={state:'band',code:'100_249',approximate:true};
+  data.quality.fallback={state:'interval',lower_percent:10,upper_percent:15,approximate:true};
+  data.knowledge={state:'classified',themes:[{category:'deadlines',state:'recurring'}]};
+  ui.analytics(data);
+  const cards=text(doc.getElementById('analytics-metrics'));
+  assert.equal(doc.getElementById('analytics-metrics').children.length,3);
+  assert.match(cards,/Publicação pendente/);assert.match(cards,/Avaliações recebidas 3/);
+  assert.doesNotMatch(cards,/100–249|10%|Prazos|Recorrente/);
+  assert.match(doc.getElementById('analytics-publication').textContent,/operação Clarus/);
+  ui.analytics(null);
+  assert.equal(doc.getElementById('analytics-publication').textContent,'');
+  assert.equal(doc.getElementById('analytics-metrics').children.length,0);
+});
+
+test('pending publication is a consultation result with no retry or publish action',async()=>{
+  const data=report();data.publication=state('not_published');
+  const {panel,calls}=setup(async()=>ok(data));
+  await panel.start('analytics');
+  assert.equal(calls.length,1);assert.equal(panel.state.analytics.publication.state,'not_published');
+  const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
+  assert.match(template,/id="analytics-publication" role="status" aria-live="polite"/);
+  assert.doesNotMatch(template,/id="analytics-publish"|data-publish/);
+});

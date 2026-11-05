@@ -136,7 +136,11 @@ export function createPanelUI(doc = document) {
       const root = byId('analytics-metrics'); root.replaceChildren();
       byId('analytics-window').textContent = '';
       byId('analytics-empty').textContent = '';
+      byId('analytics-publication').textContent = '';
       if (!data) return;
+      const pending = data.publication?.state === 'not_published';
+      const publicationStates = {not_published: 'Publicação pendente. O mês selecionado é elegível, mas ainda aguarda consolidação pela operação Clarus.', not_consolidated: 'Mês não consolidado.', withheld_by_policy: 'Divulgação bloqueada ou publicação incompatível com a política atual.'};
+      byId('analytics-publication').textContent = publicationStates[data.publication?.state] || '';
       const f = data.quality.feedback;
       byId('analytics-window').textContent = `Mês UTC: ${data.month}. Atividade segue consolidação mensal; Feedback representa o estado atual das avaliações.`;
       const select = byId('analytics-month');
@@ -150,6 +154,7 @@ export function createPanelUI(doc = document) {
       const states = {insufficient_data: 'Dados insuficientes', not_consolidated: 'Mês não consolidado', not_classified: 'Não classificado', withheld_by_policy: 'Divulgação bloqueada pela política'};
       const bands = {'30_99': '30–99', '100_249': '100–249', '250_499': '250–499', '500_999': '500–999', '1000_4999': '1 mil–4,9 mil', '5000_plus': '5 mil ou mais'};
       function protectedValue(metric) {
+        if (pending) return 'Publicação pendente';
         if (metric?.state === 'band' && bands[metric.code] && metric.approximate === true) return `Aproximadamente ${bands[metric.code]}`;
         if (metric?.state === 'interval' && metric.approximate === true && Number.isInteger(metric.lower_percent) && metric.lower_percent % 5 === 0 && metric.lower_percent >= 0 && metric.upper_percent === metric.lower_percent + 5 && metric.upper_percent <= 100) return `Intervalo aproximado [${metric.lower_percent}%,${metric.upper_percent}%${metric.upper_inclusive ? ']' : ')'}`;
         return states[metric?.state] || 'Indicador indisponível';
@@ -163,7 +168,7 @@ export function createPanelUI(doc = document) {
       group('Utilização', [['Conversas iniciadas', protectedValue(data.utilization.conversations_started)], ['Mensagens totais', protectedValue(data.utilization.messages)]]);
       group('Qualidade', [['Avaliações recebidas', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative], ['Proporção positiva', percent(f.positive_rate)], ['Proporção negativa', percent(f.negative_rate)], ['Taxa de fallback', protectedValue(data.quality.fallback)]]);
       const names = {service_channels: 'Canais de atendimento', required_documents: 'Documentação exigida', deadlines: 'Prazos', procedures: 'Procedimentos', requirements: 'Requisitos'};
-      const themes = data.knowledge.state === 'classified' ? data.knowledge.themes.filter(t => names[t.category] && t.state === 'recurring').map(t => [names[t.category], 'Recorrente (indicação aproximada)']) : [['Classificação temática', states[data.knowledge.state] || 'Indicador indisponível']];
+      const themes = pending ? [['Classificação temática', 'Publicação pendente']] : data.knowledge.state === 'classified' ? data.knowledge.themes.filter(t => names[t.category] && t.state === 'recurring').map(t => [names[t.category], 'Recorrente (indicação aproximada)']) : [['Classificação temática', states[data.knowledge.state] || 'Indicador indisponível']];
       group('Conhecimento', themes);
     },
     summary(data) {
