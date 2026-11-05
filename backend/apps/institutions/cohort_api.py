@@ -1,0 +1,152 @@
+"""Explicit v5 contract; never aliases messages or response-level fallback."""
+
+import re
+from datetime import date
+
+from django.db import DatabaseError
+from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import serializers
+from rest_framework.response import Response
+
+from .analytics import (
+    AnalyticsFeedbackSerializer,
+    InstitutionAnalyticsView,
+    feedback_analytics,
+)
+from .cohort_reporting import report
+from .monthly import PublicationUnavailable, analytics_month, bounds
+
+STATES = (
+    "interval",
+    "estimate",
+    "not_published",
+    "not_consolidated",
+    "withheld_by_policy",
+    "insufficient_protected_evidence",
+    "classification_unavailable",
+)
+
+
+class CohortVolumeSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=STATES)
+    lower = serializers.IntegerField(min_value=0, required=False)
+    upper = serializers.IntegerField(min_value=0, required=False)
+    coverage_percent = serializers.IntegerField(
+        min_value=95, max_value=95, required=False
+    )
+
+
+class CohortIntensitySerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=STATES)
+    one_question_bp = serializers.IntegerField(
+        min_value=0, max_value=10000, required=False
+    )
+    two_to_four_bp = serializers.IntegerField(
+        min_value=0, max_value=10000, required=False
+    )
+    five_plus_bp = serializers.IntegerField(
+        min_value=0, max_value=10000, required=False
+    )
+
+
+class CohortUtilizationSerializer(serializers.Serializer):
+    conversations_started = CohortVolumeSerializer()
+    question_intensity = CohortIntensitySerializer()
+
+
+class CohortFallbackSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=STATES)
+    lower_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
+    upper_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
+    coverage_percent = serializers.IntegerField(
+        min_value=95, max_value=95, required=False
+    )
+    coverage_scope = serializers.ChoiceField(
+        choices=["unconditional_with_withholding"], required=False
+    )
+
+
+class CohortKnowledgeSerializer(serializers.Serializer):
+    state = serializers.ChoiceField(choices=STATES)
+    taxonomy_version = serializers.IntegerField()
+    coverage = serializers.ChoiceField(choices=["partial"])
+    # Publication deliberately disabled; no arbitrary category/string channel.
+    themes = serializers.ListField(child=serializers.CharField(), max_length=0)
+
+
+class InstitutionCohortAnalyticsSerializer(serializers.Serializer):
+    definitions_version = serializers.IntegerField(min_value=5, max_value=5)
+    cohort_month = serializers.RegexField(r"^[0-9]{4}-[0-9]{2}$")
+    quarter = serializers.RegexField(r"^[0-9]{4}-Q[1-4]$")
+    utilization = CohortUtilizationSerializer()
+    conversation_fallback = CohortFallbackSerializer()
+    knowledge_gaps = CohortKnowledgeSerializer()
+    feedback_month = serializers.CharField()
+    feedback_semantics = serializers.ChoiceField(
+        choices=["current_state_by_created_at"]
+    )
+    feedback = AnalyticsFeedbackSerializer()
+
+
+class InstitutionCohortAnalyticsView(InstitutionAnalyticsView):
+    @extend_schema(
+        parameters=[OpenApiParameter("month", str, pattern=r"^[0-9]{4}-[0-9]{2}$")],
+        responses={
+            200: InstitutionCohortAnalyticsSerializer,
+            **{
+                code: OpenApiResponse(description=description)
+                for code, description in {
+                    400: "Invalid, repeated, future or unsupported query parameters.",
+                    401: "Authentication required.",
+                    403: "Active institutional administrator required.",
+                    404: "Month precedes calendar support.",
+                    429: "Request limit exceeded.",
+                    503: "Unavailable publication or inconsistent accounting evidence; no automatic repair.",
+                }.items()
+            },
+        },
+        description=(
+            "Proposed Analytics definitions v5; production release disabled. GET/HEAD only read. "
+            "H: first-USER UTC cohort month, protected Conversations-started coverage interval and question-intensity proportions (basis points), not total Messages. "
+            "F: calendar quarter containing month; percentage of answered Conversations with at least one deterministic fallback, derived from three monthly protected histograms. "
+            "Missing inputs are unavailable, never zero. Coverage is unconditional with withholding; no 95% conditional-on-release claim. "
+            "T: quarterly cohort themes blocked pending N2 and independent observation-window coverage approval. "
+            "Feedback: separately authorized live current state by Feedback.created_at for feedback_month, outside the proposed mechanism. "
+            "One complete Conversation is the privacy unit, not a person. No raw counts, denominators, text or identities. "
+            "W, categories, budgets and profile remain proposals. month only; unknown/repeated parameters rejected."
+        ),
+    )
+    def get(self, request):
+        if set(request.query_params) - {"month"} or any(
+            len(v) != 1 for _, v in request.query_params.lists()
+        ):
+            raise serializers.ValidationError("Use only one month=YYYY-MM")
+        value = request.query_params.get("month")
+        try:
+            if value is not None and not re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
+                raise ValueError
+            month = date.fromisoformat(value + "-01") if value is not None else None
+        except ValueError:
+            raise serializers.ValidationError("Invalid month") from None
+        now = timezone.now()
+        month = analytics_month(month, now=now)
+        try:
+            data = report(
+                institution_id=request.user.institution_id, month=month, now=now
+            )
+            start, end = bounds(month)
+            data.update(
+                feedback_month=month.strftime("%Y-%m"),
+                feedback_semantics="current_state_by_created_at",
+                feedback=feedback_analytics(
+                    institution_id=request.user.institution_id,
+                    start=start,
+                    end_exclusive=end,
+                )["feedback"],
+            )
+            validated = InstitutionCohortAnalyticsSerializer(data=data)
+            validated.is_valid(raise_exception=True)
+        except (DatabaseError, ValueError, KeyError, TypeError):
+            raise PublicationUnavailable() from None
+        return Response(validated.data)

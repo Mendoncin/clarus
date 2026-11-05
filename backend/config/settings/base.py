@@ -118,6 +118,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
+        "CohortMetricStateEnum": "apps.institutions.cohort_api.STATES",
         "TurnStatusEnum": ["answered", "insufficient_context"],
         "InstitutionRoleEnum": [("admin", "Institution admin"), ("member", "Member")],
         "MessageRoleEnum": [("user", "User"), ("assistant", "Assistant")],

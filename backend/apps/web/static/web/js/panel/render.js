@@ -1,3 +1,5 @@
+import {renderCohortReport} from './cohort-render.js';
+
 export const statusLabels = {pending: 'Pendente', processing: 'Em processamento', ready: 'Pronto', failed: 'Falhou'};
 export const processingErrors = {
   corrupted_file: 'Arquivo corrompido. Verifique o arquivo original.',
@@ -138,6 +140,7 @@ export function createPanelUI(doc = document) {
       byId('analytics-empty').textContent = '';
       byId('analytics-publication').textContent = '';
       if (!data) return;
+      if (data.definitions_version === 5) return renderCohortReport(doc, data);
       const pending = data.publication?.state === 'not_published';
       const publicationStates = {not_published: 'Publicação pendente. O mês selecionado é elegível, mas ainda aguarda consolidação pela operação Clarus.', not_consolidated: 'Mês não consolidado.', withheld_by_policy: 'Divulgação bloqueada ou publicação incompatível com a política atual.'};
       byId('analytics-publication').textContent = publicationStates[data.publication?.state] || '';
