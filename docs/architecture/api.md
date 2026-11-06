@@ -515,17 +515,53 @@ States distinguish `not_published`, `not_consolidated`, `withheld_by_policy`,
 Withheld fields have no numeric values. Themes are an empty array in this contract
 until the independent classifier and cohort coverage requirements are resolved.
 
-For F, `coverage_percent=95` is qualified by
-`coverage_scope=unconditional_with_withholding`: withheld outputs correspond to
-the full [0,1] confidence set in the coverage procedure. It is **not** a guarantee
-of 95% coverage conditional on an interval being released. Selection can cause
-severe conditional undercoverage; see the exact F04 counterexample.
+For F, `coverage_percent=95` requires
+`coverage_scope=conditional_on_publication` (serializer validation and an OpenAPI
+3.0 `allOf/oneOf` dependency). Publication requires all three immutable monthly
+H **and** F inputs with one compatible profile and a protected quarterly H total
+at least `G_F`. No F noise, interval width, raw fallback count or raw answered
+count selects publication. `width_bp=upper_bp-lower_bp` reports the actual outward
+rounded width, including widths above 1500 bp. The 15 pp goal is probabilistic,
+under the documented volume and answered-share assumptions; it is not a maximum.
+Infeasible protected cell rectangles or nonpositive lower denominators produce
+the valid noninformative `[0,10000]` interval, without a selective withholding
+branch. Coverage describes a defined true rate (at least one answered Conversation);
+a full interval does not establish that any answer exists. When the actual
+population has no answers its rate is undefined. No raw-data existence test is made.
 
-The Conversation is the unit, with its first persisted USER Message defining its
-UTC cohort and a fixed observation window. W=7, thresholds and P1/P2/P3 are test
-candidates, not approved product parameters. Calendar finalization uses month end
-plus W+1 days. No protected production profile is configured.
+For H, T01 is always an interval after a valid H release, including small/negative
+protected totals. It includes `coverage_scope=unconditional` and the descriptive
+`limited_utility` boolean (95% noise half-radius exceeds 10% of the protected
+sum, or the sum is nonpositive). This warning selects no publication. Intensity
+proportions require protected H sum >= `G_H`; they are estimates, not exact
+percentages or confidence intervals. Both coverage fields are required together
+whenever `coverage_percent` is present. Values withheld by policy stay absent.
 
-See [the F04 report](../bk-019-f04-implementation-report.md),
-[exact test-only utility evidence](../bk-019-f04-utility-test-only.json) and
-[the unexecuted production audit procedure](../audits/bk-019-f04-legacy-read-only.sql).
+A month with no release and still eligible is `not_published`. A consumed release
+without snapshot, incompatible definitions, a month before Institution creation,
+or a month before the configured profile's effective date is `withheld_by_policy`.
+An incompatible quarterly profile is also withheld. Unfinished eligible periods
+are `not_consolidated`; insufficient independent protected H is
+`insufficient_protected_evidence`. None of these states inspects private activity.
+
+The Conversation is the unit, with the first persisted USER defining its UTC
+cohort. W=7 **elapsed** days, `[first USER, first USER+7 days)`, plus one day for
+consolidation; Conversation.created_at is never substituted. A new profile can
+start only on January/April/July/October 1 UTC. Previously persisted evidence is
+validated under its historical rules; incompatible months are never combined.
+Old snapshots and ledger entries remain unchanged. V5 verifies older snapshot
+shapes and computes the corrected public result from immutable protected cells;
+there is no redraw, reset, repair-on-read or new privacy cost.
+
+P2 is the technical reference, with no production profile installed. All production
+flags and code approvals remain closed. T's technical writer checks authorized
+domains, certified cross-month capture coverage and monotonic event-month retention;
+the API continues returning `withheld_by_policy`, `themes=[]` until F05 and a
+separate code review authorize publication. The default endpoint/panel remains v4;
+its prepared v5 renderer displays broad F intervals and T01 utility warnings.
+
+See [the closure report](../bk-019-f04-closure-report.md),
+[current statistical notes and formulas](../bk-019-f04-statistical-notes.md),
+[reproducible utility evidence](../bk-019-f04-closure-utility.json), and
+[the unexecuted production audit](../audits/bk-019-f04-legacy-read-only.sql).
+The earlier [F04 report](../bk-019-f04-implementation-report.md) is historical.

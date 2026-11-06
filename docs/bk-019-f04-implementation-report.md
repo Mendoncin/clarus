@@ -1,5 +1,10 @@
 # BK-019-F04 — Cohort privacy foundation and accounting v2
 
+> Historical report for the partial implementation. Current decisions, corrected
+> F coverage and final validation are in [the closure report](bk-019-f04-closure-report.md)
+> and [statistical notes](bk-019-f04-statistical-notes.md). Statements below about
+> unapproved P2/W, selective F width and missing T integration describe that baseline.
+
 ## 1. Implementation Summary
 
 **F04 PARTIAL — PRODUCT DECISIONS REQUIRED.** Independently testable H/F/T

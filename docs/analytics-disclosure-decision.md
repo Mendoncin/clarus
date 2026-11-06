@@ -252,3 +252,22 @@ somente leitura e verifica só os parâmetros. Consulte
 O risco anterior ao BK-019 não foi aceito. Não houve migração global de IDs nesta
 entrega. Divulgação sensível v4 permanece bloqueada até solução ou decisão formal
 fundamentada, junto com revisão dos demais riscos pendentes.
+
+
+## F04 closure — technical decisions, production still disabled
+
+J1–J5 technically approve P2, the exact H×F×T cohort ceiling, W=7 elapsed days
+plus one consolidation day, independent-H selection for F, versioned utility
+formulas and always-available T01 intervals after valid H publication. These
+replace the corresponding pending F04 technical choices; they do not approve
+production or change the historical v4 decisions above.
+
+[Current statistical notes](bk-019-f04-statistical-notes.md) define the exact
+rational parameters and hypotheses. [Closure evidence](bk-019-f04-closure-report.md)
+records implementation, mutations and regression outcomes. The production profile
+is still None, all sensitive publication flags/code approvals are False, capture
+remains disabled, and DOMAIN_POLICIES remains empty. W alone authorizes neither
+capture nor publication. T requires F05 classifier, taxonomy, domain and coverage
+quality approval and a later deliberate code change; a setting cannot release it.
+F06–F08 remain separate downstream acceptance work. No complete-product or
+person-level differential privacy claim is made.
