@@ -223,6 +223,7 @@ def missing_state(*, institution_id, month, family):
     if (
         not institution_month_eligible(institution, month)
         or month.isoformat() < configured_profile().effective_from
+        or accounting.has_incompatible_v1_history(institution_id=institution_id)
         or AnalyticsCohortRelease.objects.filter(
             institution_id=institution_id, month=month, family=family
         ).exists()

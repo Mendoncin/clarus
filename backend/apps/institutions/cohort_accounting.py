@@ -51,6 +51,20 @@ def composed_cost(cohort, releases, legacy=()):
     return cost
 
 
+def has_incompatible_v1_history(*, institution_id):
+    """V1 has no cohort attribution: its history blocks all new v2 draws.
+
+    Read-only metadata predicate shared by writer eligibility and missing-state
+    reporting. Existing compatible v2 publications remain readable.
+    """
+    return (
+        AnalyticsPrivacyRelease.objects.filter(institution_id=institution_id).exists()
+        or AnalyticsMonthlyPublication.objects.filter(
+            institution_id=institution_id
+        ).exists()
+    )
+
+
 def eligibility(*, institution_id, month, family, profile):
     if (
         family not in FAMILIES
@@ -58,17 +72,11 @@ def eligibility(*, institution_id, month, family, profile):
         or month.isoformat() < profile.effective_from
     ):
         return False
-    legacy = list(AnalyticsPrivacyRelease.objects.filter(institution_id=institution_id))
-    history = list(AnalyticsCohortRelease.objects.filter(institution_id=institution_id))
-    if (
-        legacy
-        or AnalyticsMonthlyPublication.objects.filter(
-            institution_id=institution_id
-        ).exists()
-    ):
+    if has_incompatible_v1_history(institution_id=institution_id):
         return False  # Historical coverage cannot certify compatible independent draws.
     # Legacy incompatibility is sufficient to deny, before parsing unknown costs.
     # composed_cost itself still rejects unknown cost in explicit audits.
+    history = list(AnalyticsCohortRelease.objects.filter(institution_id=institution_id))
     composed = composed_cost(month, history)
     ceiling = profile.ceiling
     for release in history:
