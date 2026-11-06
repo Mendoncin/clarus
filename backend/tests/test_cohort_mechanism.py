@@ -74,7 +74,7 @@ def test_f_interval_uses_protected_rectangle(cells):
     result = p.fallback_interval(cells, q)
     if result["state"] == "interval":
         assert 0 <= result["lower_bp"] <= result["upper_bp"] <= 10000
-        assert result["upper_bp"] - result["lower_bp"] <= 1500
+        assert result["width_bp"] == result["upper_bp"] - result["lower_bp"]
     else:
         assert result == {"state": "insufficient_protected_evidence"}
 
@@ -121,10 +121,10 @@ def test_f_unconditional_coverage_and_conditional_bounds(a, b):
         upper = min(Fraction(1), (covered + remainder) / released)
         assert 0 <= lower <= upper <= 1
         if (a, b) == (10, 30):
-            # A rigorous selection counterexample: unconditional validity does
-            # not imply conditional coverage, even remotely near 95%.
-            assert upper < Fraction(7, 100)
-    # No inference that this conditional lower bound must be >=95%.
+            # All outcomes now emit an interval; independent H selection cannot
+            # induce the old <7% conditional coverage counterexample.
+            assert lower >= Fraction(95, 100)
+    assert covered / (released + remainder) >= Fraction(95, 100)
 
 
 def test_t_joint_zero_input_false_positive_bound_exact():
@@ -138,3 +138,80 @@ def test_t_joint_zero_input_false_positive_bound_exact():
         assert 5 * (1 - mass) / 2 <= Fraction(1, 100)
         assert p.recurring_themes([threshold] * 5, q, months=months)
         assert "unknown" not in p.recurring_themes([threshold] * 5, q, months=months)
+
+
+def test_p2_exact_profile_ceiling_and_gate_formulas():
+    profile = p.p2_profile()
+    assert profile.q("H") == Fraction(7408182207, 10**10)
+    assert profile.q("F") == Fraction(8187307531, 10**10)
+    assert profile.q("T") == Fraction(9950124792, 10**10)
+    assert profile.ceiling == profile.cost("H") * profile.cost("F") * profile.cost("T")
+    assert profile.observation_days == 7
+    assert p.intensity_gate(profile.q("H")) == 230
+    assert p.fallback_gate(profile.q("F")) == 605
+    assert p.sum_noise_radius(profile.q("F"), 3, Fraction(1, 40)) == 29
+    # Exact rational ceil, including an integer and either side of that integer.
+    q = profile.q("F")
+    assert p.fallback_gate(q, width=Fraction(29, 192)) == 600
+    assert p.fallback_gate(q, width=Fraction(29, 192) + Fraction(1, 10**30)) == 600
+    assert p.fallback_gate(q, width=Fraction(29, 192) - Fraction(1, 10**30)) == 601
+    assert p.fallback_gate(q, rho_min=Fraction(1)) < 605
+    assert p.fallback_gate(q, months=1) < 605
+    assert p.intensity_gate(profile.q("H"), error_target=Fraction(1, 10)) == 115
+    assert (
+        p.intensity_proportions([229, 0, 0], profile.q("H"))["state"]
+        == "insufficient_protected_evidence"
+    )
+    for n in (230, 231):
+        assert p.intensity_proportions([n, 0, 0], profile.q("H"))["state"] == "estimate"
+    # T01 remains an interval even at extremely negative protected totals.
+    result = p.volume_interval([-100, -100, -100], profile.q("H"))
+    assert result["state"] == "interval" and result["limited_utility"]
+    assert result["lower"] == result["upper"] == 0
+
+
+@pytest.mark.parametrize("start", ["2026-11-01", "2027-02-01", "2027-01-02"])
+def test_profile_changes_require_utc_quarter_boundary(start):
+    value = candidate()
+    value["effective_from"] = start
+    with pytest.raises(ValueError):
+        p.profile_from_dict(value)
+
+
+@pytest.mark.parametrize(
+    "start", ["2027-01-01", "2027-04-01", "2027-07-01", "2027-10-01"]
+)
+def test_profile_quarter_boundaries_accepted(start):
+    assert p.p2_profile(effective_from=start).effective_from == start
+
+
+def test_original_f_counterexample_corrected_by_independent_selection():
+    from types import SimpleNamespace
+
+    from apps.institutions.cohort_legacy import legacy_payload
+
+    q = Fraction(1, 2)
+    profile = SimpleNamespace(q=lambda family: q)
+    selected = covered = Fraction(0)
+    # Preserve the actual old counterexample, not just an assertion about new F.
+    for za in range(-16, 17):
+        for zb in range(-16, 17):
+            weight = p.sum_noise_pmf(q, 1, za) * p.sum_noise_pmf(q, 1, zb)
+            result = legacy_payload("F", [10 + za, 30 + zb], profile)
+            if result["state"] == "interval":
+                selected += weight
+                if result["lower_bp"] <= 2500 <= result["upper_bp"]:
+                    covered += weight
+    remainder = 1 - (1 - p.sum_noise_tail(q, 1, 16)) ** 2
+    assert (covered + remainder) / selected < Fraction(7, 100)
+    released, coverage, omitted = exact_selection_bounds(10, 30, q)
+    # For a fixed dataset with quarterly true H total equal to its public gate,
+    # publication is sum of NINE independent H noises >=0 (3 cells x 3 months).
+    # Symmetry gives the EXACT infinite-support selection mass, no H truncation.
+    # The F enumeration still has the explicit omitted-mass bound above.
+    selection_mass = (1 + p.sum_noise_pmf(q, 9, 0)) / 2
+    assert Fraction(1, 2) < selection_mass < 1
+    joint_selected_coverage = selection_mass * coverage
+    assert joint_selected_coverage / (
+        selection_mass * (released + omitted)
+    ) >= Fraction(95, 100)

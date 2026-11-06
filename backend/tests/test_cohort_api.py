@@ -101,3 +101,40 @@ def test_v5_openapi_contract_is_separate_and_explicit(tmp_path):
         ]
         == 4
     )
+
+
+def test_openapi_coverage_scope_dependency(tmp_path):
+    import yaml
+
+    output = tmp_path / "schema.yaml"
+    call_command(
+        "spectacular", file=str(output), validate=True, fail_on_warn=True, verbosity=0
+    )
+    components = yaml.safe_load(output.read_text())["components"]["schemas"]
+    for name in ("CohortVolume", "CohortFallback"):
+        options = components[name]["allOf"][0]["oneOf"]
+        assert options == [
+            {"not": {"required": ["coverage_percent"]}},
+            {"required": ["coverage_percent", "coverage_scope"]},
+        ]
+
+
+def test_internal_invalid_coverage_is_generic_unavailable(institution_env, monkeypatch):
+    from apps.institutions import cohort_api
+
+    original = cohort_api.report
+
+    def invalid(**kwargs):
+        data = original(**kwargs)
+        data["conversation_fallback"] = {
+            "state": "interval",
+            "lower_bp": 0,
+            "upper_bp": 10000,
+            "coverage_percent": 95,
+        }
+        return data
+
+    monkeypatch.setattr(cohort_api, "report", invalid)
+    response = institution_env[0].api.get(URL, {"month": "2026-10"})
+    assert response.status_code == 503
+    assert "coverage_scope" not in str(response.data)

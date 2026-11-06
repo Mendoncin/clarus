@@ -152,10 +152,13 @@ def policy_history(*, month, now):
     )
 
 
-def month_covered(*, month, now):
+def month_covered(*, month, now, end=None):
     if current_interval(now=now) is None:
         return False
-    start, end = month_bounds(month)
+    start, month_end = month_bounds(month)
+    end = month_end if end is None else end
+    if end < month_end or end > now:
+        return False
     # Unknown deployments AFTER the reporting month can also have affected its
     # retention/source integrity. Do not restore eligibility after such a period.
     if KnowledgeGapCaptureInterval.objects.filter(
@@ -184,7 +187,10 @@ def month_covered(*, month, now):
 
 
 def deadline_from_policy(*, institution_id, month, days, published_at=None):
-    from apps.institutions.models import AnalyticsMonthlyPublication
+    from apps.institutions.models import (
+        AnalyticsCohortRelease,
+        AnalyticsMonthlyPublication,
+    )
 
     published, unpublished = days
     _, closed = month_bounds(month)
@@ -192,6 +198,20 @@ def deadline_from_policy(*, institution_id, month, days, published_at=None):
     first = AnalyticsMonthlyPublication.objects.filter(
         institution_id=institution_id, month=month
     ).aggregate(first=Min("published_at"))["first"]
+    # T v2 consumes marks by EVENT month; a cohort can cross month boundaries.
+    # Only immutable public release metadata is consulted, never marks/failures.
+    start, _ = month_bounds(month)
+    for release in AnalyticsCohortRelease.objects.filter(
+        institution_id=institution_id, family="T", month__lte=month
+    ):
+        from apps.institutions.cohort_accounting import validate_release
+
+        profile = validate_release(release)
+        if (
+            month_bounds(release.month)[1] + timedelta(days=profile.observation_days)
+            > start
+        ):
+            first = min(first, release.created_at) if first else release.created_at
     for instant in (first, published_at):
         if instant is not None:
             deadline = min(deadline, instant + timedelta(days=published))

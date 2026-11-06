@@ -17,7 +17,7 @@ from .privacy_accounting import validate_release as validate_v1
 
 
 def validate_release(release):
-    profile = profile_from_dict(release.profile)
+    profile = profile_from_dict(release.profile, historical=True)
     if (
         release.family not in FAMILIES
         or release.month.day != 1
@@ -60,8 +60,6 @@ def eligibility(*, institution_id, month, family, profile):
         return False
     legacy = list(AnalyticsPrivacyRelease.objects.filter(institution_id=institution_id))
     history = list(AnalyticsCohortRelease.objects.filter(institution_id=institution_id))
-    # Evaluate known/unknown v1 costs rather than silently treating them as zero.
-    composed = composed_cost(month, history, legacy)
     if (
         legacy
         or AnalyticsMonthlyPublication.objects.filter(
@@ -69,6 +67,9 @@ def eligibility(*, institution_id, month, family, profile):
         ).exists()
     ):
         return False  # Historical coverage cannot certify compatible independent draws.
+    # Legacy incompatibility is sufficient to deny, before parsing unknown costs.
+    # composed_cost itself still rejects unknown cost in explicit audits.
+    composed = composed_cost(month, history)
     ceiling = profile.ceiling
     for release in history:
         old = validate_release(release)

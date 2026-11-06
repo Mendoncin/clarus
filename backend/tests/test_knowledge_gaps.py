@@ -150,7 +150,12 @@ def test_turn_capture_dedup_no_private_fields_or_admin(
         "cohort_month",
         "observation_days",
     }
-    assert mark.cohort_month is None and mark.observation_days is None
+    # J2 now configures W=7; prospective original-turn metadata is expected.
+    first_user = conv.messages.filter(role=Message.Role.USER).earliest("created_at")
+    assert mark.cohort_month == first_user.created_at.astimezone(UTC).date().replace(
+        day=1
+    )
+    assert mark.observation_days == 7
     assert KnowledgeGapMark not in admin.site._registry
     assert a.api.get("/api/knowledge-gap-marks/").status_code == 404
 

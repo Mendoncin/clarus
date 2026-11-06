@@ -189,3 +189,54 @@ def test_original_turn_capture_stores_prospective_cohort_without_upgrading_old_m
         else:
             assert mark.cohort_month == MONTH and mark.observation_days == 7
         assert question not in str(mark.__dict__)
+
+
+def test_exact_upper_cohort_boundary_is_disjoint(institution_env):
+    a, _ = institution_env
+    boundary = datetime(2026, 11, 1, tzinfo=UTC)
+    for first in (boundary - timedelta(microseconds=1), boundary):
+        conv = conversation(a)
+        message(conv, first)
+        message(conv, first + timedelta(seconds=1), role="assistant", fallback=True)
+    october = inputs(a)
+    november = inputs(a, date(2026, 11, 1))
+    assert october["H"] == november["H"] == [1, 0, 0]
+    assert october["F"] == november["F"] == [1, 0]
+    assert sum(october["H"]) + sum(november["H"]) == 2
+
+
+def test_theme_outside_authorized_domain_contributes_nothing(institution_env):
+    a, _ = institution_env
+    conv = conversation(a)
+    message(conv, START)
+    for category in ("deadlines", "requirements"):
+        KnowledgeGapMark.objects.create(
+            institution=a.institution,
+            conversation=conv,
+            month=MONTH,
+            category=category,
+            taxonomy_version=TAXONOMY_VERSION,
+            cohort_month=MONTH,
+            observation_days=7,
+        )
+    domain = SimpleNamespace(assistant_id=a.assistant.pk, categories=("deadlines",))
+    result = inputs(a, domains=[domain])
+    assert result["T"] == [0, 0, 60, 0, 0]
+    assert inputs(a)["T"] == [0] * 5
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        datetime(2026, 12, 31, 23, 59, tzinfo=UTC),
+        datetime.fromisoformat("2027-01-01T02:00:00+03:00"),
+    ],
+)
+def test_elapsed_window_utc_year_and_offset_boundaries(institution_env, first):
+    a, _ = institution_env
+    conv = conversation(a)
+    message(conv, first)
+    message(conv, first + timedelta(days=7) - timedelta(microseconds=1))
+    message(conv, first + timedelta(days=7))
+    assert inputs(a, date(2026, 12, 1))["H"] == [0, 1, 0]
+    assert inputs(a, date(2027, 1, 1))["H"] == [0, 0, 0]

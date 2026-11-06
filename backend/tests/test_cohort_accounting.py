@@ -125,10 +125,10 @@ def test_duplicate_profile_change_and_unchanged_ceiling(institution_env):
     assert not accounting.eligibility(
         **args, family="F", profile=profile_from_dict(changed)
     )
-    changed["effective_from"] = "2026-11-01"
+    changed["effective_from"] = "2027-01-01"
     assert accounting.eligibility(
         institution_id=a.institution.pk,
-        month=date(2026, 11, 1),
+        month=date(2027, 1, 1),
         family="H",
         profile=profile_from_dict(changed),
     )

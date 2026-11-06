@@ -5,6 +5,7 @@ from datetime import UTC, date, timedelta
 
 from django.conf import settings
 from django.db import connection, transaction
+from django.utils import timezone
 
 from apps.conversations.knowledge_gap_domains import TAXONOMY_VERSION
 
@@ -22,7 +23,10 @@ THEMATIC_COHORT_COVERAGE_APPROVED = False
 
 def configured_profile():
     profile = mechanism.profile_from_dict(settings.CLARUS_ANALYTICS_COHORT_PROFILE)
-    if profile.observation_days != settings.CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS:
+    if (
+        profile.observation_days != 7
+        or profile.observation_days != settings.CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS
+    ):
         raise ValueError("Capture/release observation-window mismatch")
     return profile
 
@@ -74,7 +78,9 @@ def family_payload(family, cells, profile, *, months=1):
     if family == "H":
         return {
             "conversations_started": mechanism.volume_interval(cells, profile.q("H")),
-            "question_intensity": mechanism.intensity_proportions(cells),
+            "question_intensity": mechanism.intensity_proportions(
+                cells, profile.q("H")
+            ),
         }
     if family == "F":
         return mechanism.fallback_interval(cells, profile.q("F"), months=months)
@@ -94,7 +100,7 @@ def family_payload(family, cells, profile, *, months=1):
 def publish_family(*, institution_id, month, family, now):
     if type(month) is not date or month.day != 1 or family not in mechanism.FAMILIES:
         raise ValueError("Canonical family/month required")
-    if not authorized(family) or family == "T":
+    if not authorized(family):
         return None
     profile = configured_profile()
     if month < first_month() or not eligible(month, now=now, profile=profile):
@@ -120,16 +126,47 @@ def publish_family(*, institution_id, month, family, now):
             institution_id=institution_id, month=month, family=family, profile=profile
         ):
             return None
+        domains = ()
+        if family == "T":
+            domains = thematic_context(
+                institution_id=institution_id,
+                month=month,
+                now=max(now, timezone.now()),
+                profile=profile,
+            )
+            if not domains:
+                return None
         inputs = cohort_inputs(
             institution_id=institution_id,
             month=month,
             observation_days=profile.observation_days,
+            domains=domains,
         )
         cells = mechanism.protect_vector(inputs[family], family=family, profile=profile)
         payload = family_payload(family, cells, profile)
         if not authorized(family) or configured_profile().digest != profile.digest:
             transaction.set_rollback(True)
             return None
+        if family == "T":
+            # Every possible event-month scope, including empty scopes.
+            from apps.conversations.knowledge_gap_retention import mark_deadline
+
+            published_at = max(now, timezone.now())
+            for event_month in capture_months(month, profile):
+                mark_deadline(
+                    institution_id=institution_id,
+                    month=event_month,
+                    published_at=published_at,
+                    now=published_at,
+                )
+            if domains != thematic_context(
+                institution_id=institution_id,
+                month=month,
+                now=published_at,
+                profile=profile,
+            ):
+                transaction.set_rollback(True)
+                return None
         release = AnalyticsCohortRelease.objects.create(
             institution=institution,
             family=family,
@@ -155,13 +192,20 @@ def read_family(*, institution_id, month, family):
     ).first()
     if release is None:
         return None
-    accounting.validate_release(release)
+    profile = accounting.validate_release(release)
+    if profile.observation_days != 7:
+        return None  # Historical evidence remains intact; v5 now states W=7.
     snapshot = AnalyticsCohortSnapshot.objects.filter(release=release).first()
     if snapshot is None or snapshot.definitions_version != DEFINITIONS_VERSION:
         return None
     # Verify the public snapshot from immutable protected evidence; no raw queries.
-    profile = mechanism.profile_from_dict(release.profile)
-    if snapshot.payload != family_payload(family, release.protected_cells, profile):
+    from .cohort_legacy import legacy_payload
+
+    current = family_payload(family, release.protected_cells, profile)
+    if snapshot.payload != current and (
+        family not in {"H", "F"}
+        or snapshot.payload != legacy_payload(family, release.protected_cells, profile)
+    ):
         raise ValueError("Inconsistent cohort snapshot")
     return release, snapshot
 
@@ -173,24 +217,53 @@ def quarter_months(start):
     return start, second, next_month(second)
 
 
+def missing_state(*, institution_id, month, family):
+    """Only immutable release/public institution metadata decides permanence."""
+    institution = Institution.objects.get(pk=institution_id)
+    if (
+        not institution_month_eligible(institution, month)
+        or month.isoformat() < configured_profile().effective_from
+        or AnalyticsCohortRelease.objects.filter(
+            institution_id=institution_id, month=month, family=family
+        ).exists()
+    ):
+        return "withheld_by_policy"
+    return "not_published"
+
+
 def quarterly_payload(*, institution_id, start, family):
-    unavailable = {"state": "not_published"}
     if family not in {"F", "T"}:
         raise ValueError("Quarterly family must be F or T")
     if not authorized(family):
         return {"state": "withheld_by_policy"}
-    inputs = [
-        read_family(institution_id=institution_id, month=m, family=family)
-        for m in quarter_months(start)
-    ]
-    if any(item is None for item in inputs):
-        return unavailable  # Missing is never a true zero.
-    releases = [item[0] for item in inputs]
+    families = ("H", "F") if family == "F" else ("T",)
+    inputs, missing = {}, []
+    for f in families:
+        inputs[f] = []
+        for month in quarter_months(start):
+            item = read_family(institution_id=institution_id, month=month, family=f)
+            if item is None:
+                missing.append(
+                    missing_state(institution_id=institution_id, month=month, family=f)
+                )
+            else:
+                inputs[f].append(item[0])
+    if missing:
+        return {
+            "state": "withheld_by_policy"
+            if "withheld_by_policy" in missing
+            else "not_published"
+        }
+    releases = [r for rows in inputs.values() for r in rows]
     if len({r.profile_digest for r in releases}) != 1:
         return {"state": "withheld_by_policy"}
     profile = accounting.validate_release(releases[0])
+    if family == "F":
+        protected_h = sum(sum(r.protected_cells) for r in inputs["H"])
+        if protected_h < mechanism.fallback_gate(profile.q("F")):
+            return {"state": "insufficient_protected_evidence"}
     cells = [
-        sum(r.protected_cells[i] for r in releases)
+        sum(r.protected_cells[i] for r in inputs[family])
         for i in range(mechanism.FAMILIES[family])
     ]
     return family_payload(family, cells, profile, months=3)
@@ -208,13 +281,30 @@ def report(*, institution_id, month, now):
             h = {k: {"state": "not_consolidated"} for k in h}
         else:
             item = read_family(institution_id=institution_id, month=month, family="H")
-            h = item[1].payload if item else {k: {"state": "not_published"} for k in h}
+            h = (
+                family_payload(
+                    "H", item[0].protected_cells, accounting.validate_release(item[0])
+                )
+                if item
+                else {
+                    k: {
+                        "state": missing_state(
+                            institution_id=institution_id, month=month, family="H"
+                        )
+                    }
+                    for k in h
+                }
+            )
     quarter = month.replace(month=(month.month - 1) // 3 * 3 + 1)
     fallback = quarterly_payload(
         institution_id=institution_id, start=quarter, family="F"
     )
-    if authorized("F") and not eligible(
-        quarter_months(quarter)[-1], now=now, profile=configured_profile()
+    if (
+        fallback["state"] != "withheld_by_policy"
+        and authorized("F")
+        and not eligible(
+            quarter_months(quarter)[-1], now=now, profile=configured_profile()
+        )
     ):
         fallback = {"state": "not_consolidated"}
     return {
@@ -230,3 +320,66 @@ def report(*, institution_id, month, now):
             "themes": [],
         },
     }
+
+
+def capture_months(month, profile):
+    """Public superset of all event months for [cohort start, month end+W)."""
+    end = bounds(month)[1] + timedelta(days=profile.observation_days)
+    result = []
+    while bounds(month)[0] < end:
+        result.append(month)
+        month = next_month(month)
+    return tuple(result)
+
+
+def thematic_context(*, institution_id, month, now, profile):
+    """Public operational evidence only, never mark/failure/event existence.
+
+    Caller holds Institution lock; capture/cleanup share the global lock.
+    Domains and one operational revision must cover the ENTIRE capture window.
+    Expired source availability follows public policy/release times, never the
+    private diagnostic/mark tables. coverage=partial does not certify classifier
+    accuracy or that every turn produced a classification.
+    """
+    from apps.conversations.knowledge_gap_coverage import (
+        coverage_lock,
+        current_interval,
+        month_covered,
+        observe_operational_time,
+        public_deadline,
+    )
+    from apps.conversations.knowledge_gap_domains import publishable_policies
+    from apps.conversations.models import (
+        KnowledgeGapCaptureEpoch,
+        KnowledgeGapCaptureInterval,
+    )
+
+    if not authorized("T"):
+        return ()
+    coverage_lock()
+    now = observe_operational_time(now)
+    start, closed = bounds(month)
+    end = closed + timedelta(days=profile.observation_days)
+    current = current_interval(now=now)
+    if current is None or not month_covered(month=month, now=now, end=end):
+        return ()
+    rows = KnowledgeGapCaptureInterval.objects.filter(
+        started_at__lt=end, ended_at__gt=start
+    )
+    if any(row.revision != current.revision for row in rows):
+        return ()
+    epoch = KnowledgeGapCaptureEpoch.objects.filter(
+        taxonomy_version=TAXONOMY_VERSION
+    ).first()
+    if epoch is None or epoch.started_at > start:
+        return ()
+    domains = publishable_policies(institution_id, start=start)
+    if not domains:
+        return ()
+    for event_month in capture_months(month, profile):
+        deadline = public_deadline(
+            institution_id=institution_id, month=event_month, now=now
+        )
+        if deadline is None or now >= deadline:
+            return ()
+    return domains

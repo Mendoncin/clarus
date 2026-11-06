@@ -245,10 +245,12 @@ def test_quarter_requires_all_three_compatible_inputs_no_new_draw(
     monkeypatch.setattr(privacy, "discrete_laplace", lambda q: 1000)
     for month in [MONTH, date(2026, 11, 1)]:
         publish(a, "F", month, later)
+        publish(a, "H", month, later)
     assert reporting.quarterly_payload(
         institution_id=a.institution.pk, start=MONTH, family="F"
     ) == {"state": "not_published"}
     publish(a, "F", date(2026, 12, 1), later)
+    publish(a, "H", date(2026, 12, 1), later)
     monkeypatch.setattr(
         privacy, "discrete_laplace", Mock(side_effect=AssertionError("quarter drew"))
     )
@@ -256,22 +258,34 @@ def test_quarter_requires_all_three_compatible_inputs_no_new_draw(
     result = reporting.quarterly_payload(**args)
     assert result["state"] == "interval"
     assert reporting.quarterly_payload(**args) == result
-    assert AnalyticsCohortRelease.objects.count() == 3
+    assert AnalyticsCohortRelease.objects.count() == 6
     AnalyticsCohortSnapshot.objects.order_by("pk").first().delete()
-    assert reporting.quarterly_payload(**args) == {"state": "not_published"}
+    assert reporting.quarterly_payload(**args) == {"state": "withheld_by_policy"}
 
 
 def test_quarter_incompatible_profiles_withholds_without_resampling(
     institution_env, enabled, settings, monkeypatch
 ):
+    # A pre-existing mixed-profile quarter is preserved but cannot be combined.
+    from .test_cohort_accounting import release
+
     a, _ = institution_env
-    later = datetime(2027, 2, 10, tzinfo=UTC)
-    publish(a, "F", MONTH, later)
+    first = reporting.configured_profile()
     changed = candidate("P3")
-    changed["effective_from"] = "2026-11-01"
-    settings.CLARUS_ANALYTICS_COHORT_PROFILE = changed
-    publish(a, "F", date(2026, 11, 1), later)
-    publish(a, "F", date(2026, 12, 1), later)
+    changed["effective_from"] = "2026-11-01"  # Historical evidence only.
+    other = reporting.mechanism.profile_from_dict(changed, historical=True)
+    for month in reporting.quarter_months(MONTH):
+        profile = first if month == MONTH else other
+        for family in "HF":
+            row = release(profile, month, family)
+            r = AnalyticsCohortRelease.objects.create(
+                institution=a.institution, **vars(row)
+            )
+            AnalyticsCohortSnapshot.objects.create(
+                release=r,
+                definitions_version=5,
+                payload=reporting.family_payload(family, r.protected_cells, profile),
+            )
     monkeypatch.setattr(
         privacy,
         "discrete_laplace",

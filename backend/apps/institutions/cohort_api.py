@@ -5,6 +5,7 @@ from datetime import date
 
 from django.db import DatabaseError
 from django.utils import timezone
+from drf_spectacular.extensions import OpenApiSerializerExtension
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -28,13 +29,50 @@ STATES = (
 )
 
 
-class CohortVolumeSerializer(serializers.Serializer):
+class CoverageSerializer(serializers.Serializer):
+    def validate(self, attrs):
+        if "coverage_percent" in attrs and "coverage_scope" not in attrs:
+            raise serializers.ValidationError(
+                "coverage_scope is required with coverage_percent"
+            )
+        if (
+            attrs.get("state") == "interval"
+            and not {"coverage_percent", "coverage_scope"} <= attrs.keys()
+        ):
+            raise serializers.ValidationError("Intervals require qualified coverage")
+        return attrs
+
+
+class CoverageSchemaExtension(OpenApiSerializerExtension):
+    target_class = CoverageSerializer
+    match_subclasses = True
+
+    def map_serializer(self, auto_schema, direction):
+        schema = auto_schema._map_serializer(
+            self.target, direction, bypass_extensions=True
+        )
+        # OpenAPI 3.0 equivalent of dependentRequired (a 3.1 keyword).
+        schema["allOf"] = [
+            {
+                "oneOf": [
+                    {"not": {"required": ["coverage_percent"]}},
+                    {"required": ["coverage_percent", "coverage_scope"]},
+                ]
+            }
+        ]
+        return schema
+
+
+class CohortVolumeSerializer(CoverageSerializer):
     state = serializers.ChoiceField(choices=STATES)
     lower = serializers.IntegerField(min_value=0, required=False)
     upper = serializers.IntegerField(min_value=0, required=False)
     coverage_percent = serializers.IntegerField(
         min_value=95, max_value=95, required=False
     )
+
+    coverage_scope = serializers.ChoiceField(choices=["unconditional"], required=False)
+    limited_utility = serializers.BooleanField(required=False)
 
 
 class CohortIntensitySerializer(serializers.Serializer):
@@ -55,7 +93,7 @@ class CohortUtilizationSerializer(serializers.Serializer):
     question_intensity = CohortIntensitySerializer()
 
 
-class CohortFallbackSerializer(serializers.Serializer):
+class CohortFallbackSerializer(CoverageSerializer):
     state = serializers.ChoiceField(choices=STATES)
     lower_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
     upper_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
@@ -63,8 +101,12 @@ class CohortFallbackSerializer(serializers.Serializer):
         min_value=95, max_value=95, required=False
     )
     coverage_scope = serializers.ChoiceField(
-        choices=["unconditional_with_withholding"], required=False
+        choices=["conditional_on_publication"],
+        required=False,
+        help_text="Required whenever coverage_percent is present. Independent H selection; defined true rate assumes at least one answered Conversation.",
     )
+
+    width_bp = serializers.IntegerField(min_value=0, max_value=10000, required=False)
 
 
 class CohortKnowledgeSerializer(serializers.Serializer):
@@ -110,11 +152,11 @@ class InstitutionCohortAnalyticsView(InstitutionAnalyticsView):
             "Proposed Analytics definitions v5; production release disabled. GET/HEAD only read. "
             "H: first-USER UTC cohort month, protected Conversations-started coverage interval and question-intensity proportions (basis points), not total Messages. "
             "F: calendar quarter containing month; percentage of answered Conversations with at least one deterministic fallback, derived from three monthly protected histograms. "
-            "Missing inputs are unavailable, never zero. Coverage is unconditional with withholding; no 95% conditional-on-release claim. "
-            "T: quarterly cohort themes blocked pending N2 and independent observation-window coverage approval. "
+            "Missing inputs are unavailable, never zero. F coverage >=95% conditional on publication selected only by independent protected H (and public operational prerequisites). The 15 pp width is a probabilistic utility target, never a suppression rule. "
+            "T: quarterly cohort themes blocked pending F05 classifier, domain and taxonomy approval. "
             "Feedback: separately authorized live current state by Feedback.created_at for feedback_month, outside the proposed mechanism. "
             "One complete Conversation is the privacy unit, not a person. No raw counts, denominators, text or identities. "
-            "W, categories, budgets and profile remain proposals. month only; unknown/repeated parameters rejected."
+            "W=7 elapsed days from first USER, end exclusive, plus one consolidation day. P2 is technically approved with exact H*F*T ceiling; production profile absent and gates closed. month only; unknown/repeated parameters rejected."
         ),
     )
     def get(self, request):
@@ -147,6 +189,12 @@ class InstitutionCohortAnalyticsView(InstitutionAnalyticsView):
             )
             validated = InstitutionCohortAnalyticsSerializer(data=data)
             validated.is_valid(raise_exception=True)
-        except (DatabaseError, ValueError, KeyError, TypeError):
+        except (
+            DatabaseError,
+            ValueError,
+            KeyError,
+            TypeError,
+            serializers.ValidationError,
+        ):
             raise PublicationUnavailable() from None
         return Response(validated.data)

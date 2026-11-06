@@ -1,7 +1,9 @@
 """TEST ONLY candidates. Rational q rounds upward: actual epsilon <= target.
 
-No production profile, budget ceiling, W or intensity thresholds are approved.
-Decimal exp is used only to construct comparative fixtures, not authorization.
+P2/W now have technical approval; no production profile is installed.
+The ceiling 5 is retained ONLY for historical comparative/regression fixtures.
+Use cohort_privacy.p2_profile() for the approved exact H*F*T ceiling.
+Decimal exp constructs comparative fixtures, never authorizes a release.
 """
 
 from decimal import ROUND_CEILING, Decimal, localcontext

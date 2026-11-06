@@ -9,7 +9,7 @@ import json
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
-from math import comb
+from math import ceil, comb, prod
 
 from . import privacy
 
@@ -58,7 +58,7 @@ class CohortProfile:
         ).hexdigest()
 
 
-def profile_from_dict(value):
+def profile_from_dict(value, *, historical=False):
     from datetime import date
 
     from apps.conversations.knowledge_gap_domains import TAXONOMY_VERSION
@@ -87,7 +87,7 @@ def profile_from_dict(value):
     days = privacy.positive_integer(value["observation_days"])
     if days > 32767:
         raise ValueError("Observation window exceeds metadata representation")
-    if set(value["q"]) != set(FAMILIES):
+    if not isinstance(value["q"], dict) or set(value["q"]) != set(FAMILIES):
         raise ValueError("Explicit family parameters required")
     probabilities = tuple(privacy.ratio(value["q"][f]) for f in FAMILIES)
     if any(not 0 < q < 1 for q in probabilities):
@@ -95,6 +95,8 @@ def profile_from_dict(value):
     start = date.fromisoformat(value["effective_from"])
     if start.day != 1 or start.isoformat() != value["effective_from"]:
         raise ValueError("Canonical profile start required")
+    if not historical and start.month not in {1, 4, 7, 10}:
+        raise ValueError("Profile changes require a UTC quarter boundary")
     profile = CohortProfile(
         version,
         days,
@@ -105,6 +107,62 @@ def profile_from_dict(value):
     if profile.ceiling <= 1 or any(profile.cost(f) > profile.ceiling for f in FAMILIES):
         raise ValueError("Family exceeds explicit cohort ceiling")
     return profile
+
+
+def p2_profile(*, effective_from="2026-10-01"):
+    """Technically approved reference; NEVER installed as the production profile.
+
+    Exact rational q from the existing P2 study, rounded up at 10^-10.
+    B_max is represented by exp(B_max), the exact H*F*T product, no slack.
+    """
+    probabilities = (
+        Fraction(7408182207, 10**10),
+        Fraction(8187307531, 10**10),
+        Fraction(9950124792, 10**10),
+    )
+    ceiling = prod(
+        (1 / q) ** SENSITIVITY[f] for f, q in zip(FAMILIES, probabilities, strict=True)
+    )
+    profile = CohortProfile(
+        "P2-technical-v1", 7, probabilities, ceiling, effective_from
+    )
+    return profile_from_dict(profile.as_dict())
+
+
+# Versioned public utility design. These factors are assumptions/calibration,
+# not guarantees on the institution's private answered share or cell fractions.
+UTILITY_VERSION = "cohort-utility-v1"
+H_ERROR_TARGET = Fraction(1, 20)
+H_MARGIN = Fraction(23, 20)
+F_WIDTH_TARGET = Fraction(3, 20)
+F_RHO_MIN = Fraction(4, 5)
+F_MARGIN = Fraction(5, 4)
+
+
+def intensity_gate(q, *, error_target=H_ERROR_TARGET, margin=H_MARGIN):
+    """ceil(r_cell,95 / target * margin); P2 -> 230 protected total.
+
+    A versioned utility heuristic calibrated separately at N=250; a single-cell
+    noise quantile is NOT a simultaneous confidence statement for proportions.
+    """
+    if not 0 < error_target < 1 or margin < 1:
+        raise ValueError("Invalid intensity utility design")
+    return ceil(sum_noise_radius(q, 1) * margin / error_target)
+
+
+def fallback_gate(
+    q, *, months=3, width=F_WIDTH_TARGET, rho_min=F_RHO_MIN, margin=F_MARGIN
+):
+    """ceil(2*r_F,Q / (width*rho_min) * 1.25); exact rational rounding.
+
+    rho_min=.8 is a utility assumption, never a property checked on raw data.
+    Publication uses independent H, so width is a probability target only.
+    """
+    if not 0 < width < 1 or not 0 < rho_min <= 1 or margin < 1:
+        raise ValueError("Invalid fallback utility design")
+    return ceil(
+        2 * sum_noise_radius(q, months, Fraction(1, 40)) * margin / (width * rho_min)
+    )
 
 
 def protect_vector(values, *, family, profile):
@@ -203,10 +261,15 @@ def volume_interval(protected_cells, q):
         "lower": max(0, total - radius),
         "upper": max(0, total + radius),
         "coverage_percent": 95,
+        "coverage_scope": "unconditional",
+        "limited_utility": total <= 0
+        or Fraction(radius, max(1, total)) > Fraction(1, 10),
     }
 
 
-def intensity_proportions(cells):
+def intensity_proportions(cells, q=None):
+    if q is not None and sum(cells) < intensity_gate(q):
+        return {"state": "insufficient_protected_evidence"}
     positive = [max(0, x) for x in cells]
     total = sum(positive)
     if not total:
@@ -223,31 +286,31 @@ def intensity_proportions(cells):
 
 
 def fallback_interval(cells, q, *, months=1):
-    """Simultaneous cell confidence rectangle, then ratio projection.
+    """Always emit a valid confidence set after INDEPENDENT H selection.
 
-    P(both |errors|<=r) >= (39/40)^2 > .95. Withheld reports correspond
-    to the full [0,1] confidence set. Selection by width does NOT guarantee
-    95% coverage conditional on publication. All decisions use noisy cells.
-    Quarterly errors are exact sums of three independent monthly noises.
+    Independent F cell errors are within r with probability >=(39/40)^2>.95.
+    Intersect the rectangle with nonnegative cells and project a/(a+b).
+    Nonpositive lower denominator or infeasible rectangle => full [0,1].
+    Never select publication from F noise, width, or raw answered counts.
+    For no answered Conversations the rate is undefined: [0,1] conveys no
+    information; coverage for a defined true rate assumes a+b>0.
     """
     r = sum_noise_radius(q, months, Fraction(1, 40))
     a, b = cells
     la, lb = max(0, a - r), max(0, b - r)
     ua, ub = a + r, b + r
-    unavailable = {"state": "insufficient_protected_evidence"}
-    if ua < 0 or ub < 0 or la + lb <= 0:
-        return unavailable
-    low, high = Fraction(la, la + ub), Fraction(ua, ua + lb)
+    low, high = Fraction(0), Fraction(1)
+    if ua >= 0 and ub >= 0 and la + lb > 0:
+        low, high = Fraction(la, la + ub), Fraction(ua, ua + lb)
     lower = low * 10000 // 1
     upper = -(-high * 10000 // 1)
-    if upper - lower > 1500:
-        return unavailable
     return {
         "state": "interval",
         "lower_bp": lower,
         "upper_bp": upper,
         "coverage_percent": 95,
-        "coverage_scope": "unconditional_with_withholding",
+        "coverage_scope": "conditional_on_publication",
+        "width_bp": upper - lower,
     }
 
 
