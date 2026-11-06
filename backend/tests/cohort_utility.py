@@ -83,7 +83,7 @@ def evaluate():
             }
         )
     return {
-        "notice": "TEST ONLY; all candidates, W=7 and categories remain unapproved. Decimal strings are informational renderings of exact rational bounds. Center intervals are not release probabilities. Conditional experiment q=1/2 is a separate mathematical counterexample, not P1/P2/P3.",
+        "notice": "COMPARATIVE TEST ONLY; P2/W=7 have technical approval, production remains disabled. Candidate ceiling 5 is historical test data, not approved B_max. Decimal strings render exact bounds. Current authoritative closure evidence is cohort_closure_utility; the historical JSON predates the independent-H F correction.",
         "profiles": profiles,
         "conditional_exact_enumeration": conditional,
     }
