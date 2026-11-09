@@ -1,0 +1,1649 @@
+{
+  "branch": "feat/bk-019-product-analytcs",
+  "head": "a21b151 fix(analytics): align v5 missing states with legacy accounting",
+  "staged": "",
+  "status_short": " M backend/apps/conversations/knowledge_gap_coverage.py\n M backend/apps/conversations/knowledge_gap_domains.py\n M backend/apps/conversations/knowledge_gap_retention.py\n M backend/apps/conversations/knowledge_gaps.py\n M backend/apps/conversations/management/commands/knowledge_gap_capture.py\n M backend/apps/conversations/models.py\n M backend/apps/institutions/cohort_reporting.py\n M backend/apps/institutions/disclosure.py\n M backend/apps/institutions/monthly.py\n M backend/apps/web/static/web/js/panel/cohort-render.js\n M backend/apps/web/static/web/js/panel/render.js\n M backend/apps/web/templates/web/panel.html\n M backend/tests/analytics_db_owner.py\n M backend/tests/conftest.py\n M backend/tests/js/panel-analytics.test.mjs\n M backend/tests/js/panel-browser-smoke.mjs\n M backend/tests/js/panel-cohort-analytics.test.mjs\n M backend/tests/knowledge_gap_coverage_fixtures.py\n M backend/tests/knowledge_gap_fixtures.py\n M backend/tests/test_analytics_privacy.py\n M backend/tests/test_analytics_v4_concurrency.py\n M backend/tests/test_cohort_closure.py\n M backend/tests/test_cohort_inputs.py\n M backend/tests/test_institution_activity_analytics.py\n M backend/tests/test_knowledge_gap_coverage.py\n M backend/tests/test_knowledge_gap_coverage_concurrency.py\n M backend/tests/test_knowledge_gap_coverage_lifecycle.py\n M backend/tests/test_knowledge_gap_retention.py\n M backend/tests/test_knowledge_gap_retention_concurrency.py\n M backend/tests/test_knowledge_gap_retention_migrations.py\n M backend/tests/test_knowledge_gaps.py\n M backend/tests/test_n2_migrations.py\n M backend/tests/test_n2_publication_security.py\n M docs/analytics-disclosure-decision.md\n M docs/architecture/api.md\n M docs/bk-019-d8-retention-remediation.md\n?? backend/apps/conversations/evaluation_unicode/\n?? backend/apps/conversations/knowledge_gap_census.py\n?? backend/apps/conversations/knowledge_gap_configuration.py\n?? backend/apps/conversations/knowledge_gap_evaluation.py\n?? backend/apps/conversations/knowledge_gap_evaluation_text.py\n?? backend/apps/conversations/knowledge_gap_statistics.py\n?? backend/apps/conversations/knowledge_gap_utility.py\n?? backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py\n?? backend/apps/conversations/management/commands/prepare_thematic_retention.py\n?? backend/apps/conversations/migrations/0010_cohort_retention_ownership.py\n?? backend/apps/conversations/migrations/0011_capture_configuration_digest.py\n?? backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py\n?? backend/apps/conversations/migrations/0013_thematic_integrity_guards.py\n?? backend/apps/conversations/migrations/0014_immutable_mark_category.py\n?? backend/apps/institutions/legacy_thematic_policy.py\n?? backend/tests/f05_fixtures.py\n?? backend/tests/f05_pilot.py\n?? backend/tests/f05_rr1b_mutations.py\n?? backend/tests/f05_rr1cf_attacks.py\n?? backend/tests/f05_rr1cf_mutations.py\n?? backend/tests/fixtures/f05_administrative_development.json\n?? backend/tests/fixtures/f05_rr1cf_classifier_baseline.json\n?? backend/tests/test_f05_classifier_configuration.py\n?? backend/tests/test_f05_contract_alignment.py\n?? backend/tests/test_f05_contributions.py\n?? backend/tests/test_f05_evaluation.py\n?? backend/tests/test_f05_legacy_readonly.py\n?? backend/tests/test_f05_migrations.py\n?? backend/tests/test_f05_retention.py\n?? backend/tests/test_f05_review_database.py\n?? backend/tests/test_f05_review_evaluation.py\n?? backend/tests/test_f05_review_migrations.py\n?? backend/tests/test_f05_review_remediation.py\n?? backend/tests/test_f05_rr1b_integrity.py\n?? backend/tests/test_f05_rr1cf_evidence.py\n?? backend/tests/test_f05_rr1cf_integrity.py\n?? backend/tests/test_f05_rr_corpus.py\n?? backend/tests/test_f05_rr_legacy.py\n?? backend/tests/test_f05_rr_preparation.py\n?? backend/tests/test_f05_structural_contract.py\n?? docs/bk-019-f05-alignment-contract.md\n?? docs/bk-019-f05-alignment-gap-matrix.md\n?? docs/bk-019-f05-alignment-initial-worktree.json\n?? docs/bk-019-f05-alignment-report.md\n?? docs/bk-019-f05-alignment-rr1b-mutations.json\n?? docs/bk-019-f05-alignment-rr1cf-mutations.json\n?? docs/bk-019-f05-alignment-verification.json\n?? docs/bk-019-f05-alignment-worktree-audit.json\n?? docs/bk-019-f05-development-report.json\n?? docs/bk-019-f05-evaluation.md\n?? docs/bk-019-f05-h01-prefix.txt\n?? docs/bk-019-f05-implementation-report.md\n?? docs/bk-019-f05-monthly-preparation-runbook.md\n?? docs/bk-019-f05-r1-prefix.txt\n?? docs/bk-019-f05-r1-worlds.json\n?? docs/bk-019-f05-r5-prefix.txt\n?? docs/bk-019-f05-review-mutations.json\n?? docs/bk-019-f05-review-remediation.md\n?? docs/bk-019-f05-review-worktree.json\n?? docs/bk-019-f05-rr-initial-worktree.json\n?? docs/bk-019-f05-rr-remediation-report.md\n?? docs/bk-019-f05-rr1b-initial-worktree.json\n?? docs/bk-019-f05-rr1b-mutations.json\n?? docs/bk-019-f05-rr1b-original-postfix.json\n?? docs/bk-019-f05-rr1b-original-prefix.json\n?? docs/bk-019-f05-rr1b-performance.json\n?? docs/bk-019-f05-rr1b-prefix.json\n?? docs/bk-019-f05-rr1b-remediation-report.md\n?? docs/bk-019-f05-rr1b-text-policy.md\n?? docs/bk-019-f05-rr1b-worktree-audit.json\n?? docs/bk-019-f05-rr1cf-initial-worktree.json\n?? docs/bk-019-f05-rr1cf-mutations.json\n?? docs/bk-019-f05-rr1cf-policy.md\n?? docs/bk-019-f05-rr1cf-postfix.json\n?? docs/bk-019-f05-rr1cf-prefix.json\n?? docs/bk-019-f05-rr1cf-remediation-report.md\n?? docs/bk-019-f05-rr1cf-rr1b-mutations.json\n?? docs/bk-019-f05-rr1cf-worktree-audit.json\n?? docs/bk-019-f05-structural-contract.md\n?? docs/bk-019-f05-structural-initial-worktree.json\n?? docs/bk-019-f05-structural-report.md\n?? docs/bk-019-f05-structural-reproduction.json\n?? docs/bk-019-f05-structural-rr1b-mutations.json\n?? docs/bk-019-f05-structural-rr1cf-mutations.json\n?? docs/bk-019-f05-structural-verification.json\n?? docs/bk-019-f05-structural-worktree-audit.json\n?? docs/bk-019-f05-three-cohorts.json\n",
+  "diff_stat": " .../apps/conversations/knowledge_gap_coverage.py   |  38 ++++-\n .../apps/conversations/knowledge_gap_domains.py    | 109 +++++++++++++-\n .../apps/conversations/knowledge_gap_retention.py  | 134 ++++++++++++++++-\n backend/apps/conversations/knowledge_gaps.py       | 109 +++++++++++---\n .../management/commands/knowledge_gap_capture.py   |  10 ++\n backend/apps/conversations/models.py               |  32 ++++-\n backend/apps/institutions/cohort_reporting.py      | 160 ++++++++++++++++++++-\n backend/apps/institutions/disclosure.py            |   8 +-\n backend/apps/institutions/monthly.py               |  86 +++++++----\n .../apps/web/static/web/js/panel/cohort-render.js  |   2 +-\n backend/apps/web/static/web/js/panel/render.js     |   2 +-\n backend/apps/web/templates/web/panel.html          |   2 +-\n backend/tests/analytics_db_owner.py                |   5 +-\n backend/tests/conftest.py                          |   5 +-\n backend/tests/js/panel-analytics.test.mjs          |   2 +-\n backend/tests/js/panel-browser-smoke.mjs           |   2 +-\n backend/tests/js/panel-cohort-analytics.test.mjs   |   1 +\n backend/tests/knowledge_gap_coverage_fixtures.py   |  16 ++-\n backend/tests/knowledge_gap_fixtures.py            |  37 +++--\n backend/tests/test_analytics_privacy.py            |  14 +-\n backend/tests/test_analytics_v4_concurrency.py     |   6 +-\n backend/tests/test_cohort_closure.py               | 125 +++++++++++-----\n backend/tests/test_cohort_inputs.py                |  38 ++++-\n .../tests/test_institution_activity_analytics.py   |   7 +-\n backend/tests/test_knowledge_gap_coverage.py       |  59 +++++---\n .../test_knowledge_gap_coverage_concurrency.py     |   6 +-\n .../tests/test_knowledge_gap_coverage_lifecycle.py |   3 +\n backend/tests/test_knowledge_gap_retention.py      |  35 +++--\n .../test_knowledge_gap_retention_concurrency.py    |  14 +-\n .../test_knowledge_gap_retention_migrations.py     |   2 +\n backend/tests/test_knowledge_gaps.py               |   7 +-\n backend/tests/test_n2_migrations.py                |  33 ++++-\n backend/tests/test_n2_publication_security.py      |   7 +-\n docs/analytics-disclosure-decision.md              |  27 ++++\n docs/architecture/api.md                           |  33 +++++\n docs/bk-019-d8-retention-remediation.md            |   5 +\n 36 files changed, 1000 insertions(+), 181 deletions(-)\n",
+  "diff_name_status": "M\tbackend/apps/conversations/knowledge_gap_coverage.py\nM\tbackend/apps/conversations/knowledge_gap_domains.py\nM\tbackend/apps/conversations/knowledge_gap_retention.py\nM\tbackend/apps/conversations/knowledge_gaps.py\nM\tbackend/apps/conversations/management/commands/knowledge_gap_capture.py\nM\tbackend/apps/conversations/models.py\nM\tbackend/apps/institutions/cohort_reporting.py\nM\tbackend/apps/institutions/disclosure.py\nM\tbackend/apps/institutions/monthly.py\nM\tbackend/apps/web/static/web/js/panel/cohort-render.js\nM\tbackend/apps/web/static/web/js/panel/render.js\nM\tbackend/apps/web/templates/web/panel.html\nM\tbackend/tests/analytics_db_owner.py\nM\tbackend/tests/conftest.py\nM\tbackend/tests/js/panel-analytics.test.mjs\nM\tbackend/tests/js/panel-browser-smoke.mjs\nM\tbackend/tests/js/panel-cohort-analytics.test.mjs\nM\tbackend/tests/knowledge_gap_coverage_fixtures.py\nM\tbackend/tests/knowledge_gap_fixtures.py\nM\tbackend/tests/test_analytics_privacy.py\nM\tbackend/tests/test_analytics_v4_concurrency.py\nM\tbackend/tests/test_cohort_closure.py\nM\tbackend/tests/test_cohort_inputs.py\nM\tbackend/tests/test_institution_activity_analytics.py\nM\tbackend/tests/test_knowledge_gap_coverage.py\nM\tbackend/tests/test_knowledge_gap_coverage_concurrency.py\nM\tbackend/tests/test_knowledge_gap_coverage_lifecycle.py\nM\tbackend/tests/test_knowledge_gap_retention.py\nM\tbackend/tests/test_knowledge_gap_retention_concurrency.py\nM\tbackend/tests/test_knowledge_gap_retention_migrations.py\nM\tbackend/tests/test_knowledge_gaps.py\nM\tbackend/tests/test_n2_migrations.py\nM\tbackend/tests/test_n2_publication_security.py\nM\tdocs/analytics-disclosure-decision.md\nM\tdocs/architecture/api.md\nM\tdocs/bk-019-d8-retention-remediation.md\n",
+  "untracked": [
+    "backend/apps/conversations/evaluation_unicode/LICENSE.txt",
+    "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json",
+    "backend/apps/conversations/knowledge_gap_census.py",
+    "backend/apps/conversations/knowledge_gap_configuration.py",
+    "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "backend/apps/conversations/knowledge_gap_statistics.py",
+    "backend/apps/conversations/knowledge_gap_utility.py",
+    "backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py",
+    "backend/apps/conversations/management/commands/prepare_thematic_retention.py",
+    "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+    "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+    "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+    "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+    "backend/apps/conversations/migrations/0014_immutable_mark_category.py",
+    "backend/apps/institutions/legacy_thematic_policy.py",
+    "backend/tests/f05_fixtures.py",
+    "backend/tests/f05_pilot.py",
+    "backend/tests/f05_rr1b_mutations.py",
+    "backend/tests/f05_rr1cf_attacks.py",
+    "backend/tests/f05_rr1cf_mutations.py",
+    "backend/tests/fixtures/f05_administrative_development.json",
+    "backend/tests/fixtures/f05_rr1cf_classifier_baseline.json",
+    "backend/tests/test_f05_classifier_configuration.py",
+    "backend/tests/test_f05_contract_alignment.py",
+    "backend/tests/test_f05_contributions.py",
+    "backend/tests/test_f05_evaluation.py",
+    "backend/tests/test_f05_legacy_readonly.py",
+    "backend/tests/test_f05_migrations.py",
+    "backend/tests/test_f05_retention.py",
+    "backend/tests/test_f05_review_database.py",
+    "backend/tests/test_f05_review_evaluation.py",
+    "backend/tests/test_f05_review_migrations.py",
+    "backend/tests/test_f05_review_remediation.py",
+    "backend/tests/test_f05_rr1b_integrity.py",
+    "backend/tests/test_f05_rr1cf_evidence.py",
+    "backend/tests/test_f05_rr1cf_integrity.py",
+    "backend/tests/test_f05_rr_corpus.py",
+    "backend/tests/test_f05_rr_legacy.py",
+    "backend/tests/test_f05_rr_preparation.py",
+    "backend/tests/test_f05_structural_contract.py",
+    "docs/bk-019-f05-alignment-contract.md",
+    "docs/bk-019-f05-alignment-gap-matrix.md",
+    "docs/bk-019-f05-alignment-initial-worktree.json",
+    "docs/bk-019-f05-alignment-report.md",
+    "docs/bk-019-f05-alignment-rr1b-mutations.json",
+    "docs/bk-019-f05-alignment-rr1cf-mutations.json",
+    "docs/bk-019-f05-alignment-verification.json",
+    "docs/bk-019-f05-alignment-worktree-audit.json",
+    "docs/bk-019-f05-development-report.json",
+    "docs/bk-019-f05-evaluation.md",
+    "docs/bk-019-f05-h01-prefix.txt",
+    "docs/bk-019-f05-implementation-report.md",
+    "docs/bk-019-f05-monthly-preparation-runbook.md",
+    "docs/bk-019-f05-r1-prefix.txt",
+    "docs/bk-019-f05-r1-worlds.json",
+    "docs/bk-019-f05-r5-prefix.txt",
+    "docs/bk-019-f05-review-mutations.json",
+    "docs/bk-019-f05-review-remediation.md",
+    "docs/bk-019-f05-review-worktree.json",
+    "docs/bk-019-f05-rr-initial-worktree.json",
+    "docs/bk-019-f05-rr-remediation-report.md",
+    "docs/bk-019-f05-rr1b-initial-worktree.json",
+    "docs/bk-019-f05-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1b-original-postfix.json",
+    "docs/bk-019-f05-rr1b-original-prefix.json",
+    "docs/bk-019-f05-rr1b-performance.json",
+    "docs/bk-019-f05-rr1b-prefix.json",
+    "docs/bk-019-f05-rr1b-remediation-report.md",
+    "docs/bk-019-f05-rr1b-text-policy.md",
+    "docs/bk-019-f05-rr1b-worktree-audit.json",
+    "docs/bk-019-f05-rr1cf-initial-worktree.json",
+    "docs/bk-019-f05-rr1cf-mutations.json",
+    "docs/bk-019-f05-rr1cf-policy.md",
+    "docs/bk-019-f05-rr1cf-postfix.json",
+    "docs/bk-019-f05-rr1cf-prefix.json",
+    "docs/bk-019-f05-rr1cf-remediation-report.md",
+    "docs/bk-019-f05-rr1cf-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1cf-worktree-audit.json",
+    "docs/bk-019-f05-structural-contract.md",
+    "docs/bk-019-f05-structural-initial-worktree.json",
+    "docs/bk-019-f05-structural-report.md",
+    "docs/bk-019-f05-structural-reproduction.json",
+    "docs/bk-019-f05-structural-rr1b-mutations.json",
+    "docs/bk-019-f05-structural-rr1cf-mutations.json",
+    "docs/bk-019-f05-structural-verification.json",
+    "docs/bk-019-f05-structural-worktree-audit.json",
+    "docs/bk-019-f05-three-cohorts.json"
+  ],
+  "initial_inventory": {
+    "sha256": "9d3b7ec4624afd5fffa0ad6f43e5ebebe07992dea653b94faad0fbc1ba18884d",
+    "bytes": 32798
+  },
+  "original_files": {
+    "backend/apps/conversations/knowledge_gap_coverage.py": {
+      "initial": {
+        "sha256": "993f50751dc23b4cb46b2959ca8f1a28233eae212f5301137d10fcfad276023d",
+        "bytes": 9693
+      },
+      "final": {
+        "sha256": "993f50751dc23b4cb46b2959ca8f1a28233eae212f5301137d10fcfad276023d",
+        "bytes": 9693
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/knowledge_gap_domains.py": {
+      "initial": {
+        "sha256": "9879c28feb0d7b9c182ad80fcf873245119e9a361b7000c5177f88bbfe886634",
+        "bytes": 5064
+      },
+      "final": {
+        "sha256": "1f629bacd0bcfeeaa2695aca16d8b5e02434a9e11e4a11a50eef1937d1d07de8",
+        "bytes": 6562
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/knowledge_gap_retention.py": {
+      "initial": {
+        "sha256": "86ccefcf91045ccce917cb2d10f7a5d3cbabad7c07db764a57f94829723454fd",
+        "bytes": 7520
+      },
+      "final": {
+        "sha256": "86ccefcf91045ccce917cb2d10f7a5d3cbabad7c07db764a57f94829723454fd",
+        "bytes": 7520
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/knowledge_gaps.py": {
+      "initial": {
+        "sha256": "1b879b7980342ca88e7204785800997942db55a1e2c20ae14870a7ffbf7becbc",
+        "bytes": 11000
+      },
+      "final": {
+        "sha256": "1b879b7980342ca88e7204785800997942db55a1e2c20ae14870a7ffbf7becbc",
+        "bytes": 11000
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/management/commands/knowledge_gap_capture.py": {
+      "initial": {
+        "sha256": "bd90e3b9d028f22a6d4b26f89bc5323fe365ccd6cf8f6b44b53da9b1b3dd5083",
+        "bytes": 2208
+      },
+      "final": {
+        "sha256": "bd90e3b9d028f22a6d4b26f89bc5323fe365ccd6cf8f6b44b53da9b1b3dd5083",
+        "bytes": 2208
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/models.py": {
+      "initial": {
+        "sha256": "234beaca5d52e2f953948df216965bf51259cc586cf8b5b94d8f3ff52a67cd00",
+        "bytes": 15864
+      },
+      "final": {
+        "sha256": "234beaca5d52e2f953948df216965bf51259cc586cf8b5b94d8f3ff52a67cd00",
+        "bytes": 15864
+      },
+      "byte_identical": true
+    },
+    "backend/apps/institutions/cohort_reporting.py": {
+      "initial": {
+        "sha256": "535c05e0d4697cdd7d37eebb499e13a9cd3e27ef42890fe0f994cce69ee9a28d",
+        "bytes": 20479
+      },
+      "final": {
+        "sha256": "535c05e0d4697cdd7d37eebb499e13a9cd3e27ef42890fe0f994cce69ee9a28d",
+        "bytes": 20479
+      },
+      "byte_identical": true
+    },
+    "backend/apps/institutions/disclosure.py": {
+      "initial": {
+        "sha256": "4daa5cfc7ad511d5b6914c11428e4c1f63e664430ecf0c023d294b31c83dfa2e",
+        "bytes": 5077
+      },
+      "final": {
+        "sha256": "4daa5cfc7ad511d5b6914c11428e4c1f63e664430ecf0c023d294b31c83dfa2e",
+        "bytes": 5077
+      },
+      "byte_identical": true
+    },
+    "backend/apps/institutions/monthly.py": {
+      "initial": {
+        "sha256": "c8eb70c3ecda7e511e9b534cb755f8861a92f4a7029d68919197af9c15764839",
+        "bytes": 20989
+      },
+      "final": {
+        "sha256": "c8eb70c3ecda7e511e9b534cb755f8861a92f4a7029d68919197af9c15764839",
+        "bytes": 20989
+      },
+      "byte_identical": true
+    },
+    "backend/apps/web/static/web/js/panel/cohort-render.js": {
+      "initial": {
+        "sha256": "9121c917ba89037314a552ccaa5e1a78c2a717e4b4387f5fd84b50da4c8c8662",
+        "bytes": 3871
+      },
+      "final": {
+        "sha256": "9121c917ba89037314a552ccaa5e1a78c2a717e4b4387f5fd84b50da4c8c8662",
+        "bytes": 3871
+      },
+      "byte_identical": true
+    },
+    "backend/apps/web/static/web/js/panel/render.js": {
+      "initial": {
+        "sha256": "6a483aae31aa1539b7ee4e389d143eba8d476835e2ea3ca7b71de812487cf6a0",
+        "bytes": 19108
+      },
+      "final": {
+        "sha256": "6a483aae31aa1539b7ee4e389d143eba8d476835e2ea3ca7b71de812487cf6a0",
+        "bytes": 19108
+      },
+      "byte_identical": true
+    },
+    "backend/apps/web/templates/web/panel.html": {
+      "initial": {
+        "sha256": "76ef0a9f8498cb294c64c4ae2d0e8191fc48a09ec7657d0feb9d496fe5fc053b",
+        "bytes": 13684
+      },
+      "final": {
+        "sha256": "76ef0a9f8498cb294c64c4ae2d0e8191fc48a09ec7657d0feb9d496fe5fc053b",
+        "bytes": 13684
+      },
+      "byte_identical": true
+    },
+    "backend/tests/analytics_db_owner.py": {
+      "initial": {
+        "sha256": "9a592653df0f4ddbaeaa657a048d16fc5aa087c76b634de3b7e63084f72e0556",
+        "bytes": 2027
+      },
+      "final": {
+        "sha256": "9a592653df0f4ddbaeaa657a048d16fc5aa087c76b634de3b7e63084f72e0556",
+        "bytes": 2027
+      },
+      "byte_identical": true
+    },
+    "backend/tests/conftest.py": {
+      "initial": {
+        "sha256": "8136f87bad8d54e96fabbff07fc8269a3993cdfe84b99d2322d12c0f498c089c",
+        "bytes": 3168
+      },
+      "final": {
+        "sha256": "8136f87bad8d54e96fabbff07fc8269a3993cdfe84b99d2322d12c0f498c089c",
+        "bytes": 3168
+      },
+      "byte_identical": true
+    },
+    "backend/tests/js/panel-analytics.test.mjs": {
+      "initial": {
+        "sha256": "75c7849c7d655bda43ff0c414a6120982f0c1f57048863db9ae028b58cc9eda6",
+        "bytes": 13531
+      },
+      "final": {
+        "sha256": "75c7849c7d655bda43ff0c414a6120982f0c1f57048863db9ae028b58cc9eda6",
+        "bytes": 13531
+      },
+      "byte_identical": true
+    },
+    "backend/tests/js/panel-browser-smoke.mjs": {
+      "initial": {
+        "sha256": "7b18c3aa0d60170247546b29dbf2ce9e05b79fa544c9f89adcfb2b633552900b",
+        "bytes": 22468
+      },
+      "final": {
+        "sha256": "7b18c3aa0d60170247546b29dbf2ce9e05b79fa544c9f89adcfb2b633552900b",
+        "bytes": 22468
+      },
+      "byte_identical": true
+    },
+    "backend/tests/js/panel-cohort-analytics.test.mjs": {
+      "initial": {
+        "sha256": "596d7262f15eb0e034d016f54ff7e0b42a9f79e9bb1e09664a473ec67e5dff77",
+        "bytes": 3835
+      },
+      "final": {
+        "sha256": "596d7262f15eb0e034d016f54ff7e0b42a9f79e9bb1e09664a473ec67e5dff77",
+        "bytes": 3835
+      },
+      "byte_identical": true
+    },
+    "backend/tests/knowledge_gap_coverage_fixtures.py": {
+      "initial": {
+        "sha256": "14028147c4bd3a6186ad02b7723fa3a40f2e1cc392ced5c9c157390bff1283c6",
+        "bytes": 2084
+      },
+      "final": {
+        "sha256": "14028147c4bd3a6186ad02b7723fa3a40f2e1cc392ced5c9c157390bff1283c6",
+        "bytes": 2084
+      },
+      "byte_identical": true
+    },
+    "backend/tests/knowledge_gap_fixtures.py": {
+      "initial": {
+        "sha256": "51f15eb3e4ae637e04ca3e0819a4ad3ad41abf4bdccf9975401af222749b4995",
+        "bytes": 3062
+      },
+      "final": {
+        "sha256": "51f15eb3e4ae637e04ca3e0819a4ad3ad41abf4bdccf9975401af222749b4995",
+        "bytes": 3062
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_analytics_privacy.py": {
+      "initial": {
+        "sha256": "fb85c2e3f0ed531b34ef1e05359d314f5d728beeffb7eaa91695f0486521b06b",
+        "bytes": 15145
+      },
+      "final": {
+        "sha256": "fb85c2e3f0ed531b34ef1e05359d314f5d728beeffb7eaa91695f0486521b06b",
+        "bytes": 15145
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_analytics_v4_concurrency.py": {
+      "initial": {
+        "sha256": "7aba1567d570bc33f908da4ac5b888a45c96bc5f61cafd5d0e79bcf8f3038b25",
+        "bytes": 4856
+      },
+      "final": {
+        "sha256": "7aba1567d570bc33f908da4ac5b888a45c96bc5f61cafd5d0e79bcf8f3038b25",
+        "bytes": 4856
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_cohort_closure.py": {
+      "initial": {
+        "sha256": "6480b256fa962c46bb32d53091a14f5484d8a629d2c0bffd920bb7634c4039f9",
+        "bytes": 24110
+      },
+      "final": {
+        "sha256": "6480b256fa962c46bb32d53091a14f5484d8a629d2c0bffd920bb7634c4039f9",
+        "bytes": 24110
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_cohort_inputs.py": {
+      "initial": {
+        "sha256": "6aa7c6d006bd938d5c119aa1fc0fd9da32ab40c23fbd2289f97f78bd073b18cc",
+        "bytes": 10227
+      },
+      "final": {
+        "sha256": "6aa7c6d006bd938d5c119aa1fc0fd9da32ab40c23fbd2289f97f78bd073b18cc",
+        "bytes": 10227
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_institution_activity_analytics.py": {
+      "initial": {
+        "sha256": "19862d33a0c8414993d5394fbdda3423ba6295174eef663b5e0908e1eab058b1",
+        "bytes": 9879
+      },
+      "final": {
+        "sha256": "19862d33a0c8414993d5394fbdda3423ba6295174eef663b5e0908e1eab058b1",
+        "bytes": 9879
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_coverage.py": {
+      "initial": {
+        "sha256": "34775098924b9b211e3315aefff5ca2a14adfe343fa1a52ad019c921062a4ae6",
+        "bytes": 24258
+      },
+      "final": {
+        "sha256": "34775098924b9b211e3315aefff5ca2a14adfe343fa1a52ad019c921062a4ae6",
+        "bytes": 24258
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_coverage_concurrency.py": {
+      "initial": {
+        "sha256": "94f5585040ce01de3ea431d49769dfc2dda498ac7333f33fff3ee51e2dff2d38",
+        "bytes": 5877
+      },
+      "final": {
+        "sha256": "94f5585040ce01de3ea431d49769dfc2dda498ac7333f33fff3ee51e2dff2d38",
+        "bytes": 5877
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_coverage_lifecycle.py": {
+      "initial": {
+        "sha256": "388f74cd3d2d01dfc80243ce7889ac3da48f214d4a7ccd307f72aeddda6aa110",
+        "bytes": 13324
+      },
+      "final": {
+        "sha256": "388f74cd3d2d01dfc80243ce7889ac3da48f214d4a7ccd307f72aeddda6aa110",
+        "bytes": 13324
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_retention.py": {
+      "initial": {
+        "sha256": "b81d4c6c9adf8cea244285a0514afc6375b93d15ea63660f567626be4779e012",
+        "bytes": 27515
+      },
+      "final": {
+        "sha256": "b81d4c6c9adf8cea244285a0514afc6375b93d15ea63660f567626be4779e012",
+        "bytes": 27515
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_retention_concurrency.py": {
+      "initial": {
+        "sha256": "5940284c21c6e3647fbca6076d51bd803316ba429e25cb480e4eae4d9076e9b3",
+        "bytes": 9652
+      },
+      "final": {
+        "sha256": "5940284c21c6e3647fbca6076d51bd803316ba429e25cb480e4eae4d9076e9b3",
+        "bytes": 9652
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gap_retention_migrations.py": {
+      "initial": {
+        "sha256": "a11f36244683984c9d7de7fee5dc00d00e257cc99400e93355a042c83b9f75ef",
+        "bytes": 5270
+      },
+      "final": {
+        "sha256": "a11f36244683984c9d7de7fee5dc00d00e257cc99400e93355a042c83b9f75ef",
+        "bytes": 5270
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_knowledge_gaps.py": {
+      "initial": {
+        "sha256": "6e9b1f05767e6c1940ed0c9a096225fcef12138e76d27c7cabdf5982d2210651",
+        "bytes": 15144
+      },
+      "final": {
+        "sha256": "6e9b1f05767e6c1940ed0c9a096225fcef12138e76d27c7cabdf5982d2210651",
+        "bytes": 15144
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_n2_migrations.py": {
+      "initial": {
+        "sha256": "9b7ea87a24a59215a18b64c33097abee601c0c118db8abb87618618c3b7f5e09",
+        "bytes": 4307
+      },
+      "final": {
+        "sha256": "9b7ea87a24a59215a18b64c33097abee601c0c118db8abb87618618c3b7f5e09",
+        "bytes": 4307
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_n2_publication_security.py": {
+      "initial": {
+        "sha256": "ea4a2b1612f9d898cedf030321b25d1416446f6434d94926df9fcccc54473c50",
+        "bytes": 10312
+      },
+      "final": {
+        "sha256": "ea4a2b1612f9d898cedf030321b25d1416446f6434d94926df9fcccc54473c50",
+        "bytes": 10312
+      },
+      "byte_identical": true
+    },
+    "docs/analytics-disclosure-decision.md": {
+      "initial": {
+        "sha256": "888b8c9ef9b9c7e67d6c7f7afdfb714057a59331f004781261dfcf8dbbf540bc",
+        "bytes": 19782
+      },
+      "final": {
+        "sha256": "888b8c9ef9b9c7e67d6c7f7afdfb714057a59331f004781261dfcf8dbbf540bc",
+        "bytes": 19782
+      },
+      "byte_identical": true
+    },
+    "docs/architecture/api.md": {
+      "initial": {
+        "sha256": "b661dc8daa90d50f4d295b7c9ab577d69157ffdf962af21ceb92919b111f0cd5",
+        "bytes": 36887
+      },
+      "final": {
+        "sha256": "b661dc8daa90d50f4d295b7c9ab577d69157ffdf962af21ceb92919b111f0cd5",
+        "bytes": 36887
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-d8-retention-remediation.md": {
+      "initial": {
+        "sha256": "888517dfe2cb90e58823bc65e22387629fb9bdfbd6db4ad05d953556d638e7b4",
+        "bytes": 23098
+      },
+      "final": {
+        "sha256": "888517dfe2cb90e58823bc65e22387629fb9bdfbd6db4ad05d953556d638e7b4",
+        "bytes": 23098
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/evaluation_unicode/LICENSE.txt": {
+      "initial": {
+        "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+        "bytes": 1995
+      },
+      "final": {
+        "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+        "bytes": 1995
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json": {
+      "initial": {
+        "sha256": "3a4211e6c6fe19efa82e0fc1ab392ec1d8298d1dd14347d9b32eb2b0f53146e5",
+        "bytes": 466
+      },
+      "final": {
+        "sha256": "3a4211e6c6fe19efa82e0fc1ab392ec1d8298d1dd14347d9b32eb2b0f53146e5",
+        "bytes": 466
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/knowledge_gap_census.py": {
+      "initial": {
+        "sha256": "28b57db103539cff58c5ada3d4cfdd27faf0ce5a1069751145ee940c7aab8d46",
+        "bytes": 17927
+      },
+      "final": {
+        "sha256": "c589c5074fd41a21a63115a249b13de21c34b85757f4470c8da69696dc23d949",
+        "bytes": 19314
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/knowledge_gap_configuration.py": {
+      "initial": {
+        "sha256": "eecb088eb035b7095562573c65f3a56fedf9e5839ff92d4b28ef05b8d811515c",
+        "bytes": 4357
+      },
+      "final": {
+        "sha256": "2ede18e75fa38658a3f23734583df181b82577b9211b6d35cb03c86b4bf2948a",
+        "bytes": 4433
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/knowledge_gap_evaluation.py": {
+      "initial": {
+        "sha256": "4aedc7fb5ce196a5df3ac342f40d270575d71fe2f550e48b18d969804d0070f1",
+        "bytes": 20835
+      },
+      "final": {
+        "sha256": "828f63caca419f1d31a7cb3594f03f19affd87351114340ad6c184154aa06558",
+        "bytes": 20986
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/knowledge_gap_evaluation_text.py": {
+      "initial": {
+        "sha256": "a62620fb68ecfcfb7ff31ef601a7271e193edc29458cc10803146a553b57448e",
+        "bytes": 12964
+      },
+      "final": {
+        "sha256": "a62620fb68ecfcfb7ff31ef601a7271e193edc29458cc10803146a553b57448e",
+        "bytes": 12964
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/knowledge_gap_statistics.py": {
+      "initial": {
+        "sha256": "cec46eeb7337bff02be11f11d0ca5c18d11768f3e04aa43bb44722c7ff5232e0",
+        "bytes": 2752
+      },
+      "final": {
+        "sha256": "d51e9489e173b648216d1d039828fe8ba77de50592ccb0c2a704da36d8489c9b",
+        "bytes": 2844
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py": {
+      "initial": {
+        "sha256": "41a077d906de1f1e61b0b302443271078084c281c594f633691cc943ef7a6548",
+        "bytes": 2610
+      },
+      "final": {
+        "sha256": "f7df958be235695a5aae9b1aa6e683edc9e07a5c3cc5860d8c141958ce4bda49",
+        "bytes": 4621
+      },
+      "byte_identical": false
+    },
+    "backend/apps/conversations/management/commands/prepare_thematic_retention.py": {
+      "initial": {
+        "sha256": "f5a19009b2939f9cacf032ec5432e37634be3e1f173cbe062fd8273928d44bdf",
+        "bytes": 1040
+      },
+      "final": {
+        "sha256": "f5a19009b2939f9cacf032ec5432e37634be3e1f173cbe062fd8273928d44bdf",
+        "bytes": 1040
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py": {
+      "initial": {
+        "sha256": "928bcccfee63bc58a8dea26cdd5a1468b92e17b47fdf1fef44b7b170f40f1cc9",
+        "bytes": 4551
+      },
+      "final": {
+        "sha256": "928bcccfee63bc58a8dea26cdd5a1468b92e17b47fdf1fef44b7b170f40f1cc9",
+        "bytes": 4551
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/migrations/0011_capture_configuration_digest.py": {
+      "initial": {
+        "sha256": "04ebb526eff3ab43b517cf6492c63f6138aacf446916467dade63db95fd241d7",
+        "bytes": 1000
+      },
+      "final": {
+        "sha256": "04ebb526eff3ab43b517cf6492c63f6138aacf446916467dade63db95fd241d7",
+        "bytes": 1000
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py": {
+      "initial": {
+        "sha256": "792d01e344648ccd2a2299253958dc9e1d25b3e9c283813de44cd9f6dc85385c",
+        "bytes": 1494
+      },
+      "final": {
+        "sha256": "792d01e344648ccd2a2299253958dc9e1d25b3e9c283813de44cd9f6dc85385c",
+        "bytes": 1494
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py": {
+      "initial": {
+        "sha256": "46491530f26d54e49f1af7b7b8207f29d299d618bdd3221a8c54919964fd2044",
+        "bytes": 6675
+      },
+      "final": {
+        "sha256": "46491530f26d54e49f1af7b7b8207f29d299d618bdd3221a8c54919964fd2044",
+        "bytes": 6675
+      },
+      "byte_identical": true
+    },
+    "backend/apps/conversations/migrations/0014_immutable_mark_category.py": {
+      "initial": {
+        "sha256": "d1e1848ce1e1036312dde8b5bb79f7fbb3ef1d9b4b06ddab746231d7c5ab5cd0",
+        "bytes": 1245
+      },
+      "final": {
+        "sha256": "d1e1848ce1e1036312dde8b5bb79f7fbb3ef1d9b4b06ddab746231d7c5ab5cd0",
+        "bytes": 1245
+      },
+      "byte_identical": true
+    },
+    "backend/apps/institutions/legacy_thematic_policy.py": {
+      "initial": {
+        "sha256": "1eb686224cd195e5171e5e24e27ff81ccac864cef54b8188f3411e4abfbfb08e",
+        "bytes": 1246
+      },
+      "final": {
+        "sha256": "1eb686224cd195e5171e5e24e27ff81ccac864cef54b8188f3411e4abfbfb08e",
+        "bytes": 1246
+      },
+      "byte_identical": true
+    },
+    "backend/tests/f05_fixtures.py": {
+      "initial": {
+        "sha256": "b0947fd4ef1ab6d52375c164c492a81544180d3d8fa2500c40bcb3bd262d2893",
+        "bytes": 6887
+      },
+      "final": {
+        "sha256": "b0947fd4ef1ab6d52375c164c492a81544180d3d8fa2500c40bcb3bd262d2893",
+        "bytes": 6887
+      },
+      "byte_identical": true
+    },
+    "backend/tests/f05_pilot.py": {
+      "initial": {
+        "sha256": "1970454de89b37f2453bf74a7c2c9a27ae576b89a3e05772167d62d16c655f42",
+        "bytes": 4229
+      },
+      "final": {
+        "sha256": "1970454de89b37f2453bf74a7c2c9a27ae576b89a3e05772167d62d16c655f42",
+        "bytes": 4229
+      },
+      "byte_identical": true
+    },
+    "backend/tests/f05_rr1b_mutations.py": {
+      "initial": {
+        "sha256": "0a351626e7a1552b5e300c6a2b80fbce939e553b9614801afc5526a2e11b9350",
+        "bytes": 6600
+      },
+      "final": {
+        "sha256": "0a351626e7a1552b5e300c6a2b80fbce939e553b9614801afc5526a2e11b9350",
+        "bytes": 6600
+      },
+      "byte_identical": true
+    },
+    "backend/tests/f05_rr1cf_attacks.py": {
+      "initial": {
+        "sha256": "297a06d0066116e243d9cd348cfe46515efe1e8908b91a0be93e7edc7e986c3c",
+        "bytes": 4507
+      },
+      "final": {
+        "sha256": "297a06d0066116e243d9cd348cfe46515efe1e8908b91a0be93e7edc7e986c3c",
+        "bytes": 4507
+      },
+      "byte_identical": true
+    },
+    "backend/tests/f05_rr1cf_mutations.py": {
+      "initial": {
+        "sha256": "f7cefa9ce5070e1d53c05f23e9f8aebf97a4652b68e8389da888fcad4a6fcaa6",
+        "bytes": 6743
+      },
+      "final": {
+        "sha256": "f7cefa9ce5070e1d53c05f23e9f8aebf97a4652b68e8389da888fcad4a6fcaa6",
+        "bytes": 6743
+      },
+      "byte_identical": true
+    },
+    "backend/tests/fixtures/f05_administrative_development.json": {
+      "initial": {
+        "sha256": "f980d95f6cbf33a41b7e9ec6d895f1031c3f4ead4981d9e62497a0b0273a1cdf",
+        "bytes": 17633
+      },
+      "final": {
+        "sha256": "f980d95f6cbf33a41b7e9ec6d895f1031c3f4ead4981d9e62497a0b0273a1cdf",
+        "bytes": 17633
+      },
+      "byte_identical": true
+    },
+    "backend/tests/fixtures/f05_rr1cf_classifier_baseline.json": {
+      "initial": {
+        "sha256": "ad289c43cd71234c8c010e144bb59dc50052d64db271a759b143c2a6ba58170b",
+        "bytes": 1754
+      },
+      "final": {
+        "sha256": "ad289c43cd71234c8c010e144bb59dc50052d64db271a759b143c2a6ba58170b",
+        "bytes": 1754
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_classifier_configuration.py": {
+      "initial": {
+        "sha256": "99a5be87e43b5db2f8c9585900c510dd387fc04c346afde8414bc5d34582e4ad",
+        "bytes": 10917
+      },
+      "final": {
+        "sha256": "99a5be87e43b5db2f8c9585900c510dd387fc04c346afde8414bc5d34582e4ad",
+        "bytes": 10917
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_contributions.py": {
+      "initial": {
+        "sha256": "2bd6fc37f150ee9b4ec0ce8ced11fb2ac0795cb83330307319c3a8af505dc6a8",
+        "bytes": 4870
+      },
+      "final": {
+        "sha256": "2bd6fc37f150ee9b4ec0ce8ced11fb2ac0795cb83330307319c3a8af505dc6a8",
+        "bytes": 4870
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_evaluation.py": {
+      "initial": {
+        "sha256": "75cd3ad6e773294d8c4edfa58d6f6da75f1776d88b70aa866d3b1af4c7a003e5",
+        "bytes": 8324
+      },
+      "final": {
+        "sha256": "75cd3ad6e773294d8c4edfa58d6f6da75f1776d88b70aa866d3b1af4c7a003e5",
+        "bytes": 8324
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_legacy_readonly.py": {
+      "initial": {
+        "sha256": "e03b0a904634f39f0182c6dc514ddbffa2c5aa617aa6c533da1cc6c275864a2b",
+        "bytes": 3129
+      },
+      "final": {
+        "sha256": "e03b0a904634f39f0182c6dc514ddbffa2c5aa617aa6c533da1cc6c275864a2b",
+        "bytes": 3129
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_migrations.py": {
+      "initial": {
+        "sha256": "4e89a4975595fdba3e41e2f01cb396700db61010769ccf310241dff4a7d8f733",
+        "bytes": 5528
+      },
+      "final": {
+        "sha256": "4e89a4975595fdba3e41e2f01cb396700db61010769ccf310241dff4a7d8f733",
+        "bytes": 5528
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_retention.py": {
+      "initial": {
+        "sha256": "dcd32fc0435d6da7e1b4a29f891064a817d560cdbc234e076fde8714a3f4778b",
+        "bytes": 19069
+      },
+      "final": {
+        "sha256": "dcd32fc0435d6da7e1b4a29f891064a817d560cdbc234e076fde8714a3f4778b",
+        "bytes": 19069
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_review_database.py": {
+      "initial": {
+        "sha256": "5fe2a94f638ed5958091f0248f78746c44305107d244561ffc5b6dd7a3e17293",
+        "bytes": 4171
+      },
+      "final": {
+        "sha256": "5fe2a94f638ed5958091f0248f78746c44305107d244561ffc5b6dd7a3e17293",
+        "bytes": 4171
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_review_evaluation.py": {
+      "initial": {
+        "sha256": "cf9d386231bcf6dc008f9b334f7b7a4a4c0f76bd18843e4e699bb30087bd01d2",
+        "bytes": 8036
+      },
+      "final": {
+        "sha256": "cf9d386231bcf6dc008f9b334f7b7a4a4c0f76bd18843e4e699bb30087bd01d2",
+        "bytes": 8036
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_review_migrations.py": {
+      "initial": {
+        "sha256": "e17bbdbd6d6d48ebe95ebcac3098add389f8dc091a40e6aa446bf0af1d106090",
+        "bytes": 3890
+      },
+      "final": {
+        "sha256": "e17bbdbd6d6d48ebe95ebcac3098add389f8dc091a40e6aa446bf0af1d106090",
+        "bytes": 3890
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_review_remediation.py": {
+      "initial": {
+        "sha256": "add27220df0aa94acb0ceada43a29a389773336ad0363c8d8b9d810c24be8eb3",
+        "bytes": 21149
+      },
+      "final": {
+        "sha256": "add27220df0aa94acb0ceada43a29a389773336ad0363c8d8b9d810c24be8eb3",
+        "bytes": 21149
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr1b_integrity.py": {
+      "initial": {
+        "sha256": "9e028256893a495da1941f5dc5939a8a1dac90dd68b64c8f46e47ce0c6f128c3",
+        "bytes": 14816
+      },
+      "final": {
+        "sha256": "9e028256893a495da1941f5dc5939a8a1dac90dd68b64c8f46e47ce0c6f128c3",
+        "bytes": 14816
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr1cf_evidence.py": {
+      "initial": {
+        "sha256": "782be773114a22924717f5f09266195e2c7e387ffc529cdf4b772c1834c4ad94",
+        "bytes": 11836
+      },
+      "final": {
+        "sha256": "782be773114a22924717f5f09266195e2c7e387ffc529cdf4b772c1834c4ad94",
+        "bytes": 11836
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr1cf_integrity.py": {
+      "initial": {
+        "sha256": "d1c9673902dd78000efb51d776681d657336c2c367ae9a73db2904770d34d16f",
+        "bytes": 16406
+      },
+      "final": {
+        "sha256": "d1c9673902dd78000efb51d776681d657336c2c367ae9a73db2904770d34d16f",
+        "bytes": 16406
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr_corpus.py": {
+      "initial": {
+        "sha256": "9029d0c7eb5e86c07124ce4508815241806d00cc9cc8d6f4f3bd08980e4ef36f",
+        "bytes": 12010
+      },
+      "final": {
+        "sha256": "9029d0c7eb5e86c07124ce4508815241806d00cc9cc8d6f4f3bd08980e4ef36f",
+        "bytes": 12010
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr_legacy.py": {
+      "initial": {
+        "sha256": "ecef7e476ef4caab703812b4d4f632bfeb5635b01021b9c34081c161b8826292",
+        "bytes": 11441
+      },
+      "final": {
+        "sha256": "ecef7e476ef4caab703812b4d4f632bfeb5635b01021b9c34081c161b8826292",
+        "bytes": 11441
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_rr_preparation.py": {
+      "initial": {
+        "sha256": "18fd841489201f69126d2fc69363fdb65b078518bf17430f7bd714f5e0248c07",
+        "bytes": 6456
+      },
+      "final": {
+        "sha256": "18fd841489201f69126d2fc69363fdb65b078518bf17430f7bd714f5e0248c07",
+        "bytes": 6456
+      },
+      "byte_identical": true
+    },
+    "backend/tests/test_f05_structural_contract.py": {
+      "initial": {
+        "sha256": "8baeb44e5a1732cb5b566617e96b882ff15e205531fb763f2dc4ab9a0878d2e5",
+        "bytes": 19818
+      },
+      "final": {
+        "sha256": "f0089edfc78d81f4ccfd368a3ee00a92e8feaf74ad57df3a930e5c2a27d7eb7d",
+        "bytes": 19996
+      },
+      "byte_identical": false
+    },
+    "docs/bk-019-f05-development-report.json": {
+      "initial": {
+        "sha256": "10eb3231031ddd1d4bec5f5c82a128e4f62523f4fcda840593679b95d046732d",
+        "bytes": 8162
+      },
+      "final": {
+        "sha256": "10eb3231031ddd1d4bec5f5c82a128e4f62523f4fcda840593679b95d046732d",
+        "bytes": 8162
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-evaluation.md": {
+      "initial": {
+        "sha256": "6bd46eda35f0a719fcacd788124c149262cdb6a167378c7c640ee7d5cce54310",
+        "bytes": 19432
+      },
+      "final": {
+        "sha256": "b01ce7d5b7937f2fc66810544cead090c152d1aa4307da72b3e752882a47ece7",
+        "bytes": 19764
+      },
+      "byte_identical": false
+    },
+    "docs/bk-019-f05-h01-prefix.txt": {
+      "initial": {
+        "sha256": "05ff9fb3e5aad9a398d8fbc11a09c8aee5aa8ba48fb52c6afbf21ca3a6646813",
+        "bytes": 1504
+      },
+      "final": {
+        "sha256": "05ff9fb3e5aad9a398d8fbc11a09c8aee5aa8ba48fb52c6afbf21ca3a6646813",
+        "bytes": 1504
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-implementation-report.md": {
+      "initial": {
+        "sha256": "09e6e23b55330a00e381fc38881ce9b3e6b08c568146cdc6abcb22c3801fd1f0",
+        "bytes": 25078
+      },
+      "final": {
+        "sha256": "09e6e23b55330a00e381fc38881ce9b3e6b08c568146cdc6abcb22c3801fd1f0",
+        "bytes": 25078
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-monthly-preparation-runbook.md": {
+      "initial": {
+        "sha256": "443c02e90156138baee6a99ed09b65287aafcb230415c40d178ac07dbf34ed6a",
+        "bytes": 5604
+      },
+      "final": {
+        "sha256": "443c02e90156138baee6a99ed09b65287aafcb230415c40d178ac07dbf34ed6a",
+        "bytes": 5604
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-r1-prefix.txt": {
+      "initial": {
+        "sha256": "249225d1b3cc5c1686a5d3a6834e61e58ed5c73df7ec5ec82d741b594e6c95d7",
+        "bytes": 2635
+      },
+      "final": {
+        "sha256": "249225d1b3cc5c1686a5d3a6834e61e58ed5c73df7ec5ec82d741b594e6c95d7",
+        "bytes": 2635
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-r1-worlds.json": {
+      "initial": {
+        "sha256": "7b24e3dbe35aa4fc2413e7c3dacec5bdaaa216762d97f55d7f86b0bc037fc8b9",
+        "bytes": 17389
+      },
+      "final": {
+        "sha256": "7b24e3dbe35aa4fc2413e7c3dacec5bdaaa216762d97f55d7f86b0bc037fc8b9",
+        "bytes": 17389
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-r5-prefix.txt": {
+      "initial": {
+        "sha256": "570e77a533cc7df03fbc7fab215813c656a6b8d04e972f1bb61b36ea56f65f72",
+        "bytes": 3332
+      },
+      "final": {
+        "sha256": "570e77a533cc7df03fbc7fab215813c656a6b8d04e972f1bb61b36ea56f65f72",
+        "bytes": 3332
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-review-mutations.json": {
+      "initial": {
+        "sha256": "6e6c125fad5d8b7fb0fbf4dd3b24f55f359ec5076ec209f78540915bf25436ec",
+        "bytes": 9897
+      },
+      "final": {
+        "sha256": "6e6c125fad5d8b7fb0fbf4dd3b24f55f359ec5076ec209f78540915bf25436ec",
+        "bytes": 9897
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-review-remediation.md": {
+      "initial": {
+        "sha256": "0de7dc93b524e2e8b8c76f9d87e465602d5d357dfb9dbd9fdaf94291f25d6a95",
+        "bytes": 24125
+      },
+      "final": {
+        "sha256": "0de7dc93b524e2e8b8c76f9d87e465602d5d357dfb9dbd9fdaf94291f25d6a95",
+        "bytes": 24125
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-review-worktree.json": {
+      "initial": {
+        "sha256": "24c667c3086e09636d083965590decfa921cf4306e6e9479064ee49828119622",
+        "bytes": 17515
+      },
+      "final": {
+        "sha256": "24c667c3086e09636d083965590decfa921cf4306e6e9479064ee49828119622",
+        "bytes": 17515
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr-initial-worktree.json": {
+      "initial": {
+        "sha256": "e306e52ed7ec33bd2f0265a2a623edf2b50afdfe6b6bbc9992a69b3af858d58c",
+        "bytes": 11612
+      },
+      "final": {
+        "sha256": "e306e52ed7ec33bd2f0265a2a623edf2b50afdfe6b6bbc9992a69b3af858d58c",
+        "bytes": 11612
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr-remediation-report.md": {
+      "initial": {
+        "sha256": "c22ac3fc9229820e6de225914783a00861d97a7e5f31614c7da995b94591d981",
+        "bytes": 23754
+      },
+      "final": {
+        "sha256": "c22ac3fc9229820e6de225914783a00861d97a7e5f31614c7da995b94591d981",
+        "bytes": 23754
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-initial-worktree.json": {
+      "initial": {
+        "sha256": "c91dd2203d99df34d38b02582df776ecdda73749967f68f378469f60ebf16c99",
+        "bytes": 17440
+      },
+      "final": {
+        "sha256": "c91dd2203d99df34d38b02582df776ecdda73749967f68f378469f60ebf16c99",
+        "bytes": 17440
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-mutations.json": {
+      "initial": {
+        "sha256": "00a20991de30f03609fae59d8a1bc54ee704daa1621708aaeae491fd52d7ce87",
+        "bytes": 1512
+      },
+      "final": {
+        "sha256": "00a20991de30f03609fae59d8a1bc54ee704daa1621708aaeae491fd52d7ce87",
+        "bytes": 1512
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-original-postfix.json": {
+      "initial": {
+        "sha256": "1aeb1e8c92de314ba0b3da8e158ff43d1b3b096df3a1590c7b2515fc450cf4f9",
+        "bytes": 3247
+      },
+      "final": {
+        "sha256": "1aeb1e8c92de314ba0b3da8e158ff43d1b3b096df3a1590c7b2515fc450cf4f9",
+        "bytes": 3247
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-original-prefix.json": {
+      "initial": {
+        "sha256": "367f504613c85c9942a0fb9c537f87175610ce1d383ecb3e54b4a96dcc95ed22",
+        "bytes": 969
+      },
+      "final": {
+        "sha256": "367f504613c85c9942a0fb9c537f87175610ce1d383ecb3e54b4a96dcc95ed22",
+        "bytes": 969
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-performance.json": {
+      "initial": {
+        "sha256": "0c698292ce06ee43379828752e00db9d68edfdd682889955c1dae4ea1b0dcce2",
+        "bytes": 543
+      },
+      "final": {
+        "sha256": "0c698292ce06ee43379828752e00db9d68edfdd682889955c1dae4ea1b0dcce2",
+        "bytes": 543
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-prefix.json": {
+      "initial": {
+        "sha256": "c6facac501d17245998af239b627f318580a2fc06b65b323c81681b396ded833",
+        "bytes": 1751
+      },
+      "final": {
+        "sha256": "c6facac501d17245998af239b627f318580a2fc06b65b323c81681b396ded833",
+        "bytes": 1751
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-remediation-report.md": {
+      "initial": {
+        "sha256": "c38b471b31d9cac409df9d3f05b1735e885cfa4de5c9e7d04c425b0a28f45f48",
+        "bytes": 23785
+      },
+      "final": {
+        "sha256": "c38b471b31d9cac409df9d3f05b1735e885cfa4de5c9e7d04c425b0a28f45f48",
+        "bytes": 23785
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-text-policy.md": {
+      "initial": {
+        "sha256": "da336779fc098f6a3b8d42c3d274304d7c189cd67f3654fe3e0b9cdc1e1bb831",
+        "bytes": 8908
+      },
+      "final": {
+        "sha256": "da336779fc098f6a3b8d42c3d274304d7c189cd67f3654fe3e0b9cdc1e1bb831",
+        "bytes": 8908
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1b-worktree-audit.json": {
+      "initial": {
+        "sha256": "99445323257ad0b3a3525317c319469671405b51df6d03205d0fa28546540d4a",
+        "bytes": 20458
+      },
+      "final": {
+        "sha256": "99445323257ad0b3a3525317c319469671405b51df6d03205d0fa28546540d4a",
+        "bytes": 20458
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-initial-worktree.json": {
+      "initial": {
+        "sha256": "2f79d44ed16b9ac43ba87d7e02c5f1a8d31f44d7550771a6657400208b3a9835",
+        "bytes": 19702
+      },
+      "final": {
+        "sha256": "2f79d44ed16b9ac43ba87d7e02c5f1a8d31f44d7550771a6657400208b3a9835",
+        "bytes": 19702
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-mutations.json": {
+      "initial": {
+        "sha256": "4a2a5307a6fda89a72a6ed57cdf1097e89d3db16e86fdc927ae63c89227f0672",
+        "bytes": 4014
+      },
+      "final": {
+        "sha256": "4a2a5307a6fda89a72a6ed57cdf1097e89d3db16e86fdc927ae63c89227f0672",
+        "bytes": 4014
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-policy.md": {
+      "initial": {
+        "sha256": "99bc56387bb87d65e9daa005f51837318d2eaaabb9ee58b82a268148bfda9fd6",
+        "bytes": 10291
+      },
+      "final": {
+        "sha256": "99bc56387bb87d65e9daa005f51837318d2eaaabb9ee58b82a268148bfda9fd6",
+        "bytes": 10291
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-postfix.json": {
+      "initial": {
+        "sha256": "c3f839645b7f3b5d5f98be3ec7b43d73770d206eb21463c3b3b7175bd3b2793d",
+        "bytes": 3414
+      },
+      "final": {
+        "sha256": "c3f839645b7f3b5d5f98be3ec7b43d73770d206eb21463c3b3b7175bd3b2793d",
+        "bytes": 3414
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-prefix.json": {
+      "initial": {
+        "sha256": "67e9b66d0feb9cc3aec2096f4784b5abd9cb6f158a3e1946d5af6ff40dc07192",
+        "bytes": 2709
+      },
+      "final": {
+        "sha256": "67e9b66d0feb9cc3aec2096f4784b5abd9cb6f158a3e1946d5af6ff40dc07192",
+        "bytes": 2709
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-remediation-report.md": {
+      "initial": {
+        "sha256": "43d0942263ce18e98e1cdc35d0fe077d83aecb356105f7bfbefb10fdf099d17c",
+        "bytes": 30013
+      },
+      "final": {
+        "sha256": "43d0942263ce18e98e1cdc35d0fe077d83aecb356105f7bfbefb10fdf099d17c",
+        "bytes": 30013
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-rr1b-mutations.json": {
+      "initial": {
+        "sha256": "ae0c28c81ad9c6da96ae9f08dc5460962b04c47f09dbb7f4249b716d7c62ac20",
+        "bytes": 1512
+      },
+      "final": {
+        "sha256": "ae0c28c81ad9c6da96ae9f08dc5460962b04c47f09dbb7f4249b716d7c62ac20",
+        "bytes": 1512
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-rr1cf-worktree-audit.json": {
+      "initial": {
+        "sha256": "dd1ada8153c959ec530ca29186af4942070bde107e18d5f2f6f8083cda7a1dd6",
+        "bytes": 23145
+      },
+      "final": {
+        "sha256": "dd1ada8153c959ec530ca29186af4942070bde107e18d5f2f6f8083cda7a1dd6",
+        "bytes": 23145
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-contract.md": {
+      "initial": {
+        "sha256": "dc98da2c6ce7e8f8a54b548bc8c5b6425f6e60af0287c7974116715212f00147",
+        "bytes": 14238
+      },
+      "final": {
+        "sha256": "f339f2b35ba8043d44363c47199fdfad51f6d12a5d1e4648b782b9ba0aa658d1",
+        "bytes": 14559
+      },
+      "byte_identical": false
+    },
+    "docs/bk-019-f05-structural-initial-worktree.json": {
+      "initial": {
+        "sha256": "4ede7b3b016463d7c7d468186ee5eec8bcb29e59cbd3c4da0eb3e9b6765b362a",
+        "bytes": 30122
+      },
+      "final": {
+        "sha256": "4ede7b3b016463d7c7d468186ee5eec8bcb29e59cbd3c4da0eb3e9b6765b362a",
+        "bytes": 30122
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-report.md": {
+      "initial": {
+        "sha256": "afd379966276fcc8913ca30206739b43219d5703d6e04cd0e0cbac1d2e2ca099",
+        "bytes": 28213
+      },
+      "final": {
+        "sha256": "afd379966276fcc8913ca30206739b43219d5703d6e04cd0e0cbac1d2e2ca099",
+        "bytes": 28213
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-reproduction.json": {
+      "initial": {
+        "sha256": "1d07ab58366f745024b10058ecca6c85933cf3e6b7ab51988b740e4de1282482",
+        "bytes": 2093
+      },
+      "final": {
+        "sha256": "1d07ab58366f745024b10058ecca6c85933cf3e6b7ab51988b740e4de1282482",
+        "bytes": 2093
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-rr1b-mutations.json": {
+      "initial": {
+        "sha256": "a1c54d4f2e680da15a60f8b979d4153880dc110672af6c855305eb2c73dedb36",
+        "bytes": 1513
+      },
+      "final": {
+        "sha256": "a1c54d4f2e680da15a60f8b979d4153880dc110672af6c855305eb2c73dedb36",
+        "bytes": 1513
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-rr1cf-mutations.json": {
+      "initial": {
+        "sha256": "12349a70ecf7781499c8396fa1d22821dde4664b19a7b21be1925a4c387a5e38",
+        "bytes": 4013
+      },
+      "final": {
+        "sha256": "12349a70ecf7781499c8396fa1d22821dde4664b19a7b21be1925a4c387a5e38",
+        "bytes": 4013
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-verification.json": {
+      "initial": {
+        "sha256": "d3810e4420224cba677c22d5cf073f82033c46126eb2ebb1e79408a4758d2ea3",
+        "bytes": 73384
+      },
+      "final": {
+        "sha256": "d3810e4420224cba677c22d5cf073f82033c46126eb2ebb1e79408a4758d2ea3",
+        "bytes": 73384
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-structural-worktree-audit.json": {
+      "initial": {
+        "sha256": "b1e78314c7930bfa2d98802871fcdeb28e8f281dc235ca1ad5d790f2d5bdfa83",
+        "bytes": 64893
+      },
+      "final": {
+        "sha256": "b1e78314c7930bfa2d98802871fcdeb28e8f281dc235ca1ad5d790f2d5bdfa83",
+        "bytes": 64893
+      },
+      "byte_identical": true
+    },
+    "docs/bk-019-f05-three-cohorts.json": {
+      "initial": {
+        "sha256": "f939aa0f957745067bec55243cdd07dfa346661156ab6bcef500d04722ac8b03",
+        "bytes": 2083
+      },
+      "final": {
+        "sha256": "f939aa0f957745067bec55243cdd07dfa346661156ab6bcef500d04722ac8b03",
+        "bytes": 2083
+      },
+      "byte_identical": true
+    }
+  },
+  "original_byte_identical": [
+    "backend/apps/conversations/evaluation_unicode/LICENSE.txt",
+    "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json",
+    "backend/apps/conversations/knowledge_gap_coverage.py",
+    "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "backend/apps/conversations/knowledge_gap_retention.py",
+    "backend/apps/conversations/knowledge_gaps.py",
+    "backend/apps/conversations/management/commands/knowledge_gap_capture.py",
+    "backend/apps/conversations/management/commands/prepare_thematic_retention.py",
+    "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+    "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+    "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+    "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+    "backend/apps/conversations/migrations/0014_immutable_mark_category.py",
+    "backend/apps/conversations/models.py",
+    "backend/apps/institutions/cohort_reporting.py",
+    "backend/apps/institutions/disclosure.py",
+    "backend/apps/institutions/legacy_thematic_policy.py",
+    "backend/apps/institutions/monthly.py",
+    "backend/apps/web/static/web/js/panel/cohort-render.js",
+    "backend/apps/web/static/web/js/panel/render.js",
+    "backend/apps/web/templates/web/panel.html",
+    "backend/tests/analytics_db_owner.py",
+    "backend/tests/conftest.py",
+    "backend/tests/f05_fixtures.py",
+    "backend/tests/f05_pilot.py",
+    "backend/tests/f05_rr1b_mutations.py",
+    "backend/tests/f05_rr1cf_attacks.py",
+    "backend/tests/f05_rr1cf_mutations.py",
+    "backend/tests/fixtures/f05_administrative_development.json",
+    "backend/tests/fixtures/f05_rr1cf_classifier_baseline.json",
+    "backend/tests/js/panel-analytics.test.mjs",
+    "backend/tests/js/panel-browser-smoke.mjs",
+    "backend/tests/js/panel-cohort-analytics.test.mjs",
+    "backend/tests/knowledge_gap_coverage_fixtures.py",
+    "backend/tests/knowledge_gap_fixtures.py",
+    "backend/tests/test_analytics_privacy.py",
+    "backend/tests/test_analytics_v4_concurrency.py",
+    "backend/tests/test_cohort_closure.py",
+    "backend/tests/test_cohort_inputs.py",
+    "backend/tests/test_f05_classifier_configuration.py",
+    "backend/tests/test_f05_contributions.py",
+    "backend/tests/test_f05_evaluation.py",
+    "backend/tests/test_f05_legacy_readonly.py",
+    "backend/tests/test_f05_migrations.py",
+    "backend/tests/test_f05_retention.py",
+    "backend/tests/test_f05_review_database.py",
+    "backend/tests/test_f05_review_evaluation.py",
+    "backend/tests/test_f05_review_migrations.py",
+    "backend/tests/test_f05_review_remediation.py",
+    "backend/tests/test_f05_rr1b_integrity.py",
+    "backend/tests/test_f05_rr1cf_evidence.py",
+    "backend/tests/test_f05_rr1cf_integrity.py",
+    "backend/tests/test_f05_rr_corpus.py",
+    "backend/tests/test_f05_rr_legacy.py",
+    "backend/tests/test_f05_rr_preparation.py",
+    "backend/tests/test_institution_activity_analytics.py",
+    "backend/tests/test_knowledge_gap_coverage.py",
+    "backend/tests/test_knowledge_gap_coverage_concurrency.py",
+    "backend/tests/test_knowledge_gap_coverage_lifecycle.py",
+    "backend/tests/test_knowledge_gap_retention.py",
+    "backend/tests/test_knowledge_gap_retention_concurrency.py",
+    "backend/tests/test_knowledge_gap_retention_migrations.py",
+    "backend/tests/test_knowledge_gaps.py",
+    "backend/tests/test_n2_migrations.py",
+    "backend/tests/test_n2_publication_security.py",
+    "docs/analytics-disclosure-decision.md",
+    "docs/architecture/api.md",
+    "docs/bk-019-d8-retention-remediation.md",
+    "docs/bk-019-f05-development-report.json",
+    "docs/bk-019-f05-h01-prefix.txt",
+    "docs/bk-019-f05-implementation-report.md",
+    "docs/bk-019-f05-monthly-preparation-runbook.md",
+    "docs/bk-019-f05-r1-prefix.txt",
+    "docs/bk-019-f05-r1-worlds.json",
+    "docs/bk-019-f05-r5-prefix.txt",
+    "docs/bk-019-f05-review-mutations.json",
+    "docs/bk-019-f05-review-remediation.md",
+    "docs/bk-019-f05-review-worktree.json",
+    "docs/bk-019-f05-rr-initial-worktree.json",
+    "docs/bk-019-f05-rr-remediation-report.md",
+    "docs/bk-019-f05-rr1b-initial-worktree.json",
+    "docs/bk-019-f05-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1b-original-postfix.json",
+    "docs/bk-019-f05-rr1b-original-prefix.json",
+    "docs/bk-019-f05-rr1b-performance.json",
+    "docs/bk-019-f05-rr1b-prefix.json",
+    "docs/bk-019-f05-rr1b-remediation-report.md",
+    "docs/bk-019-f05-rr1b-text-policy.md",
+    "docs/bk-019-f05-rr1b-worktree-audit.json",
+    "docs/bk-019-f05-rr1cf-initial-worktree.json",
+    "docs/bk-019-f05-rr1cf-mutations.json",
+    "docs/bk-019-f05-rr1cf-policy.md",
+    "docs/bk-019-f05-rr1cf-postfix.json",
+    "docs/bk-019-f05-rr1cf-prefix.json",
+    "docs/bk-019-f05-rr1cf-remediation-report.md",
+    "docs/bk-019-f05-rr1cf-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1cf-worktree-audit.json",
+    "docs/bk-019-f05-structural-initial-worktree.json",
+    "docs/bk-019-f05-structural-report.md",
+    "docs/bk-019-f05-structural-reproduction.json",
+    "docs/bk-019-f05-structural-rr1b-mutations.json",
+    "docs/bk-019-f05-structural-rr1cf-mutations.json",
+    "docs/bk-019-f05-structural-verification.json",
+    "docs/bk-019-f05-structural-worktree-audit.json",
+    "docs/bk-019-f05-three-cohorts.json"
+  ],
+  "original_scoped_extensions": [
+    "backend/apps/conversations/knowledge_gap_census.py",
+    "backend/apps/conversations/knowledge_gap_configuration.py",
+    "backend/apps/conversations/knowledge_gap_domains.py",
+    "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "backend/apps/conversations/knowledge_gap_statistics.py",
+    "backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py",
+    "backend/tests/test_f05_structural_contract.py",
+    "docs/bk-019-f05-evaluation.md",
+    "docs/bk-019-f05-structural-contract.md"
+  ],
+  "original_missing": [],
+  "new_files": {
+    "backend/apps/conversations/knowledge_gap_utility.py": {
+      "sha256": "d3e6b44b424a19013063759e2ba82596b308e39ade3746633b24031219348f3a",
+      "bytes": 12704
+    },
+    "backend/tests/test_f05_contract_alignment.py": {
+      "sha256": "a848da6869bcbd853f20d3dfddf434a6f22434f2ad1795fc87c972a6b5ddb56c",
+      "bytes": 19400
+    },
+    "docs/bk-019-f05-alignment-contract.md": {
+      "sha256": "b791712d883c4b4b936a36fe573450d557d770cbb73c820a2735f306d8bda38f",
+      "bytes": 12191
+    },
+    "docs/bk-019-f05-alignment-gap-matrix.md": {
+      "sha256": "3cda29de9299ee097cf9dce6636f389b755c22c864115dbbcbe7d55e8fd8c5b5",
+      "bytes": 4482
+    },
+    "docs/bk-019-f05-alignment-initial-worktree.json": {
+      "sha256": "9d3b7ec4624afd5fffa0ad6f43e5ebebe07992dea653b94faad0fbc1ba18884d",
+      "bytes": 32798
+    },
+    "docs/bk-019-f05-alignment-report.md": {
+      "sha256": "e0bd043951306e8be3fd339e9554a0968f7f6b1de5afe857d8caff1bc0978323",
+      "bytes": 27607
+    },
+    "docs/bk-019-f05-alignment-rr1b-mutations.json": {
+      "sha256": "f40a4416f024e96a668d103f527b6f8ab325bfa7906e8bc43ea77d913e9c9344",
+      "bytes": 1513
+    },
+    "docs/bk-019-f05-alignment-rr1cf-mutations.json": {
+      "sha256": "899367b7b8b515d2c8884eabdefc4f7df1f9b88ad3c30e8002d54f0c5396acb1",
+      "bytes": 4013
+    },
+    "docs/bk-019-f05-alignment-verification.json": {
+      "sha256": "69a362daeac1cfe752963d5248f4474c3234b678dab5e53e6223c3e897665f71",
+      "bytes": 69935
+    },
+    "docs/bk-019-f05-alignment-worktree-audit.json": {
+      "sha256": null,
+      "note": "Self-hash excluded to avoid self-reference"
+    }
+  },
+  "pending_file_count": 124,
+  "modified_tracked_count": 36,
+  "untracked_file_count": 88,
+  "all_pending_paths": [
+    "backend/apps/conversations/evaluation_unicode/LICENSE.txt",
+    "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json",
+    "backend/apps/conversations/knowledge_gap_census.py",
+    "backend/apps/conversations/knowledge_gap_configuration.py",
+    "backend/apps/conversations/knowledge_gap_coverage.py",
+    "backend/apps/conversations/knowledge_gap_domains.py",
+    "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "backend/apps/conversations/knowledge_gap_retention.py",
+    "backend/apps/conversations/knowledge_gap_statistics.py",
+    "backend/apps/conversations/knowledge_gap_utility.py",
+    "backend/apps/conversations/knowledge_gaps.py",
+    "backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py",
+    "backend/apps/conversations/management/commands/knowledge_gap_capture.py",
+    "backend/apps/conversations/management/commands/prepare_thematic_retention.py",
+    "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+    "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+    "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+    "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+    "backend/apps/conversations/migrations/0014_immutable_mark_category.py",
+    "backend/apps/conversations/models.py",
+    "backend/apps/institutions/cohort_reporting.py",
+    "backend/apps/institutions/disclosure.py",
+    "backend/apps/institutions/legacy_thematic_policy.py",
+    "backend/apps/institutions/monthly.py",
+    "backend/apps/web/static/web/js/panel/cohort-render.js",
+    "backend/apps/web/static/web/js/panel/render.js",
+    "backend/apps/web/templates/web/panel.html",
+    "backend/tests/analytics_db_owner.py",
+    "backend/tests/conftest.py",
+    "backend/tests/f05_fixtures.py",
+    "backend/tests/f05_pilot.py",
+    "backend/tests/f05_rr1b_mutations.py",
+    "backend/tests/f05_rr1cf_attacks.py",
+    "backend/tests/f05_rr1cf_mutations.py",
+    "backend/tests/fixtures/f05_administrative_development.json",
+    "backend/tests/fixtures/f05_rr1cf_classifier_baseline.json",
+    "backend/tests/js/panel-analytics.test.mjs",
+    "backend/tests/js/panel-browser-smoke.mjs",
+    "backend/tests/js/panel-cohort-analytics.test.mjs",
+    "backend/tests/knowledge_gap_coverage_fixtures.py",
+    "backend/tests/knowledge_gap_fixtures.py",
+    "backend/tests/test_analytics_privacy.py",
+    "backend/tests/test_analytics_v4_concurrency.py",
+    "backend/tests/test_cohort_closure.py",
+    "backend/tests/test_cohort_inputs.py",
+    "backend/tests/test_f05_classifier_configuration.py",
+    "backend/tests/test_f05_contract_alignment.py",
+    "backend/tests/test_f05_contributions.py",
+    "backend/tests/test_f05_evaluation.py",
+    "backend/tests/test_f05_legacy_readonly.py",
+    "backend/tests/test_f05_migrations.py",
+    "backend/tests/test_f05_retention.py",
+    "backend/tests/test_f05_review_database.py",
+    "backend/tests/test_f05_review_evaluation.py",
+    "backend/tests/test_f05_review_migrations.py",
+    "backend/tests/test_f05_review_remediation.py",
+    "backend/tests/test_f05_rr1b_integrity.py",
+    "backend/tests/test_f05_rr1cf_evidence.py",
+    "backend/tests/test_f05_rr1cf_integrity.py",
+    "backend/tests/test_f05_rr_corpus.py",
+    "backend/tests/test_f05_rr_legacy.py",
+    "backend/tests/test_f05_rr_preparation.py",
+    "backend/tests/test_f05_structural_contract.py",
+    "backend/tests/test_institution_activity_analytics.py",
+    "backend/tests/test_knowledge_gap_coverage.py",
+    "backend/tests/test_knowledge_gap_coverage_concurrency.py",
+    "backend/tests/test_knowledge_gap_coverage_lifecycle.py",
+    "backend/tests/test_knowledge_gap_retention.py",
+    "backend/tests/test_knowledge_gap_retention_concurrency.py",
+    "backend/tests/test_knowledge_gap_retention_migrations.py",
+    "backend/tests/test_knowledge_gaps.py",
+    "backend/tests/test_n2_migrations.py",
+    "backend/tests/test_n2_publication_security.py",
+    "docs/analytics-disclosure-decision.md",
+    "docs/architecture/api.md",
+    "docs/bk-019-d8-retention-remediation.md",
+    "docs/bk-019-f05-alignment-contract.md",
+    "docs/bk-019-f05-alignment-gap-matrix.md",
+    "docs/bk-019-f05-alignment-initial-worktree.json",
+    "docs/bk-019-f05-alignment-report.md",
+    "docs/bk-019-f05-alignment-rr1b-mutations.json",
+    "docs/bk-019-f05-alignment-rr1cf-mutations.json",
+    "docs/bk-019-f05-alignment-verification.json",
+    "docs/bk-019-f05-alignment-worktree-audit.json",
+    "docs/bk-019-f05-development-report.json",
+    "docs/bk-019-f05-evaluation.md",
+    "docs/bk-019-f05-h01-prefix.txt",
+    "docs/bk-019-f05-implementation-report.md",
+    "docs/bk-019-f05-monthly-preparation-runbook.md",
+    "docs/bk-019-f05-r1-prefix.txt",
+    "docs/bk-019-f05-r1-worlds.json",
+    "docs/bk-019-f05-r5-prefix.txt",
+    "docs/bk-019-f05-review-mutations.json",
+    "docs/bk-019-f05-review-remediation.md",
+    "docs/bk-019-f05-review-worktree.json",
+    "docs/bk-019-f05-rr-initial-worktree.json",
+    "docs/bk-019-f05-rr-remediation-report.md",
+    "docs/bk-019-f05-rr1b-initial-worktree.json",
+    "docs/bk-019-f05-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1b-original-postfix.json",
+    "docs/bk-019-f05-rr1b-original-prefix.json",
+    "docs/bk-019-f05-rr1b-performance.json",
+    "docs/bk-019-f05-rr1b-prefix.json",
+    "docs/bk-019-f05-rr1b-remediation-report.md",
+    "docs/bk-019-f05-rr1b-text-policy.md",
+    "docs/bk-019-f05-rr1b-worktree-audit.json",
+    "docs/bk-019-f05-rr1cf-initial-worktree.json",
+    "docs/bk-019-f05-rr1cf-mutations.json",
+    "docs/bk-019-f05-rr1cf-policy.md",
+    "docs/bk-019-f05-rr1cf-postfix.json",
+    "docs/bk-019-f05-rr1cf-prefix.json",
+    "docs/bk-019-f05-rr1cf-remediation-report.md",
+    "docs/bk-019-f05-rr1cf-rr1b-mutations.json",
+    "docs/bk-019-f05-rr1cf-worktree-audit.json",
+    "docs/bk-019-f05-structural-contract.md",
+    "docs/bk-019-f05-structural-initial-worktree.json",
+    "docs/bk-019-f05-structural-report.md",
+    "docs/bk-019-f05-structural-reproduction.json",
+    "docs/bk-019-f05-structural-rr1b-mutations.json",
+    "docs/bk-019-f05-structural-rr1cf-mutations.json",
+    "docs/bk-019-f05-structural-verification.json",
+    "docs/bk-019-f05-structural-worktree-audit.json",
+    "docs/bk-019-f05-three-cohorts.json"
+  ],
+  "scoped_patch": "/tmp/clarus-f05-alignment-scoped.patch"
+}

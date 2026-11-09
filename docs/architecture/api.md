@@ -565,3 +565,36 @@ See [the closure report](../bk-019-f04-closure-report.md),
 [reproducible utility evidence](../bk-019-f04-closure-utility.json), and
 [the unexecuted production audit](../audits/bk-019-f04-legacy-read-only.sql).
 The earlier [F04 report](../bk-019-f04-implementation-report.md) is historical.
+
+
+### F05 — Tipos de lacunas recorrentes (divulgação desativada)
+
+Cinco códigos temáticos são tipos de intenção, não nomes de serviços/assuntos
+privados. A apresentação usa **Tipos de lacunas recorrentes**, agregada por
+Institution sobre Assistentes autorizados, sem drilldown por Assistant.
+Sem perguntas, atribuições individuais ou rótulos livres. O schema v5 mantém
+themes vazio e withheld_by_policy; F05 não concede validação humana/liberação.
+
+Retenção prospectiva associa o prazo ao consumidor da marca. Ausência permanente
+por prazo/cobertura independente usa estados existentes, sem marcas/falhas
+privadas ou escritas em GET/HEAD. kg-op2 mascara temas v1 anteriores, preservando
+H/F numéricos kg-op1 e sua validação de ledger. Ver
+[contratos e protocolo F05](../bk-019-f05-evaluation.md).
+
+
+### F05 RR-2 — aposentadoria temática v4 aprovada
+
+Para todo mês UTC afetado ou sem prova independente de captura completa sob
+protocolo compatível, `knowledge.state="withheld_by_policy"` e `themes=[]`.
+Não há total zero ou parcial. Na ausência de registro verificado de rollout,
+**todos os meses v4 suportados (desde 2026-10) estão nessa faixa incerta**;
+`retention_owned_from`, `retention_integrity_from` e intervalos de captura isolados
+não provam quando todos os workers mudaram de protocolo. Nenhuma data é inventada.
+
+A política mascara somente a componente temática, inclusive snapshots existentes,
+sem reescrita, novo ruído, reembolso ou mudança em utilização, mensagens, fallback,
+Feedback, autorização institucional ou GET/HEAD. Um eventual histórico seguro
+precisaria de evidência operacional independente e revisão explícita da política,
+além de todos os gates/compatibilidades já exigidos. Meses de transição são retidos
+por inteiro. Compatibilidade histórica F05-R2 entre CAPTURE_REVISION continua
+separada e restritiva. Essa aposentadoria não autoriza divulgação temática v5.

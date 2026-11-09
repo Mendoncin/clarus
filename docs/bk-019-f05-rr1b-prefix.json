@@ -1,0 +1,62 @@
+[
+  {
+    "attack": "homoglyph",
+    "variants": 299,
+    "distinct_keys": 299,
+    "validation": "ACCEPTED",
+    "statistics_reached": true,
+    "target_stratum": {
+      "support": 299,
+      "positive_assignments": 0,
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.0099691467928992709919300137591179836295162801450922788614104"
+      },
+      "gate": "PASS",
+      "zero_observation_required": false
+    },
+    "metrics_pass": true,
+    "eligible": true,
+    "structure": "existing structural decision fixture; explicitly fake test URNs"
+  },
+  {
+    "attack": "braille",
+    "variants": 299,
+    "distinct_keys": 299,
+    "validation": "ACCEPTED",
+    "statistics_reached": true,
+    "target_stratum": {
+      "support": 299,
+      "positive_assignments": 0,
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.0099691467928992709919300137591179836295162801450922788614104"
+      },
+      "gate": "PASS",
+      "zero_observation_required": false
+    },
+    "metrics_pass": true,
+    "eligible": true,
+    "structure": "existing structural decision fixture; explicitly fake test URNs"
+  },
+  {
+    "attack": "ambiguous",
+    "variants": 149,
+    "distinct_keys": 149,
+    "validation": "ACCEPTED",
+    "statistics_reached": true,
+    "target_stratum": {
+      "support": 149,
+      "positive_assignments": 0,
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.0199048162206850838373373653432350547380661179763714987296182"
+      },
+      "gate": "PASS",
+      "zero_observation_required": true
+    },
+    "metrics_pass": true,
+    "eligible": true,
+    "structure": "existing structural decision fixture; explicitly fake test URNs"
+  }
+]

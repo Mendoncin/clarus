@@ -1,0 +1,20 @@
+[
+  {
+    "codepoints": 1024,
+    "old_regex_seconds": 0.008672200012370013,
+    "new_question_key_seconds": 0.0013532000011764467,
+    "result": "VALID_INTERNAL_PUNCTUATION"
+  },
+  {
+    "codepoints": 2048,
+    "old_regex_seconds": 0.03310590000182856,
+    "new_question_key_seconds": 0.0008997999975690618,
+    "result": "VALID_INTERNAL_PUNCTUATION"
+  },
+  {
+    "codepoints": 10000,
+    "old_regex_seconds": 0.8717938000045251,
+    "new_question_key_seconds": 0.00041539999074302614,
+    "result": "SIZE_REJECTED"
+  }
+]

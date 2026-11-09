@@ -1,0 +1,113 @@
+[
+  {
+    "mutation": "baseline",
+    "status": "PASS",
+    "summary": "120 passed, 1 deselected in 9.77s"
+  },
+  {
+    "mutation": "M-C1",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "changes": [
+      {
+        "before": "if effective in effective_questions:",
+        "after": "if False:"
+      }
+    ],
+    "targeted_tests": "effective_guard_is_required",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 120 deselected in 1.33s"
+  },
+  {
+    "mutation": "M-D1",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "changes": [
+      {
+        "before": "    presentations = {}",
+        "after": "    presentations = {}\n    presentation_counts = {}"
+      },
+      {
+        "before": "        if presentation in presentations:",
+        "after": "        presentation_counts[presentation] = presentation_counts.get(presentation, 0) + 1\n        if presentation_counts[presentation] >= 20:"
+      }
+    ],
+    "targeted_tests": "single_layer_presentation",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 120 deselected in 0.90s"
+  },
+  {
+    "mutation": "M-E1",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "changes": [
+      {
+        "before": "        tokens = evidence_tokens(presentation_key(key))",
+        "after": "        tokens = evidence_tokens(presentation_key(key))\n        if len(tokens) < 6:\n            continue"
+      }
+    ],
+    "targeted_tests": "short_lengths_have_no_diversity_exemption",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "12 failed, 109 deselected in 4.30s"
+  },
+  {
+    "mutation": "M-E2",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "changes": [
+      {
+        "before": "short_id = deletions.get(tokens)",
+        "after": "short_id = None"
+      },
+      {
+        "before": "prior = exact.get(signature) or deletions.get(signature)",
+        "after": "prior = None"
+      }
+    ],
+    "targeted_tests": "single_insertion_deletion",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "2 failed, 119 deselected in 1.49s"
+  },
+  {
+    "mutation": "M-F1",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "changes": [
+      {
+        "before": "canonical_json(metadata) == canonical_json(\n        policy_metadata()\n    )",
+        "after": "canonical_json({k:v for k,v in metadata.items() if k != \"policy_version\"}) == canonical_json({k:v for k,v in policy_metadata().items() if k != \"policy_version\"})"
+      }
+    ],
+    "targeted_tests": "incompatible_field and old_version",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 120 deselected in 0.84s"
+  },
+  {
+    "mutation": "M-F2",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+    "changes": [
+      {
+        "before": "canonical_json(metadata) == canonical_json(\n        policy_metadata()\n    )",
+        "after": "canonical_json({k:v for k,v in metadata.items() if k != \"mapping_sha256\"}) == canonical_json({k:v for k,v in policy_metadata().items() if k != \"mapping_sha256\"})"
+      }
+    ],
+    "targeted_tests": "incompatible_field and mapping",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 120 deselected in 0.80s"
+  },
+  {
+    "mutation": "M-P1",
+    "location": "backend/apps/conversations/knowledge_gap_evaluation.py",
+    "changes": [
+      {
+        "before": "    policy = validate_corpus(corpus)",
+        "after": "    policy = DomainPolicy(None, None, tuple(corpus[\"domain\"][\"subjects\"]), tuple(CATEGORIES), datetime.fromisoformat(corpus[\"domain\"][\"effective_from\"]))"
+      }
+    ],
+    "targeted_tests": "review_attacks_abort_before_statistics",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "4 failed, 117 deselected in 2.36s"
+  }
+]

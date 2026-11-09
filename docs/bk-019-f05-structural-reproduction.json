@@ -1,0 +1,51 @@
+{
+  "notice": "DEVELOPMENT ONLY — NOT INDEPENDENT CERTIFICATION",
+  "grammar_size": 20,
+  "failure_A": {
+    "observations": [
+      {
+        "n": 10,
+        "distinct": 10,
+        "positive_assignments": 0,
+        "upper_one_sided_95": "0.258865550893052282678100130287813935023348473721177842392441",
+        "numerical_sensitive_threshold_pass": false
+      },
+      {
+        "n": 100,
+        "distinct": 100,
+        "positive_assignments": 0,
+        "upper_one_sided_95": "0.0295130496070399345004757856070169911035014443242856976317102",
+        "numerical_sensitive_threshold_pass": false
+      },
+      {
+        "n": 299,
+        "distinct": 299,
+        "positive_assignments": 0,
+        "upper_one_sided_95": "0.0099691467928992709919300137591179836295162801450922788614104",
+        "numerical_sensitive_threshold_pass": true
+      },
+      {
+        "n": 1000,
+        "distinct": 1000,
+        "positive_assignments": 0,
+        "upper_one_sided_95": "0.00299124954509529624432183827891739289110955173718101655391314",
+        "numerical_sensitive_threshold_pass": true
+      }
+    ],
+    "limitation": "Author-controlled distinct negatives change the numerical bound; no independent sampling is established. This is not a claim to bypass all current legacy preflight controls."
+  },
+  "RR1h": {
+    "both_legacy_development_corpora_structurally_valid": true,
+    "digests_differ": true,
+    "same_confusion_matrix": true,
+    "external_preregistration_verified": false,
+    "limitation": "Content hashes identify revisions; repository-only data do not authenticate pre-result freezing."
+  },
+  "pre_fix_failure_B": {
+    "test": "test_T_F01_nine_field_stub_cannot_authorize",
+    "observed": "assert not True",
+    "red_run": "31 failed, 2 passed",
+    "note": "30 failures were missing foundation APIs; the nine-field acceptance failure reproduced the existing authorization defect."
+  },
+  "authorization_after_correction": "Always closed pending approved recomputable contract and separate authorization action"
+}

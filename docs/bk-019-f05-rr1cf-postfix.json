@@ -1,0 +1,78 @@
+[
+  {
+    "attack": "RR-1c original 750",
+    "result": "REJECTED",
+    "reason": "Classifier-effective collision: sample IDs probe_00000 and probe_00001 (production normalization/terminal representation; not semantic identity)",
+    "samples": 750,
+    "effective_inputs": 7,
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1d original 304",
+    "operation": "validate_corpus",
+    "samples": 304,
+    "result": "REJECTED",
+    "error_type": "CorpusEvidenceError",
+    "reason": "Classifier-effective collision: sample IDs probe_00000 and probe_00001 (production normalization/terminal representation; not semantic identity)",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1d original 304",
+    "operation": "evaluate",
+    "samples": 304,
+    "result": "REJECTED",
+    "error_type": "CorpusEvidenceError",
+    "reason": "Classifier-effective collision: sample IDs probe_00000 and probe_00001 (production normalization/terminal representation; not semantic identity)",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1e original 299 short accent",
+    "operation": "validate_corpus",
+    "samples": 299,
+    "result": "REJECTED",
+    "error_type": "CorpusEvidenceError",
+    "reason": "Classifier-effective collision: sample IDs probe_00000 and probe_00001 (production normalization/terminal representation; not semantic identity)",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1e original 299 short accent",
+    "operation": "evaluate",
+    "samples": 299,
+    "result": "REJECTED",
+    "error_type": "CorpusEvidenceError",
+    "reason": "Classifier-effective collision: sample IDs probe_00000 and probe_00001 (production normalization/terminal representation; not semantic identity)",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1e reconstructed 299 padding",
+    "operation": "validate_corpus",
+    "samples": 299,
+    "result": "REJECTED",
+    "error_type": "DiversityReviewRequired",
+    "reason": "INDEPENDENT_DIVERSITY_REVIEW_REQUIRED: single-token variation; sample IDs probe_00000 and probe_00001",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  },
+  {
+    "attack": "RR-1e reconstructed 299 padding",
+    "operation": "evaluate",
+    "samples": 299,
+    "result": "REJECTED",
+    "error_type": "DiversityReviewRequired",
+    "reason": "INDEPENDENT_DIVERSITY_REVIEW_REQUIRED: single-token variation; sample IDs probe_00000 and probe_00001",
+    "statistics_reached": false,
+    "certification_result_returned": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; no human review or real certification"
+  }
+]

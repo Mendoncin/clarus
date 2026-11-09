@@ -271,3 +271,30 @@ capture nor publication. T requires F05 classifier, taxonomy, domain and coverag
 quality approval and a later deliberate code change; a setting cannot release it.
 F06–F08 remain separate downstream acceptance work. No complete-product or
 person-level differential privacy claim is made.
+
+
+## F05 — D-01–D-04 aprovadas para preparação técnica
+
+Aprovadas: cinco tipos fixos de intenção e rótulo Tipos de lacunas recorrentes;
+piloto administrativo sintético; critérios D-03 de evidência independente;
+retenção D-04 por coorte consumidora. Isso não habilita produção ou certifica
+uma instituição.
+
+[Protocolo F05](bk-019-f05-evaluation.md) e
+[relatório](bk-019-f05-implementation-report.md) detalham H01, digests/proveniência
+e avaliação offline. Piloto: DEVELOPMENT EVALUATION — NOT INDEPENDENT CERTIFICATION.
+Nenhuma evidência humana independente foi produzida por Codex; DOMAIN_POLICIES
+segue vazio e gates False.
+
+
+### RR-2 — decisão aprovada: aposentadoria de novos temas v4
+
+O product owner aprovou `withheld_by_policy` para temas v4 em períodos afetados
+pelo protocolo F05. Como não há prova independente de rollout que estabeleça um
+intervalo legado seguro, a política fixa falha fechada em **todo o suporte v4,
+desde 2026-10**, independentemente de tráfego, marcas e criação de tenant.
+Migration/intervalo de captura não certifica frota. Snapshots/ledger são preservados;
+a máscara de leitura não altera custos, não sorteia ruído e preserva indicadores
+não temáticos. Intervalos históricos seguros exigiriam evidência verificada e
+revisão explícita; nenhum gate foi aberto. A decisão histórica sobre revisões
+CAPTURE_REVISION (F05-R2) permanece pendente, separada desta RR-2 já aprovada.

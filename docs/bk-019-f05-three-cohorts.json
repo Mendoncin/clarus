@@ -1,0 +1,66 @@
+{
+  "evidence_kind": "isolated PostgreSQL integration test; test-only approvals and noise stub",
+  "test": "backend/tests/test_f05_retention.py::test_three_consecutive_consuming_cohorts",
+  "baseline_head": "a21b151c2270541f89b4d6dee461eae74ef1fba8",
+  "test_source_sha256": "60f30d84b699bf16aad449d174b4375bb69cbdc3e0636f3b55789762dc9f2834",
+  "trace": [
+    {
+      "cohort": "2026-10-01",
+      "publication_time": "2026-11-09T00:00:00+00:00",
+      "marks": [
+        {
+          "event_month": "2026-11-01",
+          "consuming_cohort": "2026-10-01",
+          "scope": 1,
+          "deadline": "2027-01-15T00:00:00+00:00",
+          "exists": true
+        }
+      ],
+      "original_november_deadline": "2027-01-15T00:00:00+00:00",
+      "cleanup_time": "2026-11-09T00:00:00+00:00",
+      "published": true,
+      "post_publication_deadlines": [
+        "2026-12-09T00:00:00+00:00"
+      ],
+      "other_cohort_deadline_after_publication": "2027-01-15T00:00:00+00:00"
+    },
+    {
+      "cohort": "2026-11-01",
+      "publication_time": "2026-12-09T00:00:00+00:00",
+      "marks": [
+        {
+          "event_month": "2026-11-01",
+          "consuming_cohort": "2026-11-01",
+          "scope": 2,
+          "deadline": "2027-01-15T00:00:00+00:00",
+          "exists": true
+        }
+      ],
+      "original_november_deadline": "2027-01-15T00:00:00+00:00",
+      "cleanup_time": "2026-12-09T00:00:00+00:00",
+      "published": true,
+      "post_publication_deadlines": [
+        "2027-01-08T00:00:00+00:00"
+      ]
+    },
+    {
+      "cohort": "2026-12-01",
+      "publication_time": "2027-01-09T00:00:00+00:00",
+      "marks": [
+        {
+          "event_month": "2026-12-01",
+          "consuming_cohort": "2026-12-01",
+          "scope": 5,
+          "deadline": "2027-02-15T00:00:00+00:00",
+          "exists": true
+        }
+      ],
+      "original_november_deadline": "2027-01-15T00:00:00+00:00",
+      "cleanup_time": "2027-01-09T00:00:00+00:00",
+      "published": true,
+      "post_publication_deadlines": [
+        "2027-02-08T00:00:00+00:00"
+      ]
+    }
+  ]
+}

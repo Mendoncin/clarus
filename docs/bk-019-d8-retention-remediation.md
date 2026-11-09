@@ -1,5 +1,10 @@
 # BK-019 — remediação isolada N2 / D8: retenção de KnowledgeGapMark
 
+> Atualização F05 D-04: descrição histórica estendida com
+> [responsabilidade por coorte consumidora](bk-019-f05-evaluation.md).
+> Teto permanece no fechamento do mês do evento +45 dias; prazos históricos
+> não são ampliados. O modelo exclusivamente mensal causava H01.
+
 **Atualização N1 — oráculo de cobertura:** este documento preserva a evidência
 histórica de D8/F2/F3. A dependência pública de CoverageFailure descrita nas
 seções anteriores foi substituída pelo [histórico operacional independente](bk-019-n1-coverage-remediation.md). A migration `0008` não inventa cobertura
