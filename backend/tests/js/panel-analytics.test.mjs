@@ -85,7 +85,7 @@ test('three groups preserve feedback and explicit protected states without drill
   const doc=dom(),ui=createPanelUI(doc);ui.analytics(report());const rendered=text(doc.getElementById('analytics-metrics'));
   assert.equal(doc.getElementById('analytics-metrics').children.length,3);
   assert.match(rendered,/Utilização.*Conversas iniciadas.*Divulgação bloqueada/);assert.match(rendered,/Qualidade.*Avaliações positivas 2/);
-  assert.match(rendered,/66,67% de 3 avaliações/);assert.match(rendered,/Conhecimento/);
+  assert.match(rendered,/66,67% de 3 avaliações/);assert.match(rendered,/Tipos de lacunas recorrentes/);
   assert.doesNotMatch(rendered,/undefined|PRIVATE|conversation_id|message_id/);
   assert.match(doc.getElementById('analytics-window').textContent,/2026-10.*estado atual/);
 });

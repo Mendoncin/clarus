@@ -336,7 +336,10 @@ def test_t1_certified_prefix_cannot_cover_unknown_or_incompatible_suffix(
     operational_clock, suffix
 ):
     middle = START + timedelta(days=15)
+    from apps.conversations.knowledge_gap_configuration import capture_digest
+
     common = dict(
+        configuration_digest=capture_digest(),
         taxonomy_version=2,
         revision="isolated-deployment-1",
         enabled=True,

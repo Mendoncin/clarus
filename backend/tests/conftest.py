@@ -94,7 +94,10 @@ def append_only_database_owner_teardown():
     original = TransactionTestCase._fixture_teardown
 
     def teardown(self):
-        with owner_maintenance(trigger="analytics_release_truncate_guard"):
+        with (
+            owner_maintenance(trigger="analytics_release_truncate_guard"),
+            owner_maintenance(trigger="kg_integrity_truncate_guard"),
+        ):
             return original(self)
 
     TransactionTestCase._fixture_teardown = teardown

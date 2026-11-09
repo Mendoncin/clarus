@@ -28,10 +28,21 @@ from .models import (
     KnowledgeGapCaptureEpoch,
     KnowledgeGapCoverageFailure,
     KnowledgeGapMark,
+    KnowledgeGapRetentionScope,
     Message,
 )
 
 logger = logging.getLogger(__name__)
+GRAMMAR_VERSION = "closed-intents-v1"
+MAX_QUESTION_LENGTH = 500
+TERMINAL_PUNCTUATION = ("?", ".")
+NORMALIZATION_SPEC = {
+    "version": "nfkd-portuguese-v1",
+    "unicode": "NFKD",
+    "strip_marks": "\u0300\u0301\u0302\u0303\u0308\u0327",
+    "casefold": True,
+    "collapse_whitespace": True,
+}
 INTENTS = {
     "required_documents": (
         "quais documentos sao exigidos para",
@@ -48,13 +59,26 @@ INTENTS = {
 
 
 def normalize(text):
-    text = unicodedata.normalize("NFKD", text.casefold())
+    text = unicodedata.normalize(
+        NORMALIZATION_SPEC["unicode"],
+        text.casefold() if NORMALIZATION_SPEC["casefold"] else text,
+    )
     # Strip only ordinary Portuguese accent marks. Dropping ALL combining
     # characters can silently erase combining letters / hidden contextual data.
-    text = "".join(
-        ch for ch in text if ch not in "\u0300\u0301\u0302\u0303\u0308\u0327"
-    )
-    return re.sub(r"\s+", " ", text).strip()
+    text = "".join(ch for ch in text if ch not in NORMALIZATION_SPEC["strip_marks"])
+    return (
+        re.sub(r"\s+", " ", text) if NORMALIZATION_SPEC["collapse_whitespace"] else text
+    ).strip()
+
+
+def classifier_text(question):
+    """Exact pure match representation; guards remain in classify_in_policy."""
+    text = normalize(question)
+    # Only one optional terminal question mark/period; do not remove contextual
+    # clauses, quotes, identifiers, negation or allegedly sensitive words.
+    if text.endswith(TERMINAL_PUNCTUATION):
+        text = text[:-1].rstrip()
+    return text
 
 
 def classify(question, *, institution_id=None, assistant_id=None):
@@ -65,23 +89,46 @@ def classify(question, *, institution_id=None, assistant_id=None):
     negatives. A category here is NOT permission to aggregate or publish it.
     """
     policy = domain_policy(institution_id=institution_id, assistant_id=assistant_id)
-    if policy is None or not isinstance(question, str) or len(question) > 500:
+    return classify_in_policy(question, policy)
+
+
+def classify_in_policy(question, policy):
+    """Closed-match contract: the ONLY positive path is grammar_candidates.
+
+    A positive result implies classifier_text(question) is exactly a candidate
+    with one category. Input guards can only remove matches, never add them.
+    This is a representation contract, not a claim about contextual meaning.
+    """
+    if (
+        policy is None
+        or not isinstance(question, str)
+        or len(question) > MAX_QUESTION_LENGTH
+    ):
         return "unknown"
     if any(unicodedata.category(ch).startswith("C") for ch in question):
         return "unknown"
-    text = normalize(question)
-    # Only one optional terminal question mark/period; do not remove contextual
-    # clauses, quotes, identifiers, negation or allegedly sensitive words.
-    if text.endswith(("?", ".")):
-        text = text[:-1].rstrip()
+    text = classifier_text(question)
     matches = {
         category
+        for terminal, category in grammar_candidates(policy)
+        if text == terminal
+    }
+    return next(iter(matches)) if len(matches) == 1 else "unknown"
+
+
+def grammar_candidates(policy):
+    """Single source of positive terminals for runtime and offline enumeration."""
+    return (
+        (prefix + " " + normalize(subject), category)
         for category in policy.categories
         for prefix in INTENTS[category]
         for subject in policy.subjects
-        if text == prefix + " " + normalize(subject)
-    }
-    return next(iter(matches)) if len(matches) == 1 else "unknown"
+    )
+
+
+# Loaded router identity; test-only fault injection is not a deployment revision.
+CLASSIFIER_ROUTER = classify
+CLOSED_CLASSIFIER = classify_in_policy
 
 
 def _diagnose(scope):
@@ -133,8 +180,26 @@ def capture(*, conversation, question, response):
             if not capture_configured(event_at=response.created_at, now=checked_at):
                 _diagnose(scope)
                 return
+            metadata = cohort_metadata(conversation, response)
+            consumer = metadata.get("cohort_month")
+            if consumer is None:
+                # Outside W / unsupported response: no mark, classifier or NULL
+                # retention scope. Historical NULL rows remain cleanup-only.
+                return
+            from .knowledge_gap_retention import prepared_deadline
+
+            prepared = prepared_deadline(
+                institution_id=conversation.institution_id,
+                cohort_month=consumer,
+                event_month=month,
+            )
+            if prepared is None or checked_at >= prepared:
+                _diagnose(scope)
+                return
             if checked_at >= mark_deadline(
-                institution_id=conversation.institution_id, month=month
+                institution_id=conversation.institution_id,
+                month=month,
+                cohort_month=consumer,
             ):
                 _diagnose(scope)
                 return
@@ -151,15 +216,25 @@ def capture(*, conversation, question, response):
                     if not capture_configured(
                         event_at=response.created_at, now=written_at
                     ) or written_at >= mark_deadline(
-                        institution_id=conversation.institution_id, month=month
+                        institution_id=conversation.institution_id,
+                        month=month,
+                        cohort_month=consumer,
                     ):
                         _diagnose(scope)
                         return
+                    if consumer is not None:
+                        metadata["retention_scope"] = (
+                            KnowledgeGapRetentionScope.objects.get(
+                                institution_id=conversation.institution_id,
+                                month=month,
+                                cohort_month=consumer,
+                            )
+                        )
                     KnowledgeGapMark.objects.get_or_create(
                         **scope,
                         conversation=conversation,
                         category=category,
-                        defaults=cohort_metadata(conversation, response),
+                        defaults=metadata,
                     )
             except Exception:
                 logger.warning(

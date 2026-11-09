@@ -61,6 +61,17 @@ def seed(a, *, month=MONTH, version=2, conv=None):
     )
 
 
+def original_response(a, *, when=datetime(2026, 10, 15, 15, 30, tzinfo=UTC)):
+    """Actual in-window fallback turn; not an unpaired assistant message."""
+    conv = conversation(a)
+    message(conv, "user", when=when)
+    response = message(
+        conv, "assistant", when=when, content=INSUFFICIENT_CONTEXT_ANSWER
+    )
+    response.refresh_from_db()
+    return response
+
+
 def publication(a, at, version=4):
     row = AnalyticsMonthlyPublication.objects.create(
         institution=a.institution,
@@ -118,8 +129,7 @@ def test_authorized_capture_is_independent_of_publication(
 ):
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
-    row = message(conversation(a), "assistant")
-    row.refresh_from_db()
+    row = original_response(a)
     knowledge_gaps.capture(
         conversation=row.conversation, question=QUESTION, response=row
     )
@@ -316,8 +326,7 @@ def test_expired_marks_cannot_be_recaptured(
 ):
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
-    row = message(conversation(a), "assistant")
-    row.refresh_from_db()
+    row = original_response(a)
     monkeypatch.setattr(timezone, "now", lambda: DEADLINE)
 
     def forbidden(*args, **kwargs):
@@ -465,6 +474,7 @@ def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
 
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
+    ensure_operational_history(settings)
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
     from apps.conversations.knowledge_gap_coverage import record_transition
 
@@ -474,13 +484,17 @@ def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
     )
     # Real capture establishes the limit before expiry (no cleanup invocation).
     for _ in range(20):
-        row = message(conversation(a), "assistant")
-        row.refresh_from_db()
+        row = original_response(a)
         knowledge_gaps.capture(
             conversation=row.conversation, question=QUESTION, response=row
         )
     deadline = datetime(2026, 11, 11, tzinfo=UTC)
-    assert KnowledgeGapRetentionScope.objects.get().deadline == deadline
+    assert (
+        KnowledgeGapRetentionScope.objects.get(
+            institution=a.institution, month=MONTH, cohort_month=MONTH
+        ).deadline
+        == deadline
+    )
     assert (
         monthly.protected_knowledge(institution_id=a.institution.pk, month=MONTH)[
             "state"
@@ -537,7 +551,12 @@ def test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup(
     assert KnowledgeGapMark.objects.count() == 20
     assert monthly.cleanup_marks(now=deadline) == 20
     assert monthly.cleanup_marks(now=deadline) == 0
-    assert KnowledgeGapRetentionScope.objects.get().deadline == deadline
+    assert (
+        KnowledgeGapRetentionScope.objects.get(
+            institution=a.institution, month=MONTH, cohort_month=MONTH
+        ).deadline
+        == deadline
+    )
 
 
 def test_established_deadline_cannot_extend_even_before_expiry(

@@ -201,7 +201,12 @@ def test_cross_tenant_and_unapproved_assistant_records_never_aggregate(
     epoch()
     for _ in range(20):
         mark(b)
-        mark(a, owner=b)  # Corrupt imported relationship must also be excluded.
+        from .analytics_db_owner import owner_maintenance
+
+        # Model pre-hardening corrupt history, separately from rejection of new
+        # cross-tenant INSERTs in test_f05_review_database.
+        with owner_maintenance(trigger="kg_prepared_owner_guard"):
+            mark(a, owner=b)
     other = Assistant.objects.create(institution=a.institution, name="Unreviewed")
     for _ in range(20):
         conv = conversation(a, assistant=other)

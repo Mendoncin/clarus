@@ -319,22 +319,33 @@ def test_n1_k_storage_and_diagnostic_errors_add_no_public_error_indicator(
     assert right["knowledge"]["coverage"] == "partial"
 
 
-def test_n1_j_failure_does_not_discard_other_assistant_contributions(
-    institution_env, approved_themes, capture_enabled, monkeypatch
-):
+@pytest.fixture
+def additional_approved_domain(institution_env, knowledge_domain, monkeypatch):
     from dataclasses import replace
 
     from apps.assistants.models import Assistant
-    from apps.conversations import knowledge_gap_domains
+
+    from .f05_fixtures import simulated_approved_policy
+
+    assistant = Assistant.objects.create(
+        institution=institution_env[0].institution, name="Synthetic second domain"
+    )
+    return simulated_approved_policy(
+        replace(knowledge_domain, assistant_id=assistant.pk), monkeypatch
+    )
+
+
+def test_n1_j_failure_does_not_discard_other_assistant_contributions(
+    institution_env,
+    approved_themes,
+    capture_enabled,
+    monkeypatch,
+    additional_approved_domain,
+):
+    from apps.assistants.models import Assistant
 
     a, _ = institution_env
-    assistant = Assistant.objects.create(
-        institution=a.institution, name="Synthetic second domain"
-    )
-    domain = replace(approved_themes, assistant_id=assistant.pk)
-    monkeypatch.setattr(
-        knowledge_gap_domains, "DOMAIN_POLICIES", (approved_themes, domain)
-    )
+    assistant = Assistant.objects.get(pk=additional_approved_domain.assistant_id)
     (left, _), (right, _) = neighboring_worlds(
         a, monkeypatch, 1, base_assistant=assistant
     )
@@ -499,10 +510,10 @@ def test_old_thematic_releases_are_uniformly_masked_without_resampling(
     assert metrics(a.api, month="2026-10") == result
 
 
+@pytest.mark.parametrize("safe_legacy", [False, True])
 def test_absence_of_failure_marker_and_positive_marks_cannot_invent_history(
-    institution_env, enabled, knowledge_domain, monkeypatch
+    institution_env, enabled, knowledge_domain, monkeypatch, safe_legacy
 ):
-    from dataclasses import replace
 
     from apps.conversations import knowledge_gap_domains
     from apps.conversations.models import (
@@ -515,17 +526,12 @@ def test_absence_of_failure_marker_and_positive_marks_cannot_invent_history(
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
     monkeypatch.setattr(disclosure, "THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED", True)
     monkeypatch.setattr(disclosure, "THEMES_PRODUCT_PRIVACY_APPROVED", True)
+    from .f05_fixtures import simulated_approved_policy
+
     monkeypatch.setattr(
         knowledge_gap_domains,
         "DOMAIN_POLICIES",
-        (
-            replace(
-                knowledge_domain,
-                independently_validated=True,
-                publication_approved=True,
-                approved_from=knowledge_domain.effective_from,
-            ),
-        ),
+        (simulated_approved_policy(knowledge_domain, monkeypatch),),
     )
     KnowledgeGapCaptureEpoch.objects.update_or_create(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
@@ -540,9 +546,22 @@ def test_absence_of_failure_marker_and_positive_marks_cannot_invent_history(
         )
     assert not KnowledgeGapCoverageFailure.objects.exists()
     assert not KnowledgeGapCaptureInterval.objects.exists()
+    if safe_legacy:
+        # Hypothetical verified pre-F05 interval still requires N1 coverage.
+        from apps.institutions import legacy_thematic_policy
+
+        monkeypatch.setattr(
+            legacy_thematic_policy,
+            "VERIFIED_LEGACY_SAFE_BEFORE",
+            datetime(2027, 1, 1, tzinfo=UTC),
+        )
     assert publish(a) is not None
     result = metrics(a.api, month="2026-10")
-    assert result["knowledge"]["state"] == "not_classified"
+    # RR-2 retires uncertain periods; positive marks cannot establish a safe
+    # interval. The original N1 assertion remains for a posited safe interval.
+    assert result["knowledge"]["state"] == (
+        "not_classified" if safe_legacy else "withheld_by_policy"
+    )
     assert not KnowledgeGapCaptureInterval.objects.exists()
 
 

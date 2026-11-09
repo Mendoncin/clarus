@@ -182,10 +182,9 @@ def test_three_real_channel_paths_use_shared_classifier_without_analytics_disclo
             assert persisted.sources  # Including LLM-written uncertainty.
     data = metrics(e.client)
     marks = KnowledgeGapMark.objects.filter(conversation=c.conversation)
-    assert marks.count() == int(outcome == "fallback")
-    if outcome == "fallback":
-        assert marks.get().category == "unknown"  # CPF is deliberately excluded.
-        assert marks.get().institution_id == e.institution.pk
+    # First USER is deliberately far outside W. Shared fallback classification
+    # still runs for all channels, but R1 forbids a new NULL-scope mark here.
+    assert not marks.exists()
     assert len(classified) == int(success)
     assert data["quality"]["feedback"]["total"] == 0
     assert data["knowledge"]["state"] == "withheld_by_policy"

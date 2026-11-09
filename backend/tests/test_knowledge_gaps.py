@@ -149,6 +149,7 @@ def test_turn_capture_dedup_no_private_fields_or_admin(
         "taxonomy_version",
         "cohort_month",
         "observation_days",
+        "retention_scope_id",
     }
     # J2 now configures W=7; prospective original-turn metadata is expected.
     first_user = conv.messages.filter(role=Message.Role.USER).earliest("created_at")
@@ -188,9 +189,11 @@ def test_failures_do_not_interrupt_turn_and_block_coverage(
 
 
 def test_capture_storage_failure_is_contained(institution_env, monkeypatch, caplog):
+    from .test_knowledge_gap_retention import original_response
+
     a, _ = institution_env
-    conv = conversation(a)
-    response = message(conv, "assistant")
+    response = original_response(a)
+    conv = response.conversation
 
     def fail(**kwargs):
         raise RuntimeError("PRIVATE storage error")

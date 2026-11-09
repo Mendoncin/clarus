@@ -114,8 +114,10 @@ def test_concurrent_capture_uniqueness_without_turn_failure(
     institution_env, monkeypatch, knowledge_domain
 ):
     a, _ = institution_env
-    conv = conversation(a)
-    response = message(conv, "assistant")
+    from .test_knowledge_gap_retention import original_response
+
+    response = original_response(a)
+    conv = response.conversation
     barrier = Barrier(2, timeout=5)
     original = knowledge_gaps.classify
 

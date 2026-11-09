@@ -19,7 +19,13 @@ from .test_analytics_v4 import enabled as enabled_fixture
 from .test_document_processing_concurrency import _join, _start
 from .test_institution_activity_analytics import conversation, message
 from .test_institution_users_api import institution_env as institution_fixture
-from .test_knowledge_gap_retention import DEADLINE, MONTH, QUESTION, seed
+from .test_knowledge_gap_retention import (
+    DEADLINE,
+    MONTH,
+    QUESTION,
+    original_response,
+    seed,
+)
 
 institution_env = institution_fixture
 capture_enabled = capture_enabled_fixture
@@ -86,8 +92,7 @@ def test_capture_and_cleanup_use_the_shared_parent_lock(
 ):
     a, _ = institution_env
     seed(a)
-    response = message(conversation(a), "assistant", when=DEADLINE)
-    response.refresh_from_db()
+    response = original_response(a, when=DEADLINE)
     worker = None
     try:
         with transaction.atomic():
@@ -237,8 +242,7 @@ def test_fresh_connection_and_late_capture_cannot_restore_short_expired_scope(
 
     a, _ = institution_env
     seed(a)
-    response = message(conversation(a), "assistant")
-    response.refresh_from_db()
+    response = original_response(a)
     settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
     from apps.conversations.knowledge_gap_coverage import record_transition
 

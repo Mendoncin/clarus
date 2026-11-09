@@ -1,5 +1,6 @@
 """F04 internal writer and read-only post-processing. Production gates closed."""
 
+import logging
 import os
 from datetime import UTC, date, timedelta
 
@@ -19,6 +20,7 @@ from .monthly import bounds, first_month, institution_month_eligible, next_month
 DEFINITIONS_VERSION = 5  # Separate opt-in schema; v4 remains compatible.
 COHORT_RELEASE_APPROVED = False
 THEMATIC_COHORT_COVERAGE_APPROVED = False
+logger = logging.getLogger(__name__)
 
 
 def configured_profile():
@@ -156,14 +158,16 @@ def publish_family(*, institution_id, month, family, now):
                 mark_deadline(
                     institution_id=institution_id,
                     month=event_month,
+                    cohort_month=month,
                     published_at=published_at,
                     now=published_at,
                 )
             if domains != thematic_context(
                 institution_id=institution_id,
                 month=month,
-                now=published_at,
+                now=max(published_at, timezone.now()),
                 profile=profile,
+                published_at=published_at,
             ):
                 transaction.set_rollback(True)
                 return None
@@ -198,6 +202,10 @@ def read_family(*, institution_id, month, family):
     snapshot = AnalyticsCohortSnapshot.objects.filter(release=release).first()
     if snapshot is None or snapshot.definitions_version != DEFINITIONS_VERSION:
         return None
+    if family == "T" and not thematic_snapshot_compatible(
+        institution_id=institution_id, month=month, now=timezone.now(), profile=profile
+    ):
+        return None
     # Verify the public snapshot from immutable protected evidence; no raw queries.
     from .cohort_legacy import legacy_payload
 
@@ -229,6 +237,10 @@ def missing_state(*, institution_id, month, family):
         ).exists()
     ):
         return "withheld_by_policy"
+    if family == "T":
+        return thematic_period_state(
+            institution_id=institution_id, month=month, now=timezone.now()
+        )
     return "not_published"
 
 
@@ -333,7 +345,7 @@ def capture_months(month, profile):
     return tuple(result)
 
 
-def thematic_context(*, institution_id, month, now, profile):
+def thematic_context(*, institution_id, month, now, profile, published_at=None):
     """Public operational evidence only, never mark/failure/event existence.
 
     Caller holds Institution lock; capture/cleanup share the global lock.
@@ -357,6 +369,12 @@ def thematic_context(*, institution_id, month, now, profile):
 
     if not authorized("T"):
         return ()
+    from apps.conversations.knowledge_gap_retention import (
+        prepared_deadline,
+        validate_cohort_retention,
+    )
+
+    validate_cohort_retention(for_publication=True)
     coverage_lock()
     now = observe_operational_time(now)
     start, closed = bounds(month)
@@ -372,15 +390,149 @@ def thematic_context(*, institution_id, month, now, profile):
     epoch = KnowledgeGapCaptureEpoch.objects.filter(
         taxonomy_version=TAXONOMY_VERSION
     ).first()
-    if epoch is None or epoch.started_at > start:
+    if (
+        epoch is None
+        or epoch.started_at > start
+        or epoch.retention_owned_from is None
+        or epoch.retention_owned_from > start
+        or epoch.retention_integrity_from is None
+        or epoch.retention_integrity_from > start
+    ):
         return ()
     domains = publishable_policies(institution_id, start=start)
     if not domains:
         return ()
     for event_month in capture_months(month, profile):
+        prepared = prepared_deadline(
+            institution_id=institution_id, cohort_month=month, event_month=event_month
+        )
+        if prepared is None or now >= prepared:
+            logger.warning(
+                "Thematic publication blocked: prospective retention preparation is absent or expired. "
+                "Prepare both event-month scopes before cohort start; do not extend historical deadlines."
+            )
+            return ()
         deadline = public_deadline(
-            institution_id=institution_id, month=event_month, now=now
+            institution_id=institution_id,
+            month=event_month,
+            now=now,
+            cohort_month=month,
+            published_at=now if published_at is None else published_at,
         )
         if deadline is None or now >= deadline:
             return ()
     return domains
+
+
+def thematic_period_state(*, institution_id, month, now):
+    """Read-only public calendar/configuration decision; no private scopes/marks."""
+    from apps.conversations.knowledge_gap_coverage import (
+        current_interval,
+        month_covered,
+        public_deadline,
+    )
+    from apps.conversations.knowledge_gap_domains import publishable_policies
+    from apps.conversations.knowledge_gap_retention import (
+        prepared_deadline,
+        validate_cohort_retention,
+    )
+    from apps.conversations.models import KnowledgeGapCaptureEpoch
+
+    try:
+        profile = configured_profile()
+        validate_cohort_retention(for_publication=True)
+        start, closed = bounds(month)
+        epoch = KnowledgeGapCaptureEpoch.objects.filter(
+            taxonomy_version=TAXONOMY_VERSION
+        ).first()
+        if (
+            epoch is None
+            or epoch.started_at > start
+            or epoch.retention_owned_from is None
+            or epoch.retention_owned_from > start
+            or epoch.retention_integrity_from is None
+            or epoch.retention_integrity_from > start
+            or current_interval(now=now) is None
+            or not publishable_policies(institution_id, start=start)
+        ):
+            return "withheld_by_policy"
+        # After cohort start, absent preparation is irreversible. These scopes
+        # are operator metadata, including institutions with zero private data.
+        if now >= start and any(
+            (
+                deadline := prepared_deadline(
+                    institution_id=institution_id,
+                    cohort_month=month,
+                    event_month=event_month,
+                )
+            )
+            is None
+            or now >= deadline
+            for event_month in capture_months(month, profile)
+        ):
+            return "withheld_by_policy"
+        if not eligible(month, now=now, profile=profile):
+            return "not_consolidated"
+        if not month_covered(month=month, now=now, end=closed + timedelta(days=7)):
+            return "withheld_by_policy"
+        for event_month in capture_months(month, profile):
+            prepared = prepared_deadline(
+                institution_id=institution_id,
+                cohort_month=month,
+                event_month=event_month,
+            )
+            if prepared is None or now >= prepared:
+                return "withheld_by_policy"
+            deadline = public_deadline(
+                institution_id=institution_id,
+                month=event_month,
+                cohort_month=month,
+                now=now,
+                published_at=now,
+            )
+            if deadline is None or now >= deadline:
+                return "withheld_by_policy"
+        return "not_published"
+    except (ValueError, TypeError, KeyError):
+        return "withheld_by_policy"
+
+
+def thematic_snapshot_compatible(*, institution_id, month, now, profile):
+    """Uniform semantic compatibility of protected T, independent of source expiry."""
+    from apps.conversations.knowledge_gap_coverage import (
+        current_interval,
+        month_covered,
+    )
+    from apps.conversations.knowledge_gap_domains import publishable_policies
+    from apps.conversations.models import (
+        KnowledgeGapCaptureEpoch,
+        KnowledgeGapCaptureInterval,
+    )
+
+    start, closed = bounds(month)
+    epoch = KnowledgeGapCaptureEpoch.objects.filter(
+        taxonomy_version=TAXONOMY_VERSION
+    ).first()
+    current = current_interval(now=now)
+    if (
+        epoch is None
+        or epoch.retention_owned_from is None
+        or epoch.retention_owned_from > start
+        or epoch.retention_integrity_from is None
+        or epoch.retention_integrity_from > start
+        or epoch.started_at > start
+        or current is None
+        or not publishable_policies(institution_id, start=start)
+        or not month_covered(
+            month=month, now=now, end=closed + timedelta(days=profile.observation_days)
+        )
+    ):
+        return False
+    return (
+        not KnowledgeGapCaptureInterval.objects.filter(
+            started_at__lt=closed + timedelta(days=profile.observation_days),
+            ended_at__gt=start,
+        )
+        .exclude(revision=current.revision)
+        .exists()
+    )

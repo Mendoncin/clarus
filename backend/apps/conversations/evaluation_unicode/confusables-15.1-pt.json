@@ -1,0 +1,16 @@
+{
+  "mapping": {
+    "\"": "''",
+    "%": "\u00ba/\u2080",
+    "0": "O",
+    "1": "l",
+    "I": "l",
+    "m": "rn",
+    "\u0327": "\u0326"
+  },
+  "scope": "MA rows whose source occurs in NFD of the permitted repertoire; identity otherwise",
+  "source_sha256": "8289f833e4cf78fde56b2080dc0e42934ef5182c9c3f4dd1fbdf2bced69fd5ed",
+  "source_url": "https://www.unicode.org/Public/security/15.1.0/confusables.txt",
+  "unicode_version": "15.1.0",
+  "uts39_revision": 28
+}

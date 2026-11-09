@@ -18,7 +18,7 @@ export function renderCohortReport(doc, data) {
   let rate = fallback?.state==='interval' && bp(fallback.lower_bp) && bp(fallback.upper_bp) && fallback.upper_bp>=fallback.lower_bp ? `Intervalo protegido: [${fallback.lower_bp/100}%, ${fallback.upper_bp/100}%]; largura real: ${(fallback.upper_bp-fallback.lower_bp)/100} pp. Meta probabilística: 95% dos intervalos com até 15 pp sob as premissas de volume e respostas do estudo; larguras maiores permanecem visíveis.` : state(fallback);
   if (fallback?.state==='interval' && fallback.lower_bp===0 && fallback.upper_bp===10000) rate += ' Intervalo não informativo. A cobertura se refere a uma taxa definida; sem conversas respondidas a taxa é indefinida, e o intervalo não comprova a existência de respostas.';
   group(`Fallback · ${data.quarter}`, [['Conversas respondidas com ao menos um fallback',rate]]);
-  group(`Conhecimento · ${data.quarter}`, [['Temas trimestrais',state(data.knowledge_gaps)]]);
+  group(`Conhecimento · ${data.quarter}`, [['Tipos de lacunas recorrentes',state(data.knowledge_gaps)]]);
   const feedback = data.feedback;
   if (feedback) group(`Feedback · ${data.feedback_month}`, [['Avaliações recebidas',feedback.total],['Avaliações positivas',feedback.positive],['Avaliações negativas',feedback.negative]]);
   doc.getElementById('analytics-window').textContent=`Coorte UTC ${data.cohort_month}; fallback e temas: ${data.quarter}. Feedback: estado atual no mês ${data.feedback_month}.`;

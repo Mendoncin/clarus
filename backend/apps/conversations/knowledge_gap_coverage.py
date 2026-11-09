@@ -24,6 +24,13 @@ def runtime_configuration():
     from .knowledge_gap_retention import retention_days
 
     published, unpublished = retention_days()
+    from .knowledge_gap_configuration import capture_digest
+
+    if settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED is True:
+        from .knowledge_gap_retention import validate_cohort_retention
+
+        validate_cohort_retention()
+
     revision = settings.CLARUS_KNOWLEDGE_CAPTURE_REVISION
     enabled = settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED
     if (
@@ -36,6 +43,7 @@ def runtime_configuration():
     return dict(
         taxonomy_version=TAXONOMY_VERSION,
         revision=revision,
+        configuration_digest=capture_digest(),
         enabled=enabled,
         published_retention_days=published,
         unpublished_retention_days=unpublished,
@@ -43,12 +51,14 @@ def runtime_configuration():
 
 
 def matches_runtime(interval):
+    from .knowledge_gap_domains import capture_evidence_compatible
+
     try:
-        return all(
+        return capture_evidence_compatible() and all(
             getattr(interval, key) == value
             for key, value in runtime_configuration().items()
         )
-    except ValueError:
+    except (ValueError, TypeError, AttributeError, OSError):
         return False
 
 
@@ -112,6 +122,8 @@ def capture_configured(*, event_at, now):
         and event.enabled
         and event.taxonomy_version == current.taxonomy_version
         and event.revision == current.revision
+        and bool(event.configuration_digest)
+        and event.configuration_digest == current.configuration_digest
     )
 
 
@@ -153,7 +165,8 @@ def policy_history(*, month, now):
 
 
 def month_covered(*, month, now, end=None):
-    if current_interval(now=now) is None:
+    current = current_interval(now=now)
+    if current is None:
         return False
     start, month_end = month_bounds(month)
     end = month_end if end is None else end
@@ -178,6 +191,9 @@ def month_covered(*, month, now, end=None):
             or not row.certified
             or not row.enabled
             or row.taxonomy_version != TAXONOMY_VERSION
+            or not row.configuration_digest
+            or row.configuration_digest
+            != current_interval(now=now).configuration_digest
         ):
             return False
         cursor = max(cursor, until)
@@ -186,7 +202,9 @@ def month_covered(*, month, now, end=None):
     return False
 
 
-def deadline_from_policy(*, institution_id, month, days, published_at=None):
+def deadline_from_policy(
+    *, institution_id, month, days, published_at=None, cohort_month=None
+):
     from apps.institutions.models import (
         AnalyticsCohortRelease,
         AnalyticsMonthlyPublication,
@@ -207,6 +225,8 @@ def deadline_from_policy(*, institution_id, month, days, published_at=None):
         from apps.institutions.cohort_accounting import validate_release
 
         profile = validate_release(release)
+        if cohort_month is not None and release.month != cohort_month:
+            continue
         if (
             month_bounds(release.month)[1] + timedelta(days=profile.observation_days)
             > start
@@ -218,12 +238,18 @@ def deadline_from_policy(*, institution_id, month, days, published_at=None):
     return deadline
 
 
-def public_deadline(*, institution_id, month, now, published_at=None):
+def public_deadline(
+    *, institution_id, month, now, published_at=None, cohort_month=None
+):
     days = policy_history(month=month, now=now)
     if days is None:
         return None
     return deadline_from_policy(
-        institution_id=institution_id, month=month, days=days, published_at=published_at
+        institution_id=institution_id,
+        month=month,
+        days=days,
+        published_at=published_at,
+        cohort_month=cohort_month,
     )
 
 

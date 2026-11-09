@@ -4,7 +4,13 @@ from types import SimpleNamespace
 import pytest
 from apps.conversations.knowledge_gap_domains import CATEGORIES, TAXONOMY_VERSION
 from apps.conversations.knowledge_gaps import cohort_metadata
-from apps.conversations.models import Conversation, KnowledgeGapMark, Message
+from apps.conversations.models import (
+    Conversation,
+    KnowledgeGapCaptureEpoch,
+    KnowledgeGapMark,
+    KnowledgeGapRetentionScope,
+    Message,
+)
 from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 from apps.institutions.cohort_contributions import cohort_inputs
 from django.db import connection
@@ -16,6 +22,24 @@ institution_env = institution_fixture
 pytestmark = pytest.mark.django_db
 MONTH = date(2026, 10, 1)
 START = datetime(2026, 10, 31, 23, 59, tzinfo=UTC)
+
+
+@pytest.fixture
+def prepared_inputs(institution_env):
+    from .f05_fixtures import prepare_test_cohorts
+
+    start = datetime(2026, 9, 1, tzinfo=UTC)
+    KnowledgeGapCaptureEpoch.objects.update_or_create(
+        taxonomy_version=2,
+        defaults=dict(
+            started_at=start, retention_owned_from=start, retention_integrity_from=start
+        ),
+    )
+    prepare_test_cohorts([t.institution.pk for t in institution_env], through_year=2026)
+    return {
+        (s.institution_id, s.month, s.cohort_month): s
+        for s in KnowledgeGapRetentionScope.objects.filter(prepared_at__isnull=False)
+    }
 
 
 def conversation(tenant):
@@ -122,7 +146,9 @@ def test_prospective_metadata_and_no_historical_backfill(institution_env, settin
 
 
 @pytest.mark.parametrize("k", range(1, 6))
-def test_t_fractional_units_distinct_categories_and_one_statement(institution_env, k):
+def test_t_fractional_units_distinct_categories_and_one_statement(
+    institution_env, prepared_inputs, k
+):
     a, _ = institution_env
     conv = conversation(a)
     message(conv, START)
@@ -136,6 +162,7 @@ def test_t_fractional_units_distinct_categories_and_one_statement(institution_en
             taxonomy_version=TAXONOMY_VERSION,
             cohort_month=MONTH,
             observation_days=7,
+            retention_scope=prepared_inputs[a.institution.pk, MONTH, MONTH],
         )
     with CaptureQueriesContext(connection) as queries:
         result = inputs(a, domains=[domain])
@@ -157,7 +184,6 @@ def test_original_turn_capture_stores_prospective_cohort_without_upgrading_old_m
     a, _ = institution_env
     settings.CLARUS_KNOWLEDGE_CAPTURE_ENABLED = True
     settings.CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS = 7
-    ensure_operational_history(settings)
     now = START + timedelta(days=1)
     monkeypatch.setattr(timezone, "now", lambda: now)
     domain = domains.DomainPolicy(
@@ -168,6 +194,7 @@ def test_original_turn_capture_stores_prospective_cohort_without_upgrading_old_m
         effective_from=datetime(2026, 9, 1, tzinfo=UTC),
     )
     monkeypatch.setattr(domains, "DOMAIN_POLICIES", (domain,))
+    ensure_operational_history(settings)
     question = "Qual é o prazo para a emissão do cartão da biblioteca?"
     for historical in (False, True):
         conv = conversation(a)
@@ -205,7 +232,9 @@ def test_exact_upper_cohort_boundary_is_disjoint(institution_env):
     assert sum(october["H"]) + sum(november["H"]) == 2
 
 
-def test_theme_outside_authorized_domain_contributes_nothing(institution_env):
+def test_theme_outside_authorized_domain_contributes_nothing(
+    institution_env, prepared_inputs
+):
     a, _ = institution_env
     conv = conversation(a)
     message(conv, START)
@@ -218,6 +247,7 @@ def test_theme_outside_authorized_domain_contributes_nothing(institution_env):
             taxonomy_version=TAXONOMY_VERSION,
             cohort_month=MONTH,
             observation_days=7,
+            retention_scope=prepared_inputs[a.institution.pk, MONTH, MONTH],
         )
     domain = SimpleNamespace(assistant_id=a.assistant.pk, categories=("deadlines",))
     result = inputs(a, domains=[domain])

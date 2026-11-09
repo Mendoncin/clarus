@@ -26,7 +26,17 @@ class Command(BaseCommand):
             with transaction.atomic():
                 coverage_lock()
                 matched = current_interval(now=timezone.now()) is not None
+            from apps.conversations.knowledge_gap_retention import (
+                validate_cohort_retention,
+            )
+
+            try:
+                validate_cohort_retention(for_publication=True)
+                feasible = True
+            except ValueError:
+                feasible = False
             self.stdout.write(
+                f"cohort_retention_feasible={str(feasible).lower()}; "
                 f"configuration_matches={str(matched).lower()}; certification=external_operator_attestation; publication=not_authorized"
             )
             return

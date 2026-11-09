@@ -31,6 +31,7 @@ from apps.conversations.models import (
 
 from . import disclosure as policy
 from .analytics_contributions import bounded_inputs
+from .legacy_thematic_policy import legacy_themes_withheld
 from .models import AnalyticsMonthlyPublication, AnalyticsPrivacyRelease, Institution
 from .privacy import privacy_profile
 from .privacy_accounting import reserve_release, validate_release
@@ -68,15 +69,14 @@ def institution_month_eligible(institution, month):
 def validate_snapshot_accounting(snapshot, release):
     validate_release(release)
     if release.legacy and snapshot.policy_version.endswith(
-        f":{policy.KNOWLEDGE_AVAILABILITY_VERSION}"
+        (":kg-op1", f":{policy.KNOWLEDGE_AVAILABILITY_VERSION}")
     ):
         # This availability marker postdates the durable ledger migration.
         # A legacy tombstone cannot authenticate a modern publication.
         raise ValueError("Modern publication requires a measured privacy release")
     if (
         not release.legacy
-        and snapshot.policy_version
-        in {policy.policy_version(), policy.publication_policy_version()}
+        and snapshot.policy_version in policy.readable_policy_versions()
         and release.profile_digest != privacy_profile().fingerprint
     ):
         raise ValueError("Publication and accounting profile mismatch")
@@ -140,7 +140,7 @@ def withheld_payload(code="withheld_by_policy"):
 
 @transaction.atomic
 def knowledge_context(*, institution_id, month, now=None):
-    if not policy.authorized("themes"):
+    if legacy_themes_withheld(month) or not policy.authorized("themes"):
         return (), "withheld_by_policy"
     Institution.objects.select_for_update().only("pk").get(pk=institution_id)
     # An explicit request/command timestamp may predate waiting for the parent
@@ -148,6 +148,12 @@ def knowledge_context(*, institution_id, month, now=None):
     checked_at = timezone.now()
     if now is not None:
         checked_at = max(checked_at, now)
+    start, _ = bounds(month)
+    domains = publishable_policies(institution_id, start=start)
+    if not domains:
+        return (), "withheld_by_policy" if institution_policies(
+            institution_id
+        ) else "not_classified"
     coverage_lock()
     checked_at = observe_operational_time(checked_at)
     if not month_covered(month=month, now=checked_at):
@@ -159,12 +165,6 @@ def knowledge_context(*, institution_id, month, now=None):
         # Expired source data is unavailable even before the scheduled physical
         # purge. Never consolidate a late snapshot from overdue derived records.
         return (), "not_classified"
-    start, _ = bounds(month)
-    domains = publishable_policies(institution_id, start=start)
-    if not domains:
-        return (), "withheld_by_policy" if institution_policies(
-            institution_id
-        ) else "not_classified"
     epoch = KnowledgeGapCaptureEpoch.objects.filter(
         taxonomy_version=TAXONOMY_VERSION
     ).first()
@@ -177,7 +177,7 @@ def knowledge_context(*, institution_id, month, now=None):
 def protected_knowledge(
     *, institution_id, month, now=None, inputs=None, context=None, profile=None
 ):
-    if not policy.authorized("themes"):
+    if legacy_themes_withheld(month) or not policy.authorized("themes"):
         return knowledge_state("withheld_by_policy")
     Institution.objects.select_for_update().only("pk").get(pk=institution_id)
     domains, unavailable = (
@@ -228,12 +228,19 @@ def publish_month(*, institution_id, month, now):
         raise ValueError("Analytics month must be a canonical first-of-month date")
     if not (policy.authorized("activity") or policy.authorized("themes")):
         return None
+    if legacy_themes_withheld(month) and not policy.authorized("activity"):
+        # Retirement alone must not reserve an empty v4 release.
+        return None
     if month < first_month() or not eligible(month, now=now):
         return None
     with transaction.atomic():
         institution = Institution.objects.select_for_update().get(pk=institution_id)
         authorizations = (policy.authorized("activity"), policy.authorized("themes"))
-        if not any(authorizations) or not institution.is_active:
+        if (
+            not any(authorizations)
+            or not institution.is_active
+            or (legacy_themes_withheld(month) and not authorizations[0])
+        ):
             return None
         existing = AnalyticsMonthlyPublication.objects.filter(
             institution_id=institution_id, month=month
@@ -250,8 +257,7 @@ def publish_month(*, institution_id, month, now):
             )
             return (
                 snapshot
-                if snapshot.policy_version
-                in {policy.policy_version(), policy.publication_policy_version()}
+                if snapshot.policy_version in policy.readable_policy_versions()
                 else None
             )
         if not institution_month_eligible(institution, month):
@@ -328,8 +334,10 @@ def publish_month(*, institution_id, month, now):
             published_at=published_at,
         )
         if (
-            deadline is None or max(now, timezone.now()) >= deadline
-        ) and policy.authorized("themes"):
+            not legacy_themes_withheld(month)
+            and (deadline is None or max(now, timezone.now()) >= deadline)
+            and policy.authorized("themes")
+        ):
             payload["knowledge"] = knowledge_state("not_classified")
         return AnalyticsMonthlyPublication.objects.create(
             institution_id=institution_id,
@@ -370,8 +378,7 @@ def monthly_report(*, institution_id, month, now):
                 if (
                     snapshot
                     and snapshot.definitions_version == policy.DEFINITIONS_VERSION
-                    and snapshot.policy_version
-                    in {policy.policy_version(), policy.publication_policy_version()}
+                    and snapshot.policy_version in policy.readable_policy_versions()
                 ):
                     if not isinstance(snapshot.payload, dict):
                         raise ValueError("Invalid publication payload")
@@ -381,7 +388,9 @@ def monthly_report(*, institution_id, month, now):
                     # utilization when the classifier/schema has changed.
                     knowledge = payload.get("knowledge", {})
                     if (
-                        snapshot.policy_version != policy.publication_policy_version()
+                        legacy_themes_withheld(month)
+                        or snapshot.policy_version
+                        != policy.publication_policy_version()
                         or not policy.authorized("themes")
                         or not isinstance(knowledge, dict)
                         or knowledge.get("taxonomy_version") != TAXONOMY_VERSION
@@ -398,7 +407,7 @@ def monthly_report(*, institution_id, month, now):
         if not policy.authorized("activity"):
             payload["utilization"] = withheld_payload()["utilization"]
             payload["fallback"] = policy.state("withheld_by_policy")
-        if not policy.authorized("themes"):
+        if legacy_themes_withheld(month) or not policy.authorized("themes"):
             payload["knowledge"] = knowledge_state("withheld_by_policy")
         validate_public_payload(payload)
         start, end = bounds(month)
@@ -437,6 +446,13 @@ def cleanup_marks(*, now, stats=None):
 
     Deletion and durable coverage invalidation commit together under the SAME
     parent lock as capture/publication. Never remove Conversation/Message/Feedback.
+
+    Operational callers must use autocommit, as analytics_monthly does. Do not
+    wrap cleanup in an outer transaction: its initial global advisory lock would
+    then outlive the clock transaction and invert the Institution/global lock
+    order used by capture/publication, risking a PostgreSQL deadlock (RR-6).
+    PostgreSQL aborts a victim transaction; callers must report failure and retry
+    the whole operation. This function does not retry or certify partial cleanup.
     """
     retention_days()  # Validate configuration even when there are no records.
     with transaction.atomic():
@@ -461,12 +477,30 @@ def cleanup_marks(*, now, stats=None):
         with transaction.atomic():
             Institution.objects.select_for_update().get(pk=institution_id)
             count = 0
-            if now >= mark_deadline(
-                institution_id=institution_id, month=month, now=now
-            ):
-                marks = KnowledgeGapMark.objects.filter(
-                    institution_id=institution_id, month=month
+            event_marks = KnowledgeGapMark.objects.filter(
+                institution_id=institution_id, month=month
+            )
+            # NULL ownership remains in the historical broad scope. New marks
+            # share the same retention service but have immutable cohort owners.
+            owners = list(
+                event_marks.values_list("retention_scope_id", flat=True).distinct()
+            )
+            from apps.conversations.models import KnowledgeGapRetentionScope
+
+            for owner in owners:
+                consumer = (
+                    KnowledgeGapRetentionScope.objects.get(pk=owner).cohort_month
+                    if owner is not None
+                    else None
                 )
+                if now < mark_deadline(
+                    institution_id=institution_id,
+                    month=month,
+                    now=now,
+                    cohort_month=consumer,
+                ):
+                    continue
+                marks = event_marks.filter(retention_scope_id=owner)
                 versions = set(
                     marks.values_list("taxonomy_version", flat=True).distinct()
                 )
@@ -477,7 +511,7 @@ def cleanup_marks(*, now, stats=None):
                         taxonomy_version=version,
                     )
                 _, details = marks.delete()
-                count = details.get(KnowledgeGapMark._meta.label, 0)
+                count += details.get(KnowledgeGapMark._meta.label, 0)
         # The per-scope transaction has committed; failed scopes add no counts.
         deleted += count
         stats.deleted_marks += count

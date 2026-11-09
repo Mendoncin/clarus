@@ -172,7 +172,7 @@ export function createPanelUI(doc = document) {
       group('Qualidade', [['Avaliações recebidas', f.total], ['Avaliações positivas', f.positive], ['Avaliações negativas', f.negative], ['Proporção positiva', percent(f.positive_rate)], ['Proporção negativa', percent(f.negative_rate)], ['Taxa de fallback', protectedValue(data.quality.fallback)]]);
       const names = {service_channels: 'Canais de atendimento', required_documents: 'Documentação exigida', deadlines: 'Prazos', procedures: 'Procedimentos', requirements: 'Requisitos'};
       const themes = pending ? [['Classificação temática', 'Publicação pendente']] : data.knowledge.state === 'classified' ? data.knowledge.themes.filter(t => names[t.category] && t.state === 'recurring').map(t => [names[t.category], 'Recorrente (indicação aproximada)']) : [['Classificação temática', states[data.knowledge.state] || 'Indicador indisponível']];
-      group('Conhecimento', themes);
+      group('Tipos de lacunas recorrentes', themes);
     },
     summary(data) {
       const metrics = byId('summary-metrics'); metrics.replaceChildren();

@@ -219,12 +219,34 @@ def thematic(institution_env, enabled, settings, monkeypatch, request):
     ):
         monkeypatch.setattr(disclosure, name, True)
     settings.CLARUS_KNOWLEDGE_CAPTURE_REVISION = "synthetic-capture-v1"
+    policy = domains.DomainPolicy(
+        institution_id=a.institution.pk,
+        assistant_id=a.assistant.pk,
+        subjects=("a emissão do cartão da biblioteca",),
+        categories=("deadlines",),
+        effective_from=datetime(2026, 9, 1, tzinfo=UTC),
+        independently_validated=True,
+        publication_approved=True,
+        approved_from=datetime(2026, 9, 1, tzinfo=UTC),
+    )
+    from apps.conversations.knowledge_gap_configuration import capture_digest
+
+    from .f05_fixtures import simulated_approved_policy
+
+    policies = (simulated_approved_policy(policy, monkeypatch),)
+    if "additional_t_domain" in request.fixturenames:
+        policies += (request.getfixturevalue("additional_t_domain"),)
+    monkeypatch.setattr(domains, "DOMAIN_POLICIES", policies)
     KnowledgeGapCaptureEpoch.objects.create(
-        taxonomy_version=2, started_at=datetime(2026, 9, 1, tzinfo=UTC)
+        taxonomy_version=2,
+        started_at=datetime(2026, 9, 1, tzinfo=UTC),
+        retention_owned_from=datetime(2026, 9, 1, tzinfo=UTC),
+        retention_integrity_from=datetime(2026, 9, 1, tzinfo=UTC),
     )
     defect = getattr(request.node, "callspec", None)
     defect = defect.params.get("defect") if defect else None
     common = dict(
+        configuration_digest=capture_digest(),
         revision=settings.CLARUS_KNOWLEDGE_CAPTURE_REVISION,
         taxonomy_version=2,
         enabled=True,
@@ -252,18 +274,10 @@ def thematic(institution_env, enabled, settings, monkeypatch, request):
     KnowledgeGapCaptureInterval.objects.create(
         **common, started_at=datetime(2026, 11, 8, tzinfo=UTC)
     )
-    policy = domains.DomainPolicy(
-        institution_id=a.institution.pk,
-        assistant_id=a.assistant.pk,
-        subjects=("a emissão do cartão da biblioteca",),
-        categories=("deadlines",),
-        effective_from=datetime(2026, 9, 1, tzinfo=UTC),
-        independently_validated=True,
-        publication_approved=True,
-        approved_from=datetime(2026, 9, 1, tzinfo=UTC),
-    )
-    monkeypatch.setattr(domains, "DOMAIN_POLICIES", (policy,))
     monkeypatch.setattr(privacy, "discrete_laplace", lambda q: 0)
+    from .f05_fixtures import prepare_test_cohorts
+
+    prepare_test_cohorts([t.institution.pk for t in institution_env], through_year=2026)
     return a
 
 
@@ -289,9 +303,10 @@ def test_t_writer_each_approval_independently_required(
         "discrete_laplace",
         Mock(side_effect=AssertionError("unauthorized T sample")),
     )
+    before = list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
     assert publish(thematic, "T") is None
     assert not AnalyticsCohortRelease.objects.exists()
-    assert not KnowledgeGapRetentionScope.objects.exists()
+    assert list(KnowledgeGapRetentionScope.objects.order_by("pk").values()) == before
 
 
 def test_t_isolated_mode_alone_cannot_publish(
@@ -321,6 +336,15 @@ def test_t_full_writer_window_domains_and_retention(thematic, monkeypatch, defec
         monkeypatch.setattr(timezone, "now", lambda: now)
     conv = conversation(a)
     message(conv, datetime(2026, 10, 31, tzinfo=UTC))
+    mark_deadline(
+        institution_id=a.institution.pk,
+        month=date(2026, 11, 1),
+        cohort_month=MONTH,
+        now=now,
+    )
+    owner = KnowledgeGapRetentionScope.objects.get(
+        institution=a.institution, month=date(2026, 11, 1), cohort_month=MONTH
+    )
     for category in ("deadlines", "requirements"):
         KnowledgeGapMark.objects.create(
             institution=a.institution,
@@ -330,6 +354,7 @@ def test_t_full_writer_window_domains_and_retention(thematic, monkeypatch, defec
             observation_days=7,
             taxonomy_version=2,
             category=category,
+            retention_scope=owner,
         )
     snapshot = publish(a, "T", now=now)
     if defect != "none":
@@ -337,7 +362,12 @@ def test_t_full_writer_window_domains_and_retention(thematic, monkeypatch, defec
         assert not AnalyticsCohortRelease.objects.exists()
         return
     assert snapshot.release.protected_cells == [0, 0, 60, 0, 0]
-    scopes = {s.month: s.deadline for s in KnowledgeGapRetentionScope.objects.all()}
+    scopes = {
+        s.month: s.deadline
+        for s in KnowledgeGapRetentionScope.objects.filter(
+            institution=a.institution, cohort_month=MONTH
+        )
+    }
     assert scopes[MONTH] == scopes[date(2026, 11, 1)] == NOW + timedelta(days=30)
     assert (
         a.api.get("/api/institution/analytics/cohorts/", {"month": "2026-10"}).data[
@@ -350,11 +380,21 @@ def test_t_full_writer_window_domains_and_retention(thematic, monkeypatch, defec
     assert publish(a, "T") is None
     for event_month in scopes:
         assert (
-            public_deadline(institution_id=a.institution.pk, month=event_month, now=NOW)
+            public_deadline(
+                institution_id=a.institution.pk,
+                month=event_month,
+                now=NOW,
+                cohort_month=MONTH,
+            )
             == scopes[event_month]
         )
         assert (
-            mark_deadline(institution_id=a.institution.pk, month=event_month, now=NOW)
+            mark_deadline(
+                institution_id=a.institution.pk,
+                month=event_month,
+                now=NOW,
+                cohort_month=MONTH,
+            )
             == scopes[event_month]
         )
     before = (conv.messages.count(), type(conv).objects.count())
@@ -363,11 +403,15 @@ def test_t_full_writer_window_domains_and_retention(thematic, monkeypatch, defec
     assert (conv.messages.count(), type(conv).objects.count()) == before
     # Empty scopes retain permanent monotonic deadlines after cleanup.
     assert {
-        s.month: s.deadline for s in KnowledgeGapRetentionScope.objects.all()
+        s.month: s.deadline
+        for s in KnowledgeGapRetentionScope.objects.filter(
+            institution=a.institution, cohort_month=MONTH
+        )
     } == scopes
 
 
 def test_t_snapshot_failure_rolls_back_deadlines_and_ledger(thematic, monkeypatch):
+    before = list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
     monkeypatch.setattr(
         AnalyticsCohortSnapshot.objects,
         "create",
@@ -376,7 +420,7 @@ def test_t_snapshot_failure_rolls_back_deadlines_and_ledger(thematic, monkeypatc
     with pytest.raises(RuntimeError):
         publish(thematic, "T")
     assert not AnalyticsCohortRelease.objects.exists()
-    assert not KnowledgeGapRetentionScope.objects.exists()
+    assert list(KnowledgeGapRetentionScope.objects.order_by("pk").values()) == before
 
 
 def test_unconfigured_or_malformed_profiles_fail_closed(
@@ -451,7 +495,7 @@ def test_t_policy_shortening_increases_and_expired_capture(
     record_transition(workers_quiesced=True, certify_previous=True)
     for month in reporting.capture_months(MONTH, reporting.configured_profile()):
         assert mark_deadline(
-            institution_id=a.institution.pk, month=month, now=NOW
+            institution_id=a.institution.pk, month=month, now=NOW, cohort_month=MONTH
         ) == NOW + timedelta(days=10)
     later = NOW + timedelta(days=11)
     monkeypatch.setattr(timezone, "now", lambda: later)
@@ -459,14 +503,16 @@ def test_t_policy_shortening_increases_and_expired_capture(
     record_transition(workers_quiesced=True, certify_previous=True)
     for month in reporting.capture_months(MONTH, reporting.configured_profile()):
         assert mark_deadline(
-            institution_id=a.institution.pk, month=month, now=later
+            institution_id=a.institution.pk, month=month, now=later, cohort_month=MONTH
         ) == NOW + timedelta(days=10)
     cleanup_marks(now=later)
     assert not KnowledgeGapMark.objects.exists()
     # Prospective capture also respects permanent expiry: no resurrection.
     conv = conversation(a)
-    message(conv, later)
-    response = message(conv, later, role="assistant", fallback=True)
+    message(conv, datetime(2026, 10, 31, tzinfo=UTC))
+    response = message(
+        conv, datetime(2026, 11, 1, tzinfo=UTC), role="assistant", fallback=True
+    )
     from apps.conversations.knowledge_gap_coverage import capture_configured
 
     assert capture_configured(event_at=later, now=later)
@@ -508,26 +554,30 @@ def test_p2_real_hft_cohort_cost_exact_no_slack_or_refund(
     )
 
 
-def test_t_operational_availability_ignores_private_failures_and_marks(
-    thematic, institution_env, monkeypatch
-):
-    from dataclasses import replace
+@pytest.fixture
+def additional_t_domain(institution_env, monkeypatch):
+    from .f05_fixtures import simulated_approved_policy
 
+    b = institution_env[1]
+    return simulated_approved_policy(
+        domains.DomainPolicy(
+            institution_id=b.institution.pk,
+            assistant_id=b.assistant.pk,
+            subjects=("a emissão do cartão da biblioteca",),
+            categories=("deadlines",),
+            effective_from=datetime(2026, 9, 1, tzinfo=UTC),
+        ),
+        monkeypatch,
+    )
+
+
+def test_t_operational_availability_ignores_private_failures_and_marks(
+    thematic, institution_env, monkeypatch, additional_t_domain
+):
     from apps.conversations.models import KnowledgeGapCoverageFailure
 
     a = thematic
     b = institution_env[1]
-    policy = domains.DOMAIN_POLICIES[0]
-    monkeypatch.setattr(
-        domains,
-        "DOMAIN_POLICIES",
-        (
-            policy,
-            replace(
-                policy, institution_id=b.institution.pk, assistant_id=b.assistant.pk
-            ),
-        ),
-    )
     KnowledgeGapCoverageFailure.objects.create(
         institution=a.institution, month=MONTH, taxonomy_version=2
     )
@@ -541,6 +591,9 @@ def test_t_operational_availability_ignores_private_failures_and_marks(
         observation_days=7,
         taxonomy_version=2,
         category="deadlines",
+        retention_scope=KnowledgeGapRetentionScope.objects.get(
+            institution=a.institution, month=MONTH, cohort_month=MONTH
+        ),
     )
     # One world has private marks/diagnostics, the other zero traffic; public
     # operational history authorizes both. The diagnostic is not an oracle.

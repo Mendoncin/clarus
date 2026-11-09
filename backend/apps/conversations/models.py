@@ -259,13 +259,29 @@ class KnowledgeGapMark(models.Model):
     # from Message ordering and are never eligible for v2 inputs.
     cohort_month = models.DateField(null=True, blank=True)
     observation_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    retention_scope = models.ForeignKey(
+        "KnowledgeGapRetentionScope", on_delete=models.PROTECT, null=True, blank=True
+    )
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=["conversation", "month", "category", "taxonomy_version"],
                 name="knowledge_gap_conversation_unique",
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    category__in=(
+                        "service_channels",
+                        "required_documents",
+                        "deadlines",
+                        "procedures",
+                        "requirements",
+                        "unknown",
+                    )
+                ),
+                name="kg_mark_category_domain",
+            ),
         ]
         indexes = [
             models.Index(fields=["institution", "month"], name="knowledge_gap_month")
@@ -284,11 +300,18 @@ class KnowledgeGapRetentionScope(models.Model):
     )
     month = models.DateField()
     deadline = models.DateTimeField()
+    # NULL is the historical event-month scope, retained without reinterpretation.
+    cohort_month = models.DateField(null=True, blank=True)
+    # Operator-created BEFORE the cohort starts, including empty institutions.
+    # Private capture cannot establish this publication-integrity evidence.
+    prepared_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["institution", "month"], name="knowledge_gap_retention_unique"
+                fields=["institution", "month", "cohort_month"],
+                nulls_distinct=False,
+                name="knowledge_gap_retention_owner_unique",
             )
         ]
 
@@ -298,6 +321,10 @@ class KnowledgeGapCaptureEpoch(models.Model):
 
     taxonomy_version = models.PositiveSmallIntegerField(primary_key=True)
     started_at = models.DateTimeField()
+    # Independent deployment boundary, never inferred from marks/traffic.
+    retention_owned_from = models.DateTimeField(null=True, blank=True)
+    # R1 remediation boundary; previous ownership alone did not prove integrity.
+    retention_integrity_from = models.DateTimeField(null=True, blank=True)
 
 
 class KnowledgeGapCoverageFailure(models.Model):
@@ -326,6 +353,7 @@ class KnowledgeGapCaptureInterval(models.Model):
 
     taxonomy_version = models.PositiveSmallIntegerField()
     revision = models.CharField(max_length=64)
+    configuration_digest = models.CharField(max_length=64, blank=True, default="")
     enabled = models.BooleanField()
     started_at = models.DateTimeField()
     ended_at = models.DateTimeField(null=True)

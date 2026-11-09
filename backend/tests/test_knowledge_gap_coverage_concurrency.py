@@ -26,10 +26,9 @@ from .knowledge_gap_fixtures import capture_enabled as capture_enabled_fixture
 from .knowledge_gap_fixtures import knowledge_domain as knowledge_domain_fixture
 from .test_analytics_v4 import enabled as enabled_fixture
 from .test_document_processing_concurrency import _join, _start
-from .test_institution_activity_analytics import conversation, message
 from .test_institution_analytics import REPORT_NOW
 from .test_institution_users_api import institution_env as institution_fixture
-from .test_knowledge_gap_retention import seed
+from .test_knowledge_gap_retention import original_response, seed
 
 institution_env = institution_fixture
 enabled = enabled_fixture
@@ -76,8 +75,7 @@ def test_n1_g_failure_recovery_and_first_publication_share_parent_lock(
     monkeypatch.setattr(timezone, "now", lambda: REPORT_NOW)
     for _ in range(20):
         seed(a)
-    response = message(conversation(a), "assistant")
-    response.refresh_from_db()
+    response = original_response(a)
 
     def fail(*args, **kwargs):
         raise RuntimeError("Synthetic fault under parent lock")

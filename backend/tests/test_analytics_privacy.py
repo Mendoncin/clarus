@@ -361,16 +361,16 @@ def test_malformed_profile_is_withheld_without_serialization_failure(
     assert not AnalyticsPrivacyRelease.objects.exists()
 
 
+@pytest.fixture
+def approved_category_scope():
+    return ("deadlines",)
+
+
 def test_noise_cannot_authorize_an_unapproved_domain_category(
-    institution_env, approved_themes, monkeypatch
+    institution_env, approved_themes, monkeypatch, approved_category_scope
 ):
-    from dataclasses import replace
-
-    from apps.conversations import knowledge_gap_domains
-
     a, _ = institution_env
-    domain = replace(approved_themes, categories=("deadlines",))
-    monkeypatch.setattr(knowledge_gap_domains, "DOMAIN_POLICIES", (domain,))
+    assert approved_themes.categories == ("deadlines",)
     KnowledgeGapCaptureEpoch.objects.update_or_create(
         taxonomy_version=2, defaults={"started_at": datetime(2026, 9, 1, tzinfo=UTC)}
     )

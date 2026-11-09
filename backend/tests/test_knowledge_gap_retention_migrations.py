@@ -100,6 +100,8 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
         )
         with pytest.raises(IrreversibleError, match="retention deadlines"):
             MigrationExecutor(connection).migrate(BEFORE)
+        # Earlier additive migrations may have reversed before the older guard.
+        MigrationExecutor(connection).migrate(latest)
         assert (
             list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
             == deadlines

@@ -16,12 +16,15 @@ def owner_maintenance(*, trigger):
     assert trigger in {
         "analytics_release_truncate_guard",
         "analytics_release_immutable",
+        "kg_integrity_truncate_guard",
+        "kg_retention_monotonic",
+        "kg_prepared_owner_guard",
     }
     with connection.cursor() as cursor:
         if connection.in_atomic_block:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         cursor.execute(
-            "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND relname IN ('institutions_analyticsprivacyrelease','institutions_analyticscohortrelease')"
+            "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=current_schema() AND relname IN ('institutions_analyticsprivacyrelease','institutions_analyticscohortrelease','conversations_knowledgegapretentionscope','conversations_knowledgegapcaptureepoch','conversations_knowledgegapcaptureinterval','conversations_knowledgegapmark')"
         )
         tables = [row[0] for row in cursor.fetchall()]
         # Historical migration states may not yet have these triggers.

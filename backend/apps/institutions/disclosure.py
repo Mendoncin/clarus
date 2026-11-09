@@ -58,7 +58,13 @@ def policy_version():
 
 
 # Availability compatibility only. Numeric profile/fingerprint/budget unchanged.
-KNOWLEDGE_AVAILABILITY_VERSION = "kg-op1"
+KNOWLEDGE_AVAILABILITY_VERSION = "kg-op2"
+
+
+def readable_policy_versions():
+    """Numeric compatibility survives classifier-only availability revisions."""
+    base = policy_version()
+    return {base, *(f"{base}:{v}" for v in ("kg-op1", KNOWLEDGE_AVAILABILITY_VERSION))}
 
 
 def publication_policy_version():

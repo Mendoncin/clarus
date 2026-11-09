@@ -1,0 +1,8 @@
+{
+  "notice": "Exact pre-extraction function source, synthetic regression reference only",
+  "source_sha256": "cc0923af3fa1a6129f512e4e3bd79037b2c6048b3c8c2c3670ebe3351fe0ea30",
+  "functions": {
+    "normalize": "def normalize(text):\n    text = unicodedata.normalize(\n        NORMALIZATION_SPEC[\"unicode\"],\n        text.casefold() if NORMALIZATION_SPEC[\"casefold\"] else text,\n    )\n    # Strip only ordinary Portuguese accent marks. Dropping ALL combining\n    # characters can silently erase combining letters / hidden contextual data.\n    text = \"\".join(ch for ch in text if ch not in NORMALIZATION_SPEC[\"strip_marks\"])\n    return (\n        re.sub(r\"\\s+\", \" \", text) if NORMALIZATION_SPEC[\"collapse_whitespace\"] else text\n    ).strip()",
+    "classify_in_policy": "def classify_in_policy(question, policy):\n    \"\"\"Pure evaluation of the same closed grammar; does not authorize capture.\"\"\"\n    if (\n        policy is None\n        or not isinstance(question, str)\n        or len(question) > MAX_QUESTION_LENGTH\n    ):\n        return \"unknown\"\n    if any(unicodedata.category(ch).startswith(\"C\") for ch in question):\n        return \"unknown\"\n    text = normalize(question)\n    # Only one optional terminal question mark/period; do not remove contextual\n    # clauses, quotes, identifiers, negation or allegedly sensitive words.\n    if text.endswith(TERMINAL_PUNCTUATION):\n        text = text[:-1].rstrip()\n    matches = {\n        category\n        for category in policy.categories\n        for prefix in INTENTS[category]\n        for subject in policy.subjects\n        if text == prefix + \" \" + normalize(subject)\n    }\n    return next(iter(matches)) if len(matches) == 1 else \"unknown\""
+  }
+}
