@@ -1,3 +1,4 @@
+import { u } from './public-id-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createController } from '../../apps/web/static/web/js/controller.js';
@@ -5,12 +6,12 @@ import { createApi } from '../../apps/web/static/web/js/api.js';
 import { createState, selectView } from '../../apps/web/static/web/js/state.js';
 
 const question = '  pergunta original\n ';
-const message = (id, role = 'user') => ({ id, role, content: role === 'user' ? question : 'Resposta', sources: role === 'user' ? [] : [{ document_id: 9, document_name: 'Fonte original' }] });
-const conversation = (id = 7) => ({ id, assistant: { id: 3, name: 'Assistente' } });
+const message = (id, role = 'user') => ({ id: u(id), role, content: role === 'user' ? question : 'Resposta', sources: role === 'user' ? [] : [{ document_id: 9, document_name: 'Fonte original' }] });
+const conversation = (id = 7) => ({ id: u(id), assistant: { id: 3, name: 'Assistente' } });
 const page = (results = [], count = results.length) => ({ ok: true, data: { count, results, next: 'https://evil.example/page' } });
 const turn = { ok: true, data: { status: 'answered', user_message: message(1), assistant_message: message(2, 'assistant') } };
 const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
-function harness(overrides = {}, conversationId = 7) {
+function harness(overrides = {}, conversationId = u(7)) {
   const state = createState();
   state.ready = true;
   state.assistants = [{ id: 3, name: 'A', is_active: true }, { id: 4, name: 'B', is_active: true }];
@@ -18,7 +19,7 @@ function harness(overrides = {}, conversationId = 7) {
   state.conversations = [conversation()];
   const effects = { draft: question, urls: [], logins: [], renders: [], param: null };
   const calls = [];
-  const serverHistory = new Map([[7, [message(70)]]]);
+  const serverHistory = new Map([[u(7), [message(70)]]]);
   const methods = {
     getMe: async () => ({ ok: true, data: { id: 1, institution: { id: 1 } } }),
     listAssistants: async () => page(state.assistants),
@@ -51,7 +52,7 @@ for (const outcome of [{ kind: 'network' }, { kind: 'timeout' }, ...[500, 502, 5
     assert.equal(h.effects.draft, question);
     assert.equal(h.state.uncertain, true);
     assert.match(h.state.error, /Verifique o histórico antes de reenviar/);
-    assert.deepEqual(h.state.messages.map((m) => m.id), [1]);
+    assert.deepEqual(h.state.messages.map((m) => m.id), [u(1)]);
     assert.equal(h.state.pending, null);
     assert.equal(h.state.sending, false);
   });
@@ -61,7 +62,7 @@ test('failed uncertainty recovery exposes reload state without replaying a POST'
   const h = harness({ sendMessage: async () => ({ ok: false, kind: 'network' }), getMessages: async () => ({ ok: false, kind: 'network' }) });
   await h.controller.submit();
   assert.match(h.state.error, /Não foi possível recarregar o histórico/);
-  assert.equal(h.state.conversationId, 7);
+  assert.equal(h.state.conversationId, u(7));
   assert.equal(h.state.uncertain, true);
   await h.controller.reloadHistory();
   assert.equal(h.count('sendMessage'), 1);
@@ -71,17 +72,17 @@ test('failed uncertainty recovery exposes reload state without replaying a POST'
 for (const [count, expectedPages, firstId, olderPage] of [[20, [1], 1, 0], [100, [1], 1, 0], [101, [1, 2], 1, 0], [200, [1, 2], 101, 1], [201, [1, 3, 2], 101, 1], [250, [1, 3, 2], 101, 1]]) {
   test(`initial history ${count} loads newest page and bounded recent context (J8)`, async () => {
     const h = harness({ getMessages: async (id, number, size) => {
-      assert.equal(id, 7); assert.equal(size, 100);
+      assert.equal(id, u(7)); assert.equal(size, 100);
       return page(Array.from({ length: Math.min(100, Math.max(0, count - (number - 1) * 100)) }, (_, i) => message((number - 1) * 100 + i + 1)), count);
     } });
     await h.controller.loadHistory();
     assert.deepEqual(h.calls.filter(([name]) => name === 'getMessages').map(([, , number]) => number), expectedPages);
-    assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: count - firstId + 1 }, (_, i) => firstId + i));
+    assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: count - firstId + 1 }, (_, i) => firstId + i).map(u));
     assert.equal(h.state.olderPage, olderPage);
     assert.equal(new Set(h.state.messages.map((m) => m.id)).size, h.state.messages.length);
     if (olderPage) {
       await h.controller.loadOlder();
-      assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: count }, (_, i) => i + 1));
+      assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: count }, (_, i) => i + 1).map(u));
       assert.equal(h.state.olderPage, 0);
     }
   });
@@ -94,7 +95,7 @@ test('overlapping recent pages deduplicate IDs without skipping older history', 
     return page(Array.from({ length: end - start + 1 }, (_, i) => message(start + i)), 201);
   } });
   await h.controller.loadHistory();
-  assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: 101 }, (_, i) => i + 101));
+  assert.deepEqual(h.state.messages.map((m) => m.id), Array.from({ length: 101 }, (_, i) => i + 101).map(u));
   assert.equal(h.state.olderPage, 1);
 });
 
@@ -110,7 +111,7 @@ test('controller pagination uses known relative routes despite hostile next URLs
     if (parsed.pathname === '/api/me/') data = { id: 1, institution: { id: 1 } };
     else if (parsed.pathname === '/api/assistants/') data = { count: 101, results: Array.from({ length: number === 1 ? 100 : 1 }, (_, i) => ({ id: (number - 1) * 100 + i + 1, name: 'A', is_active: true })) };
     else if (parsed.pathname === '/api/conversations/') data = { count: 21, results: Array.from({ length: number === 1 ? 20 : 1 }, (_, i) => conversation((number - 1) * 20 + i + 1)) };
-    else if (parsed.pathname === '/api/conversations/21/messages/') data = { count: 201, results: Array.from({ length: number === 3 ? 1 : 100 }, (_, i) => message((number - 1) * 100 + i + 1)) };
+    else if (parsed.pathname === `/api/conversations/${u(21)}/messages/`) data = { count: 201, results: Array.from({ length: number === 3 ? 1 : 100 }, (_, i) => message((number - 1) * 100 + i + 1)) };
     else throw Error(`Unexpected request: ${url}`);
     return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ ...data, next: 'https://evil.example/steal', previous: 'https://evil.example/previous' }) };
   };
@@ -120,13 +121,13 @@ test('controller pagination uses known relative routes despite hostile next URLs
   try {
     await h.controller.boot();
     await h.controller.loadConversations();
-    await h.controller.openConversation(21);
+    await h.controller.openConversation(u(21));
   } finally { globalThis.fetch = previousFetch; }
   assert.ok(urls.includes('/api/assistants/?page=2&page_size=100'));
   assert.ok(urls.includes('/api/conversations/?page=2&page_size=20'));
-  assert.ok(urls.includes('/api/conversations/21/messages/?page=3&page_size=100'));
+  assert.ok(urls.includes(`/api/conversations/${u(21)}/messages/?page=3&page_size=100`));
   assert.equal(urls.some((url) => url.includes('evil.example')), false);
-  assert.equal(h.state.messages.at(-1).id, 201);
+  assert.equal(h.state.messages.at(-1).id, u(201));
 });
 
 for (const navigation of ['conversation', 'new draft', 'assistant', 'popstate']) {
@@ -137,8 +138,8 @@ for (const navigation of ['conversation', 'new draft', 'assistant', 'popstate'])
     assert.equal(h.state.sending, true);
     assert.equal(h.count('createConversation'), 1);
     assert.equal(h.count('sendMessage'), 0);
-    if (navigation === 'conversation') await h.controller.openConversation(7);
-    else if (navigation === 'popstate') { h.effects.param = '7'; await h.controller.restoreLocation(); }
+    if (navigation === 'conversation') await h.controller.openConversation(u(7));
+    else if (navigation === 'popstate') { h.effects.param = u(7); await h.controller.restoreLocation(); }
     else await h.controller.draft(navigation === 'assistant' ? 4 : 3);
     const visibleId = h.state.conversationId;
     const visibleMessages = [...h.state.messages];
@@ -147,18 +148,18 @@ for (const navigation of ['conversation', 'new draft', 'assistant', 'popstate'])
     await sending;
     assert.equal(h.count('createConversation'), 1);
     assert.equal(h.count('sendMessage'), 1);
-    assert.deepEqual(h.calls.find(([name]) => name === 'sendMessage'), ['sendMessage', 8, question]);
+    assert.deepEqual(h.calls.find(([name]) => name === 'sendMessage'), ['sendMessage', u(8), question]);
     assert.deepEqual(h.calls.find(([name]) => name === 'createConversation'), ['createConversation', 3]);
     assert.equal(h.state.conversationId, visibleId);
     assert.deepEqual(h.state.messages, visibleMessages);
     assert.equal(h.effects.urls.length, urlsBeforeResolution);
     assert.match(h.state.operationNotice, /outra conversa/);
     assert.equal(h.state.lastOperation.context.content, question);
-    assert.equal(h.state.lastOperation.conversationId, 8);
+    assert.equal(h.state.lastOperation.conversationId, u(8));
     assert.equal(h.state.sending, false);
     await h.controller.recoverOperation();
-    assert.equal(h.state.conversationId, 8);
-    assert.deepEqual(h.state.messages.map((m) => m.id), [1, 2]);
+    assert.equal(h.state.conversationId, u(8));
+    assert.deepEqual(h.state.messages.map((m) => m.id), [u(1), u(2)]);
     assert.equal(h.count('sendMessage'), 1);
   });
 }
@@ -166,9 +167,9 @@ for (const navigation of ['conversation', 'new draft', 'assistant', 'popstate'])
 test('failure after confirmed creation preserves its ID/question and a deliberate retry reuses it', async () => {
   const h = harness({ sendMessage: async () => ({ ok: false, kind: 'technical', status: 503 }), getMessages: async () => page([message(1)]) }, null);
   await h.controller.submit();
-  assert.equal(h.state.conversationId, 8);
+  assert.equal(h.state.conversationId, u(8));
   assert.equal(h.effects.draft, question);
-  assert.equal(h.state.lastOperation.conversationId, 8);
+  assert.equal(h.state.lastOperation.conversationId, u(8));
   assert.equal(h.count('createConversation'), 1);
   assert.equal(h.count('sendMessage'), 1);
   await h.controller.submit(); // Explicit user action, never an automatic replay.
@@ -178,18 +179,18 @@ test('failure after confirmed creation preserves its ID/question and a deliberat
 
 test('detached failure after create recovers original question and persisted history without another creation', async () => {
   const creating = deferred();
-  const h = harness({ createConversation: () => creating.promise, sendMessage: async () => ({ ok: false, kind: 'network' }), getMessages: async (id) => page([message(id === 8 ? 1 : 70)]) }, null);
+  const h = harness({ createConversation: () => creating.promise, sendMessage: async () => ({ ok: false, kind: 'network' }), getMessages: async (id) => page([message(id === u(8) ? 1 : 70)]) }, null);
   const send = h.controller.submit();
-  await h.controller.openConversation(7);
+  await h.controller.openConversation(u(7));
   creating.resolve({ ok: true, data: conversation(8) });
   await send;
-  assert.equal(h.state.conversationId, 7);
-  assert.deepEqual(h.state.messages.map((m) => m.id), [70]);
+  assert.equal(h.state.conversationId, u(7));
+  assert.deepEqual(h.state.messages.map((m) => m.id), [u(70)]);
   assert.match(h.state.operationNotice, /precisa de atenção/);
   await h.controller.recoverOperation();
-  assert.equal(h.state.conversationId, 8);
+  assert.equal(h.state.conversationId, u(8));
   assert.equal(h.effects.draft, question);
-  assert.deepEqual(h.state.messages.map((m) => m.id), [1]);
+  assert.deepEqual(h.state.messages.map((m) => m.id), [u(1)]);
   assert.equal(h.count('createConversation'), 1);
   assert.equal(h.count('sendMessage'), 1);
 });
@@ -231,10 +232,10 @@ test('uncertain detached creation can recover its Assistant and question without
   const creating = deferred();
   const h = harness({ createConversation: () => creating.promise }, null);
   const send = h.controller.submit();
-  await h.controller.openConversation(7);
+  await h.controller.openConversation(u(7));
   creating.resolve({ ok: false, kind: 'timeout' });
   await send;
-  assert.equal(h.state.conversationId, 7);
+  assert.equal(h.state.conversationId, u(7));
   assert.match(h.state.operationNotice, /Ela pode ter sido criada/);
   await h.controller.recoverOperation();
   assert.equal(h.state.conversationId, null);
@@ -286,5 +287,5 @@ test('ordinary resource 403, unsafe 403, institutional 403 and 401 stay distinct
   assert.equal(institutional.count('listAssistants'), 0);
   const expired = harness({ getMe: async () => ({ ok: false, kind: 'authentication', status: 401 }) });
   await expired.controller.boot();
-  assert.deepEqual(expired.effects.logins, ['/chat/?conversation=7']);
+  assert.deepEqual(expired.effects.logins, [`/chat/?conversation=${u(7)}`]);
 });

@@ -61,7 +61,7 @@ def env(setup_widget):
     e.external = turns.start_as_external(session=e.session)
     e.channels = {}
     for name, conv, client, base in (
-        ("chat", e.chat, e.client, f"/api/conversations/{e.chat.pk}/messages/"),
+        ("chat", e.chat, e.client, f"/api/conversations/{e.chat.public_id}/messages/"),
         (
             "widget",
             e.widget,
@@ -80,7 +80,7 @@ def env(setup_widget):
             conversation=conv,
             message=message,
             client=client,
-            url=f"{base}{message.pk}/feedback/",
+            url=f"{base}{message.pk if name == 'integration' else message.public_id}/feedback/",
             history=base,
         )
     e.foreign_institution = Institution.objects.create(
@@ -165,7 +165,6 @@ INVALID = [
             "session",
             "integration",
             "external_user_id",
-            "message",
             "conversation",
             "assistant",
             "role",
@@ -194,18 +193,26 @@ def test_authorization_precedes_input_and_invalid_targets_are_indistinguishable(
     same_owner_other = Conversation.objects.create(
         institution=env.institution, assistant=env.assistant, user=env.user
     )
+
+    def identifier(m):
+        return m.pk if channel == "integration" else str(m.public_id)
+
     targets = [
         999999,
-        c.conversation.messages.get(role="user").pk,
-        env.other_message.pk,
-        env.foreign_message.pk,
-        target(same_owner_other).pk,
+        identifier(c.conversation.messages.get(role="user")),
+        identifier(env.other_message),
+        identifier(env.foreign_message),
+        identifier(target(same_owner_other)),
     ]
-    targets.extend(v.message.pk for key, v in env.channels.items() if key != channel)
+    targets.extend(
+        identifier(v.message) for key, v in env.channels.items() if key != channel
+    )
     bodies = []
     for message_id in targets:
         response = c.client.put(
-            c.url.replace(f"/{c.message.pk}/feedback/", f"/{message_id}/feedback/"),
+            c.url.replace(
+                f"/{identifier(c.message)}/feedback/", f"/{message_id}/feedback/"
+            ),
             {"rating": "invalid"},
             format="json",
         )
@@ -221,7 +228,7 @@ def test_internal_owner_member_inactive_history_and_method_restrictions(env):
     env.assistant.save()
     assert c.client.put(c.url, {"rating": "positive"}, format="json").status_code == 201
     member = authenticated("Token", Token.objects.create(user=env.member).key)
-    own_url = f"/api/conversations/{env.other_conversation.pk}/messages/{env.other_message.pk}/feedback/"
+    own_url = f"/api/conversations/{env.other_conversation.public_id}/messages/{env.other_message.public_id}/feedback/"
     assert member.put(own_url, {"rating": "negative"}, format="json").status_code == 201
     assert (
         c.client.put(own_url, {"rating": "positive"}, format="json").status_code == 404
@@ -230,7 +237,7 @@ def test_internal_owner_member_inactive_history_and_method_restrictions(env):
     for method in ("put", "patch"):
         assert (
             getattr(c.client, method)(
-                f"/api/conversations/{env.chat.pk}/", {}, format="json"
+                f"/api/conversations/{env.chat.public_id}/", {}, format="json"
             ).status_code
             == 405
         )
@@ -501,7 +508,6 @@ def test_admin_reporting_privacy_filters_pagination_and_scope(env):
             "updated_at",
             "assistant",
             "channel",
-            "message",
         }
         for row in rows
     )

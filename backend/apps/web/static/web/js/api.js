@@ -1,11 +1,12 @@
+export const publicId = (value) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value) ? value : null;
 const validFeedback = (data) => data && ["positive", "negative"].includes(data.rating) && typeof data.comment === "string" && typeof data.created_at === "string" && typeof data.updated_at === "string";
 // Same-origin browser boundary. No token credentials are read or persisted.
 export const positiveId = (value) => /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
 const pageNumber = (value) => positiveId(value) ?? 1;
 const pageSize = (value) => Math.min(100, pageNumber(value));
 const validId = (value) => Number.isSafeInteger(value) && value > 0;
-const isMessage = (m) => m && validId(m.id) && ["user", "assistant"].includes(m.role) && typeof m.content === "string" && Array.isArray(m.sources) && m.sources.every((s) => validId(s.document_id) && (s.document_name == null || typeof s.document_name === "string"));
-const isConversation = (c) => c && validId(c.id) && c.assistant && validId(c.assistant.id) && typeof c.assistant.name === "string";
+const isMessage = (m) => m && publicId(m.id) && ["user", "assistant"].includes(m.role) && typeof m.content === "string" && Array.isArray(m.sources) && m.sources.every((s) => validId(s.document_id) && (s.document_name == null || typeof s.document_name === "string"));
+const isConversation = (c) => c && publicId(c.id) && c.assistant && validId(c.assistant.id) && typeof c.assistant.name === "string";
 const isAssistant = (a) => a && validId(a.id) && typeof a.name === "string" && typeof a.is_active === "boolean";
 const isPage = (test) => (data) => data && Number.isSafeInteger(data.count) && data.count >= 0 && Array.isArray(data.results) && data.results.every(test);
 const failure = (kind, status = 0, code = null, retryAfter = null) => ({ ok: false, kind, status, code, retryAfter });
@@ -45,14 +46,15 @@ export function createApi({ fetchImpl = globalThis.fetch, csrfToken = "", timeou
     } finally { clearTimer(timer); }
   }
   const idPath = (id) => { const value = positiveId(id); if (!value) throw new TypeError("Invalid resource ID"); return value; };
+  const uuidPath = (id) => { const value = publicId(id); if (!value) throw new TypeError("Invalid public ID"); return value; };
   const query = (page, size) => `page=${pageNumber(page)}&page_size=${pageSize(size)}`;
   return {
     getMe: () => request("/api/me/", { valid: (data) => data && validId(data.id) && data.institution && validId(data.institution.id) }),
     listAssistants: (page = 1, size = 100) => request(`/api/assistants/?${query(page, size)}`, { valid: isPage(isAssistant) }),
     listConversations: (assistantId = null, page = 1, size = 20) => request(`/api/conversations/?${query(page, size)}${assistantId == null ? "" : `&assistant=${idPath(assistantId)}`}`, { valid: isPage(isConversation) }),
     createConversation: (assistantId) => request("/api/conversations/", { method: "POST", body: { assistant: idPath(assistantId) }, valid: isConversation }),
-    getMessages: (id, page = 1, size = 100) => request(`/api/conversations/${idPath(id)}/messages/?${query(page, size)}`, { valid: isPage(isMessage) }),
-    rateMessage: (id, messageId, rating, comment = "") => request(`/api/conversations/${idPath(id)}/messages/${idPath(messageId)}/feedback/`, { method: "PUT", body: { rating, comment }, valid: validFeedback }),
-    sendMessage: (id, content) => request(`/api/conversations/${idPath(id)}/messages/`, { method: "POST", body: { content }, valid: (data) => data && ["answered", "insufficient_context"].includes(data.status) && isMessage(data.user_message) && data.user_message.role === "user" && isMessage(data.assistant_message) && data.assistant_message.role === "assistant" }),
+    getMessages: (id, page = 1, size = 100) => request(`/api/conversations/${uuidPath(id)}/messages/?${query(page, size)}`, { valid: isPage(isMessage) }),
+    rateMessage: (id, messageId, rating, comment = "") => request(`/api/conversations/${uuidPath(id)}/messages/${uuidPath(messageId)}/feedback/`, { method: "PUT", body: { rating, comment }, valid: validFeedback }),
+    sendMessage: (id, content) => request(`/api/conversations/${uuidPath(id)}/messages/`, { method: "POST", body: { content }, valid: (data) => data && ["answered", "insufficient_context"].includes(data.status) && isMessage(data.user_message) && data.user_message.role === "user" && isMessage(data.assistant_message) && data.assistant_message.role === "assistant" }),
   };
 }

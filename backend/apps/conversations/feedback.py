@@ -6,8 +6,10 @@ from .feedback_validation import validate_feedback
 from .models import Feedback, Message
 
 
-def feedback_target(conversation, message_id):
-    return conversation.messages.get(pk=message_id, role=Message.Role.ASSISTANT)
+def feedback_target(conversation, message_id, *, public=False):
+    return conversation.messages.get(
+        **{"public_id" if public else "pk": message_id}, role=Message.Role.ASSISTANT
+    )
 
 
 def record_feedback(*, conversation, message_id, rating, comment=""):

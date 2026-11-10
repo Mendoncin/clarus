@@ -1,8 +1,8 @@
-import { validCredential } from "./api.js";
+import { validCredential, publicId } from "./api.js?v=f06";
 export function mergeMessages(...groups) {
   const messages = new Map();
-  for (const message of groups.flat()) if (Number.isSafeInteger(message.id) && message.id > 0) messages.set(message.id, message);
-  return [...messages.values()].sort((a, b) => a.id - b.id);
+  for (const message of groups.flat()) if (publicId(message.id)) { messages.delete(message.id); messages.set(message.id, message); }
+  return [...messages.values()];
 }
 export const isUncertain = (result) => ["network", "timeout", "technical", "unexpected"].includes(result.kind);
 export function credentialStorage(publicId, getStorage = () => globalThis.localStorage) {
@@ -17,4 +17,4 @@ export function credentialStorage(publicId, getStorage = () => globalThis.localS
 export function createState() {
   return { open: false, credential: null, messages: [], feedbackUi: {}, feedbackAnnouncement: "", pending: null, draft: "", sending: false, loading: false, error: "", ended: false, unavailable: false, creationUncertain: false, olderPage: 0 };
 }
-export { validCredential };
+export { validCredential, publicId };

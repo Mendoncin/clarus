@@ -247,3 +247,17 @@ INTEGRATION_UPDATE_REQUEST = {
     "additionalProperties": False,
     "properties": INTEGRATION_CONFIGURATION,
 }
+
+
+class UUIDIntegrationConversationSerializer(IntegrationConversationSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
+
+
+class UUIDIntegrationMessageSerializer(IntegrationMessageSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
+
+
+class UUIDIntegrationTurnSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=["answered", "insufficient_context"])
+    user_message = UUIDIntegrationMessageSerializer()
+    assistant_message = UUIDIntegrationMessageSerializer()

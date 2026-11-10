@@ -5,7 +5,7 @@ from .views import WidgetFeedbackView, WidgetMessagesView, WidgetSessionView, fr
 app_name = "widget"
 urlpatterns = [
     path(
-        "api/widget/<uuid:public_id>/messages/<int:message_id>/feedback/",
+        "api/widget/<uuid:public_id>/messages/<str:message_id>/feedback/",
         WidgetFeedbackView.as_view(),
         name="feedback",
     ),

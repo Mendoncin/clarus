@@ -203,7 +203,7 @@ def test_private_activity_cannot_be_recovered_while_release_gated(
             conv = conversation(env, channel=channel)
             message(conv, "user")
             message(conv, "assistant", content=INSUFFICIENT_CONTEXT_ANSWER)
-            assert a.api.get(f"/api/conversations/{conv.pk}/").status_code == 404
+            assert a.api.get(f"/api/conversations/{conv.public_id}/").status_code == 404
     assert metrics(a.api, month="2026-10") == before
     for metric in before["utilization"].values():
         assert metric == {"state": "withheld_by_policy"}

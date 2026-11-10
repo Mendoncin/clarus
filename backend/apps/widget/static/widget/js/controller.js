@@ -1,4 +1,5 @@
-import { createState, validCredential, mergeMessages, isUncertain } from "./state.js";
+import { publicId } from "./api.js?v=f06";
+import { createState, validCredential, mergeMessages, isUncertain } from "./state.js?v=f06";
 const errors = { authentication: "Sua sessão terminou. Selecione Nova conversa para continuar.", unavailable: "Assistente indisponível.", validation: "Digite uma pergunta de até 4000 caracteres.", throttled: "Muitas solicitações. Aguarde antes de tentar novamente.", network: "Não foi possível confirmar a solicitação.", timeout: "O tempo de espera terminou.", technical: "Não foi possível concluir a solicitação.", unexpected: "Não foi possível confirmar a resposta do servidor." };
 export function createController({ api, storage, render = () => {}, now = Date.now, notifyParent = () => {} }) {
   const state = createState();
@@ -42,7 +43,7 @@ export function createController({ api, storage, render = () => {}, now = Date.n
     setOpen(open) { state.open = Boolean(open); show(); notifyParent({ source: "clarus-widget", type: "resize", state: state.open ? "open" : "closed" }); },
     feedbackEditor(messageId, draft) {
       const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
-      if (!message || !Number.isSafeInteger(messageId) || messageId <= 0) return;
+      if (!message || !publicId(messageId)) return;
       const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
       if (draft !== undefined) { local.draft = draft; return; }
       if (local.saving) return;
@@ -50,7 +51,7 @@ export function createController({ api, storage, render = () => {}, now = Date.n
     },
     async rateMessage(messageId, rating, comment) {
       const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
-      if (!message || !Number.isSafeInteger(messageId) || messageId <= 0 || !["positive", "negative"].includes(rating)) return;
+      if (!message || !publicId(messageId) || !["positive", "negative"].includes(rating)) return;
       const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
       if (local.saving || state.ended || state.unavailable) return;
       if (!currentCredential()) { show(); return; }

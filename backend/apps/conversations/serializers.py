@@ -46,6 +46,7 @@ class MessageFeedbackMixin(serializers.Serializer):
 
 
 class MessageSerializer(MessageFeedbackMixin, serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
     sources = SourceSerializer(many=True, read_only=True)
 
     class Meta:
@@ -55,6 +56,7 @@ class MessageSerializer(MessageFeedbackMixin, serializers.ModelSerializer):
 
 
 class ConversationSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
     assistant = AssistantSummarySerializer(read_only=True)
 
     class Meta:

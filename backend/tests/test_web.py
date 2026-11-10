@@ -210,7 +210,7 @@ def test_chat_privacy_and_logout(conversation):
     html = page.content.decode()
     assert token.key not in html
     assert conversation.assistant.system_prompt not in html
-    assert 'type="module" src="/static/web/js/main.js"' in html
+    assert 'type="module" src="/static/web/js/main.js?v=f06"' in html
     assert 'name="csrf-token"' in html
     assert "script-src 'self'" in page["Content-Security-Policy"]
     assert client.get("/logout/").status_code == 405
@@ -230,7 +230,9 @@ def test_session_api_csrf_and_token_priority(conversation):
     client.force_login(conversation.user)
     assert client.get("/api/me/").status_code == 200
     listing = client.get("/api/conversations/")
-    assert [row["id"] for row in listing.data["results"]] == [conversation.pk]
+    assert [row["id"] for row in listing.data["results"]] == [
+        str(conversation.public_id)
+    ]
     body = {"assistant": conversation.assistant_id}
     assert client.post("/api/conversations/", body, format="json").status_code == 403
     client.get("/chat/")
@@ -285,18 +287,21 @@ def test_session_isolation_including_admin(people, owner):
     client.get("/chat/")
     csrf_token = client.cookies["csrftoken"].value
     assert [row["id"] for row in client.get("/api/conversations/").data["results"]] == [
-        rows[owner].pk
+        str(rows[owner].public_id)
     ]
     for index, row in enumerate(rows):
         expected = 200 if index == owner else 404
-        assert client.get(f"/api/conversations/{row.pk}/").status_code == expected
         assert (
-            client.get(f"/api/conversations/{row.pk}/messages/").status_code == expected
+            client.get(f"/api/conversations/{row.public_id}/").status_code == expected
+        )
+        assert (
+            client.get(f"/api/conversations/{row.public_id}/messages/").status_code
+            == expected
         )
         if index != owner:
             assert (
                 client.post(
-                    f"/api/conversations/{row.pk}/messages/",
+                    f"/api/conversations/{row.public_id}/messages/",
                     {"content": "question"},
                     format="json",
                     HTTP_X_CSRFTOKEN=csrf_token,

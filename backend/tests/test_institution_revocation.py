@@ -73,9 +73,9 @@ def test_old_sessions_and_token_never_revive_after_reactivation(
     assert fresh.get("/chat/").status_code == 200
     assert fresh.get("/api/me/").status_code == 200
     assert another_fresh.get("/api/me/").status_code == 200
-    assert fresh.get(f"/api/conversations/{conversation.pk}/").status_code == 200
+    assert fresh.get(f"/api/conversations/{conversation.public_id}/").status_code == 200
     assert fresh.get(f"/api/assistants/{b.assistant.pk}/").status_code == 404
-    assert a.api.get(f"/api/conversations/{conversation.pk}/").status_code == 404
+    assert a.api.get(f"/api/conversations/{conversation.public_id}/").status_code == 404
     assert other.get("/chat/").status_code == other.get("/api/me/").status_code == 200
     assert a.api.get("/api/institution/summary/").status_code == 200
     assert Feedback.objects.filter(pk=feedback.pk, message=message).exists()

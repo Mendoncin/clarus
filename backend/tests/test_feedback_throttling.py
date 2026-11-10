@@ -81,7 +81,9 @@ def test_widget_two_phase_independent_sessions_and_no_cross_scope_debits(
     assert cache.get(ip_key) == before
     session, token = turns.start_visitor_session(assistant=env.assistant)
     message = target(session.conversation)
-    url = f"/api/widget/{env.assistant.public_id}/messages/{message.pk}/feedback/"
+    url = (
+        f"/api/widget/{env.assistant.public_id}/messages/{message.public_id}/feedback/"
+    )
     client = authenticated("Widget", token)
     assert client.put(url, {"rating": "positive"}, format="json").status_code == 201
     session_key = f"throttle_widget_feedback_session_{session.pk}"
@@ -137,7 +139,12 @@ def test_invalid_target_and_body_do_not_debit_feedback_quota(env, channel, monke
     )
     c = env.channels[channel]
     assert c.client.put(c.url, {"rating": "invalid"}, format="json").status_code == 400
-    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    missing = c.url.replace(
+        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/"
+        if channel == "widget"
+        else "/999999/feedback/",
+    )
     assert (
         c.client.put(missing, {"rating": "positive"}, format="json").status_code == 404
     )
@@ -163,9 +170,15 @@ def test_invalid_feedback_attempts_are_bounded_before_target_lookup(
 
     monkeypatch.setattr(feedback_views, "feedback_target", lookup)
     foreign = c.url.replace(
-        f"/{c.message.pk}/feedback/", f"/{env.foreign_message.pk}/feedback/"
+        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
+        f"/{env.foreign_message.pk if channel == 'integration' else env.foreign_message.public_id}/feedback/",
     )
-    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    missing = c.url.replace(
+        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/"
+        if channel == "widget"
+        else "/999999/feedback/",
+    )
     for i in range(limit):
         response = c.client.put(
             foreign if i % 2 else missing, {"rating": "positive"}, format="json"
@@ -199,7 +212,12 @@ def test_invalid_attempts_do_not_poison_other_sessions_or_admitted_quotas(
         {**SimpleRateThrottle.THROTTLE_RATES, attempt_scope: "2/min"},
     )
     c = env.channels[channel]
-    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    missing = c.url.replace(
+        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/"
+        if channel == "widget"
+        else "/999999/feedback/",
+    )
     assert (
         c.client.put(missing, {"rating": "positive"}, format="json").status_code == 404
     )
@@ -210,7 +228,7 @@ def test_invalid_attempts_do_not_poison_other_sessions_or_admitted_quotas(
         conv = session.conversation
         client = authenticated("Widget", token)
         message = target(conv)
-        url = f"/api/widget/{env.assistant.public_id}/messages/{message.pk}/feedback/"
+        url = f"/api/widget/{env.assistant.public_id}/messages/{message.public_id}/feedback/"
         admitted_id = session.pk
     else:
         session, token = credentials.issue_session(
@@ -238,7 +256,10 @@ def test_widget_attempt_buckets_reject_without_cross_bucket_accounting(
         },
     )
     c = env.channels["widget"]
-    missing = c.url.replace(f"/{c.message.pk}/feedback/", "/999999/feedback/")
+    missing = c.url.replace(
+        f"/{c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/",
+    )
     assert c.client.put(missing, {}, format="json").status_code == 404
     ip_key = "throttle_widget_feedback_attempts_ip_127.0.0.1"
     before = cache.get(ip_key)

@@ -212,8 +212,10 @@ def test_four_controlled_accounts_cannot_recover_fifth_users_private_activity(
         "PRIVATE",
     ):
         assert private not in str(baseline)
-    assert a.api.get(f"/api/conversations/{target.pk}/").status_code == 404
-    assert a.member_api.get(f"/api/conversations/{target.pk}/").status_code == 200
+    assert a.api.get(f"/api/conversations/{target.public_id}/").status_code == 404
+    assert (
+        a.member_api.get(f"/api/conversations/{target.public_id}/").status_code == 200
+    )
 
 
 def test_unpublished_widget_not_warning_and_attention_order_stays_bounded(

@@ -5,6 +5,7 @@ from .views import (
     IntegrationConversationViewSet,
     IntegrationSessionView,
     IntegrationViewSet,
+    UUIDIntegrationConversationViewSet,
 )
 
 app_name = "integrations"
@@ -15,7 +16,17 @@ router.register(
     IntegrationConversationViewSet,
     basename="integration-conversation",
 )
+router.register(
+    "v2/integration/conversations",
+    UUIDIntegrationConversationViewSet,
+    basename="integration-v2-conversation",
+)
 urlpatterns = [
+    path(
+        "v2/integration/sessions/",
+        IntegrationSessionView.as_view(),
+        name="session-v2-exchange",
+    ),
     path(
         "integration/sessions/",
         IntegrationSessionView.as_view(),

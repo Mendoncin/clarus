@@ -18,6 +18,7 @@ class WidgetSourceSerializer(serializers.Serializer):
 
 
 class WidgetMessageSerializer(MessageFeedbackMixin, serializers.ModelSerializer):
+    id = serializers.UUIDField(source="public_id", read_only=True)
     sources = WidgetSourceSerializer(many=True, read_only=True)
 
     class Meta:

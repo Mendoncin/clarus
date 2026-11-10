@@ -23,6 +23,7 @@ from apps.documents.embeddings import EmbeddingError
 from . import turns
 from .feedback_views import feedback_response
 from .models import Conversation, Feedback, Message
+from .public_identifiers import PublicConversationLookupMixin
 from .serializers import (
     FEEDBACK_REQUEST,
     ConversationCreateSerializer,
@@ -55,11 +56,21 @@ HTTP_ERRORS = {
         responses={200: ConversationSerializer(many=True), 400: HTTP_ERRORS[400]},
     ),
     retrieve=extend_schema(
-        responses={200: ConversationDetailSerializer, **HTTP_ERRORS}
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: ConversationDetailSerializer, **HTTP_ERRORS},
     ),
 )
 class ConversationViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+    PublicConversationLookupMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
 ):
     permission_classes = [IsAuthenticated, HasActiveInstitution]
     http_method_names = ["get", "post", "put", "head", "options"]
@@ -164,10 +175,25 @@ class ConversationViewSet(
         return Response(ConversationSerializer(conversation).data, status=201)
 
     @extend_schema(
-        methods=["GET"], responses={200: MessageSerializer(many=True), **HTTP_ERRORS}
+        methods=["GET"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: MessageSerializer(many=True), **HTTP_ERRORS},
     )
     @extend_schema(
         methods=["POST"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
         request=MessageCreateSerializer,
         responses={201: TurnSerializer, **HTTP_ERRORS, **DOMAIN_RESPONSES},
     )
@@ -212,7 +238,16 @@ class ConversationViewSet(
     @extend_schema(
         description="Evaluate a persisted Assistant response in the User's own Conversation, including historical inactive Assistants. Independent 30/min per-User Feedback quota plus the existing global authenticated-user throttle.",
         parameters=[
-            OpenApiParameter("message_id", int, location=OpenApiParameter.PATH)
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+            OpenApiParameter(
+                "message_id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
         ],
         request={"application/json": FEEDBACK_REQUEST},
         responses={200: FeedbackSerializer, 201: FeedbackSerializer, **HTTP_ERRORS},
@@ -220,7 +255,7 @@ class ConversationViewSet(
     @action(
         detail=True,
         methods=["put"],
-        url_path=r"messages/(?P<message_id>[0-9]+)/feedback",
+        url_path=r"messages/(?P<message_id>[^/.]+)/feedback",
     )
     def feedback(self, request, pk=None, message_id=None):
         return feedback_response(

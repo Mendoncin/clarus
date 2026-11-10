@@ -17,6 +17,7 @@ from apps.conversations import turns
 from apps.conversations.classification import is_insufficient_context
 from apps.conversations.feedback_views import feedback_response
 from apps.conversations.models import Conversation
+from apps.conversations.public_identifiers import PublicConversationLookupMixin
 from apps.conversations.serializers import (
     FEEDBACK_REQUEST,
     DomainErrorSerializer,
@@ -61,6 +62,9 @@ from .serializers import (
     IntegrationTurnSerializer,
     RevokeCredentialSerializer,
     SessionExchangeSerializer,
+    UUIDIntegrationConversationSerializer,
+    UUIDIntegrationMessageSerializer,
+    UUIDIntegrationTurnSerializer,
 )
 from .throttling import (
     ConversationCreationThrottle,
@@ -238,12 +242,17 @@ class IntegrationSessionView(generics.GenericAPIView):
         )
 
 
+@extend_schema(
+    description="Legacy BK-016 integer identifiers: OPEN D10 channel. Do not onboard new consumers. D03 consumer status UNKNOWN; F07 evidence, responsible operator and approved sunset/cutover pending. Secure contract: /api/v2/integration/conversations/.",
+)
 @extend_schema_view(
     list=extend_schema(
         responses={200: IntegrationConversationSerializer(many=True), **ERRORS}
     )
 )
 class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    conversation_serializer = IntegrationConversationSerializer
+    message_serializer = IntegrationMessageSerializer
     authentication_classes = [IntegrationSessionAuthentication]
     permission_classes = [HasIntegrationSession]
     throttle_classes = []
@@ -298,9 +307,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
             raise session_failure() from None
         except IntegrationUnavailable:
             raise unavailable() from None
-        return Response(
-            IntegrationConversationSerializer(conversation).data, status=201
-        )
+        return Response(self.conversation_serializer(conversation).data, status=201)
 
     @extend_schema(
         methods=["GET"],
@@ -329,7 +336,7 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
                 conversation.messages.select_related("feedback").order_by("id")
             )
             return self.get_paginated_response(
-                IntegrationMessageSerializer(page, many=True).data
+                self.message_serializer(page, many=True).data
             )
         serializer = IntegrationQuestionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -372,10 +379,10 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         return Response(
             {
                 "status": status,
-                "user_message": IntegrationMessageSerializer(
+                "user_message": self.message_serializer(
                     user_message, context={"fresh_turn": True}
                 ).data,
-                "assistant_message": IntegrationMessageSerializer(
+                "assistant_message": self.message_serializer(
                     assistant_message, context={"fresh_turn": True}
                 ).data,
             },
@@ -399,3 +406,124 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         return feedback_response(
             self, request, self.get_object(), message_id, FeedbackSessionThrottle()
         )
+
+
+# D03 status UNKNOWN: v1 remains an explicitly open D10 channel, never a
+# completed remediation. F07 must resolve consumer evidence and cutover/sunset.
+
+
+@extend_schema(
+    description="Secure BK-016 v2: canonical UUIDv4 Conversation/Message identifiers; existing session/identity/Institution/Assistant authorization. Legacy unversioned contract remains an unresolved D10 exposure under D03.",
+)
+@extend_schema_view(
+    list=extend_schema(
+        responses={200: UUIDIntegrationConversationSerializer(many=True), **ERRORS}
+    ),
+    create=extend_schema(
+        request={"application/json": EMPTY_REQUEST},
+        responses={201: UUIDIntegrationConversationSerializer, **ERRORS},
+    ),
+    retrieve=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: UUIDIntegrationConversationSerializer, **ERRORS},
+    ),
+    messages=extend_schema(
+        methods=["GET"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: UUIDIntegrationMessageSerializer(many=True), **ERRORS},
+    ),
+    feedback=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+            OpenApiParameter(
+                "message_id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+        ]
+    ),
+)
+class UUIDIntegrationConversationViewSet(
+    PublicConversationLookupMixin,
+    mixins.RetrieveModelMixin,
+    IntegrationConversationViewSet,
+):
+    serializer_class = UUIDIntegrationConversationSerializer
+    conversation_serializer = UUIDIntegrationConversationSerializer
+    message_serializer = UUIDIntegrationMessageSerializer
+
+    @extend_schema(
+        methods=["POST"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        request={"application/json": QUESTION_REQUEST},
+        responses={
+            201: UUIDIntegrationTurnSerializer,
+            **ERRORS,
+            502: DomainErrorSerializer,
+            503: DomainErrorSerializer,
+        },
+    )
+    @extend_schema(
+        methods=["GET"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: UUIDIntegrationMessageSerializer(many=True), **ERRORS},
+    )
+    @action(
+        detail=True,
+        methods=["get", "post"],
+        serializer_class=UUIDIntegrationMessageSerializer,
+    )
+    def messages(self, request, pk=None):
+        return super().messages(request, pk=pk)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+            OpenApiParameter(
+                "message_id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+        ],
+        request={"application/json": FEEDBACK_REQUEST},
+        responses={200: FeedbackSerializer, 201: FeedbackSerializer, **ERRORS},
+    )
+    @action(
+        detail=True,
+        methods=["put"],
+        url_path=r"messages/(?P<message_id>[^/.]+)/feedback",
+    )
+    def feedback(self, request, pk=None, message_id=None):
+        return super().feedback(request, pk=pk, message_id=message_id)
