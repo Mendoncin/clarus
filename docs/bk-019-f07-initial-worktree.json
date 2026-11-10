@@ -1,0 +1,18 @@
+{
+  "status": " M backend/apps/web/static/web/js/activation.js\n",
+  "branch": "feat/bk-019-product-analytcs\n",
+  "head": "5ed9a211bd72cb572ee2f676d981c2b7fa3d283f\n",
+  "log": "5ed9a21 test(privacy): strengthen F06 turn contracts and sanitize evidence\n3aeb209 docs(privacy): document D10 legacy retirement prerequisites\n4c41fe5 fix(feedback): remove exposed internal message references\n4343944 fix(privacy): remove sequential IDs from public conversation APIs\nb87859b feat(privacy): introduce stable public UUID identifiers\n",
+  "diff_stat": "",
+  "diff_names": "",
+  "staged": "",
+  "protected_sha256": {
+    "backend/apps/web/static/web/js/activation.js": "281df6eb9682afca373fe879f5e39297ac3efcdb8c5e17948372031f4a66a123",
+    "backend/apps/conversations/migrations/0015_public_uuid_expand.py": "6b7fe7cd9121228bafe9805976fc3a92c1b846c89e84d61f915168d993c894e3",
+    "backend/apps/conversations/migrations/0016_public_uuid_backfill.py": "d08126aa6678a1b2b665fd77102664e989212d6fdeb6d78e29f780118468a370",
+    "backend/apps/conversations/migrations/0017_public_uuid_contract.py": "3349db4f52be287b1d22782bafcc81249697c000a1d09e54000b1a0d9203aed9",
+    "backend/apps/conversations/classification.py": "3e9c5c919619b732761c4f06bc9454db494a88419e6a16d7fd86e80707e2ff17",
+    "backend/apps/institutions/cohort_privacy.py": "b89476579b09d93952ddbd76558cc3bd941225e6cd8904e4162b3c9f2d2d0194",
+    "backend/apps/institutions/cohort_contributions.py": "605ef4ce5849dd7f00c8f6bafc9d05e996647f01713b3910b1c5d2b85bbb8b6e"
+  }
+}

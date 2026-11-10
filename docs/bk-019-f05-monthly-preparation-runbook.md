@@ -1,5 +1,10 @@
 # F05 — preparação mensal obrigatória (RR-3)
 
+> Historical F05/F06 record. Current operational procedures and the source-level
+> v1 retirement are documented in the [F07 runbook](bk-019-f07-operations-runbook.md).
+> Earlier statements that v1 remains routed describe the earlier revision.
+
+
 Este runbook descreve uma dependência operacional implementada, não um scheduler
 instalado ou autorização de produção. **Agendamento e monitoramento de produção
 pertencem a F07**. Não há novo Celery Beat, cron ou job periódico nesta remediação.

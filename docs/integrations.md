@@ -4,15 +4,17 @@ F06 secure consumption contract: **v2**, canonical UUIDv4 strings for Conversati
 and Message `id` and path parameters. All UUIDs in examples are fictional.
 Institution/Assistant/Integration administrative IDs retain their existing types.
 
-**D03: EXTERNAL_CONSUMER_STATUS_UNKNOWN.** The local development inventory is empty;
-production consumer dependency was not verified. Existing unversioned
-`/api/integration/conversations/…` remains the legacy integer contract and an
-**open D10 channel**. It is not a remediation or an approved rollout strategy.
-Do not onboard new consumers to it. F07 must establish authoritative consumer
-evidence and approve either direct cutover/removal or a bounded migration with
-a responsible operator and an approved sunset date. No date is invented here.
-Secure v2 availability does not close coexisting v1 exposure.
-See [F06 operations](bk-019-f06-runbook.md).
+**F07: the unversioned consumption contract `/api/integration/…` is retired.**
+Its session, conversation, message and Feedback routes are absent, including from
+OpenAPI. Only v2 accepts consumption requests. No public integer resolver, redirect,
+reactivation flag or data deletion was introduced. Existing credentials/sessions and
+histories keep their semantics and authorized UUID access.
+
+No real external consumer dependency was confirmed in available repository/local
+artifacts. There is no production environment. This source cutover is authorized by
+the F07 briefing; it does not attest traffic blocking in inaccessible environments.
+A confirmed active external dependency must stop the affected future rollout.
+See the [F07 operational runbook](bk-019-f07-operations-runbook.md).
 
 Clarus accepts employees authenticated by a trusted institutional backend without
 creating Clarus accounts for them. This is a server-to-server protocol:

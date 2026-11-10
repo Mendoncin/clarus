@@ -642,4 +642,4 @@ No secure endpoint provides an integer alias/resolver. Invalid, foreign, deleted
 or numeric object IDs return uniform unavailable 404 under existing channel gates.
 Authorization precedes scoped UUID lookup; no global object fetch is used.
 
-The legacy unversioned `/api/integration/…` remains an open D10 channel under unknown D03 status. Its integer contract is not described as secure v2.
+F07 removes the unversioned `/api/integration/…` consumption routes. Only UUID v2 is routed; credentials, sessions and internal services are preserved. External ingress/cutover is not yet operationally verified. See [F07 operations](../bk-019-f07-operations-runbook.md).

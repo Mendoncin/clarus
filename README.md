@@ -131,3 +131,8 @@ cutover/sunset approval.** Feedback remains exact and outside Conversation-level
 H/F/T DP; no person-level guarantee is claimed. Production gates stay disabled.
 See [F06 report](docs/bk-019-f06-implementation-report.md) and
 [F07 operator prerequisites](docs/bk-019-f06-runbook.md).
+
+BK-019-F07 prepares operational commands, ledger audit and restricted deterministic
+recovery while all publication gates remain closed. No production exists. See the
+[F07 runbook](docs/bk-019-f07-operations-runbook.md) and
+[technical report](docs/bk-019-f07-implementation-report.md).

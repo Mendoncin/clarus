@@ -1,0 +1,1240 @@
+{
+  "authority": "Matriz PROVISÓRIA baseada exclusivamente no briefing; §22 original indisponível. IDs P-F07 são locais, não originais.",
+  "scenarios": [
+    {
+      "local_id": "P-F07-01",
+      "original_section22_id": null,
+      "threat": "Explorar sequência pela v1",
+      "precondition": "Rotas antigas, métodos/aliases e auth inválida",
+      "component": "BK-016",
+      "property": "404 uniforme sem queries/redirect/schema",
+      "existing_test": null,
+      "new_test": "test_retired_namespace_methods_aliases_schema_and_no_queries",
+      "test": "test_retired_namespace_methods_aliases_schema_and_no_queries",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 46
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-02",
+      "original_section22_id": null,
+      "threat": "Perder credenciais/sessões/histórico",
+      "precondition": "Sessão persistida e credencial existentes",
+      "component": "BK-016",
+      "property": "v2 preserva história/renovação/Feedback",
+      "existing_test": null,
+      "new_test": "test_actual_retirement_existing_credentials_sessions_history_and_feedback",
+      "test": "test_actual_retirement_existing_credentials_sessions_history_and_feedback",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_legacy_retirement_plan.py",
+          "line": 68
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-03",
+      "original_section22_id": null,
+      "threat": "Reexpor PK em v2",
+      "precondition": "Turn com gravação concorrente de outro tenant",
+      "component": "BK-016",
+      "property": "Somente UUIDv4",
+      "existing_test": "test_A02_A03_intra_turn_interleaving",
+      "new_test": null,
+      "test": "test_A02_A03_intra_turn_interleaving",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_public_identifiers.py",
+          "line": 57
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 2,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-04",
+      "original_section22_id": null,
+      "threat": "Cruzar tenant ou identidade",
+      "precondition": "Sessão válida estrangeira",
+      "component": "BK-016",
+      "property": "Lookup escopado e erros uniformes",
+      "existing_test": "test_identity_scoped_before_lookup_for_reads_and_writes",
+      "new_test": null,
+      "test": "test_identity_scoped_before_lookup_for_reads_and_writes",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_integrations.py",
+          "line": 468
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 4,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-05",
+      "original_section22_id": null,
+      "threat": "Retornar ID inteiro após retirada",
+      "precondition": "v1 conhecida e dados históricos",
+      "component": "BK-016",
+      "property": "v1 ausente no URLconf real",
+      "existing_test": null,
+      "new_test": "test_G06_legacy_routes_retired_in_F07",
+      "test": "test_G06_legacy_routes_retired_in_F07",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_public_identifiers.py",
+          "line": 201
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-06",
+      "original_section22_id": null,
+      "threat": "OpenAPI inseguro",
+      "precondition": "Schema atual",
+      "component": "BK-016",
+      "property": "UUID, segurança sessão e credential exchange",
+      "existing_test": "test_integration_schema_contract_and_channel_security",
+      "new_test": null,
+      "test": "test_integration_schema_contract_and_channel_security",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_integration_openapi.py",
+          "line": 5
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-07",
+      "original_section22_id": null,
+      "threat": "Omitir tenants inativos/sem tráfego",
+      "precondition": "Instituições ativas/inativas e sem marcas",
+      "component": "Preparação",
+      "property": "Mesmos dois escopos para todas",
+      "existing_test": null,
+      "new_test": "test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "test": "test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 90
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-08",
+      "original_section22_id": null,
+      "threat": "Alterar deadlines por retry",
+      "precondition": "Preparo já realizado",
+      "component": "Preparação",
+      "property": "Idempotência byte a byte dos registros",
+      "existing_test": null,
+      "new_test": "test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "test": "test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 90
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-09",
+      "original_section22_id": null,
+      "threat": "Duplicar sob concorrência",
+      "precondition": "Dois workers PostgreSQL",
+      "component": "Preparação",
+      "property": "Dois escopos únicos, prazos preservados",
+      "existing_test": null,
+      "new_test": "test_preparation_concurrent_preserves_deadlines",
+      "test": "test_preparation_concurrent_preserves_deadlines",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 170
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-10",
+      "original_section22_id": null,
+      "threat": "Parar frota por um tenant",
+      "precondition": "Falha local injetada",
+      "component": "Preparação",
+      "property": "Continuar demais e exit não zero",
+      "existing_test": null,
+      "new_test": "test_preparation_partial_failure_continues_and_sanitizes",
+      "test": "test_preparation_partial_failure_continues_and_sanitizes",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 125
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-11",
+      "original_section22_id": null,
+      "threat": "Seleção temporal incorreta",
+      "precondition": "D−10/D−5/D−2 UTC",
+      "component": "Preparação",
+      "property": "Próxima coorte e fronteira exata",
+      "existing_test": null,
+      "new_test": "test_utc_milestones_and_missed_deadline",
+      "test": "test_utc_milestones_and_missed_deadline",
+      "limitation": "Âncora F05 comprovada; correspondência textual com pré-análise ausente pendente.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 192
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 3,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-12",
+      "original_section22_id": null,
+      "threat": "Preparar retroativamente",
+      "precondition": "Agora >= início da coorte",
+      "component": "Preparação",
+      "property": "Falha sem escrita; futura coorte continua",
+      "existing_test": null,
+      "new_test": "test_utc_milestones_and_missed_deadline",
+      "test": "test_utc_milestones_and_missed_deadline",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 192
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 3,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-13",
+      "original_section22_id": null,
+      "threat": "Verify criar evidência ausente",
+      "precondition": "Coorte sem preparo",
+      "component": "Preparação",
+      "property": "Falha sem mudança persistida",
+      "existing_test": null,
+      "new_test": "test_verify_missing_does_not_prepare",
+      "test": "test_verify_missing_does_not_prepare",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 116
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-14",
+      "original_section22_id": null,
+      "threat": "Verify executar escrita acidental",
+      "precondition": "Código de verify injetado com INSERT",
+      "component": "Preparação",
+      "property": "PostgreSQL READ ONLY impede escrita",
+      "existing_test": null,
+      "new_test": "test_verify_is_enforced_read_only_by_postgresql",
+      "test": "test_verify_is_enforced_read_only_by_postgresql",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 278
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-15",
+      "original_section22_id": null,
+      "threat": "Argumentos ambíguos",
+      "precondition": "Seletores conflitantes/ausentes",
+      "component": "Preparação",
+      "property": "Recusa inclusive call_command",
+      "existing_test": null,
+      "new_test": "test_preparation_ambiguous_arguments_rejected",
+      "test": "test_preparation_ambiguous_arguments_rejected",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 221
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 4,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-16",
+      "original_section22_id": null,
+      "threat": "Publicar v4 por engano",
+      "precondition": "Modo cleanup-only",
+      "component": "Cleanup",
+      "property": "Sem snapshots/cobrança/publicação",
+      "existing_test": "test_cleanup_only_never_calls_publication",
+      "new_test": null,
+      "test": "test_cleanup_only_never_calls_publication",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_knowledge_gap_retention.py",
+          "line": 431
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-17",
+      "original_section22_id": null,
+      "threat": "Configuração incompatível liberar efeito lateral",
+      "precondition": "Retenção >45",
+      "component": "Cleanup",
+      "property": "Falha e nenhuma publicação",
+      "existing_test": null,
+      "new_test": "test_cleanup_incompatible_configuration_never_publishes",
+      "test": "test_cleanup_incompatible_configuration_never_publishes",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 297
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-18",
+      "original_section22_id": null,
+      "threat": "Mascarar falha parcial",
+      "precondition": "Uma instituição falha",
+      "component": "Cleanup",
+      "property": "Outra limpa; exit1; dados privados ausentes",
+      "existing_test": null,
+      "new_test": "test_cleanup_partial_failure_continues_without_publication",
+      "test": "test_cleanup_partial_failure_continues_without_publication",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 226
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-19",
+      "original_section22_id": null,
+      "threat": "Repetir e exceder efeito",
+      "precondition": "Marcas vencidas e futuras",
+      "component": "Cleanup",
+      "property": "Contagem confirmada e retry idempotente UTC",
+      "existing_test": "test_cleanup_command_reports_exact_committed_counts_and_utc",
+      "new_test": null,
+      "test": "test_cleanup_command_reports_exact_committed_counts_and_utc",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_knowledge_gap_retention.py",
+          "line": 658
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-20",
+      "original_section22_id": null,
+      "threat": "Deletar sem invalidar cobertura",
+      "precondition": "Falha após delete",
+      "component": "Cleanup",
+      "property": "Rollback atômico",
+      "existing_test": "test_cleanup_failure_rolls_back_new_deadline_and_deletion",
+      "new_test": null,
+      "test": "test_cleanup_failure_rolls_back_new_deadline_and_deletion",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_knowledge_gap_retention.py",
+          "line": 627
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-21",
+      "original_section22_id": null,
+      "threat": "Extender prazo expirado",
+      "precondition": "Aumento posterior de política",
+      "component": "Cleanup",
+      "property": "Expiração monotônica",
+      "existing_test": "test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup",
+      "new_test": null,
+      "test": "test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_knowledge_gap_retention.py",
+          "line": 467
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-22",
+      "original_section22_id": null,
+      "threat": "Apagar marca de coorte seguinte",
+      "precondition": "Três coortes e evento cruzado",
+      "component": "Cleanup",
+      "property": "Correção HIGH F05 preservada",
+      "existing_test": "test_three_consecutive_consuming_cohorts",
+      "new_test": null,
+      "test": "test_three_consecutive_consuming_cohorts",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f05_retention.py",
+          "line": 95
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-23",
+      "original_section22_id": null,
+      "threat": "Corrida captura/publicação/limpeza",
+      "precondition": "Workers PostgreSQL",
+      "component": "Cleanup",
+      "property": "Ownership e locks preservam contribuição",
+      "existing_test": "test_owned_publication_cleanup_capture_race_and_retry",
+      "new_test": null,
+      "test": "test_owned_publication_cleanup_capture_race_and_retry",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f05_retention.py",
+          "line": 294
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-24",
+      "original_section22_id": null,
+      "threat": "Auditoria escrever/ignorar snapshot perdido",
+      "precondition": "Snapshot íntegro depois removido",
+      "component": "Ledger",
+      "property": "SELECTs e achado correto",
+      "existing_test": null,
+      "new_test": "test_audit_read_only_detects_missing_snapshot",
+      "test": "test_audit_read_only_detects_missing_snapshot",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 78
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-25",
+      "original_section22_id": null,
+      "threat": "Custo/células adulterados",
+      "precondition": "Mutação privilegiada descartável",
+      "component": "Ledger",
+      "property": "Achado de release inválida",
+      "existing_test": null,
+      "new_test": "test_corrupt_protected_cells_and_ledger_cost_detected",
+      "test": "test_corrupt_protected_cells_and_ledger_cost_detected",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 151
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-26",
+      "original_section22_id": null,
+      "threat": "Desativar append-only",
+      "precondition": "UPDATE/DELETE/TRUNCATE",
+      "component": "Ledger",
+      "property": "Triggers proíbem mutação",
+      "existing_test": "test_database_append_only",
+      "new_test": null,
+      "test": "test_database_append_only",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_publication.py",
+          "line": 129
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 6,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-27",
+      "original_section22_id": null,
+      "threat": "Cobrança duplicada concorrente",
+      "precondition": "Dois publishers mesma família",
+      "component": "Ledger",
+      "property": "Uma amostra por célula/uma release",
+      "existing_test": "test_concurrent_same_family_one_sampling_and_charge",
+      "new_test": null,
+      "test": "test_concurrent_same_family_one_sampling_and_charge",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_publication.py",
+          "line": 46
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-28",
+      "original_section22_id": null,
+      "threat": "Perfil elevar orçamento retroativamente",
+      "precondition": "Perfil alterado em mesmo período",
+      "component": "Ledger",
+      "property": "Reserva/teto preservados",
+      "existing_test": "test_duplicate_profile_change_and_unchanged_ceiling",
+      "new_test": null,
+      "test": "test_duplicate_profile_change_and_unchanged_ceiling",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_accounting.py",
+          "line": 116
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-29",
+      "original_section22_id": null,
+      "threat": "Perder isolamento no erro local",
+      "precondition": "Ledger legado/inválido de um tenant",
+      "component": "Ledger",
+      "property": "Outro tenant continua quando evidência externa compatível",
+      "existing_test": "test_command_isolates_legacy_or_invalid_ledger",
+      "new_test": null,
+      "test": "test_command_isolates_legacy_or_invalid_ledger",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_closure.py",
+          "line": 171
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 2,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-30",
+      "original_section22_id": null,
+      "threat": "Redraw ou consulta privada",
+      "precondition": "Snapshot H/F/T removido, células e âncora válidas",
+      "component": "Recuperação",
+      "property": "Payload/timestamp exatos; ledger inalterado",
+      "existing_test": null,
+      "new_test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change",
+      "test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 94
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 3,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-31",
+      "original_section22_id": null,
+      "threat": "Fabricar células",
+      "precondition": "Release com vetor incompleto",
+      "component": "Recuperação",
+      "property": "Falha sem refund/cobrança",
+      "existing_test": null,
+      "new_test": "test_recovery_refuses_missing_cells_and_does_not_refund",
+      "test": "test_recovery_refuses_missing_cells_and_does_not_refund",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 284
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-32",
+      "original_section22_id": null,
+      "threat": "Reconstruir sem proveniência original",
+      "precondition": "Candidato exportado após perda do snapshot",
+      "component": "Recuperação",
+      "property": "Recusa evidência insuficiente",
+      "existing_test": null,
+      "new_test": "test_recovery_requires_original_snapshot_evidence",
+      "test": "test_recovery_requires_original_snapshot_evidence",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 138
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-33",
+      "original_section22_id": null,
+      "threat": "Reconstruir mês nunca publicado",
+      "precondition": "Nenhuma release",
+      "component": "Recuperação",
+      "property": "Falha sem criação",
+      "existing_test": null,
+      "new_test": "test_recovery_refuses_unpublished_period",
+      "test": "test_recovery_refuses_unpublished_period",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 303
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-34",
+      "original_section22_id": null,
+      "threat": "Repetir reconstrução",
+      "precondition": "Snapshot já recuperado",
+      "component": "Recuperação",
+      "property": "Mesmo registro sem overwrite",
+      "existing_test": null,
+      "new_test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change",
+      "test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 94
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 3,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-35",
+      "original_section22_id": null,
+      "threat": "Concorrer com publicação",
+      "precondition": "Dois recoveries e publisher PostgreSQL",
+      "component": "Recuperação",
+      "property": "Uma reconstrução; zero redraw/recharge",
+      "existing_test": null,
+      "new_test": "test_concurrent_recovery_and_publication_never_redraw",
+      "test": "test_concurrent_recovery_and_publication_never_redraw",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 213
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-36",
+      "original_section22_id": null,
+      "threat": "Confiar somente no banco",
+      "precondition": "Âncora ausente",
+      "component": "Âncora",
+      "property": "Recuperação bloqueada",
+      "existing_test": null,
+      "new_test": "test_recovery_without_trusted_anchor_fails_closed",
+      "test": "test_recovery_without_trusted_anchor_fails_closed",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 126
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-37",
+      "original_section22_id": null,
+      "threat": "Aceitar arquivo não autenticado",
+      "precondition": "Digest errado/arquivo ausente",
+      "component": "Âncora",
+      "property": "Publicação bloqueada antes do ruído",
+      "existing_test": null,
+      "new_test": "test_external_anchor_digest_mismatch_and_missing_block_publication",
+      "test": "test_external_anchor_digest_mismatch_and_missing_block_publication",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 192
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-38",
+      "original_section22_id": null,
+      "threat": "Restaurar banco antigo",
+      "precondition": "Release apagada em DB descartável; âncora mantida",
+      "component": "Âncora",
+      "property": "Divergência detectada e publicação bloqueada",
+      "existing_test": null,
+      "new_test": "test_restore_old_database_detected_and_publication_blocked",
+      "test": "test_restore_old_database_detected_and_publication_blocked",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 164
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-39",
+      "original_section22_id": null,
+      "threat": "Usar checkpoint como liberação permanente",
+      "precondition": "Uma release nova após head confiável",
+      "component": "Âncora",
+      "property": "Segundo draw precisa avanço externo",
+      "existing_test": null,
+      "new_test": "test_external_checkpoint_is_single_head_not_a_permanent_unlock",
+      "test": "test_external_checkpoint_is_single_head_not_a_permanent_unlock",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 260
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-40",
+      "original_section22_id": null,
+      "threat": "Crash depois de sorteio antes de commit",
+      "precondition": "INSERT de snapshot falha",
+      "component": "Âncora",
+      "property": "Intent fsync fica queimado; todas novas publicações bloqueadas",
+      "existing_test": null,
+      "new_test": "test_draw_rollback_burns_external_intent_and_fences_all_new_publication",
+      "test": "test_draw_rollback_burns_external_intent_and_fences_all_new_publication",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 315
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-41",
+      "original_section22_id": null,
+      "threat": "Restore antes de avançar checkpoint",
+      "precondition": "Banco volta ao head antigo; journal independente",
+      "component": "Âncora",
+      "property": "Intenção perdida detecta rollback mesmo com head coincidente",
+      "existing_test": null,
+      "new_test": "test_restore_before_checkpoint_advance_still_fenced_by_external_intent",
+      "test": "test_restore_before_checkpoint_advance_still_fenced_by_external_intent",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 350
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-42",
+      "original_section22_id": null,
+      "threat": "Exportar candidato e sobrescrever aprovação",
+      "precondition": "Arquivo destino já existe",
+      "component": "Âncora",
+      "property": "Exportação read-only e exclusive create",
+      "existing_test": null,
+      "new_test": "test_audit_export_is_read_only_and_does_not_overwrite_anchor",
+      "test": "test_audit_export_is_read_only_and_does_not_overwrite_anchor",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 383
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-43",
+      "original_section22_id": null,
+      "threat": "Vazar exceção privada em preparação",
+      "precondition": "ValueError com segredo sintético",
+      "component": "Observabilidade",
+      "property": "JSON UTC estável, partial, totais e sem segredo",
+      "existing_test": null,
+      "new_test": "test_preparation_partial_failure_continues_and_sanitizes",
+      "test": "test_preparation_partial_failure_continues_and_sanitizes",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 125
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-44",
+      "original_section22_id": null,
+      "threat": "Ocultar ausência de reconciliação",
+      "precondition": "Sem âncora externa",
+      "component": "Observabilidade",
+      "property": "Auditoria exit1 e findings sem células",
+      "existing_test": null,
+      "new_test": "test_audit_command_no_external_anchor_nonzero_sanitized",
+      "test": "test_audit_command_no_external_anchor_nonzero_sanitized",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 248
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-45",
+      "original_section22_id": null,
+      "threat": "Vazar SQL/conteúdo no cleanup",
+      "precondition": "Erro com texto privado sintético",
+      "component": "Observabilidade",
+      "property": "Mensagem fixa e falha explícita",
+      "existing_test": "test_cleanup_command_failure_has_nonzero_exit_and_sanitized_output",
+      "new_test": null,
+      "test": "test_cleanup_command_failure_has_nonzero_exit_and_sanitized_output",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_knowledge_gap_retention.py",
+          "line": 706
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-46",
+      "original_section22_id": null,
+      "threat": "Abrir gates/perfis",
+      "precondition": "Settings padrão sem mocks",
+      "component": "Transversal",
+      "property": "Todos fechados",
+      "existing_test": "test_K01_unmocked_default_gates_remain_closed",
+      "new_test": null,
+      "test": "test_K01_unmocked_default_gates_remain_closed",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_privacy_boundaries.py",
+          "line": 99
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-47",
+      "original_section22_id": null,
+      "threat": "GET/HEAD causar cobrança/escrita",
+      "precondition": "Read API e tenant estrangeiro",
+      "component": "Transversal",
+      "property": "Read-only e isolamento",
+      "existing_test": "test_v5_reader_no_business_writes_and_cross_tenant",
+      "new_test": null,
+      "test": "test_v5_reader_no_business_writes_and_cross_tenant",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_publication.py",
+          "line": 214
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 2,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-48",
+      "original_section22_id": null,
+      "threat": "N1 atividade privada decidir disponibilidade",
+      "precondition": "Diagnósticos/marcas variados",
+      "component": "Transversal",
+      "property": "Estado operacional independente",
+      "existing_test": "test_t_operational_availability_ignores_private_failures_and_marks",
+      "new_test": null,
+      "test": "test_t_operational_availability_ignores_private_failures_and_marks",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_closure.py",
+          "line": 574
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-49",
+      "original_section22_id": null,
+      "threat": "Alterar H/F/T, P2 e L1=60",
+      "precondition": "Inputs limitados/perfil referência",
+      "component": "Transversal",
+      "property": "Mecanismo e fórmulas preservados",
+      "existing_test": "test_p2_exact_profile_ceiling_and_gate_formulas",
+      "new_test": null,
+      "test": "test_p2_exact_profile_ceiling_and_gate_formulas",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_mechanism.py",
+          "line": 143
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-50",
+      "original_section22_id": null,
+      "threat": "Alterar 60//k/cinco categorias",
+      "precondition": "Múltiplas categorias contribuídas",
+      "component": "Transversal",
+      "property": "Bound T preservado",
+      "existing_test": "test_t_fractional_units_distinct_categories_and_one_statement",
+      "new_test": null,
+      "test": "test_t_fractional_units_distinct_categories_and_one_statement",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_inputs.py",
+          "line": 149
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 5,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-51",
+      "original_section22_id": null,
+      "threat": "Alterar W=7 UTC",
+      "precondition": "Eventos nas fronteiras",
+      "component": "Transversal",
+      "property": "Janela e coortes disjuntas",
+      "existing_test": "test_elapsed_window_utc_year_and_offset_boundaries",
+      "new_test": null,
+      "test": "test_elapsed_window_utc_year_and_offset_boundaries",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_inputs.py",
+          "line": 265
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 2,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-52",
+      "original_section22_id": null,
+      "threat": "Certificar F05 com evidência estrutural insuficiente",
+      "precondition": "Stub/declarações de aprovação",
+      "component": "Transversal",
+      "property": "Gates independentes preservados",
+      "existing_test": "test_T_G03_recomputed_proposal_and_declared_approvals_cannot_publish",
+      "new_test": null,
+      "test": "test_T_G03_recomputed_proposal_and_declared_approvals_cannot_publish",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f05_structural_contract.py",
+          "line": 445
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-53",
+      "original_section22_id": null,
+      "threat": "Backfill inválido ou interrupção",
+      "precondition": "Base descartável populada e concorrência",
+      "component": "Migrations",
+      "property": "0015–0017 preservadas",
+      "existing_test": "test_A09_populated_empty_batched_interrupted_and_concurrent_backfill",
+      "new_test": null,
+      "test": "test_A09_populated_empty_batched_interrupted_and_concurrent_backfill",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_uuid_migrations.py",
+          "line": 26
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 3,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-54",
+      "original_section22_id": null,
+      "threat": "Rollback reabrir D10",
+      "precondition": "UUIDs históricos persistidos",
+      "component": "Migrations",
+      "property": "Guarda de reversão e imutabilidade",
+      "existing_test": "test_A09_A10_database_uniqueness_null_version_immutability_and_rollback",
+      "new_test": null,
+      "test": "test_A09_A10_database_uniqueness_null_version_immutability_and_rollback",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_uuid_migrations.py",
+          "line": 210
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-55",
+      "original_section22_id": null,
+      "threat": "Deadlock entre v4/T e retenção",
+      "precondition": "Um writer segura cobertura; outro inicia fence",
+      "component": "Ledger",
+      "property": "Institution → cobertura → ledger; sem ciclo PostgreSQL",
+      "existing_test": null,
+      "new_test": "test_publication_fence_respects_retention_lock_order",
+      "test": "test_publication_fence_respects_retention_lock_order",
+      "limitation": "Ensaio local sintético; operação real não atestada.",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 414
+        }
+      ],
+      "result": "aprovado em PostgreSQL descartável",
+      "executed_cases": 1,
+      "evidence": "docs/bk-019-f07-verification.json"
+    },
+    {
+      "local_id": "P-F07-56",
+      "original_section22_id": null,
+      "threat": "Cutover externo real",
+      "precondition": "Infraestrutura/operadores/aprovações futuros",
+      "component": "BK-016",
+      "property": "Requer evidência real independente",
+      "existing_test": null,
+      "new_test": null,
+      "test": null,
+      "limitation": "Não executado; dependência operacional/humana explicitamente pendente.",
+      "test_sources": [],
+      "result": "não executado: infraestrutura/humano",
+      "executed_cases": 0,
+      "evidence": null
+    },
+    {
+      "local_id": "P-F07-57",
+      "original_section22_id": null,
+      "threat": "Scheduler e alertas reais",
+      "precondition": "Infraestrutura/operadores/aprovações futuros",
+      "component": "Preparação",
+      "property": "Requer evidência real independente",
+      "existing_test": null,
+      "new_test": null,
+      "test": null,
+      "limitation": "Não executado; dependência operacional/humana explicitamente pendente.",
+      "test_sources": [],
+      "result": "não executado: infraestrutura/humano",
+      "executed_cases": 0,
+      "evidence": null
+    },
+    {
+      "local_id": "P-F07-58",
+      "original_section22_id": null,
+      "threat": "Backup/restore e journal realmente independentes",
+      "precondition": "Infraestrutura/operadores/aprovações futuros",
+      "component": "Âncora",
+      "property": "Requer evidência real independente",
+      "existing_test": null,
+      "new_test": null,
+      "test": null,
+      "limitation": "Não executado; dependência operacional/humana explicitamente pendente.",
+      "test_sources": [],
+      "result": "não executado: infraestrutura/humano",
+      "executed_cases": 0,
+      "evidence": null
+    },
+    {
+      "local_id": "P-F07-59",
+      "original_section22_id": null,
+      "threat": "Capacidade/locks em clone representativo",
+      "precondition": "Infraestrutura/operadores/aprovações futuros",
+      "component": "Migrations",
+      "property": "Requer evidência real independente",
+      "existing_test": null,
+      "new_test": null,
+      "test": null,
+      "limitation": "Não executado; dependência operacional/humana explicitamente pendente.",
+      "test_sources": [],
+      "result": "não executado: infraestrutura/humano",
+      "executed_cases": 0,
+      "evidence": null
+    },
+    {
+      "local_id": "P-F07-60",
+      "original_section22_id": null,
+      "threat": "Certificação humana/F08",
+      "precondition": "Infraestrutura/operadores/aprovações futuros",
+      "component": "Transversal",
+      "property": "Requer evidência real independente",
+      "existing_test": null,
+      "new_test": null,
+      "test": null,
+      "limitation": "Não executado; dependência operacional/humana explicitamente pendente.",
+      "test_sources": [],
+      "result": "não executado: infraestrutura/humano",
+      "executed_cases": 0,
+      "evidence": null
+    }
+  ]
+}

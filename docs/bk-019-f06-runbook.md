@@ -1,5 +1,10 @@
 # BK-019-F06 — F07 operator prerequisites (not production execution)
 
+> Historical F05/F06 record. Current operational procedures and the source-level
+> v1 retirement are documented in the [F07 runbook](bk-019-f07-operations-runbook.md).
+> Earlier statements that v1 remains routed describe the earlier revision.
+
+
 F06 does not authorize deployment, publication, privacy-profile configuration or
 release-gate activation. Nothing in this runbook has been executed in production.
 D01–D09 are approved product decisions, not F08 residual-risk/release acceptance.
