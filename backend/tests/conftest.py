@@ -129,3 +129,30 @@ def historical_migration_uuid_schema_owner(request, monkeypatch):
     monkeypatch.setattr(
         migration.Migration.operations[-1], "reverse_code", lambda apps, editor: None
     )
+
+
+@pytest.fixture
+def external_checkpoint(monkeypatch):
+    """Simulated latest trusted external head for downstream privacy tests.
+
+    F07 tests override this fixture and exercise actual file/digest validation.
+    Production never has a dynamic self-attestation path.
+    """
+    from contextlib import contextmanager
+
+    from apps.institutions import ledger_integrity, publication_journal
+
+    @contextmanager
+    def journal():
+        yield None, []
+
+    monkeypatch.setattr(publication_journal, "locked_journal", journal)
+    monkeypatch.setattr(publication_journal, "consume_intent", lambda **kwargs: None)
+    monkeypatch.setattr(
+        ledger_integrity.settings,
+        "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID",
+        "synthetic-external-only",
+    )
+    monkeypatch.setattr(
+        ledger_integrity, "load_trusted_anchor", ledger_integrity.build_manifest
+    )

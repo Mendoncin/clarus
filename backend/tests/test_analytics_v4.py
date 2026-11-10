@@ -31,7 +31,7 @@ MONTH = date(2026, 10, 1)
 
 
 @pytest.fixture
-def enabled(settings, monkeypatch):
+def enabled(settings, monkeypatch, external_checkpoint):
     from apps.institutions import privacy
 
     settings.CLARUS_ANALYTICS_PRIVACY_PROFILE = synthetic_profile()

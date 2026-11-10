@@ -138,6 +138,11 @@ def publish_family(*, institution_id, month, family, now):
             )
             if not domains:
                 return None
+        from .ledger_integrity import require_publication_integrity
+
+        require_publication_integrity(
+            institution_id=institution_id, month=month, family=family, kind="cohort"
+        )
         inputs = cohort_inputs(
             institution_id=institution_id,
             month=month,

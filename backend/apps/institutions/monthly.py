@@ -262,6 +262,16 @@ def publish_month(*, institution_id, month, now):
             )
         if not institution_month_eligible(institution, month):
             return None
+        if (
+            existing.exists()
+            or AnalyticsPrivacyRelease.objects.filter(
+                institution_id=institution_id, month=month
+            ).exists()
+        ):
+            return None
+        from .ledger_integrity import require_publication_integrity
+
+        require_publication_integrity(institution_id=institution_id, month=month)
         profile = privacy_profile()
         version = policy.publication_policy_version()
         # Legacy rows count as spent too, even if they bypassed normal writers.

@@ -27,7 +27,7 @@ NOW = datetime(2026, 11, 9, tzinfo=UTC)
 
 
 @pytest.fixture
-def enabled(settings, monkeypatch, institution_env):
+def enabled(settings, monkeypatch, institution_env, external_checkpoint):
     settings.CLARUS_ANALYTICS_COHORT_ENABLED = True
     settings.CLARUS_ANALYTICS_ISOLATED_TEST_MODE = True
     settings.CLARUS_ANALYTICS_ACTIVITY_ENABLED = True

@@ -42,6 +42,20 @@ CLARUS_ANALYTICS_DISCLOSURE_KEY = os.environ.get("CLARUS_ANALYTICS_DISCLOSURE_KE
 CLARUS_ANALYTICS_KEY_ID = ""
 # No product-approved privacy parameters: absence always fails closed.
 CLARUS_ANALYTICS_PRIVACY_PROFILE = None
+# F07: externally governed latest checkpoint, never supplied by HTTP or the DB.
+# An exported candidate is not trusted until independently stored and pinned.
+CLARUS_ANALYTICS_INTEGRITY_ANCHOR = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_ANCHOR", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256 = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_JOURNAL = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_JOURNAL", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID", ""
+)
 # F04: P2 is a technical reference only; production profile remains absent.
 # Approved seven elapsed days from first USER; release gates remain closed.
 CLARUS_ANALYTICS_COHORT_PROFILE = None
