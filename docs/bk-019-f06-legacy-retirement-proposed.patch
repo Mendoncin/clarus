@@ -1,0 +1,33 @@
+--- a/backend/apps/integrations/urls.py
++++ b/backend/apps/integrations/urls.py
+@@ -2,7 +2,6 @@
+ from rest_framework.routers import SimpleRouter
+ 
+ from .views import (
+-    IntegrationConversationViewSet,
+     IntegrationSessionView,
+     IntegrationViewSet,
+     UUIDIntegrationConversationViewSet,
+@@ -11,11 +10,6 @@
+ app_name = "integrations"
+ router = SimpleRouter()
+ router.register("integrations", IntegrationViewSet, basename="integration-admin")
+-router.register(
+-    "integration/conversations",
+-    IntegrationConversationViewSet,
+-    basename="integration-conversation",
+-)
+ router.register(
+     "v2/integration/conversations",
+     UUIDIntegrationConversationViewSet,
+@@ -27,10 +21,5 @@
+         IntegrationSessionView.as_view(),
+         name="session-v2-exchange",
+     ),
+-    path(
+-        "integration/sessions/",
+-        IntegrationSessionView.as_view(),
+-        name="session-exchange",
+-    ),
+     *router.urls,
+ ]

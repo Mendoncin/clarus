@@ -366,3 +366,15 @@ off; a revision matching the recorded global deployment is necessary for capture
 Closed intervals are immutable, no enabled history is backfilled, and certification
 concerns configuration stability, not individual processing completeness. See the
 [operational protocol and tests](../bk-019-n1-coverage-remediation.md).
+
+
+## F06 additive public identifiers
+
+Conversation and Message retain integer PK/FK relationships for internal services,
+ordering, joins, locking and Analytics. Their additional `public_id` fields are
+random UUIDv4, unique/non-null/immutable after migration. Secure Chat/Widget/BK-016
+v2 serializers expose those UUIDs under `id`; secure public lookups use authorized
+querysets and `public_id`. No integer alias/resolver exists on secure contracts.
+Unversioned BK-016 remains a legacy integer D10 exposure pending D03/F07. Feedback
+keeps its internal Message FK and secondary PK, while BK-017 removes the public
+Message locator. See [F06 report](../bk-019-f06-implementation-report.md).

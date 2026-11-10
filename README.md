@@ -122,3 +122,12 @@ node --test --test-timeout=30000 backend/tests/js/*.test.mjs
 ```
 
 The Node suite exits naturally without force-exit; timeout bounds do not replace resource cleanup.
+
+
+BK-019 F06 migrates Chat/Widget and secure BK-016 v2 public Conversation/Message
+IDs to UUIDv4 while retaining internal PKs/FKs. BK-017 removes the Message locator.
+**D10 is still open on legacy BK-016 pending operational consumer evidence and
+cutover/sunset approval.** Feedback remains exact and outside Conversation-level
+H/F/T DP; no person-level guarantee is claimed. Production gates stay disabled.
+See [F06 report](docs/bk-019-f06-implementation-report.md) and
+[F07 operator prerequisites](docs/bk-019-f06-runbook.md).

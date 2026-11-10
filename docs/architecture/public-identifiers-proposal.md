@@ -1,3 +1,25 @@
+# D10 — F06 implementation status
+
+Chat and Widget now expose random UUIDv4 Conversation/Message identifiers, with
+scoped lookups and no integer resolver. BK-016 secure v2 uses the same UUID fields
+and application services. BK-017 no longer returns `message` or a Message locator.
+Internal integer PKs/FKs are preserved. Feedback IDs and other approved secondary
+IDs remain unchanged; exact Feedback/timestamps retain residual inference risk.
+
+**D10 remains OPEN for the unversioned BK-016 legacy integer contract.**
+D03 classification is `EXTERNAL_CONSUMER_STATUS_UNKNOWN`; no production inventory
+was accessible/authorized. Empty local development tables do not prove absence
+of external consumers. F07 must establish evidence and approve a cutover/sunset;
+F08 privacy/release acceptance remains pending. Gates stay closed.
+
+See [implementation and verification report](../bk-019-f06-implementation-report.md)
+and [operations runbook](../bk-019-f06-runbook.md).
+
+The following is the historical pre-F06 assessment/proposal. Its future-tense
+recommendations and old payload expectations are not the current secure API contract.
+
+---
+
 # D10 — identificadores sequenciais públicos: avaliação localizada
 
 **PENDING / BLOCKING para divulgação sensível v4.** O risco é preexistente e não

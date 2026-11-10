@@ -278,7 +278,7 @@ usuários, base LGPD/legal, retenção, auditabilidade e papéis autorizados.
 
 Feedback reutiliza **exatamente** o relatório BK-017 `/api/feedback/`, com filtros
 rating/assistant e paginação. Mostra data, canal, Assistente, avaliação e comentário.
-O ID de Message existente nesse contrato não é exibido nem usado para navegação.
+O campo `message` foi removido do contrato BK-017 pela F06; o relatório não retorna um localizador de Message.
 Não há pergunta, resposta, identidade externa ou metadata de sessão. Comentários
 ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensíveis;
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
@@ -348,3 +348,29 @@ ou com contexto pessoal não suportado retornam unknown. O painel explica que
 withheld não significa zero lacunas. Marcas e snapshots temáticos v1 não são
 recuperados por essa seção; Feedback e utilização protegida mantêm seus contratos.
 Consulte o [relatório da remediação N2](bk-019-n2-remediation-report.md).
+
+
+## F06 integrated privacy clarification (D04/D06/D08)
+
+Differential privacy applies only to the specified protected H/F/T outputs of the
+mechanism, using add/remove adjacency of one complete Conversation and its eligible
+derived records. A Conversation is not necessarily one person. Under the applicable
+composed mechanism, a person contributing k Conversations has a group-privacy bound
+that degrades with k (for pure DP, the likelihood-ratio bound becomes exp(kε), using
+the composed Conversation-level ε). This is not a person-level guarantee or a
+platform-wide anonymity claim. Sessions, login, IP limits and Widget throttles are
+not reliable person-level contribution bounding. F06 adds no fingerprinting,
+identity matching, cross-session tracking or per-person cap. F08 assessment is pending.
+
+Feedback (ratings, comments, timestamps, exact counts/pagination and updates) remains
+exact and institution-scoped, outside DP. It may change independently of immutable
+protected snapshots, without resampling H/F/T or altering ledger/budget. Removing
+the BK-017 `message` locator reduces direct correlation; timestamps/comments still
+permit participation inference. D04 does not constitute final production acceptance.
+`last_login` is retained at existing precision and visible to authorized institution
+administrators; private Conversation histories remain owner-only. Secondary
+sequential IDs (User/Institution/Assistant/Document/Integration/Feedback) remain in
+F06 scope D09; their lower-risk residual inference exposure is not zero.
+
+Chat/Widget and BK-016 v2 use UUIDs; legacy BK-016 remains an open D10 dependency.
+See [F06 report](bk-019-f06-implementation-report.md). No publication gate is enabled.

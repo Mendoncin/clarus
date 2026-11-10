@@ -2,7 +2,7 @@
 
 Clarus exposes synchronous REST under `/api/`, with trailing slashes. JSON is the
 normal representation. Existing application namespaces and resource URLs remain.
-PUT is unsupported. Assistant/Document writes remain restricted to institutional
+PUT is supported for scoped Message Feedback; other resource updates retain their documented methods. Assistant/Document writes remain restricted to institutional
 admins; members and admins may create and use their own Conversations.
 
 ## Authentication and workflow
@@ -20,29 +20,31 @@ admins; members and admins may create and use their own Conversations.
    Browser login/logout routes are `/login/` and POST `/logout/`; see [Web Chat](web-chat.md).
 4. `GET /api/assistants/` lists institutional Assistants in the pagination envelope.
 5. `POST /api/conversations/` with `{"assistant":12}` returns 201:
-   `{"id":31,"assistant":{"id":12,"name":"Regimento"},"created_at":"...","updated_at":"..."}`.
-6. `POST /api/conversations/31/messages/` with `{"content":"Qual é o prazo?"}`
+   `{"id":"20f1f3ce-5649-4a54-a3d5-33c4282f2cb4","assistant":{"id":12,"name":"Regimento"},"created_at":"...","updated_at":"..."}`.
+6. `POST /api/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/messages/` with `{"content":"Qual é o prazo?"}`
    returns 201, for example:
 
 ```json
 {
   "status": "answered",
-  "user_message": {"id": 21, "role": "user", "content": "Qual é o prazo?", "created_at": "...", "sources": []},
+  "user_message": {"id": "4f890169-b2ec-43df-80f7-3a3f674c2c8b", "role": "user", "content": "Qual é o prazo?", "created_at": "...", "sources": []},
   "assistant_message": {
-    "id": 22, "role": "assistant", "content": "O prazo é de quinze dias.", "created_at": "...",
+    "id": "7fb0a58a-f1b5-473c-b025-a029ad8e2d92", "role": "assistant", "content": "O prazo é de quinze dias.", "created_at": "...",
     "sources": [{"document_id": 5, "document_name": "Regimento"}]
   }
 }
 ```
+
+All UUIDs above are fictional examples. Public Conversation/Message IDs are UUIDv4 strings, independent of internal integer PKs.
 
 Questions must be strings containing non-whitespace text, at most 4000 characters.
 The original text, including leading/trailing whitespace, is persisted literally.
 The HTTP limit does not change the internal BK-012 service contract.
 
 `GET /api/conversations/` lists personal history ordered by `-updated_at, -id`.
-`GET /api/conversations/31/` embeds the complete message history for compatibility.
+`GET /api/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/` embeds the complete message history for compatibility.
 This detail response can grow significantly; use the paginated alternative
-`GET /api/conversations/31/messages/`, ordered by ascending message ID.
+`GET /api/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/messages/`, ordered by persisted chronological order (internal PK order); UUIDs do not encode order.
 Conversation collection supports GET/POST, detail supports GET, and messages support
 GET/POST, with HEAD/OPTIONS where applicable. No conversation or message edit/delete
 operations or standalone message resource exist.
@@ -160,7 +162,7 @@ returns 201 `{token, expires_at}` once. GET/POST `messages/` requires
 a dedicated permission requires a valid WidgetSession in request.auth. There is no
 credential fallback, public CRUD, caller-supplied Conversation ID or public download.
 
-History uses the standard pagination envelope in ascending Message ID order.
+History uses the standard pagination envelope in internal persistence order; public UUIDs must not be sorted.
 Public Message fields are id, role, content, created_at and sources; each source
 contains document_name only. POST accepts only nonblank literal content <=4000
 characters and returns 201 with status + user_message + assistant_message, including
@@ -196,11 +198,11 @@ Their querysets and Assistant choices are Institution-scoped. There is no DELETE
 Credential GET/POST and POST revoke actions live under the scoped Integration;
 metadata listings cannot reveal secret hashes, sessions or external identities.
 
-`POST /api/integration/sessions/` alone accepts
+`POST /api/v2/integration/sessions/` alone accepts
 `Authorization: Integration <key_id>.<secret>` (OpenAPI `integrationAuth`). It accepts
 exactly an external identity plus optional unit/department metadata and issues an
 opaque one-hour session with no-store. Subsequent Conversation list/create and
-message GET/POST under `/api/integration/conversations/` accept only
+message GET/POST under `/api/v2/integration/conversations/` accept only
 `Authorization: IntegrationSession <token>` (`integrationSessionAuth`). No fallback
 to User cookies/tokens or Widget credentials is available. The internal default
 authenticator order and CSRF contract are unchanged.
@@ -208,7 +210,7 @@ authenticator order and CSRF contract are unchanged.
 External history is scoped by Integration, identity, Assistant and Institution
 before lookup. Conversation create accepts only `{}`; Message POST accepts only
 literal nonblank content <=4000. Standard pagination applies to lists; sources
-expose document_name only. There is no external detail CRUD, arbitrary Message
+expose document_name only. v2 provides scoped read-only Conversation detail; there are no ownership edits, arbitrary Message
 lookup, identity search, or admin capability. Session validity and availability
 are checked in the database on every request. Identity and metadata never establish
 User roles or influence RAG.
@@ -234,7 +236,7 @@ under concurrency; they are not financial spending ceilings.
 
 DRF authentication precedes standard throttle checks. Invalid permanent or session
 credentials can return 401 without application quota consumption. Protect
-`POST /api/integration/sessions/` and protected `/api/integration/...` routes with
+`POST /api/v2/integration/sessions/` and protected `/api/v2/integration/...` routes with
 reverse-proxy/API-gateway/WAF request limits, using trusted client IPs, considering
 shared institutional NAT and monitoring sanitized failure rates. HTTPS is mandatory.
 See the guide's edge-protection section; no failed-authentication limiter or edge
@@ -252,7 +254,7 @@ Use full-replacement PUT for a persisted Assistant Message:
 | --- | --- | --- |
 | Chat | `/api/conversations/{conversation_id}/messages/{message_id}/feedback/` | Internal Token or Session; session requests require CSRF |
 | Widget | `/api/widget/{public_id}/messages/{message_id}/feedback/` | `Authorization: Widget <token>` only |
-| Integration | `/api/integration/conversations/{conversation_id}/messages/{message_id}/feedback/` | `Authorization: IntegrationSession <token>` only |
+| Integration | `/api/v2/integration/conversations/{conversation_id}/messages/{message_id}/feedback/` | `Authorization: IntegrationSession <token>` only |
 
 ```json
 {"rating":"positive","comment":"Resposta clara e útil."}
@@ -304,8 +306,9 @@ and `?rating=positive|negative`; malformed values return 400. Assistant filterin
 never broadens Institution scope.
 
 Output contains `id`, `rating`, `comment`, `created_at`, `updated_at`,
-`assistant: {id, name}`, derived `channel: chat|widget|integration` and evaluated
-`message` ID. **Full Message content, USER questions and Conversation history are
+`assistant: {id, name}` and derived `channel: chat|widget|integration`.
+No Message locator is returned; the former `message` field was removed by F06.
+**Full Message content, USER questions and Conversation history are
 excluded**, as are evaluator identity, email, session, tokens and provider metadata.
 Comments intentionally reach authorized institutional admins and may contain
 sensitive/personal data. Treat them accordingly. They are never logged raw or sent
@@ -598,3 +601,45 @@ precisaria de evidência operacional independente e revisão explícita da polí
 além de todos os gates/compatibilidades já exigidos. Meses de transição são retidos
 por inteiro. Compatibilidade histórica F05-R2 entre CAPTURE_REVISION continua
 separada e restritiva. Essa aposentadoria não autoriza divulgação temática v5.
+
+
+## F06 integrated privacy clarification (D04/D06/D08)
+
+Differential privacy applies only to the specified protected H/F/T outputs of the
+mechanism, using add/remove adjacency of one complete Conversation and its eligible
+derived records. A Conversation is not necessarily one person. Under the applicable
+composed mechanism, a person contributing k Conversations has a group-privacy bound
+that degrades with k (for pure DP, the likelihood-ratio bound becomes exp(kε), using
+the composed Conversation-level ε). This is not a person-level guarantee or a
+platform-wide anonymity claim. Sessions, login, IP limits and Widget throttles are
+not reliable person-level contribution bounding. F06 adds no fingerprinting,
+identity matching, cross-session tracking or per-person cap. F08 assessment is pending.
+
+Feedback (ratings, comments, timestamps, exact counts/pagination and updates) remains
+exact and institution-scoped, outside DP. It may change independently of immutable
+protected snapshots, without resampling H/F/T or altering ledger/budget. Removing
+the BK-017 `message` locator reduces direct correlation; timestamps/comments still
+permit participation inference. D04 does not constitute final production acceptance.
+`last_login` is retained at existing precision and visible to authorized institution
+administrators; private Conversation histories remain owner-only. Secondary
+sequential IDs (User/Institution/Assistant/Document/Integration/Feedback) remain in
+F06 scope D09; their lower-risk residual inference exposure is not zero.
+
+Chat/Widget and BK-016 v2 use UUIDs; legacy BK-016 remains an open D10 dependency.
+See [F06 report](../bk-019-f06-implementation-report.md). No publication gate is enabled.
+
+
+## F06 public object identifiers
+
+Chat `/api/conversations/{id}/`, nested Messages and Feedback use UUIDv4 for both
+Conversation `id` and Message `message_id`; list/create/detail/turn/history output
+`id` strings sourced from `public_id`. Widget Message history/turns/Feedback use
+the same field, retaining existing Assistant UUID and opaque session tokens.
+BK-016 v2 is `/api/v2/integration/sessions/` and
+`/api/v2/integration/conversations/…`; admin Integration routes retain existing IDs.
+Unversioned BK-016 is legacy integer exposure, explicitly unresolved under D03.
+No secure endpoint provides an integer alias/resolver. Invalid, foreign, deleted
+or numeric object IDs return uniform unavailable 404 under existing channel gates.
+Authorization precedes scoped UUID lookup; no global object fetch is used.
+
+The legacy unversioned `/api/integration/…` remains an open D10 channel under unknown D03 status. Its integer contract is not described as secure v2.

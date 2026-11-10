@@ -1,0 +1,1082 @@
+{
+  "recorded_at": "2026-11-10T00:09:43.934605+00:00",
+  "classification": "F06 CODE READY — D10 LEGACY RETIREMENT PENDING F07",
+  "D10_closed": false,
+  "current_strategy": "C — UNKNOWN CONSUMER STATUS",
+  "preferred_end_state": "A — DIRECT RETIREMENT AFTER VERIFIED EVIDENCE OR SEPARATELY APPROVED BREAKING CUTOVER",
+  "production_authorization": false,
+  "production_changes": false,
+  "legacy_shutdown_applied": false,
+  "feature_flag_added": false,
+  "baseline": {
+    "recorded_at": "2026-11-09T23:57:09.682922+00:00",
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "169894076c40e4cb88299fec23f5b3955ac2401d",
+    "status": " M README.md\n M backend/apps/conversations/feedback.py\n M backend/apps/conversations/feedback_views.py\n M backend/apps/conversations/models.py\n M backend/apps/conversations/serializers.py\n M backend/apps/conversations/views.py\n M backend/apps/institutions/analytics.py\n M backend/apps/institutions/cohort_api.py\n M backend/apps/integrations/serializers.py\n M backend/apps/integrations/urls.py\n M backend/apps/integrations/views.py\n M backend/apps/web/static/web/js/activation.js\n M backend/apps/web/static/web/js/api.js\n M backend/apps/web/static/web/js/controller.js\n M backend/apps/web/static/web/js/main.js\n M backend/apps/web/static/web/js/render.js\n M backend/apps/web/static/web/js/state.js\n M backend/apps/web/templates/web/chat.html\n M backend/apps/web/templates/web/panel.html\n M backend/apps/widget/serializers.py\n M backend/apps/widget/static/widget/js/api.js\n M backend/apps/widget/static/widget/js/controller.js\n M backend/apps/widget/static/widget/js/main.js\n M backend/apps/widget/static/widget/js/render.js\n M backend/apps/widget/static/widget/js/state.js\n M backend/apps/widget/templates/widget/frame.html\n M backend/apps/widget/urls.py\n M backend/apps/widget/views.py\n M backend/tests/conftest.py\n M backend/tests/js/api.test.mjs\n M backend/tests/js/controller.test.mjs\n M backend/tests/js/feedback-browser-smoke.mjs\n M backend/tests/js/feedback.test.mjs\n M backend/tests/js/panel-browser-smoke.mjs\n M backend/tests/js/state.test.mjs\n M backend/tests/js/widget-api.test.mjs\n M backend/tests/js/widget-browser-smoke.mjs\n M backend/tests/js/widget-controller.test.mjs\n M backend/tests/js/widget-state.test.mjs\n M backend/tests/test_admin_panel_web.py\n M backend/tests/test_analytics_v4.py\n M backend/tests/test_conversation_turns.py\n M backend/tests/test_conversations_api.py\n M backend/tests/test_conversations_flow_api.py\n M backend/tests/test_feedback.py\n M backend/tests/test_feedback_openapi.py\n M backend/tests/test_feedback_throttling.py\n M backend/tests/test_feedback_transactions.py\n M backend/tests/test_institution_activity_analytics.py\n M backend/tests/test_institution_admin_isolation.py\n M backend/tests/test_institution_revocation.py\n M backend/tests/test_institution_summary.py\n M backend/tests/test_knowledge_gap_retention_migrations.py\n M backend/tests/test_n2_migrations.py\n M backend/tests/test_pagination.py\n M backend/tests/test_web.py\n M backend/tests/test_widget.py\n M backend/tests/widget_browser_server.py\n M docs/architecture/api.md\n M docs/architecture/conversations.md\n M docs/architecture/public-identifiers-proposal.md\n M docs/architecture/web-chat.md\n M docs/bk-019-f04-implementation-report.md\n M docs/bk-019-f04-statistical-notes.md\n M docs/bk-019-f05-implementation-report.md\n M docs/bk-019-v4-implementation-report.md\n M docs/institutional-administration.md\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/conversations/migrations/0015_public_uuid_expand.py\n?? backend/apps/conversations/migrations/0016_public_uuid_backfill.py\n?? backend/apps/conversations/migrations/0017_public_uuid_contract.py\n?? backend/apps/conversations/public_identifiers.py\n?? backend/tests/f06_browsers.py\n?? backend/tests/f06_migration_fixtures.py\n?? backend/tests/f06_verify.py\n?? backend/tests/js/f06-public-identifiers.test.mjs\n?? backend/tests/js/public-id-fixtures.mjs\n?? backend/tests/test_f06_privacy_boundaries.py\n?? backend/tests/test_f06_public_identifiers.py\n?? backend/tests/test_f06_uuid_migrations.py\n?? docs/bk-019-f06-implementation-report.md\n?? docs/bk-019-f06-runbook.md\n?? docs/bk-019-f06-verification.json\n",
+    "diff_name_status": "M\tREADME.md\nM\tbackend/apps/conversations/feedback.py\nM\tbackend/apps/conversations/feedback_views.py\nM\tbackend/apps/conversations/models.py\nM\tbackend/apps/conversations/serializers.py\nM\tbackend/apps/conversations/views.py\nM\tbackend/apps/institutions/analytics.py\nM\tbackend/apps/institutions/cohort_api.py\nM\tbackend/apps/integrations/serializers.py\nM\tbackend/apps/integrations/urls.py\nM\tbackend/apps/integrations/views.py\nM\tbackend/apps/web/static/web/js/api.js\nM\tbackend/apps/web/static/web/js/controller.js\nM\tbackend/apps/web/static/web/js/main.js\nM\tbackend/apps/web/static/web/js/render.js\nM\tbackend/apps/web/static/web/js/state.js\nM\tbackend/apps/web/templates/web/chat.html\nM\tbackend/apps/web/templates/web/panel.html\nM\tbackend/apps/widget/serializers.py\nM\tbackend/apps/widget/static/widget/js/api.js\nM\tbackend/apps/widget/static/widget/js/controller.js\nM\tbackend/apps/widget/static/widget/js/main.js\nM\tbackend/apps/widget/static/widget/js/render.js\nM\tbackend/apps/widget/static/widget/js/state.js\nM\tbackend/apps/widget/templates/widget/frame.html\nM\tbackend/apps/widget/urls.py\nM\tbackend/apps/widget/views.py\nM\tbackend/tests/conftest.py\nM\tbackend/tests/js/api.test.mjs\nM\tbackend/tests/js/controller.test.mjs\nM\tbackend/tests/js/feedback-browser-smoke.mjs\nM\tbackend/tests/js/feedback.test.mjs\nM\tbackend/tests/js/panel-browser-smoke.mjs\nM\tbackend/tests/js/state.test.mjs\nM\tbackend/tests/js/widget-api.test.mjs\nM\tbackend/tests/js/widget-browser-smoke.mjs\nM\tbackend/tests/js/widget-controller.test.mjs\nM\tbackend/tests/js/widget-state.test.mjs\nM\tbackend/tests/test_admin_panel_web.py\nM\tbackend/tests/test_analytics_v4.py\nM\tbackend/tests/test_conversation_turns.py\nM\tbackend/tests/test_conversations_api.py\nM\tbackend/tests/test_conversations_flow_api.py\nM\tbackend/tests/test_feedback.py\nM\tbackend/tests/test_feedback_openapi.py\nM\tbackend/tests/test_feedback_throttling.py\nM\tbackend/tests/test_feedback_transactions.py\nM\tbackend/tests/test_institution_activity_analytics.py\nM\tbackend/tests/test_institution_admin_isolation.py\nM\tbackend/tests/test_institution_revocation.py\nM\tbackend/tests/test_institution_summary.py\nM\tbackend/tests/test_knowledge_gap_retention_migrations.py\nM\tbackend/tests/test_n2_migrations.py\nM\tbackend/tests/test_pagination.py\nM\tbackend/tests/test_web.py\nM\tbackend/tests/test_widget.py\nM\tbackend/tests/widget_browser_server.py\nM\tdocs/architecture/api.md\nM\tdocs/architecture/conversations.md\nM\tdocs/architecture/public-identifiers-proposal.md\nM\tdocs/architecture/web-chat.md\nM\tdocs/bk-019-f04-implementation-report.md\nM\tdocs/bk-019-f04-statistical-notes.md\nM\tdocs/bk-019-f05-implementation-report.md\nM\tdocs/bk-019-v4-implementation-report.md\nM\tdocs/institutional-administration.md\nM\tdocs/integrations.md\nM\tdocs/widget.md\n",
+    "untracked": "backend/apps/conversations/migrations/0015_public_uuid_expand.py\nbackend/apps/conversations/migrations/0016_public_uuid_backfill.py\nbackend/apps/conversations/migrations/0017_public_uuid_contract.py\nbackend/apps/conversations/public_identifiers.py\nbackend/tests/f06_browsers.py\nbackend/tests/f06_migration_fixtures.py\nbackend/tests/f06_verify.py\nbackend/tests/js/f06-public-identifiers.test.mjs\nbackend/tests/js/public-id-fixtures.mjs\nbackend/tests/test_f06_privacy_boundaries.py\nbackend/tests/test_f06_public_identifiers.py\nbackend/tests/test_f06_uuid_migrations.py\ndocs/bk-019-f06-implementation-report.md\ndocs/bk-019-f06-runbook.md\ndocs/bk-019-f06-verification.json\n",
+    "staged": "",
+    "hashes": {
+      "README.md": "c1ac7e4bef1e8425c942ae04a764075c920310dbca94f0d463630dffa551a772",
+      "backend/apps/conversations/feedback.py": "3604bc20ce2b1430b8d069fbce540f48d7fe520146a35e3beb389e595fed4925",
+      "backend/apps/conversations/feedback_views.py": "d5c5b27d5a721714095ad4240e5e3da05fbc354b522ef83e78dd712a654b1fd8",
+      "backend/apps/conversations/migrations/0015_public_uuid_expand.py": "6b7fe7cd9121228bafe9805976fc3a92c1b846c89e84d61f915168d993c894e3",
+      "backend/apps/conversations/migrations/0016_public_uuid_backfill.py": "d08126aa6678a1b2b665fd77102664e989212d6fdeb6d78e29f780118468a370",
+      "backend/apps/conversations/migrations/0017_public_uuid_contract.py": "3349db4f52be287b1d22782bafcc81249697c000a1d09e54000b1a0d9203aed9",
+      "backend/apps/conversations/models.py": "52e0d9f9994e81b2f4844206d1831085f56473d58b089316619a45668c6ba065",
+      "backend/apps/conversations/public_identifiers.py": "2a20530ac0aef19b4b9c853a79b04f1c88d7ea6d92c70585fb375c696f73ae8f",
+      "backend/apps/conversations/serializers.py": "43d907a779bb6d897ad91b82097f454b629c78a0e93110ce7300af9f2d7d7a18",
+      "backend/apps/conversations/views.py": "4976ce0c17d637549fbd3a4b30d449fe9894c8266474da29995b9537340a4aff",
+      "backend/apps/institutions/analytics.py": "316fc4ceb243c534e8852e29ae8ae8528fb7f55abde464e8297d23bebee13650",
+      "backend/apps/institutions/cohort_api.py": "d0eebaf7c38e95f436ec6679433b4f0888bcac04a18770b279943f5197927941",
+      "backend/apps/integrations/serializers.py": "772903887e035ef0c8dc3be49cd04ef31065c7be54bb841bf0ab0e57ddd2a952",
+      "backend/apps/integrations/urls.py": "fd99525d01fbe71a8d99f4ddcabf75e610d51db91b6e5d00467437cb7ac4bd6c",
+      "backend/apps/integrations/views.py": "83d8196350e6782aac60a0c41ddb85295e47d768948f0eb1dd975365d262098d",
+      "backend/apps/web/static/web/js/activation.js": "281df6eb9682afca373fe879f5e39297ac3efcdb8c5e17948372031f4a66a123",
+      "backend/apps/web/static/web/js/api.js": "b18791d74b9a909a977087b14b02541bcba5b17fde0c005f101b11e215d4bfa2",
+      "backend/apps/web/static/web/js/controller.js": "3f68885eb7a775112cebf1ae81c855aa60fd85c2abc544cd3c46faa358c3f42a",
+      "backend/apps/web/static/web/js/main.js": "7b6f084bcadd2220e439612aaa757358ce93ed8375f23a9c4aee3469bee6a2b5",
+      "backend/apps/web/static/web/js/render.js": "01b05e5f963978bb463ad11feae6cb50b3760df1f73eac82d058d13680a5f47e",
+      "backend/apps/web/static/web/js/state.js": "c79b28422685d9abb89260370cc55b7c4fde59007360579b1b9cefd36768fd92",
+      "backend/apps/web/templates/web/chat.html": "4bb7b4ca05dc20bb246bf2b8e7f7e5be3489ffba47477526a30f9b354ff78cb6",
+      "backend/apps/web/templates/web/panel.html": "de34eec6db646fb9f72cb128f54e37d2ee90e9b54aff314cfb92034ac7a32810",
+      "backend/apps/widget/serializers.py": "1e4739fb0ef9fdb235b51c49b26919c4c4e39ae5684fc21b92cf256e18d1a6aa",
+      "backend/apps/widget/static/widget/js/api.js": "13bfb6d652715963831e41709b8688f960ac97458e411f187f2091fb88a70224",
+      "backend/apps/widget/static/widget/js/controller.js": "bd390d24aba23d58d69d4efc32a1af68233f178532dcb94e0d3aae12b26c6e51",
+      "backend/apps/widget/static/widget/js/main.js": "d82d2aa8821396873002e81c9706f6810c77358032210dbbcd2706108fff9974",
+      "backend/apps/widget/static/widget/js/render.js": "cf479d0d6c11d3ed57954f443c02d218564726f8cbe108066d56e8c6aa19eda9",
+      "backend/apps/widget/static/widget/js/state.js": "9265f0e6358b315d10715bfb1a18d7f24e5a933397a8d408cfa04d96db50ac86",
+      "backend/apps/widget/templates/widget/frame.html": "c33df7973e6ee03cf9809cebc98f0e727fbce06ddc9d16be2ed467f20b4aee77",
+      "backend/apps/widget/urls.py": "4eea2d5bd7d3b124d850c2999a2b3176d93d31bc841517f74d00b8c018a477d3",
+      "backend/apps/widget/views.py": "05f173b486c6b213be4e1482896eee00fb8cc15c87767c48fea1b2e3f4491527",
+      "backend/tests/conftest.py": "9dda1afd81a35b1efba188758255453808b7e585a81a386377790ccfb8954947",
+      "backend/tests/f06_browsers.py": "79573c82aa08b79af674e5254408bb317bfcf8bfaf5dcf4eb84cd039d98f808e",
+      "backend/tests/f06_migration_fixtures.py": "53fb8f7df14a9fe149d9af529fe83d0dd211ef254f472c83150cfe734d1ff0e0",
+      "backend/tests/f06_verify.py": "f9dbf59aa1728361efdd1e53bac6d31f45fd25ae0fb9d9aadc85747bd6cea18f",
+      "backend/tests/js/api.test.mjs": "7f8602faa01cef36a4eea20402cd202d78c0cbf41dec8bd77d165cd8edd512b9",
+      "backend/tests/js/controller.test.mjs": "ce346d2959bf881d55776d7f85bf584b9b14467f1cc3360b5fd9c450763c7dc3",
+      "backend/tests/js/f06-public-identifiers.test.mjs": "c653b52112542dc44fcf5cdb2ee83d310406ac5385de3f77b88994b81267ed7a",
+      "backend/tests/js/feedback-browser-smoke.mjs": "e1f42a56b979d9762c0cc55d1e5df3c77032de35c4ff57189e12e6ac2d09129f",
+      "backend/tests/js/feedback.test.mjs": "cf6e83e5eea22076d35b579c0fbf861468af343e089bdc22fdf4f069c4a84b7e",
+      "backend/tests/js/panel-browser-smoke.mjs": "7982f36d710cd842f16c2d31862095b4e0ce2d741aecbcc3fd316ba18a288b5f",
+      "backend/tests/js/public-id-fixtures.mjs": "8cbb36fa4a87e7b26ee0f56d03fb8821efb24121f2e61fb9bea106ad02cc9586",
+      "backend/tests/js/state.test.mjs": "f0aa2b42a834ffec10b0ee82e8298eaa2cd43399f050cefaaa73433b1ec24408",
+      "backend/tests/js/widget-api.test.mjs": "c9ad6510447633e6fea7720971615cc439ab157dd4e85ff859b8f1031f64cbcb",
+      "backend/tests/js/widget-browser-smoke.mjs": "cafaf1d4bef3fa53e70845ea668310cd5492894d3d9f475b24aaed52fa746efc",
+      "backend/tests/js/widget-controller.test.mjs": "74cb3bfac134acd9f52fd32d2fd4ccf61a015484c4395eb290bf7721ff2cde4f",
+      "backend/tests/js/widget-state.test.mjs": "24985cebf782533bf1a53df53f1f5cd5e52a263513de3e2f020a786f82ae0494",
+      "backend/tests/test_admin_panel_web.py": "a6a7d691e517530889f14a249847dd85023664a263f3f1ea12321fa670fb8927",
+      "backend/tests/test_analytics_v4.py": "2df94f32b1ea9b0692cb01f39a1cc89a814edd72d8338a6ceed21c4654802594",
+      "backend/tests/test_conversation_turns.py": "12ab22d3b50d90ffe49cb5fe248b126ea4596e29d0f08ef2f694514aea183abf",
+      "backend/tests/test_conversations_api.py": "9a11b9f533847906a3d13af2a232868e433a1920bc17c968a73e7397b0da65dd",
+      "backend/tests/test_conversations_flow_api.py": "d11657e5b82e14bfef2c903e84dc19e1dbefdc07fc3bec5f3cb83013869573c0",
+      "backend/tests/test_f06_privacy_boundaries.py": "39ed10b6a76aa41e57239a6986f854de13f33e0a0418edc2b0fc4e26303901e6",
+      "backend/tests/test_f06_public_identifiers.py": "f6c66653f3d2dc085ff4e8318878b474ea0967e3671a30cac8cfc688e387e172",
+      "backend/tests/test_f06_uuid_migrations.py": "27ce873393ec9de1cec975a24adf9d3108c2220f5a18b719264a5eae60a31b38",
+      "backend/tests/test_feedback.py": "a3314f1aca0c77387fbe0c981cfcd7d77846dcc29fe289566ebf1f60b8e0a851",
+      "backend/tests/test_feedback_openapi.py": "40d359bafdb3d9a86e9538422b242bb8c0a699fb1cc484ec66ba413ed1e8cb1f",
+      "backend/tests/test_feedback_throttling.py": "92d16dd991c67d752b8ac4078c8529521fefa532f0aad037f3bcb43cf7dffd29",
+      "backend/tests/test_feedback_transactions.py": "d25cefbf15dab5635f66b8b5eadb3e66d4deb410e8f75825406cf4e338ec3fee",
+      "backend/tests/test_institution_activity_analytics.py": "ae4543cfd547b122c0985e4e109ffd08923b47c07cb8ebc65c4ae9b063788a88",
+      "backend/tests/test_institution_admin_isolation.py": "5040f7bdf890106e9e9cfb8dd679fb912e7aa4b99ca881f0daa1ac0704f576f6",
+      "backend/tests/test_institution_revocation.py": "1ee59f76797111090946ea92cb3fc8d2714cb65c17ececd728bce64bb5f1c160",
+      "backend/tests/test_institution_summary.py": "2955a593c7bc827b8ed0f9966fa3d747c0f934684ba63b4129575e79dff5aea1",
+      "backend/tests/test_knowledge_gap_retention_migrations.py": "7765ab94f6b89ff41a58dc88fb1c99d0510c72c97695b13173a703e3c8abc015",
+      "backend/tests/test_n2_migrations.py": "fa6246f02e796526e4b916c57febd62c3dec787dc4157e9f45e50628021114c8",
+      "backend/tests/test_pagination.py": "503b05370216b5ac8dbff60f196119a494d2c5a832246107849e738a977753b0",
+      "backend/tests/test_web.py": "5e7e73c3029919a1c777bf0c97218b15762ac6881f6c0b95676369b2e5b79aed",
+      "backend/tests/test_widget.py": "55ceaa521d94e662c15de656eba7c1ae7c55053e623209013d2f76297eb7e01d",
+      "backend/tests/widget_browser_server.py": "123cca64b58bbca6a7061ce0bfd7b774ab7c1cd043903e827fd4f8c187451c01",
+      "docs/architecture/api.md": "d3235c5bcb44d835ef787d163d0d5197a79585143128f6d80a6419bbae95e83d",
+      "docs/architecture/conversations.md": "42a55c12f2ffcb4213d733a7d78d5e76182e9da106a7c25d74da1890f9c46e58",
+      "docs/architecture/public-identifiers-proposal.md": "15ffaa2c678e558639b42b17bbf66749d31ff55e6a3f538fcf33d8f6808d3399",
+      "docs/architecture/web-chat.md": "3515bca93c807cbc5b48f7d88aacf2ef6f987d970272e9f3af50b9545cfadd5c",
+      "docs/bk-019-f04-implementation-report.md": "1f5811918c5641873142ea9a51256b616be64e5dc70c81b6b7c53a342a8b5f13",
+      "docs/bk-019-f04-statistical-notes.md": "345ccceec99e6aeeefed84250934683da2cab6439eed04a8f742a232eeb3f8d0",
+      "docs/bk-019-f05-implementation-report.md": "0bcebb70538edc7d26fdb93f492039d23c2ca91af8a1a5d3460bbc7ebb88324d",
+      "docs/bk-019-f06-implementation-report.md": "4c0ae2b5ef73bd80b60c4e1c5807d8a25c576b2d65c303310ca9ef5a4c0b8773",
+      "docs/bk-019-f06-runbook.md": "0eab358a802919932b6fe44d48c226d61aa6af8fa1ee13e6745d909f9e98221f",
+      "docs/bk-019-f06-verification.json": "0d8f8e541068e85e67ab10f5aacc543b862fa599234ebb738c9115984f30ef19",
+      "docs/bk-019-v4-implementation-report.md": "7d515f98da2863e121cf8f34e97545f061fd849e6d12070c82448bbde994fc03",
+      "docs/institutional-administration.md": "aed86b76358a8568db47e9aef7907b12657b8b5afe2efc4505acbb892f11e68f",
+      "docs/integrations.md": "6aa44d4fad242b4470ff680b9d94a1baadaf8aee021c15ff3b11bbf6c1fd6c23",
+      "docs/widget.md": "cfcb2aa7bb1af34199ca315fd18ef386825ca11c174e05fae48eaef16b978169"
+    }
+  },
+  "preservation": {
+    "baseline_files_preserved": 84,
+    "modified_preexisting_files": [],
+    "same_branch_head": true,
+    "all_existing_F06_runtime_frontend_migrations_tests_reports_and_verification_unchanged": true
+  },
+  "source_availability": {
+    "inspected": [
+      "docs/bk-019-f06-implementation-report.md",
+      "docs/bk-019-f06-verification.json",
+      "docs/bk-019-f06-runbook.md",
+      "BK016 URLs/views/serializers/authentication/models/credentials/throttling/services/tests"
+    ],
+    "original_claude_preanalysis": "UNAVAILABLE",
+    "original_adversarial_matrix": "UNAVAILABLE; task-supplied grouping and derivative implementation coverage available",
+    "original_AC01_AC18": "UNAVAILABLE; task supplies focus associations only",
+    "search_scope": "repository including hidden docs/.claude outside Git/venv/caches; .claude empty",
+    "exact_original_criteria_reconstructed": false
+  },
+  "consumer_audit": {
+    "classification": "EXTERNAL_CONSUMER_STATUS_UNKNOWN",
+    "fresh_assessment_check": true,
+    "connection_scope": "configured loopback development DB; production settings not selected",
+    "transaction_read_only": "on",
+    "integration": {
+      "count": 0,
+      "active": 0,
+      "inactive": 0
+    },
+    "credential": {
+      "count": 0,
+      "unrevoked": 0,
+      "revoked": 0,
+      "earliest_issued": null,
+      "latest_issued": null
+    },
+    "session": {
+      "count": 0,
+      "unexpired_unrevoked": 0,
+      "revoked": 0,
+      "earliest_issued": null,
+      "latest_issued": null
+    },
+    "real_external_requests": "not confirmed",
+    "active_integer_dependency": "not confirmed",
+    "absence_of_production_consumers": "not established",
+    "operational_logs_monitoring_client_register": "not accessible in available local evidence",
+    "operational_credential_or_session_mutation": false,
+    "private_content_or_secrets_selected": false,
+    "production_connection_attempted": false
+  },
+  "routing_audit": {
+    "actual_routes": [
+      {
+        "regex": "/api/v2/integration/sessions/",
+        "name": "session-v2-exchange",
+        "view": "IntegrationSessionView",
+        "actions": {},
+        "authentication": [
+          "IntegrationCredentialAuthentication"
+        ],
+        "configured_http_methods": [
+          "post",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/integration/sessions/",
+        "name": "session-exchange",
+        "view": "IntegrationSessionView",
+        "actions": {},
+        "authentication": [
+          "IntegrationCredentialAuthentication"
+        ],
+        "configured_http_methods": [
+          "post",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/$",
+        "name": "integration-admin-list",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "list",
+          "post": "create"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/$",
+        "name": "integration-admin-detail",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "retrieve",
+          "put": "update",
+          "patch": "partial_update"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/credentials/$",
+        "name": "integration-admin-credentials",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "credentials",
+          "post": "credentials"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/credentials/(?P<key_id>[A-Za-z0-9_-]{12})/revoke/$",
+        "name": "integration-admin-revoke",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "post": "revoke"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integration/conversations/$",
+        "name": "integration-conversation-list",
+        "view": "IntegrationConversationViewSet",
+        "actions": {
+          "get": "list",
+          "post": "create"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integration/conversations/(?P<pk>[^/.]+)/messages/(?P<message_id>[0-9]+)/feedback/$",
+        "name": "integration-conversation-feedback",
+        "view": "IntegrationConversationViewSet",
+        "actions": {
+          "put": "feedback"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integration/conversations/(?P<pk>[^/.]+)/messages/$",
+        "name": "integration-conversation-messages",
+        "view": "IntegrationConversationViewSet",
+        "actions": {
+          "get": "messages",
+          "post": "messages"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/$",
+        "name": "integration-v2-conversation-list",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "list",
+          "post": "create"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/$",
+        "name": "integration-v2-conversation-detail",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "retrieve"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/messages/(?P<message_id>[^/.]+)/feedback/$",
+        "name": "integration-v2-conversation-feedback",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "put": "feedback"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/messages/$",
+        "name": "integration-v2-conversation-messages",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "messages",
+          "post": "messages"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      }
+    ],
+    "proposed_routes_in_memory_only": [
+      {
+        "regex": "/api/v2/integration/sessions/",
+        "name": "session-v2-exchange",
+        "view": "IntegrationSessionView",
+        "actions": {},
+        "authentication": [
+          "IntegrationCredentialAuthentication"
+        ],
+        "configured_http_methods": [
+          "post",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/$",
+        "name": "integration-admin-list",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "list",
+          "post": "create"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/$",
+        "name": "integration-admin-detail",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "retrieve",
+          "put": "update",
+          "patch": "partial_update"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/credentials/$",
+        "name": "integration-admin-credentials",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "get": "credentials",
+          "post": "credentials"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^integrations/(?P<pk>[^/.]+)/credentials/(?P<key_id>[A-Za-z0-9_-]{12})/revoke/$",
+        "name": "integration-admin-revoke",
+        "view": "IntegrationViewSet",
+        "actions": {
+          "post": "revoke"
+        },
+        "authentication": [
+          "TokenAuthentication",
+          "SessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "patch",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/$",
+        "name": "integration-v2-conversation-list",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "list",
+          "post": "create"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/$",
+        "name": "integration-v2-conversation-detail",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "retrieve"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/messages/(?P<message_id>[^/.]+)/feedback/$",
+        "name": "integration-v2-conversation-feedback",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "put": "feedback"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      },
+      {
+        "regex": "/api/^v2/integration/conversations/(?P<pk>[^/.]+)/messages/$",
+        "name": "integration-v2-conversation-messages",
+        "view": "UUIDIntegrationConversationViewSet",
+        "actions": {
+          "get": "messages",
+          "post": "messages"
+        },
+        "authentication": [
+          "IntegrationSessionAuthentication"
+        ],
+        "configured_http_methods": [
+          "get",
+          "post",
+          "put",
+          "head",
+          "options"
+        ]
+      }
+    ],
+    "legacy_serializer_fields": {
+      "Conversation": [
+        "id",
+        "created_at",
+        "updated_at"
+      ],
+      "Message": [
+        "id",
+        "role",
+        "content",
+        "created_at",
+        "sources",
+        "feedback"
+      ],
+      "Session": [
+        "token",
+        "expires_at"
+      ]
+    },
+    "gates": {
+      "CLARUS_ANALYTICS_ACTIVITY_ENABLED": false,
+      "CLARUS_ANALYTICS_THEMES_ENABLED": false,
+      "CLARUS_ANALYTICS_COHORT_ENABLED": false,
+      "CLARUS_ANALYTICS_ISOLATED_TEST_MODE": false,
+      "CLARUS_KNOWLEDGE_CAPTURE_ENABLED": false,
+      "CLARUS_ANALYTICS_PRIVACY_PROFILE": null,
+      "CLARUS_ANALYTICS_COHORT_PROFILE": null,
+      "CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS": 7
+    }
+  },
+  "plan_validation": {
+    "patch": "docs/bk-019-f06-legacy-retirement-proposed.patch",
+    "patch_applied": false,
+    "git_apply_check": 0,
+    "candidate_module_loaded_in_memory_only": true,
+    "current_route_patterns": 13,
+    "proposed_route_patterns": 9,
+    "production_404_verified": false,
+    "uniform_404_zero_DB_queries_in_rehearsal": true,
+    "same_credentials_sessions_historical_rows_and_feedback_continue_in_v2_rehearsal": true,
+    "shared_services_must_be_preserved": true
+  },
+  "assessment_test_runs": [
+    {
+      "name": "retirement_rehearsal",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "--database",
+        "clarus_f06_closure",
+        "-m",
+        "pytest",
+        "backend/tests/test_f06_legacy_retirement_plan.py",
+        "-q",
+        "--tb=short",
+        "--reuse-db"
+      ],
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "duration": "6.75s",
+      "log_path": "/tmp/clarus-f06-closure-new-tests.log",
+      "log_sha256": "85a3ea6f213b2cba110896d94daf6500c6819a88600458e3ed2087ff3f0505f3",
+      "output": "..                                                                       [100%]\n2 passed in 6.75s\n"
+    },
+    {
+      "name": "focused_regression",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "--database",
+        "clarus_f06_closure",
+        "-m",
+        "pytest",
+        "backend/tests/test_f06_public_identifiers.py",
+        "backend/tests/test_f06_privacy_boundaries.py",
+        "backend/tests/test_integrations.py",
+        "backend/tests/test_integration_throttling.py",
+        "backend/tests/test_integration_openapi.py",
+        "backend/tests/test_feedback.py",
+        "backend/tests/test_feedback_openapi.py",
+        "backend/tests/test_institution_admin_isolation.py",
+        "backend/tests/test_cohort_api.py",
+        "backend/tests/test_cohort_accounting.py",
+        "backend/tests/test_f05_structural_contract.py",
+        "-q",
+        "--tb=short",
+        "--reuse-db"
+      ],
+      "exit_code": 0,
+      "passed": 403,
+      "failed": 0,
+      "skipped": 0,
+      "duration": "79.37s (0:01:19)",
+      "log_path": "/tmp/clarus-f06-closure-regression.log",
+      "log_sha256": "5c303a762279683547dbfb5c27fb0e70c37e30450d24ea370577813acdda5ac6",
+      "output": "........................................................................ [ 17%]\n........................................................................ [ 35%]\n........................................................................ [ 53%]\n........................................................................ [ 71%]\n........................................................................ [ 89%]\n...........................................                              [100%]\n403 passed in 79.37s (0:01:19)\n"
+    },
+    {
+      "name": "preservation_regression",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "--database",
+        "clarus_f06_closure",
+        "-m",
+        "pytest",
+        "backend/tests/test_f06_uuid_migrations.py",
+        "backend/tests/test_knowledge_gap_coverage.py::test_n1_a_failed_contribution_has_identical_thematic_joint_output",
+        "backend/tests/test_knowledge_gap_coverage.py::test_n1_h_late_diagnostics_do_not_change_snapshot_or_spend_again",
+        "backend/tests/test_knowledge_gap_coverage.py::test_n1_i_other_tenant_failure_does_not_change_report_or_budget",
+        "backend/tests/test_knowledge_gap_coverage.py::test_publication_never_reads_private_failure_diagnostics",
+        "backend/tests/test_cohort_closure.py::test_t_operational_availability_ignores_private_failures_and_marks",
+        "backend/tests/test_analytics_privacy.py::test_spent_month_cannot_resample_after_changes_or_snapshot_deletion",
+        "backend/tests/test_analytics_privacy.py::test_lifetime_composition_caps_releases_across_months_without_profile_reset",
+        "-q",
+        "--tb=short",
+        "--reuse-db"
+      ],
+      "exit_code": 0,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "duration": "18.08s",
+      "log_path": "/tmp/clarus-f06-closure-preservation.log",
+      "log_sha256": "cda55872d7ccb71b66a0dbd68b7e18a64cdf24bdaa091be2ad6c87e05c2f8f39",
+      "output": "................                                                         [100%]\n16 passed in 18.08s\n"
+    }
+  ],
+  "assessment_tests_total_passed": 421,
+  "assessment_tests_total_failed": 0,
+  "assessment_tests_total_skipped": 0,
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/ruff.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/ruff.stderr",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stdout": "All checks passed!\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "format",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/format.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/format.stderr",
+      "stdout_sha256": "b40f1e967eb74e3fa70c9cb281e42a928c81b1afa41d2231388b968e892afa10",
+      "stdout": "345 files already formatted\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "django_check",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/django_check.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/django_check.stderr",
+      "stdout_sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63",
+      "stdout": "System check identified no issues (0 silenced).\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "model_drift",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/model_drift.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/model_drift.stderr",
+      "stdout_sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a",
+      "stdout": "No changes detected\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "openapi",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "spectacular",
+        "--validate",
+        "--fail-on-warn"
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/openapi.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/openapi.stderr",
+      "stdout_sha256": "2e5b61f268d81600c6a4d556199db7a439121596a80452cb56553fbc768b0d9c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "patch_check",
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "docs/bk-019-f06-legacy-retirement-proposed.patch"
+      ],
+      "exit_code": 0,
+      "stdout_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/patch_check.stdout",
+      "stderr_path": "/tmp/clarus-f06-closure-assessment-h6jgfnb1/patch_check.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "name": "diff_check",
+      "argv": [
+        "git",
+        "-c",
+        "core.safecrlf=false",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "acceptance_matrix": [
+    {
+      "id": "AC-01",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "Prior report has no authoritative numbered mapping",
+      "actual_test_evidence": "421 checks cannot establish missing wording",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original; compare without inventing wording",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-02",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "Same source limitation",
+      "actual_test_evidence": "Same limitation",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and map existing evidence",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-03",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus A01/A02/A03/A07/D02",
+      "current_code_evidence": "Secure UUID sources/scoped lookups; v1 integers remain",
+      "actual_test_evidence": "Current F06 public-ID tests passed, including separate-thread intra-turn tests; G06 confirms open legacy",
+      "status": "PARTIAL",
+      "remaining_gap": "Global closure still has legacy exposure; exact text absent",
+      "minimal_remediation": "Authorized v1 retirement after consumer decision; reviewer checks original",
+      "owner": "F07"
+    },
+    {
+      "id": "AC-04",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-05",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-06",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus B07 and exact Feedback boundary",
+      "current_code_evidence": "Report serializer excludes locator; Feedback exact, scoped, outside DP",
+      "actual_test_evidence": "Current B07/C06, Feedback reporting/schema and v5 stability tests passed",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Exact original wording absent; known focus covered",
+      "minimal_remediation": "Compare original; preserve explicit boundary",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-07",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus A01/A02/A03/A07/D02",
+      "current_code_evidence": "Secure surfaces UUID; legacy still global sequence",
+      "actual_test_evidence": "Current structural tests pass; legacy exposure test passes by confirming risk",
+      "status": "PARTIAL",
+      "remaining_gap": "Same open legacy channel; exact text absent",
+      "minimal_remediation": "Approved route retirement and external verification",
+      "owner": "F07"
+    },
+    {
+      "id": "AC-08",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-09",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus H05",
+      "current_code_evidence": "Panel/OpenAPI label Conversation unit, k limitation and exact Feedback",
+      "actual_test_evidence": "Current H01/H05 wording/schema test passed",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Exact original wording absent",
+      "minimal_remediation": "Compare original; no new person-level claim",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-10",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus compatibility and sunset",
+      "current_code_evidence": "v2 exists; v1 accessible; no consumer-version binding",
+      "actual_test_evidence": "New rehearsal proves shared token/history continuity; G06 confirms legacy",
+      "status": "OPERATIONAL DEPENDENCY",
+      "remaining_gap": "Consumer inventory/cutover approval; conditional sunset date/operator absent",
+      "minimal_remediation": "Complete §9; choose A or approved B; no invented date",
+      "owner": "F07"
+    },
+    {
+      "id": "AC-11",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-12",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus E/F/G/B authorization",
+      "current_code_evidence": "Existing owner/tenant/session/identity scopes preserved",
+      "actual_test_evidence": "Current F06, integration, Feedback and institution-isolation suites passed",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Exact original wording absent",
+      "minimal_remediation": "Compare original; retain scope-before-lookup",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-13",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-14",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus H/F/T/ledger/retention/F05",
+      "current_code_evidence": "No existing file changed during assessment",
+      "actual_test_evidence": "Current accounting, N1, F05 structural and migration regressions passed; baseline hashes preserved",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Exact original wording absent",
+      "minimal_remediation": "Compare original; no algorithm/accounting edits",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-15",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus unchanged safeguards/gates",
+      "current_code_evidence": "Gates False, profiles None, W=7; proposed patch not applied",
+      "actual_test_evidence": "Current K01/structural gate tests, checks and source audit passed",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Exact original wording absent",
+      "minimal_remediation": "Compare original; keep production locks closed",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-16",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus residual risks without fabricated acceptance",
+      "current_code_evidence": "Exact Feedback, k-Conversations, secondary IDs and legacy risk documented",
+      "actual_test_evidence": "Current boundary/text tests pass; formal acceptance not executed",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Original text and formal F08 decision absent",
+      "minimal_remediation": "Independent residual-risk/privacy review; no implied acceptance",
+      "owner": "F08"
+    },
+    {
+      "id": "AC-17",
+      "original_requirement_availability_and_task_focus": "Original unavailable; no focus supplied",
+      "current_code_evidence": "No authoritative numbered requirement",
+      "actual_test_evidence": "No exact-criterion result asserted",
+      "status": "NOT VERIFIED",
+      "remaining_gap": "Source text absent",
+      "minimal_remediation": "Obtain original and compare",
+      "owner": "F06"
+    },
+    {
+      "id": "AC-18",
+      "original_requirement_availability_and_task_focus": "Original unavailable; task focus objective completion conditions",
+      "current_code_evidence": "Implemented secure contracts ready; legacy still mounted",
+      "actual_test_evidence": "Current G06 still exposes integers; simulated retirement is not deployment closure",
+      "status": "OPERATIONAL DEPENDENCY",
+      "remaining_gap": "Accessible v1 sequences and original completion text absent",
+      "minimal_remediation": "Complete approved A/B cutover, verify public closure, compare original",
+      "owner": "F07"
+    }
+  ],
+  "adversarial_coverage": {
+    "exact_original_case_wording": "not verified",
+    "current_executed_equivalents": [
+      "A01-A10",
+      "B01-B08",
+      "C01-C06 (v5; v4 prior baseline only)",
+      "D01-D02",
+      "E/F/G scoped identity and availability groups including G06 exposure confirmation",
+      "H01-H05",
+      "I01-I04 supplied grouping via selected N1 equivalents",
+      "J01-J03",
+      "K01-K05 via selected gate/accounting/F05/N1/migration equivalents"
+    ],
+    "existing_equivalent_not_rerun": [
+      "D03 institution summary-specific tests",
+      "complete v4 combined Feedback/snapshot suite",
+      "complete test_widget.py and browser/Node cases",
+      "complete F01-F05 suite"
+    ],
+    "manual_or_operational": [
+      "A10 production recovery",
+      "G06 actual legacy retirement and external ingress verification",
+      "F07 consumer inventory/approved cutover",
+      "F08 residual acceptance/release"
+    ]
+  },
+  "reported_historical_baseline_only": {
+    "backend_passed": 2780,
+    "backend_skipped": 1,
+    "node_passed": 224,
+    "chrome": "reported prior successes; not rerun during this assessment",
+    "counted_as_assessment_execution": false
+  },
+  "remaining_sequential_exposure": [
+    "Legacy Conversation list/create IDs",
+    "Legacy Message history/turn IDs",
+    "Legacy integer Conversation/Message Feedback paths"
+  ],
+  "operational_prerequisites": [
+    "authoritative deployed consumer and stored-reference evidence",
+    "approved breaking cutover or identified client migration",
+    "actual approved sunset date/operator if transition required",
+    "in-flight worker/cache/proxy handling",
+    "external retired-route checks and v2 monitoring"
+  ],
+  "F08_pending": [
+    "Conversation versus person/k limitation",
+    "exact Feedback/timestamps/counts",
+    "last_login and secondary identifiers",
+    "historical integer observations/transition exposure",
+    "formal residual acceptance and production Analytics release"
+  ],
+  "not_executed": [
+    "production inventory/access/traffic observation",
+    "out-of-band mapping",
+    "actual production route retirement/cutover",
+    "full 2780-test baseline rerun",
+    "224 Node baseline rerun",
+    "Chrome rerun",
+    "original AC/matrix comparison",
+    "formal F08 acceptance"
+  ],
+  "new_files": [
+    "backend/tests/test_f06_legacy_retirement_plan.py",
+    "docs/bk-019-f06-d10-closure-assessment.md",
+    "docs/bk-019-f06-d10-closure-evidence.json",
+    "docs/bk-019-f06-legacy-retirement-proposed.patch"
+  ],
+  "source_hashes": {
+    "backend/tests/test_f06_legacy_retirement_plan.py": "5312dffc5f14b015f228e2a053a879a1af87f5f057e9673d3c8241293a92c4f3",
+    "docs/bk-019-f06-d10-closure-assessment.md": "fd82ec52c784b60fe8fe82684605773108788be9abbe2d067376d6e364a8cbdd",
+    "docs/bk-019-f06-legacy-retirement-proposed.patch": "699fd22d16dc03dda46d9f799e449280eac916720ddb1b3011893e40c2d97380"
+  },
+  "git_final": {
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "169894076c40e4cb88299fec23f5b3955ac2401d",
+    "status": "M README.md\n M backend/apps/conversations/feedback.py\n M backend/apps/conversations/feedback_views.py\n M backend/apps/conversations/models.py\n M backend/apps/conversations/serializers.py\n M backend/apps/conversations/views.py\n M backend/apps/institutions/analytics.py\n M backend/apps/institutions/cohort_api.py\n M backend/apps/integrations/serializers.py\n M backend/apps/integrations/urls.py\n M backend/apps/integrations/views.py\n M backend/apps/web/static/web/js/activation.js\n M backend/apps/web/static/web/js/api.js\n M backend/apps/web/static/web/js/controller.js\n M backend/apps/web/static/web/js/main.js\n M backend/apps/web/static/web/js/render.js\n M backend/apps/web/static/web/js/state.js\n M backend/apps/web/templates/web/chat.html\n M backend/apps/web/templates/web/panel.html\n M backend/apps/widget/serializers.py\n M backend/apps/widget/static/widget/js/api.js\n M backend/apps/widget/static/widget/js/controller.js\n M backend/apps/widget/static/widget/js/main.js\n M backend/apps/widget/static/widget/js/render.js\n M backend/apps/widget/static/widget/js/state.js\n M backend/apps/widget/templates/widget/frame.html\n M backend/apps/widget/urls.py\n M backend/apps/widget/views.py\n M backend/tests/conftest.py\n M backend/tests/js/api.test.mjs\n M backend/tests/js/controller.test.mjs\n M backend/tests/js/feedback-browser-smoke.mjs\n M backend/tests/js/feedback.test.mjs\n M backend/tests/js/panel-browser-smoke.mjs\n M backend/tests/js/state.test.mjs\n M backend/tests/js/widget-api.test.mjs\n M backend/tests/js/widget-browser-smoke.mjs\n M backend/tests/js/widget-controller.test.mjs\n M backend/tests/js/widget-state.test.mjs\n M backend/tests/test_admin_panel_web.py\n M backend/tests/test_analytics_v4.py\n M backend/tests/test_conversation_turns.py\n M backend/tests/test_conversations_api.py\n M backend/tests/test_conversations_flow_api.py\n M backend/tests/test_feedback.py\n M backend/tests/test_feedback_openapi.py\n M backend/tests/test_feedback_throttling.py\n M backend/tests/test_feedback_transactions.py\n M backend/tests/test_institution_activity_analytics.py\n M backend/tests/test_institution_admin_isolation.py\n M backend/tests/test_institution_revocation.py\n M backend/tests/test_institution_summary.py\n M backend/tests/test_knowledge_gap_retention_migrations.py\n M backend/tests/test_n2_migrations.py\n M backend/tests/test_pagination.py\n M backend/tests/test_web.py\n M backend/tests/test_widget.py\n M backend/tests/widget_browser_server.py\n M docs/architecture/api.md\n M docs/architecture/conversations.md\n M docs/architecture/public-identifiers-proposal.md\n M docs/architecture/web-chat.md\n M docs/bk-019-f04-implementation-report.md\n M docs/bk-019-f04-statistical-notes.md\n M docs/bk-019-f05-implementation-report.md\n M docs/bk-019-v4-implementation-report.md\n M docs/institutional-administration.md\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/conversations/migrations/0015_public_uuid_expand.py\n?? backend/apps/conversations/migrations/0016_public_uuid_backfill.py\n?? backend/apps/conversations/migrations/0017_public_uuid_contract.py\n?? backend/apps/conversations/public_identifiers.py\n?? backend/tests/f06_browsers.py\n?? backend/tests/f06_migration_fixtures.py\n?? backend/tests/f06_verify.py\n?? backend/tests/js/f06-public-identifiers.test.mjs\n?? backend/tests/js/public-id-fixtures.mjs\n?? backend/tests/test_f06_legacy_retirement_plan.py\n?? backend/tests/test_f06_privacy_boundaries.py\n?? backend/tests/test_f06_public_identifiers.py\n?? backend/tests/test_f06_uuid_migrations.py\n?? docs/bk-019-f06-d10-closure-assessment.md\n?? docs/bk-019-f06-d10-closure-evidence.json\n?? docs/bk-019-f06-implementation-report.md\n?? docs/bk-019-f06-legacy-retirement-proposed.patch\n?? docs/bk-019-f06-runbook.md\n?? docs/bk-019-f06-verification.json",
+    "staged_diff": "",
+    "new_files_relative_to_assessment": [
+      "backend/tests/test_f06_legacy_retirement_plan.py",
+      "docs/bk-019-f06-d10-closure-assessment.md",
+      "docs/bk-019-f06-d10-closure-evidence.json",
+      "docs/bk-019-f06-legacy-retirement-proposed.patch"
+    ],
+    "commits_created": false,
+    "staged": false
+  }
+}
