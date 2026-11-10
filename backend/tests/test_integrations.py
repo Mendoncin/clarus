@@ -30,8 +30,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APIRequestFactory
 
 pytestmark = pytest.mark.django_db
-EXCHANGE = "/api/integration/sessions/"
-CONVERSATIONS = "/api/integration/conversations/"
+EXCHANGE = "/api/v2/integration/sessions/"
+CONVERSATIONS = "/api/v2/integration/conversations/"
 ADMIN = "/api/integrations/"
 
 
@@ -455,7 +455,7 @@ def test_history_persists_across_sessions_without_metadata_authority(env):
     assert history.status_code == 200
     assert [row["role"] for row in history.data["results"]] == ["user", "assistant"]
     assert IntegrationSession.objects.first().metadata == {"unit": "First"}
-    conversation = Conversation.objects.get(pk=pk)
+    conversation = Conversation.objects.get(public_id=pk)
     assert (
         conversation.user_id,
         conversation.widget_session_id,
@@ -494,10 +494,10 @@ def test_cross_channel_credentials_and_conversations(env):
     widget_session, widget_token = turns.start_visitor_session(assistant=env.assistant)
     widget_url = f"/api/widget/{env.assistant.public_id}/messages/"
     for conversation in (internal, widget_session.conversation):
-        assert client.get(messages(conversation.pk)).status_code == 404
+        assert client.get(messages(conversation.public_id)).status_code == 404
         assert (
             client.post(
-                messages(conversation.pk), {"content": "Q"}, format="json"
+                messages(conversation.public_id), {"content": "Q"}, format="json"
             ).status_code
             == 404
         )
@@ -566,7 +566,7 @@ def test_rotation_normal_then_emergency_revocation_and_unrelated_session(env):
     env.integration.is_active = False
     env.integration.save()
     assert second.get(CONVERSATIONS).status_code == 404
-    assert Conversation.objects.filter(pk=pk).exists()
+    assert Conversation.objects.filter(public_id=pk).exists()
 
 
 @pytest.mark.parametrize(
@@ -700,11 +700,11 @@ def test_pagination_order_activity_and_restricted_methods(env, settings):
         second,
         first,
     ]
-    previous = Conversation.objects.get(pk=first).updated_at
+    previous = Conversation.objects.get(public_id=first).updated_at
     assert (
         client.post(messages(first), {"content": "Q"}, format="json").status_code == 201
     )
-    assert Conversation.objects.get(pk=first).updated_at > previous
+    assert Conversation.objects.get(public_id=first).updated_at > previous
     assert [row["id"] for row in client.get(CONVERSATIONS).data["results"]] == [
         first,
         second,
@@ -743,7 +743,9 @@ def test_shared_turn_transactions_persistence_errors_and_logs(
         assert not connection.in_atomic_block
         assert set(kwargs) == {"assistant", "question"}
         assert list(
-            Message.objects.filter(conversation_id=pk).values_list("role", "content")
+            Message.objects.filter(conversation__public_id=pk).values_list(
+                "role", "content"
+            )
         ) == [("user", "Q")]
         if outcome == "generation":
             raise GenerationError("provider SECRET")
@@ -761,9 +763,13 @@ def test_shared_turn_transactions_persistence_errors_and_logs(
     if outcome in ("answered", "insufficient_context"):
         assert response.status_code == 201 and response.data["status"] == outcome
         assert list(
-            Message.objects.filter(conversation_id=pk).values_list("role", flat=True)
+            Message.objects.filter(conversation__public_id=pk).values_list(
+                "role", flat=True
+            )
         ) == ["user", "assistant"]
-        snapshot = Message.objects.get(conversation_id=pk, role="assistant").sources
+        snapshot = Message.objects.get(
+            conversation__public_id=pk, role="assistant"
+        ).sources
         assert snapshot == (
             []
             if outcome == "insufficient_context"
@@ -773,7 +779,7 @@ def test_shared_turn_transactions_persistence_errors_and_logs(
         )
     else:
         assert response.status_code == (502 if outcome == "generation" else 503)
-        assert Message.objects.filter(conversation_id=pk).count() == 1
+        assert Message.objects.filter(conversation__public_id=pk).count() == 1
         assert (
             response.data["code"]
             == {

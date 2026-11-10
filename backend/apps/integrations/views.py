@@ -243,7 +243,7 @@ class IntegrationSessionView(generics.GenericAPIView):
 
 
 @extend_schema(
-    description="Legacy BK-016 integer identifiers: OPEN D10 channel. Do not onboard new consumers. D03 consumer status UNKNOWN; F07 evidence, responsible operator and approved sunset/cutover pending. Secure contract: /api/v2/integration/conversations/.",
+    description="Internal shared conversation operations; only the UUID v2 view is routed.",
 )
 @extend_schema_view(
     list=extend_schema(
@@ -408,12 +408,11 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         )
 
 
-# D03 status UNKNOWN: v1 remains an explicitly open D10 channel, never a
-# completed remediation. F07 must resolve consumer evidence and cutover/sunset.
+# F07: shared implementation retained for v2; no public integer route exists.
 
 
 @extend_schema(
-    description="Secure BK-016 v2: canonical UUIDv4 Conversation/Message identifiers; existing session/identity/Institution/Assistant authorization. Legacy unversioned contract remains an unresolved D10 exposure under D03.",
+    description="Secure BK-016 v2: canonical UUIDv4 Conversation/Message identifiers; existing session/identity/Institution/Assistant authorization. Legacy unversioned consumption routes were retired in F07.",
 )
 @extend_schema_view(
     list=extend_schema(
@@ -470,6 +469,7 @@ class UUIDIntegrationConversationViewSet(
 
     @extend_schema(
         methods=["POST"],
+        description="Attempt guards (60/min per session, 180/min per trusted IP) run before scoped Conversation lookup. Inaccessible IDs return 404 without admitted-message hits. Authorized validated messages use the existing two-phase quotas.",
         parameters=[
             OpenApiParameter(
                 "id",

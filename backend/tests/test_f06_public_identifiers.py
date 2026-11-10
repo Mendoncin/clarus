@@ -198,16 +198,15 @@ def test_G01_G05_v2_identity_integration_tenant_and_renewal(env):
     test_integration_renewal_identity_integration_and_tenant_scope(env)
 
 
-def test_G06_legacy_is_still_an_open_D10_channel(env):
-    response = env.integration_client.get("/api/integration/conversations/")
-    assert response.status_code == 200
-    assert response.json()["results"][0]["id"] == env.external.pk
-    response = env.integration_client.get(
-        f"/api/integration/conversations/{env.external.pk}/messages/"
+def test_G06_legacy_routes_retired_in_F07(env):
+    assert (
+        env.integration_client.get("/api/integration/conversations/").status_code == 404
     )
     assert (
-        response.json()["results"][0]["id"]
-        == env.external.messages.order_by("pk").first().pk
+        env.integration_client.get(
+            f"/api/integration/conversations/{env.external.pk}/messages/"
+        ).status_code
+        == 404
     )
 
 
@@ -226,10 +225,7 @@ def test_A07_G_secure_v2_creation_retrieval_and_schema(env):
     )
     schema = SchemaGenerator().get_schema(request=None, public=True)
     validate_schema(schema)
-    assert (
-        "OPEN D10 channel"
-        in schema["paths"]["/api/integration/conversations/"]["get"]["description"]
-    )
+    assert not any(p.startswith("/api/integration/") for p in schema["paths"])
     assert not schema["paths"]["/api/v2/integration/conversations/"]["get"].get(
         "deprecated", False
     )

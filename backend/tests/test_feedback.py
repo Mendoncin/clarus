@@ -72,7 +72,7 @@ def env(setup_widget):
             "integration",
             e.external,
             e.integration_client,
-            f"/api/integration/conversations/{e.external.pk}/messages/",
+            f"/api/v2/integration/conversations/{e.external.public_id}/messages/",
         ),
     ):
         message = target(conv)
@@ -80,7 +80,7 @@ def env(setup_widget):
             conversation=conv,
             message=message,
             client=client,
-            url=f"{base}{message.pk if name == 'integration' else message.public_id}/feedback/",
+            url=f"{base}{message.public_id}/feedback/",
             history=base,
         )
     e.foreign_institution = Institution.objects.create(
@@ -195,7 +195,7 @@ def test_authorization_precedes_input_and_invalid_targets_are_indistinguishable(
     )
 
     def identifier(m):
-        return m.pk if channel == "integration" else str(m.public_id)
+        return str(m.public_id)
 
     targets = [
         999999,

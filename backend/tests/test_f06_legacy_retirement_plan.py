@@ -1,18 +1,14 @@
-"""F06/F07 retirement rehearsal only: the deployed URLconf is never changed."""
+"""F07 actual URLconf regression: shared credentials, sessions and history survive."""
 
-import sys
 from contextlib import contextmanager
-from types import ModuleType
 from uuid import UUID
 
 import pytest
 from apps.conversations.models import Conversation, Feedback, Message
-from apps.integrations import urls as integration_urls
 from apps.integrations.models import IntegrationCredential, IntegrationSession
 from django.test import Client, override_settings
-from django.urls import include, path, resolve
+from django.urls import resolve
 from drf_spectacular.generators import SchemaGenerator
-from rest_framework.routers import SimpleRouter
 from rest_framework.test import APIClient
 
 from .test_feedback import env as feedback_fixture
@@ -24,32 +20,13 @@ V2 = "/api/v2/integration/"
 
 
 @contextmanager
-def proposed_retired_routes():
-    """Simulate only the documented URL removals, inside this test process."""
-    router = SimpleRouter()
-    for prefix, viewset, basename in integration_urls.router.registry:
-        if prefix != "integration/conversations":
-            router.register(prefix, viewset, basename=basename)
-    patterns = [
-        route
-        for route in integration_urls.urlpatterns
-        if getattr(route, "name", None) == "session-v2-exchange"
-    ] + router.urls
-    module = ModuleType("tests._f06_retirement_rehearsal_urls")
-    module.urlpatterns = [path("api/", include(patterns))]
-    previous = sys.modules.get(module.__name__)
-    sys.modules[module.__name__] = module
-    try:
-        with override_settings(ROOT_URLCONF=module.__name__, DEBUG=False):
-            yield
-    finally:
-        if previous is None:
-            sys.modules.pop(module.__name__, None)
-        else:
-            sys.modules[module.__name__] = previous
+def retired_routes():
+    """Exercise the actual F07 URLconf, with deployment-style 404 bodies."""
+    with override_settings(DEBUG=False):
+        yield
 
 
-def test_retirement_rehearsal_uniform_404_without_object_or_auth_lookups(
+def test_actual_retirement_uniform_404_without_object_or_auth_lookups(
     env, django_assert_num_queries
 ):
     # Known, foreign, missing and malformed identifiers all address retired routes.
@@ -63,7 +40,7 @@ def test_retirement_rehearsal_uniform_404_without_object_or_auth_lookups(
         base = f"{LEGACY}conversations/{conv}/"
         paths.extend([base, f"{base}messages/", f"{base}messages/{message}/feedback/"])
     bodies = []
-    with proposed_retired_routes():
+    with retired_routes():
         for authorization in (None, "IntegrationSession invalid"):
             client = Client()
             headers = {"HTTP_AUTHORIZATION": authorization} if authorization else {}
@@ -82,27 +59,34 @@ def test_retirement_rehearsal_uniform_404_without_object_or_auth_lookups(
         assert not any(path.startswith(LEGACY) for path in schema["paths"])
         assert f"{V2}sessions/" in schema["paths"]
         assert f"{V2}conversations/{{id}}/messages/" in schema["paths"]
-    # The rehearsal must not remove currently deployed compatibility routes.
-    assert resolve(f"{LEGACY}conversations/").func.cls is not None
+    from django.urls import Resolver404
+
+    with pytest.raises(Resolver404):
+        resolve(f"{LEGACY}conversations/")
 
 
-def test_retirement_rehearsal_existing_credentials_sessions_history_and_feedback(env):
+def test_actual_retirement_existing_credentials_sessions_history_and_feedback(env):
     credential_client = APIClient()
     credential_client.credentials(HTTP_AUTHORIZATION=f"Integration {env.secret}")
     exchange = credential_client.post(
-        f"{LEGACY}sessions/", {"external_user_id": "employee"}, format="json"
+        f"{V2}sessions/", {"external_user_id": "employee"}, format="json"
     )
     assert exchange.status_code == 201
     client = APIClient()
     client.credentials(
         HTTP_AUTHORIZATION=f"IntegrationSession {exchange.data['token']}"
     )
-    created = client.post(f"{LEGACY}conversations/", {}, format="json")
-    assert created.status_code == 201 and type(created.data["id"]) is int
-    legacy_id = created.data["id"]
+    created = client.post(f"{V2}conversations/", {}, format="json")
+    assert created.status_code == 201 and UUID(created.data["id"]).version == 4
+    conversation = Conversation.objects.get(public_id=created.data["id"])
+    legacy_id = conversation.pk
     legacy_messages = f"{LEGACY}conversations/{legacy_id}/messages/"
     assert (
-        client.post(legacy_messages, {"content": "before"}, format="json").status_code
+        client.post(
+            f"{V2}conversations/{conversation.public_id}/messages/",
+            {"content": "before"},
+            format="json",
+        ).status_code
         == 201
     )
     conversation = Conversation.objects.get(pk=legacy_id)  # Trusted test setup only.
@@ -110,7 +94,7 @@ def test_retirement_rehearsal_existing_credentials_sessions_history_and_feedback
     credential_state = list(IntegrationCredential.objects.order_by("pk").values())
     session_state = list(IntegrationSession.objects.order_by("pk").values())
     before_rag_calls = env.rag.call_count
-    with proposed_retired_routes():
+    with retired_routes():
         # Same session discovers its old Conversations through scoped UUID listing.
         listing = client.get(f"{V2}conversations/")
         assert listing.status_code == 200

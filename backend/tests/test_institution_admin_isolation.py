@@ -182,7 +182,9 @@ def test_no_admin_override_for_any_conversation_owner(institution_env):
             == 404
         )
         assert (
-            a.api.get(f"/api/integration/conversations/{conv.pk}/messages/").status_code
+            a.api.get(
+                f"/api/v2/integration/conversations/{conv.pk}/messages/"
+            ).status_code
             == 401
         )
     assert a.api.get("/api/conversations/").json()["results"] == []

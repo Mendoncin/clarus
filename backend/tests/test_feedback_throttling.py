@@ -117,7 +117,7 @@ def test_integration_independent_sessions_and_identities(env, monkeypatch):
         else:
             conv = turns.start_as_external(session=session)
             message = target(conv)
-            url = f"/api/integration/conversations/{conv.pk}/messages/{message.pk}/feedback/"
+            url = f"/api/v2/integration/conversations/{conv.public_id}/messages/{message.public_id}/feedback/"
         assert client.put(url, {"rating": "negative"}, format="json").status_code in (
             200,
             201,
@@ -140,10 +140,8 @@ def test_invalid_target_and_body_do_not_debit_feedback_quota(env, channel, monke
     c = env.channels[channel]
     assert c.client.put(c.url, {"rating": "invalid"}, format="json").status_code == 400
     missing = c.url.replace(
-        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
-        "/00000000-0000-4000-8000-000000999999/feedback/"
-        if channel == "widget"
-        else "/999999/feedback/",
+        f"/{c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/",
     )
     assert (
         c.client.put(missing, {"rating": "positive"}, format="json").status_code == 404
@@ -170,14 +168,12 @@ def test_invalid_feedback_attempts_are_bounded_before_target_lookup(
 
     monkeypatch.setattr(feedback_views, "feedback_target", lookup)
     foreign = c.url.replace(
-        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
-        f"/{env.foreign_message.pk if channel == 'integration' else env.foreign_message.public_id}/feedback/",
+        f"/{c.message.public_id}/feedback/",
+        f"/{env.foreign_message.public_id}/feedback/",
     )
     missing = c.url.replace(
-        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
-        "/00000000-0000-4000-8000-000000999999/feedback/"
-        if channel == "widget"
-        else "/999999/feedback/",
+        f"/{c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/",
     )
     for i in range(limit):
         response = c.client.put(
@@ -213,10 +209,8 @@ def test_invalid_attempts_do_not_poison_other_sessions_or_admitted_quotas(
     )
     c = env.channels[channel]
     missing = c.url.replace(
-        f"/{c.message.pk if channel == 'integration' else c.message.public_id}/feedback/",
-        "/00000000-0000-4000-8000-000000999999/feedback/"
-        if channel == "widget"
-        else "/999999/feedback/",
+        f"/{c.message.public_id}/feedback/",
+        "/00000000-0000-4000-8000-000000999999/feedback/",
     )
     assert (
         c.client.put(missing, {"rating": "positive"}, format="json").status_code == 404
