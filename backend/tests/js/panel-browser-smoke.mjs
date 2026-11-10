@@ -45,7 +45,7 @@ try{
   await login(p,'panel-a@example.com');
   await check('Chat exposes Painel link only to admin',()=>p.evaluate(`Boolean(document.querySelector('a[href="/painel/"]'))`));
   await p.navigate('/painel/');await until(()=>p.evaluate(`document.getElementById('summary-metrics')?.children.length===4`),'summary loaded');
-  await check('dashboard explains privacy and unpublished Widget creates no warning',()=>p.evaluate(`document.body.textContent.includes('Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários.') && !document.getElementById('summary-attention').textContent.includes('Widget')`));
+  await check('dashboard explains privacy and unpublished Widget creates no warning',()=>p.evaluate(`document.body.textContent.includes('último login autorizado (last_login)') && document.body.textContent.includes('uma conversa completa, não uma pessoa') && document.body.textContent.includes('Feedback apresenta dados exatos') && !document.getElementById('summary-attention').textContent.includes('Widget')`));
   await check('admin dashboard and ready-without-chunks warning',()=>p.evaluate(`document.getElementById('summary-attention').textContent.includes('Documento pronto, mas sem trechos indexados.')`));
   for(const width of [1366,390,375,320]){
     await p.call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});

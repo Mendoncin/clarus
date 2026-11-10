@@ -239,6 +239,9 @@ class InstitutionAnalyticsView(APIView):
             )
         ],
         description=(
+            "Privacy boundary: differential privacy covers only protected H/F/T metrics with add/remove adjacency of one complete Conversation and eligible derived records, not an individual person or the whole platform. "
+            "A person contributing k Conversations has a group-privacy bound degrading with k. Login, anonymous sessions, IP throttling and Widget limits do not reliably bound contributions per person. "
+            "Feedback is exact, institution-scoped and outside differential privacy; comments and timestamps retain participation-correlation risk. No person-level bounding is implemented. F08 residual acceptance pending. "
             "Analytics v4 institucional administrativo. Somente month; period/start/end/assistant são rejeitados (400). "
             "Atividade mensal consolidada e aproximada, com faixas/supressão e liberação backend bloqueada por padrão. "
             "GET e HEAD somente consultam: não publicam nem alteram orçamento, retenção ou cobertura. "

@@ -130,7 +130,6 @@ class FeedbackReportSerializer(FeedbackSerializer):
         source="message.conversation.assistant", read_only=True
     )
     channel = serializers.SerializerMethodField()
-    message = serializers.IntegerField(source="message_id", read_only=True)
 
     @extend_schema_field(
         serializers.ChoiceField(choices=["chat", "widget", "integration"])
@@ -151,7 +150,6 @@ class FeedbackReportSerializer(FeedbackSerializer):
             *FeedbackSerializer.Meta.fields,
             "assistant",
             "channel",
-            "message",
         ]
         read_only_fields = fields
 

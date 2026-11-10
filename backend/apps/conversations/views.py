@@ -269,7 +269,7 @@ class ConversationViewSet(
             OpenApiParameter("assistant", int),
             OpenApiParameter("rating", str, enum=["positive", "negative"]),
         ],
-        description="Institutional administrators only. Lists institution-scoped Feedback comments, which may contain sensitive user-submitted data. No private Message content, questions, history or evaluator identities are exposed.",
+        description="Institutional administrators only. Lists exact institution-scoped Feedback outside the H/F/T differential privacy mechanism. Comments and timestamps may reveal participation. No private Message content, questions, history or evaluator identities are exposed.",
         responses={
             200: FeedbackReportSerializer(many=True),
             **HTTP_ERRORS,
@@ -282,7 +282,7 @@ class ConversationViewSet(
         },
     ),
     retrieve=extend_schema(
-        description="Institutional administrators only; Feedback must belong to their Institution. Private Message content and evaluator identities are excluded.",
+        description="Institutional administrators only; Feedback must belong to their Institution. Exact Feedback is outside differential privacy; comments and timestamps may reveal participation. Private Message content and evaluator identities are excluded.",
         responses={
             200: FeedbackReportSerializer,
             **HTTP_ERRORS,

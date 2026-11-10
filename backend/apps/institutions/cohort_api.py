@@ -149,6 +149,9 @@ class InstitutionCohortAnalyticsView(InstitutionAnalyticsView):
             },
         },
         description=(
+            "Privacy boundary: differential privacy covers only protected H/F/T metrics with add/remove adjacency of one complete Conversation and eligible derived records, not an individual person or the whole platform. "
+            "A person contributing k Conversations has a group-privacy bound degrading with k. Login, anonymous sessions, IP throttling and Widget limits do not reliably bound contributions per person. "
+            "Feedback is exact, institution-scoped and outside differential privacy; comments and timestamps retain participation-correlation risk. No person-level bounding is implemented. F08 residual acceptance pending. "
             "Proposed Analytics definitions v5; production release disabled. GET/HEAD only read. "
             "H: first-USER UTC cohort month, protected Conversations-started coverage interval and question-intensity proportions (basis points), not total Messages. "
             "F: calendar quarter containing month; percentage of answered Conversations with at least one deterministic fallback, derived from three monthly protected histograms. "

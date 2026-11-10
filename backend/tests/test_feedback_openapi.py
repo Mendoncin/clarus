@@ -58,7 +58,6 @@ def test_feedback_schema_contract():
         "updated_at",
         "assistant",
         "channel",
-        "message",
     }
     for path in ("/api/feedback/", "/api/feedback/{id}/"):
         assert set(paths[path]) == {"get"}

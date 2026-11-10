@@ -24,7 +24,7 @@
       <div class="section-heading"><h1 id="overview-title">Visão geral</h1><button type="button" data-refresh>Atualizar resumo</button></div>
       <p id="visao-geral-loading" role="status"></p><p id="visao-geral-error" class="error" role="alert"></p>
       <div id="summary-metrics" class="metric-grid"></div>
-      <p class="panel-card">Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários.</p>
+      <p class="panel-card">O painel não disponibiliza o conteúdo das conversas privadas dos membros. A lista de usuários mostra o último login autorizado (last_login); Feedback e seus horários são apresentados aos administradores da instituição.</p>
       <h2>Atenção operacional</h2><p id="summary-limitations" class="muted"></p><div id="summary-attention" class="card-grid"></div>
       <p>As Conversas privadas permanecem acessíveis apenas aos seus titulares. Este painel não oferece transcrições nem monitoramento da infraestrutura.</p>
     </section>
@@ -85,7 +85,7 @@
     </section>
     <section data-section="analytics" hidden aria-labelledby="analytics-title">
       <div class="section-heading"><h1 id="analytics-title">Analytics</h1><button id="analytics-refresh" type="button" data-refresh>Atualizar Analytics</button></div>
-      <p id="analytics-privacy" class="panel-card">A divulgação de utilização, fallback e temas depende de revisão de privacidade. Quando autorizada, usa faixas aproximadas e supressão. Dados agregados continuam sujeitos a inferência.</p>
+      <p id="analytics-privacy" class="panel-card">A divulgação de utilização, fallback e temas depende de revisão de privacidade. A proteção de privacidade diferencial dessas métricas considera uma conversa completa, não uma pessoa. Uma pessoa pode iniciar várias conversas, enfraquecendo a proteção interpretada por pessoa. Não há garantia de anonimato ou de privacidade por pessoa. Feedback apresenta dados exatos, com acesso restrito à instituição, e não está coberto pela proteção de privacidade diferencial das métricas de utilização e conhecimento. Comentários e horários podem revelar informações sobre participação.</p>
       <form id="analytics-filters" class="filters" aria-describedby="analytics-definitions">
         <div class="field"><label for="analytics-month">Mês completo (UTC)</label><select id="analytics-month" name="month"><option value="">Último mês elegível</option></select></div>
         <button id="analytics-apply" type="submit">Aplicar mês</button>

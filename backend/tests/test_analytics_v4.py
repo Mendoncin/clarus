@@ -376,12 +376,15 @@ def test_adversarial_combined_metrics_consecutive_months_and_feedback_residual(
         # One conversation with 200 Messages contributes only C_MESSAGES=20.
         assert report["utilization"]["messages"] == {"state": "insufficient_data"}
         assert "denominator" not in report["quality"]["fallback"]
-    row = feedback(a, ["positive"])[0]
+    feedback(a, ["positive"])
     report = a.api.get("/api/feedback/").json()
     # Verified pre-existing D10 exposure: BK-017 is authorized but sequential
-    # message identifiers compose with other endpoints. This is NOT mitigated by bands.
-    assert report["results"][0]["message"] == row.message_id
-    assert isinstance(report["results"][0]["message"], int)
+    # Exact timestamps remain correlatable; the direct Message locator is removed by F06.
+    assert "message" not in report["results"][0]
+    assert not {"message_id", "internal_id", "conversation", "conversation_id"} & set(
+        report["results"][0]
+    )
+    assert "message_id" not in report["results"][0]
 
 
 def test_corrupt_stored_payload_is_not_serialized(enabled, institution_env):
