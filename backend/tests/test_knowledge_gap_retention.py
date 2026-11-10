@@ -728,7 +728,8 @@ def test_cleanup_command_failure_has_nonzero_exit_and_sanitized_output(
     )
     assert "completed_at" in fields
     assert "PRIVATE" not in err.getvalue() + str(error.value)
-    assert not out.getvalue()
+    assert '"state": "failed"' in out.getvalue()
+    assert "PRIVATE" not in out.getvalue()
     assert KnowledgeGapMark.objects.count() == 1
 
 

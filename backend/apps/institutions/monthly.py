@@ -1,7 +1,7 @@
 """Tenant-scoped monthly calculations and immutable, disclosure-only snapshots."""
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
 from django.conf import settings
@@ -439,9 +439,11 @@ class CleanupStats:
     deleted_marks: int = 0
     processed_scopes: int = 0
     affected_scopes: int = 0
+    failed_scopes: int = 0
+    errors: dict = field(default_factory=dict)
 
 
-def cleanup_marks(*, now, stats=None):
+def cleanup_marks(*, now, stats=None, continue_on_error=False):
     """Purge expired derived marks whether or not a publication exists.
 
     Deletion and durable coverage invalidation commit together under the SAME
@@ -468,53 +470,67 @@ def cleanup_marks(*, now, stats=None):
     if stats is None:
         stats = CleanupStats()
     scopes = (
-        KnowledgeGapMark.objects.order_by()
+        KnowledgeGapMark.objects.order_by("institution_id", "month")
         .values_list("institution_id", "month")
         .distinct()
     )
     deleted = 0
     for institution_id, month in scopes.iterator():
-        with transaction.atomic():
-            Institution.objects.select_for_update().get(pk=institution_id)
-            count = 0
-            event_marks = KnowledgeGapMark.objects.filter(
-                institution_id=institution_id, month=month
-            )
-            # NULL ownership remains in the historical broad scope. New marks
-            # share the same retention service but have immutable cohort owners.
-            owners = list(
-                event_marks.values_list("retention_scope_id", flat=True).distinct()
-            )
-            from apps.conversations.models import KnowledgeGapRetentionScope
+        try:
+            count = cleanup_scope(institution_id=institution_id, month=month, now=now)
+        except Exception as error:
+            if not continue_on_error:
+                raise
+            from .operational_events import error_code
 
-            for owner in owners:
-                consumer = (
-                    KnowledgeGapRetentionScope.objects.get(pk=owner).cohort_month
-                    if owner is not None
-                    else None
-                )
-                if now < mark_deadline(
-                    institution_id=institution_id,
-                    month=month,
-                    now=now,
-                    cohort_month=consumer,
-                ):
-                    continue
-                marks = event_marks.filter(retention_scope_id=owner)
-                versions = set(
-                    marks.values_list("taxonomy_version", flat=True).distinct()
-                )
-                for version in versions | {TAXONOMY_VERSION}:
-                    KnowledgeGapCoverageFailure.objects.get_or_create(
-                        institution_id=institution_id,
-                        month=month,
-                        taxonomy_version=version,
-                    )
-                _, details = marks.delete()
-                count += details.get(KnowledgeGapMark._meta.label, 0)
+            stats.failed_scopes += 1
+            code = error_code(error)
+            stats.errors[code] = stats.errors.get(code, 0) + 1
+            continue
         # The per-scope transaction has committed; failed scopes add no counts.
         deleted += count
         stats.deleted_marks += count
         stats.processed_scopes += 1
         stats.affected_scopes += int(count > 0)
     return deleted
+
+
+def cleanup_scope(*, institution_id, month, now):
+    """One atomic scope; failed deletion and coverage invalidation roll back together."""
+    with transaction.atomic():
+        Institution.objects.select_for_update().get(pk=institution_id)
+        count = 0
+        event_marks = KnowledgeGapMark.objects.filter(
+            institution_id=institution_id, month=month
+        )
+        # NULL ownership remains in the historical broad scope. New marks
+        # share the same retention service but have immutable cohort owners.
+        owners = list(
+            event_marks.values_list("retention_scope_id", flat=True).distinct()
+        )
+        from apps.conversations.models import KnowledgeGapRetentionScope
+
+        for owner in owners:
+            consumer = (
+                KnowledgeGapRetentionScope.objects.get(pk=owner).cohort_month
+                if owner is not None
+                else None
+            )
+            if now < mark_deadline(
+                institution_id=institution_id,
+                month=month,
+                now=now,
+                cohort_month=consumer,
+            ):
+                continue
+            marks = event_marks.filter(retention_scope_id=owner)
+            versions = set(marks.values_list("taxonomy_version", flat=True).distinct())
+            for version in versions | {TAXONOMY_VERSION}:
+                KnowledgeGapCoverageFailure.objects.get_or_create(
+                    institution_id=institution_id,
+                    month=month,
+                    taxonomy_version=version,
+                )
+            _, details = marks.delete()
+            count += details.get(KnowledgeGapMark._meta.label, 0)
+    return count

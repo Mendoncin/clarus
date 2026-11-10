@@ -17,6 +17,7 @@ from apps.institutions.monthly import (
     cleanup_marks,
     publish_month,
 )
+from apps.institutions.operational_events import Operation, error_code
 
 
 class Command(BaseCommand):
@@ -48,6 +49,8 @@ class Command(BaseCommand):
                 "schedule=external_not_verified"
             )
             return
+        if options["cleanup_only"] and options["month"]:
+            raise CommandError("Use --cleanup-only without --month.")
         months = []
         available = skipped = 0
         if not options["cleanup_only"]:
@@ -59,15 +62,38 @@ class Command(BaseCommand):
         # Cleanup never depends on successfully publishing anything, on release
         # flags, or on an active Institution. A later publication failure cannot
         # roll back a completed retention transaction.
+        operation = Operation(self.stdout, "retention_cleanup")
         stats = CleanupStats()
         try:
-            cleanup_marks(now=now, stats=stats)
-        except Exception:
+            retention_days()
+        except (ValueError, TypeError):
+            operation.emit("failed", failures=1, code="configuration")
+            self.cleanup_result("failure", stats, self.stderr)
+            raise CommandError(
+                "Analytics retention configuration incompatible."
+            ) from None
+        try:
+            cleanup_marks(now=now, stats=stats, continue_on_error=True)
+        except Exception as error:
+            operation.emit("failed", failures=1, code=error_code(error))
             self.cleanup_result("failure", stats, self.stderr)
             # Never echo a database exception: it may contain private SQL values.
             raise CommandError("Analytics retention cleanup failed.") from None
+        if stats.failed_scopes:
+            operation.emit(
+                "partial" if stats.processed_scopes else "failed",
+                failures=stats.failed_scopes,
+                processed_scopes=stats.processed_scopes,
+                reasons=stats.errors,
+            )
+            self.cleanup_result("failure", stats, self.stderr)
+            raise CommandError("Analytics retention cleanup incomplete.")
+        operation.emit("completed", failures=0, processed_scopes=stats.processed_scopes)
         self.cleanup_result("success", stats, self.stdout)
         if not options["cleanup_only"]:
+            publication = Operation(
+                self.stdout, "v4_publication", period=options["month"]
+            )
             for institution_id in (
                 Institution.objects.filter(is_active=True)
                 .values_list("pk", flat=True)
@@ -84,10 +110,14 @@ class Command(BaseCommand):
                                 month=date.fromisoformat(value + "-01"),
                                 now=now,
                             )
-                    except (DatabaseError, ValueError, KeyError, TypeError):
+                    except (DatabaseError, ValueError, KeyError, TypeError) as error:
+                        publication.emit("failed", failures=1, code=error_code(error))
                         raise CommandError("Analytics publication failed.") from None
                     available += int(snapshot is not None)
                     skipped += int(snapshot is None)
+            publication.emit(
+                "completed", failures=0, available_snapshots=available, skipped=skipped
+            )
             self.stdout.write(
                 f"Analytics publication results: available_snapshots={available}; skipped={skipped}."
             )

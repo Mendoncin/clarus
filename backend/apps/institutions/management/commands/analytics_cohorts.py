@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.institutions.cohort_reporting import publish_family
 from apps.institutions.models import Institution
+from apps.institutions.operational_events import Operation, error_code
 
 
 class Command(BaseCommand):
@@ -24,7 +25,11 @@ class Command(BaseCommand):
                 raise ValueError
         except ValueError:
             raise CommandError("Canonical YYYY-MM required") from None
+        operation = Operation(
+            self.stdout, "cohort_publication", period=options["month"]
+        )
         available, failures = 0, 0
+        reasons = {}
         for institution_id in (
             Institution.objects.filter(is_active=True)
             .values_list("pk", flat=True)
@@ -38,15 +43,27 @@ class Command(BaseCommand):
                         family=options["family"],
                         now=timezone.now(),
                     )
-            except Exception:
+            except Exception as error:
                 # The durable transaction has rolled back; report only a generic
                 # failure and continue independent institutions, never payloads.
                 failures += 1
+                code = error_code(error)
+                reasons[code] = reasons.get(code, 0) + 1
                 self.stderr.write(
                     "Cohort institution attempt failed; audit accounting evidence."
                 )
                 continue
             available += int(snapshot is not None)
+        operation.emit(
+            "partial"
+            if failures and available
+            else "failed"
+            if failures
+            else "completed",
+            failures=failures,
+            available_snapshots=available,
+            reasons=reasons,
+        )
         self.stdout.write(
             f"Cohort publication: available_snapshots={available}; failures={failures}"
         )
