@@ -15,6 +15,7 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
+from .f06_migration_fixtures import pre_uuid_values
 from .test_institution_activity_analytics import conversation
 from .test_institution_users_api import institution_env as institution_fixture
 
@@ -45,7 +46,7 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
         policy_version=disclosure.policy_version(),
         payload=monthly.withheld_payload(),
     )
-    sources = list(Message.objects.order_by("pk").values())
+    sources = pre_uuid_values(Message.objects.order_by("pk"))
     # Compare the schema under test, without selecting later additive fields.
     mark_fields = (
         "id",
@@ -109,7 +110,7 @@ def test_populated_v2_epoch_upgrade_downgrade_and_reapply(institution_env):
             .get()
             == old_epoch
         )
-        assert list(Message.objects.order_by("pk").values()) == sources
+        assert pre_uuid_values(Message.objects.order_by("pk")) == sources
         assert (
             list(KnowledgeGapMark.objects.order_by("pk").values(*mark_fields)) == marks
         )

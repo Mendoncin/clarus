@@ -15,6 +15,7 @@ from django.db.migrations.exceptions import IrreversibleError
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
+from .f06_migration_fixtures import pre_uuid_values
 from .test_institution_activity_analytics import conversation, message
 from .test_institution_users_api import institution_env as institution_fixture
 from .test_knowledge_gap_retention import MONTH, publication
@@ -30,6 +31,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
     a, b = institution_env
     conv = conversation(a)
     message(conv, "user")
+    targets = ((a, conv, 1), (a, conversation(a), 2), (b, conversation(b), 2))
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:
         executor = MigrationExecutor(connection)
@@ -39,11 +41,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
         )
         settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 1
         settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 10
-        for tenant, target, version in (
-            (a, conv, 1),
-            (a, conversation(a), 2),
-            (b, conversation(b), 2),
-        ):
+        for tenant, target, version in targets:
             Mark.objects.create(
                 institution_id=tenant.institution.pk,
                 conversation_id=target.pk,
@@ -66,7 +64,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             AnalyticsMonthlyPublication,
             KnowledgeGapCoverageFailure,
         )
-        before = [list(model.objects.order_by("pk").values()) for model in models]
+        before = [pre_uuid_values(model.objects.order_by("pk")) for model in models]
         start = timezone.now()
         executor = MigrationExecutor(connection)
         executor.migrate(latest)
@@ -84,7 +82,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             <= timezone.now()
         )
         assert [
-            list(model.objects.order_by("pk").values()) for model in models
+            pre_uuid_values(model.objects.order_by("pk")) for model in models
         ] == before
         deadlines = list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
         settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
@@ -107,7 +105,7 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             == deadlines
         )
         assert [
-            list(model.objects.order_by("pk").values()) for model in models
+            pre_uuid_values(model.objects.order_by("pk")) for model in models
         ] == before
     finally:
         MigrationExecutor(connection).migrate(latest)
@@ -119,14 +117,14 @@ def test_empty_retention_metadata_can_reverse_and_reapply_preserving_source(
     a, _ = institution_env
     conv = conversation(a)
     message(conv, "user")
-    source = list(Message.objects.values())
+    source = pre_uuid_values(Message.objects)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
     try:
         assert not KnowledgeGapRetentionScope.objects.exists()
         MigrationExecutor(connection).migrate(BEFORE)
-        assert list(Message.objects.values()) == source
+        assert pre_uuid_values(Message.objects) == source
         MigrationExecutor(connection).migrate(latest)
-        assert list(Message.objects.values()) == source
+        assert pre_uuid_values(Message.objects) == source
         assert not KnowledgeGapRetentionScope.objects.exists()
     finally:
         MigrationExecutor(connection).migrate(latest)

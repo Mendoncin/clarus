@@ -103,3 +103,29 @@ def append_only_database_owner_teardown():
     TransactionTestCase._fixture_teardown = teardown
     yield
     TransactionTestCase._fixture_teardown = original
+
+
+@pytest.fixture(autouse=True)
+def historical_migration_uuid_schema_owner(request, monkeypatch):
+    """Old migration regressions deliberately dismantle populated test schemas.
+
+    Explicit test-only owner bypass of F06 downgrade guard, never available to
+    application code. The new F06 rollback tests exercise the real guard.
+    """
+    if (
+        "migration" not in request.node.path.name
+        and request.node.path.name
+        not in {"test_f05_rr_preparation.py", "test_feedback_transactions.py"}
+    ) or request.node.path.name.startswith("test_f06"):
+        return
+    import importlib
+
+    from django.db import connection
+
+    assert connection.settings_dict["NAME"].startswith("test_")
+    migration = importlib.import_module(
+        "apps.conversations.migrations.0017_public_uuid_contract"
+    )
+    monkeypatch.setattr(
+        migration.Migration.operations[-1], "reverse_code", lambda apps, editor: None
+    )
