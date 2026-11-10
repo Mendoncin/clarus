@@ -134,7 +134,7 @@
         "backend/manage.py",
         "spectacular",
         "--file",
-        "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f06-openapi.yaml",
+        "<temporary OpenAPI schema YAML; not versioned>",
         "--validate",
         "--fail-on-warn"
       ],

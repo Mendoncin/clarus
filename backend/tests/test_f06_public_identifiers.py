@@ -89,6 +89,11 @@ def test_A02_A03_intra_turn_interleaving(env, channel):
     env.rag.side_effect = during_generation
     response = c.client.post(c.history, {"content": "Q"}, format="json")
     assert response.status_code == 201, response.data
+    assert set(response.data.keys()) == {
+        "status",
+        "user_message",
+        "assistant_message",
+    }
     user, assistant = list(c.conversation.messages.order_by("-pk")[:2])[::-1]
     assert user.pk < interleaved[0].pk < interleaved[-1].pk < assistant.pk
     assert assistant.pk - user.pk == 6

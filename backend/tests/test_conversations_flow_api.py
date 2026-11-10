@@ -112,6 +112,11 @@ def test_literal_turn_and_retry(conversation, people, monkeypatch, insufficient,
             messages(conversation), {"content": question}, format="json"
         )
         assert response.status_code == 201
+        assert set(response.data.keys()) == {
+            "status",
+            "user_message",
+            "assistant_message",
+        }
         assert response.data["status"] == (
             "insufficient_context" if insufficient else "answered"
         )
