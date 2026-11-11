@@ -1,6 +1,5 @@
 """External trust is simulated with disposable files, never a production backup."""
 
-import hashlib
 import json
 from datetime import date
 from io import StringIO
@@ -18,6 +17,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from .cohort_privacy_fixtures import candidate
+from .f07_evidence_fixtures import provision
 from .test_cohort_accounting import release
 from .test_cohort_publication import NOW
 from .test_cohort_publication import enabled as enabled
@@ -49,25 +49,8 @@ def protected_release(tenant, family="H"):
 def pin_candidate(tmp_path, settings):
     from apps.institutions.ledger_integrity import build_manifest
 
-    journal = tmp_path / "external-journal.jsonl"
-    if not journal.exists():
-        journal.write_text(
-            json.dumps(
-                {
-                    "schema": "clarus.release-journal.v1",
-                    "journal_id": "synthetic-independent-journal",
-                }
-            )
-            + "\n"
-        )
-    settings.CLARUS_ANALYTICS_INTEGRITY_JOURNAL = str(journal)
-    settings.CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID = "synthetic-independent-journal"
+    provision(tmp_path, settings)
     value = build_manifest()
-    path = tmp_path / "external-anchor.json"
-    raw = json.dumps(value, sort_keys=True).encode()
-    path.write_bytes(raw)
-    settings.CLARUS_ANALYTICS_INTEGRITY_ANCHOR = str(path)
-    settings.CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256 = hashlib.sha256(raw).hexdigest()
     return value
 
 
@@ -175,7 +158,10 @@ def test_restore_old_database_detected_and_publication_blocked(
     with owner_maintenance(trigger="analytics_release_immutable"):
         AnalyticsCohortRelease.objects.filter(pk=row.pk).delete()
     assert (
-        audit_ledger(check_external=True)["findings"]["external_ledger_mismatch"] == 1
+        audit_ledger(check_external=True)["findings"][
+            "external_institution_quarantined"
+        ]
+        == 1
     )
     monkeypatch.setattr(
         privacy,
@@ -257,7 +243,7 @@ def test_audit_command_no_external_anchor_nonzero_sanitized(institution_env, set
     assert "protected_cells" not in output.getvalue()
 
 
-def test_external_checkpoint_is_single_head_not_a_permanent_unlock(
+def test_external_base_plus_bound_results_allows_successive_publications(
     institution_env, enabled, settings, tmp_path, monkeypatch
 ):
     tenant = institution_env[0]
@@ -268,17 +254,11 @@ def test_external_checkpoint_is_single_head_not_a_permanent_unlock(
         institution_id=tenant.institution.pk, month=MONTH, family="H", now=NOW
     )
     assert first is not None and draws.call_count == 3
-    with pytest.raises(ValueError):
-        reporting.publish_family(
-            institution_id=tenant.institution.pk, month=MONTH, family="F", now=NOW
-        )
-    assert draws.call_count == 3
-    assert AnalyticsCohortRelease.objects.count() == 1
-    pin_candidate(tmp_path, settings)  # Simulated independently accepted latest head.
     assert reporting.publish_family(
         institution_id=tenant.institution.pk, month=MONTH, family="F", now=NOW
     )
     assert draws.call_count == 5
+    assert AnalyticsCohortRelease.objects.count() == 2
 
 
 def test_recovery_refuses_missing_cells_and_does_not_refund(
@@ -312,7 +292,7 @@ def test_recovery_refuses_unpublished_period(institution_env, tmp_path, settings
     assert not AnalyticsCohortSnapshot.objects.exists()
 
 
-def test_draw_rollback_burns_external_intent_and_fences_all_new_publication(
+def test_draw_rollback_burns_external_intent_and_fences_its_institution(
     institution_env, enabled, settings, tmp_path, monkeypatch
 ):
     from apps.institutions.ledger_integrity import audit_ledger
@@ -333,7 +313,9 @@ def test_draw_rollback_burns_external_intent_and_fences_all_new_publication(
     assert not AnalyticsCohortRelease.objects.exists()
     assert draws.call_count == 3
     assert (
-        audit_ledger(check_external=True)["findings"]["external_spent_intent_missing"]
+        audit_ledger(check_external=True)["findings"][
+            "external_institution_quarantined"
+        ]
         == 1
     )
     for family in "HF":
@@ -368,7 +350,9 @@ def test_restore_before_checkpoint_advance_still_fenced_by_external_intent(
     # was durably recorded before the lost publication. It must never redraw.
     assert build_manifest()["ledger_sha256"] == anchor["ledger_sha256"]
     assert (
-        audit_ledger(check_external=True)["findings"]["external_spent_intent_missing"]
+        audit_ledger(check_external=True)["findings"][
+            "external_institution_quarantined"
+        ]
         == 1
     )
     monkeypatch.setattr(

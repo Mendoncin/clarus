@@ -138,10 +138,17 @@ def publish_family(*, institution_id, month, family, now):
             )
             if not domains:
                 return None
-        from .ledger_integrity import require_publication_integrity
+        from .ledger_integrity import (
+            complete_publication,
+            require_publication_integrity,
+        )
 
-        require_publication_integrity(
-            institution_id=institution_id, month=month, family=family, kind="cohort"
+        attempt = require_publication_integrity(
+            institution_id=institution_id,
+            month=month,
+            family=family,
+            kind="cohort",
+            profile=profile,
         )
         inputs = cohort_inputs(
             institution_id=institution_id,
@@ -190,9 +197,11 @@ def publish_family(*, institution_id, month, family, now):
             charge_ratio=str(profile.cost(family)),
             protected_cells=cells,
         )
-        return AnalyticsCohortSnapshot.objects.create(
+        snapshot = AnalyticsCohortSnapshot.objects.create(
             release=release, definitions_version=DEFINITIONS_VERSION, payload=payload
         )
+        complete_publication(attempt=attempt, release=release)
+        return snapshot
 
 
 def read_family(*, institution_id, month, family):

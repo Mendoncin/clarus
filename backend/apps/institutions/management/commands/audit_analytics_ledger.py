@@ -53,7 +53,7 @@ class Command(BaseCommand):
             failures=sum(result["findings"].values()),
             reconciliation="not_attested"
             if options["local_only"]
-            else "external_checkpoint_compared",
+            else result["external_continuity"],
         )
         if result["findings"]:
             raise CommandError(

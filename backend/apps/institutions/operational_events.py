@@ -10,6 +10,10 @@ from django.utils import timezone
 
 
 def error_code(error):
+    from .external_evidence import ExternalEvidenceError
+
+    if isinstance(error, ExternalEvidenceError):
+        return "ledger_integrity"
     cause = getattr(error, "__cause__", None)
     if getattr(cause, "sqlstate", None) in {"40P01", "40001", "55P03", "57014"}:
         return "concurrency"

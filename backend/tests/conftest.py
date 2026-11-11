@@ -133,26 +133,29 @@ def historical_migration_uuid_schema_owner(request, monkeypatch):
 
 @pytest.fixture
 def external_checkpoint(monkeypatch):
-    """Simulated latest trusted external head for downstream privacy tests.
+    """Isolate downstream DP tests from external I/O, NOT integrity evidence.
 
-    F07 tests override this fixture and exercise actual file/digest validation.
-    Production never has a dynamic self-attestation path.
+    The protocol suites override this fixture and exercise real validators,
+    fixed bases and a separately retained simulated latest-position authority.
+    No dynamic self-pin is used even in this downstream isolation fixture.
     """
-    from contextlib import contextmanager
+    from apps.institutions import ledger_integrity, privacy_accounting
 
-    from apps.institutions import ledger_integrity, publication_journal
+    def isolated_permit(*, institution_id, month, kind="v4", **kwargs):
+        ledger_integrity.ledger_lock()
+        if ledger_integrity.audit_ledger(institution_id=institution_id)["findings"]:
+            raise ValueError("Local accounting integrity incomplete")
+        if (
+            kind == "v4"
+            and privacy_accounting.reserve_release(
+                institution_id=institution_id, month=month
+            )
+            is None
+        ):
+            return None
+        return "downstream-isolation-only"
 
-    @contextmanager
-    def journal():
-        yield None, []
-
-    monkeypatch.setattr(publication_journal, "locked_journal", journal)
-    monkeypatch.setattr(publication_journal, "consume_intent", lambda **kwargs: None)
     monkeypatch.setattr(
-        ledger_integrity.settings,
-        "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID",
-        "synthetic-external-only",
+        ledger_integrity, "require_publication_integrity", isolated_permit
     )
-    monkeypatch.setattr(
-        ledger_integrity, "load_trusted_anchor", ledger_integrity.build_manifest
-    )
+    monkeypatch.setattr(ledger_integrity, "complete_publication", lambda **kwargs: None)

@@ -34,7 +34,7 @@ from .analytics_contributions import bounded_inputs
 from .legacy_thematic_policy import legacy_themes_withheld
 from .models import AnalyticsMonthlyPublication, AnalyticsPrivacyRelease, Institution
 from .privacy import privacy_profile
-from .privacy_accounting import reserve_release, validate_release
+from .privacy_accounting import validate_release
 
 
 class PublicationUnavailable(APIException):
@@ -218,7 +218,7 @@ def publish_month(*, institution_id, month, now):
     """Internal transactional writer, never called by report readers.
 
     Existing snapshots are never updated. A new definition/configuration cannot
-    redraw a spent month. Calculation errors roll back snapshot AND budget.
+    redraw a spent month. Rollback never refunds an externally consumed intent.
     The operational command owns the outer durable transaction. Other internal
     callers must not expose this result until THEIR outer transaction commits.
     """
@@ -269,17 +269,21 @@ def publish_month(*, institution_id, month, now):
             ).exists()
         ):
             return None
-        from .ledger_integrity import require_publication_integrity
+        from .ledger_integrity import (
+            complete_publication,
+            require_publication_integrity,
+        )
 
-        require_publication_integrity(institution_id=institution_id, month=month)
         profile = privacy_profile()
         version = policy.publication_policy_version()
-        # Legacy rows count as spent too, even if they bypassed normal writers.
-        if (
-            existing.exists()
-            or reserve_release(institution_id=institution_id, month=month) is None
-        ):
+        attempt = require_publication_integrity(
+            institution_id=institution_id, month=month, profile=profile
+        )
+        if attempt is None:
             return None
+        release = AnalyticsPrivacyRelease.objects.get(
+            institution_id=institution_id, month=month
+        )
         mark_deadline(institution_id=institution_id, month=month)
         context = knowledge_context(institution_id=institution_id, month=month, now=now)
         counts = None
@@ -349,13 +353,15 @@ def publish_month(*, institution_id, month, now):
             and policy.authorized("themes")
         ):
             payload["knowledge"] = knowledge_state("not_classified")
-        return AnalyticsMonthlyPublication.objects.create(
+        snapshot = AnalyticsMonthlyPublication.objects.create(
             institution_id=institution_id,
             month=month,
             definitions_version=policy.DEFINITIONS_VERSION,
             policy_version=version,
             payload=payload,
         )
+        complete_publication(attempt=attempt, release=release)
+        return snapshot
 
 
 def monthly_report(*, institution_id, month, now):

@@ -56,6 +56,14 @@ CLARUS_ANALYTICS_INTEGRITY_JOURNAL = os.environ.get(
 CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID = os.environ.get(
     "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID", ""
 )
+# V2 requires separately retained latest-position evidence. These paths do not
+# provision trusted storage or establish independence from backup/restore.
+CLARUS_ANALYTICS_INTEGRITY_INSTALLATION_ID = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_INSTALLATION_ID", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_POSITION = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_POSITION", ""
+)
 # F04: P2 is a technical reference only; production profile remains absent.
 # Approved seven elapsed days from first USER; release gates remain closed.
 CLARUS_ANALYTICS_COHORT_PROFILE = None

@@ -1,9 +1,9 @@
-"""Read-only ledger audit and restricted deterministic snapshot recovery.
+"""Publication fencing, read-only audit and deterministic snapshot recovery.
 
-A database cannot attest to its own freshness after a restore. The checkpoint
-file AND its pinned digest must arrive from an independently trusted latest-head
-process outside this database. An exported candidate is never self-authorizing.
-No private source tables, noise sampler, reservation or ledger mutation is used.
+A database cannot attest to its own freshness after a restore. The pinned base
+and complete subsequent journal require an independently retained latest position.
+An exported candidate is never self-authorizing. Audit/recovery use no private
+sources or RNG; only the publication guard may create a v4 budget reservation.
 """
 
 import hashlib
@@ -16,7 +16,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db import connection, transaction
 
-from . import cohort_accounting, privacy_accounting
+from . import cohort_accounting, external_evidence, privacy_accounting
 from .cohort_legacy import legacy_payload
 from .cohort_reporting import DEFINITIONS_VERSION, family_payload
 from .models import (
@@ -46,8 +46,9 @@ def ledger_lock():
     """Writers/recovery: Institution first, then this global transaction lock.
 
     Coverage advisory precedes ledger advisory, including v4 and recovery.
-    Fresh checkpoint comparison and the new draw commit atomically with respect
-    to other application publishers. Never acquire Institution after this lock.
+    Evidence validation and the draw remain serialized until the enclosing DB
+    commit. External appends are separate effects, not a distributed transaction.
+    Never acquire Institution after this lock.
     """
     from apps.conversations.knowledge_gap_coverage import coverage_lock
 
@@ -108,49 +109,93 @@ def load_trusted_anchor():
     path = getattr(settings, "CLARUS_ANALYTICS_INTEGRITY_ANCHOR", "")
     pinned = getattr(settings, "CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256", "")
     if not path or not pinned or len(pinned) != 64:
-        raise ValueError("External integrity anchor unavailable")
+        raise external_evidence.ExternalEvidenceError(
+            "External integrity anchor unavailable"
+        )
     try:
         raw = Path(path).read_bytes()
         if hashlib.sha256(raw).hexdigest() != pinned:
             raise ValueError
-        value = json.loads(raw)
-        if value["schema"] != SCHEMA or not isinstance(value["entries"], list):
+        value = external_evidence.strict_json(raw)
+        external_evidence.fields(value, "schema ledger_sha256 entries journal_id")
+        if value["schema"] != SCHEMA:
+            raise ValueError
+        external_evidence.hex_digest(value["ledger_sha256"])
+        if (
+            type(value["journal_id"]) is not str
+            or not value["journal_id"]
+            or value["journal_id"] != settings.CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID
+        ):
             raise ValueError
         entries = value["entries"]
+        external_evidence.entries(entries)
         head = digest(
             [{k: v for k, v in item.items() if k != "snapshots"} for item in entries]
         )
         if head != value["ledger_sha256"]:
             raise ValueError
         return value
-    except (OSError, ValueError, KeyError, TypeError):
-        raise ValueError("External integrity anchor invalid") from None
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        raise external_evidence.ExternalEvidenceError(
+            "External integrity anchor invalid"
+        ) from None
 
 
-def require_publication_integrity(*, institution_id, month, family="v4", kind="v4"):
-    """No self-declared DB reconciliation state and no test/runtime bypass.
+def require_publication_integrity(
+    *, institution_id, month, family="v4", kind="v4", profile
+):
+    """Validate global continuity, tenant accounting, then spend a durable key.
 
-    The external checkpoint is deliberately single-head: after a new release it
-    must be advanced by the future trusted external process before another draw.
-    This restricts manual publication rather than inventing external durability.
+    V4 reserves inside the same transaction after preflight but BEFORE intent.
+    The manifest passed to the external protocol is the pre-reservation view.
+    No RNG can occur if either external append has an uncertain result.
     """
     ledger_lock()
     anchor = load_trusted_anchor()
-    if build_manifest()["ledger_sha256"] != anchor["ledger_sha256"]:
-        raise ValueError("External ledger mismatch; publication fenced")
     result = audit_ledger(
         check_external=True, anchor=anchor, institution_id=institution_id
     )
-    if result["findings"]:
-        raise ValueError("Ledger integrity incomplete; publication fenced")
+    if result["findings"] or result["external_continuity"] != "v2_position_compared":
+        raise external_evidence.ExternalEvidenceError(
+            "Ledger integrity incomplete; publication fenced"
+        )
     from .publication_journal import consume_intent
 
-    consume_intent(
-        manifest=build_manifest(),
+    manifest = build_manifest()
+    if kind == "v4":
+        reserved = privacy_accounting.reserve_release(
+            institution_id=institution_id, month=month
+        )
+        if reserved is None:
+            return None
+        if reserved.profile != profile.as_dict():
+            raise ValueError("Privacy reservation profile changed")
+    return consume_intent(
+        manifest=manifest,
+        anchor=anchor,
         kind=kind,
         institution_id=institution_id,
         month=month,
         family=family,
+        profile=profile,
+    )
+
+
+def complete_publication(*, attempt, release):
+    """Bind original release and snapshot content before ANY enclosing commit."""
+    from .publication_journal import record_result
+
+    release.refresh_from_db()
+    if isinstance(release, AnalyticsCohortRelease):
+        cohort_accounting.validate_release(release)
+    else:
+        privacy_accounting.validate_release(release)
+    record_result(
+        attempt=attempt,
+        manifest=build_manifest(),
+        anchor=load_trusted_anchor(),
+        profile=release.profile,
+        charge_ratio=release.charge_ratio,
     )
 
 
@@ -249,48 +294,38 @@ def audit_ledger(*, check_external=False, anchor=None, institution_id=None):
             )
             if len(cursor.fetchall()) != 2:
                 findings["ledger_guard_missing"] += 1
+    continuity = "not_checked"
     if check_external:
         try:
             anchor = anchor if anchor is not None else load_trusted_anchor()
         except ValueError:
             findings["external_anchor_unavailable"] += 1
         else:
-            current = build_manifest()
-            if not anchor.get("journal_id") or anchor["journal_id"] != getattr(
-                settings, "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID", ""
-            ):
-                findings["external_journal_identity_mismatch"] += 1
-            from .publication_journal import journal_findings, locked_journal
+            from .publication_journal import inspect_evidence
 
             try:
-                with locked_journal() as (_, claims):
-                    if journal_findings(current, claims):
-                        findings["external_spent_intent_missing"] += 1
-            except ValueError:
-                findings["external_journal_unavailable"] += 1
-            if current["ledger_sha256"] != anchor["ledger_sha256"]:
-                findings["external_ledger_mismatch"] += 1
-            else:
-                expected = {
-                    (r["kind"], r["institution"], r["month"], r["family"]): r
-                    for r in anchor["entries"]
-                }
-                for row in current["entries"]:
-                    original = expected[
-                        (row["kind"], row["institution"], row["month"], row["family"])
-                    ]
-                    if row["snapshots"] != original["snapshots"]:
-                        code = (
-                            "external_snapshot_missing"
-                            if not row["snapshots"] and original["snapshots"]
-                            else "external_snapshot_mismatch"
-                        )
+                _, quarantined, snapshots, continuity = inspect_evidence(
+                    build_manifest(), anchor
+                )
+                if continuity == "legacy_unattested":
+                    findings["external_protocol_migration_required"] += 1
+                affected = (
+                    quarantined
+                    if institution_id is None
+                    else quarantined & {institution_id}
+                )
+                findings["external_institution_quarantined"] += len(affected)
+                for key, code in snapshots.items():
+                    if institution_id is None or key[1] == institution_id:
                         findings[code] += 1
+            except ValueError:
+                findings["external_evidence_invalid"] += 1
     return {
         "cohort_releases": len(releases),
         "legacy_releases": len(legacy),
         "findings": {k: v for k, v in sorted(findings.items()) if v},
         "external_checked": check_external,
+        "external_continuity": continuity,
     }
 
 
@@ -311,14 +346,13 @@ def recover_snapshot(*, institution_id, month, family):
     Institution.objects.select_for_update().get(pk=institution_id)
     ledger_lock()
     anchor = load_trusted_anchor()
-    if build_manifest()["ledger_sha256"] != anchor["ledger_sha256"]:
-        raise ValueError("External ledger mismatch")
     external_findings = audit_ledger(
         check_external=True, anchor=anchor, institution_id=institution_id
     )["findings"]
     if set(external_findings) - {
         "cohort_snapshot_missing",
         "external_snapshot_missing",
+        "external_protocol_migration_required",
     }:
         raise ValueError("External reconciliation incomplete")
     row = AnalyticsCohortRelease.objects.get(
@@ -327,17 +361,10 @@ def recover_snapshot(*, institution_id, month, family):
     profile = cohort_accounting.validate_release(row)
     if profile.observation_days != 7:
         raise ValueError("Historical observation contract cannot be reconstructed")
-    entry = next(
-        (
-            item
-            for item in anchor["entries"]
-            if item["kind"] == "cohort"
-            and item["institution"] == institution_id
-            and item["month"] == month.isoformat()
-            and item["family"] == family
-        ),
-        None,
-    )
+    from .publication_journal import inspect_evidence
+
+    expected, _, _, _ = inspect_evidence(build_manifest(), anchor)
+    entry = expected.get(("cohort", institution_id, month.isoformat(), family))
     if entry is None or len(entry["snapshots"]) != 1:
         raise ValueError("Original snapshot evidence missing")
     evidence = entry["snapshots"][0]
