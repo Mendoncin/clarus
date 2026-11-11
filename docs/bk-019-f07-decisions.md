@@ -1,3 +1,7 @@
+> Registro histórico F07. A remediação R-01/R-02 de 2026-11-11 está no
+> [relatório específico](bk-019-f07-r01-r02-remediation-report.md) e no runbook vigente.
+> Os resultados anteriores não validam essa remediação.
+
 # D-01–D-17 — reconciliação F07
 
 Decisões aprovadas: não reabertas. A pré-análise integral não foi localizada. A tabela preserva a numeração fornecida, mas **não inventa associação individual** dentro de cada grupo do briefing. Cada linha remete ao mesmo contrato de grupo; a confirmação da redação e da distribuição individual fica pendente para revisão.

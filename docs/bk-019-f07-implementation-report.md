@@ -1,3 +1,7 @@
+> Registro histórico F07. A remediação R-01/R-02 de 2026-11-11 está no
+> [relatório específico](bk-019-f07-r01-r02-remediation-report.md) e no runbook vigente.
+> Os resultados anteriores não validam essa remediação.
+
 # BK-019-F07 — Implementation Report
 
 ## 1. Executive Summary

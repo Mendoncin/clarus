@@ -152,55 +152,148 @@ e processo externo aprovado. A auditoria é deliberadamente conservadora e consu
 evidência de toda a instalação; medir custo/locks em clone representativo. Não há
 resultado de throughput representativo nesta entrega.
 
-## Âncora externa e journal de intenções
+## Base externa, journal v2 e posição atual (remediação R-01/R-02)
 
-Dependências ainda **não configuradas operacionalmente**:
+Contrato atualizado em 2026-11-11. A evidência histórica v1 permanece nos relatórios
+anteriores; resultados novos estão no [relatório da remediação](bk-019-f07-r01-r02-remediation-report.md)
+e na [verificação desta rodada](bk-019-f07-r01-r02-verification.json).
+Nenhum armazenamento confiável real foi escolhido/provisionado ou certificado.
 
-- `CLARUS_ANALYTICS_INTEGRITY_ANCHOR`: caminho de arquivo confiável independente.
-- `CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256`: digest esperado entregue por autoridade
-  externa ao banco, a partir do **último** checkpoint aceito, com proteção contra replay.
-- `CLARUS_ANALYTICS_INTEGRITY_JOURNAL`: arquivo externo existente, durável e acessível
-  ao processo autorizado, que jamais volte junto com restauração do banco.
-- `CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID`: identidade estável do journal, protegida
-  fora do banco e vinculada à âncora.
+Configuração de servidor exigida, sem defaults autorizadores:
 
-Não colocar isso em tabela do banco, argumento de request, flag de admin ou simples
-confirmação humana. O implementador futuro deve comprovar a autoridade, ACL, caminho
-mais recente, identidade do ambiente, exclusão mútua, atomicidade e durabilidade do
-armazenamento, inclusive em crash/failover. O código não descobre nem provisiona
-provedor, não garante semântica de lock em NFS/objeto e não atesta armazenamento real.
-Sem essas garantias, manter publicação fechada mesmo com testes locais aprovados.
+| Setting | Autoridade e conteúdo |
+| --- | --- |
+| `CLARUS_ANALYTICS_INTEGRITY_ANCHOR` | Arquivo-base `clarus.ledger-anchor.v1`, aceito independentemente |
+| `CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256` | Pin dos bytes integrais dessa base, protegido contra substituição |
+| `CLARUS_ANALYTICS_INTEGRITY_JOURNAL` | Journal previamente existente `clarus.release-journal.v2` |
+| `CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID` | UUIDv4 canônico provisionado e vinculado à base |
+| `CLARUS_ANALYTICS_INTEGRITY_INSTALLATION_ID` | UUIDv4 canônico da instalação, vinculado pelo provisionamento |
+| `CLARUS_ANALYTICS_INTEGRITY_POSITION` | Testemunho `clarus.release-position.v1`, com retenção independente do rollback do journal |
 
-Formato `clarus.ledger-anchor.v1`: `schema`, `ledger_sha256`, `journal_id`, `entries`.
-Cada entrada contém kind (v4/cohort), Institution administrativa, mês/família,
-`release_sha256` canônico de todas as colunas e evidência de snapshots com
-`definitions_version`, hash canônico do payload e `published_at` original UTC;
-v4 também tem `policy_version`. O hash do ledger exclui a lista de snapshots para
-permitir restaurar um snapshot ausente. Células, payloads e conteúdo privado não são
-exportados: somente fingerprints e metadados operacionais. O pin cobre o arquivo
-inteiro, inclusive os metadados necessários à reconstrução.
+O pin autentica apenas bytes em relação ao valor configurado; a legitimidade do
+pin/configuração vem da autoridade de provisionamento futura. UUID não autentica
+armazenamento. Arquivo separado não demonstra independência. O adaptador local usa
+locks de arquivo/append/fsync; não fornece imutabilidade física, WORM ou frescor se
+a configuração e todos os arquivos retrocederem juntos.
 
-O journal precisa ser previamente provisionado pelo processo externo aprovado.
-Cabeçalho JSONL: `schema=clarus.release-journal.v1` e `journal_id` configurado.
-O programa não cria o arquivo nem inventa sua identidade. Cada linha posterior é
-uma intenção permanente com kind/institution/month/family, head anterior e tentativa
-opaca UUID. Locks de arquivo locais (POSIX flock / Windows msvcrt) serializam claims;
-append + fsync ocorrem **antes do ruído**. Linha truncada, arquivo ausente, identidade
-divergente, intenção repetida ou intenção que não consta no banco bloqueiam.
+A base continua contendo fingerprints de todas as colunas das releases e hashes,
+versões e timestamps originais dos snapshots. Seu ledger digest exclui snapshots;
+o pin integral os cobre. A base pode permanecer antiga enquanto TODA a cadeia
+posterior e sua posição atual confiável estiverem disponíveis. Não repinar após
+cada release. Não aceitar uma base antiga sem seu sufixo obrigatório.
 
-Uma tentativa abortada depois do claim **queima conservadoramente o período**;
-não há comando de clear/retry-forçado. Não apagar linha, trocar journal ou produzir
-novo checkpoint para contornar essa condição. Recuperar com evidência independente
-suficiente e revisão própria; se a release/material não puderem ser recuperados,
-publicação continua bloqueada. Isto sacrifica disponibilidade e exige procedimento
-operacional externo para casos ambíguos, sem novo sorteio ou ledger fabricado.
+O cabeçalho v2 vincula instalação/journal, `base_sha256`, `base_head`,
+`legacy_sha256` (null quando não existe migração v1) e `legacy_claims` preservadas.
+Cada evento tem `seq`, `previous`, `event_id`, `attempt`, `type`, `sha256`.
+Intent contém a chave de divulgação, perfil original completo, `charge_ratio`
+racional canônico e cobertura. Resultado preparado contém a entrada completa do
+manifest, incluindo fingerprint da release e proveniência do snapshot.
+A gramática/serialização executável está em `external_evidence.py` e
+`publication_journal.py`; não editar evidência manualmente para liberar operação.
 
-Depois de uma nova release, o head anterior deixa de servir para outra publicação;
-o processo externo deve registrar duravelmente o estado mais recente e entregar
-novo pin confiável. Não automatizado aqui. Um journal de intenções impede o redraw
-se houver crash/restauração **antes** desse avanço do checkpoint. Retroceder banco,
-checkpoint e journal juntos invalida toda a premissa; backup do próprio banco nunca
-basta. Não afirmar recuperação operacional real sem testar essas condições.
+O arquivo de posição tem cabeçalho vinculado ao digest do cabeçalho do journal e
+às identidades. Cada receipt contém `seq` e `event_sha256`; os tails devem ser
+iguais, completos e contíguos. Essa posição deve vir de retenção confiável que não
+possa retroceder com o journal. Ela detecta remoção de sufixo com JSON válido,
+inclusive journal reduzido ao cabeçalho, SOMENTE quando preservada como testemunho
+posterior. Não é um número mínimo livremente redefinível pela aplicação.
+
+Sequência operacional: Institution → cobertura → publicação → lock de arquivo;
+validar base/cadeia/posição e contabilidade local; v4 obtém reserva válida antes
+da intent; append+fsync da intent e receipt antes de qualquer ruído; criar release
+e snapshot; append+fsync do resultado preparado e receipt antes de retornar;
+commit PostgreSQL externo; resposta. Não existe confirmação externa pós-commit.
+O resultado preparado fixa conteúdo e não afirma commit. Duas escritas externas
+não constituem uma transação atômica com o banco ou entre si.
+
+### Provisionamento futuro e migração, ainda não executados
+
+1. Manter gates/perfis fechados. Identificar autoridade responsável por aceitar a
+   base, administrar retenção e fornecer identidade/posição atuais. Nenhuma pessoa,
+   conta ou fornecedor real é presumido aqui.
+2. Drenar writers e impedir clones/failover antigos de escrever. Conferir inventário
+   independente da instalação, histórico de divulgação e cópias externas originais.
+   Banco vazio, por si só, não comprova instalação nova.
+3. Auditar globalmente o banco; exportar candidato em arquivo novo. Comparar contra
+   evidências externas completas. Aceitar a base em procedimento externo autorizado;
+   a aplicação não aceita seu próprio candidato nem altera pins automaticamente.
+4. Em migração v1, preservar os bytes originais, conferir as claims e vincular seu
+   SHA-256 e a lista original no cabeçalho v2. Uma release presente só entra na nova
+   base após conferência independente do conteúdo; a claim v1 nunca vira confirmação.
+   Claims sem release permanecem sem custo/perfil inventado e bloqueiam a instituição.
+   Não omitir claims, apagar, truncar ou substituir o arquivo v1 para desbloquear.
+5. Provisionar explicitamente identidades, base, journal e posição vinculados, com
+   registro externo da continuidade e da aceitação. Cabeçalhos novos não são
+   fabricados pelo runtime. Sem essas pré-condições, migração/publicação recusadas.
+6. Validar permissões e comportamento do armazenamento na topologia escolhida antes
+   de qualquer habilitação F08. Não há comando de bootstrap/migração neste patch.
+
+Journal v1 permite diagnóstico e recuperação determinística com base íntegra e
+proveniência original; auditoria sinaliza `external_protocol_migration_required`
+e não atesta frescor. Novos draws v1 são recusados, inclusive journal vazio.
+Misturas v2/base/posição incompatíveis falham globalmente; não há fallback permissivo.
+Rotação/compactação futura requer novo procedimento externo de continuidade,
+preservação de todas as chaves consumidas e evidências necessárias; não é automática
+nem autorizada pela exportação de candidato.
+
+### Pendências, isolamento e recuperação
+
+Com protocolo global íntegro, intent sem resultado, release ausente ou claim v1
+sem release em base aceita põe TODA a instituição em quarentena. Chave, outras
+famílias e outros períodos dessa instituição continuam bloqueados. O orçamento
+fica conservado por bloqueio integral do domínio, sem reserva numérica fictícia.
+Não se soma intent+release como duas divulgações: resultado e release íntegra
+representam a mesma chave e o gasto local validado é contado uma vez.
+
+Outra instituição pode publicar porque suas Conversations/inputs/contabilidade
+são independentes, depois da validação global de base/cadeia/posição. Divergência de
+conteúdo de releases, corrupção de identidade/cadeia, arquivo/posição ausente, append parcial ou efeito de
+alcance incerto bloqueia globalmente. `external_institution_quarantined` distingue
+perda localizada de `external_evidence_invalid`; não imprimir conteúdo privado.
+Auditoria global continua reportando as pendências, mesmo que outro tenant opere.
+
+Não existe clear, cancelamento, expiração, refund, force, tombstone liberador ou
+comando para declarar uma intent segura. A reconciliação implementada é validação:
+release local original + resultado externo original + snapshot íntegro deixam de
+ser ambíguos; repetir a validação não escreve. Caso falte release, a aplicação não
+a reconstrói. Só restauração técnica de evidência original, verificada contra seu
+fingerprint, pode permitir nova avaliação; aprovação humana não substitui bytes.
+Intent sem resultado verificável pode permanecer definitivamente bloqueada.
+Snapshot cohort ausente admite somente o procedimento restrito abaixo.
+
+Append/fsync incerto interrompe o draw. Não truncar uma linha parcial ou inventar
+receipt para fazer os tails concordarem. Preservar os arquivos e drenar writers;
+recuperar somente a partir de evidência original independente tecnicamente
+verificável. Sem ela, manter bloqueio. Retomada exige revalidar toda a evidência.
+Não existe fallback para DB/cache/arquivo recriado.
+
+### Contrato e ensaios obrigatórios do armazenamento futuro
+
+Exigir append autorizado sem reescrita do passado pela aplicação; confirmação
+durável antes do ruído; proteção contra exclusão/substituição/rollback; identidade
+vinculada à instalação; leitura consistente da posição mais recente; exclusão
+mútua real; semântica documentada de crash/failover; retenção por todo o tempo em
+que as evidências são necessárias; separação dos restores do banco e do journal;
+privilégios administrativos separados e fiscalizados. Append-only real, WORM ou
+equivalente pode atender ao contrato; nenhum fornecedor foi selecionado.
+
+Ensaios futuros, com credenciais e topologia reais ainda pendentes:
+
+- Confirmar durabilidade do append/receipt antes do primeiro sampler; matar processo
+  e perder resposta durante cada confirmação.
+- Tentar reescrita, exclusão, substituição e truncamento usando credenciais da app.
+- Apresentar posição antiga e remover sufixo completo, inclusive todas as linhas.
+- Restaurar banco preservando evidência; restaurar cópia antiga do armazenamento
+  mantendo testemunho independente posterior; verificar a recusa.
+- Exercitar concorrência real entre hosts, crash/failover e fenciamento dos antigos
+  writers. Advisory PostgreSQL não protege duas cópias independentes do banco.
+- Conferir identidade, obtenção da posição mais recente, retenção e privilégios
+  dos operadores, inclusive backups/configuração/pins.
+
+Resultados locais não aprovam esses ensaios. Rollback conjunto de TODAS as fontes,
+sem testemunho independente, não é detectável pelo código: permanece
+**EXTERNAL OPERATIONAL DEPENDENCY**. Na ausência do armazenamento exigido, nenhum
+gate deve ser habilitado.
 
 ## Recuperação determinística restrita
 
@@ -212,8 +305,8 @@ H/F/T são escolhas aceitas; isso é reconstrução interna de snapshot prévio,
 publicação nova nem autorização de exibição. Acesso ao processo e à role do banco
 deve ser reservado ao operador; não existe endpoint nem switch de liberação.
 
-Exige: release já contabilizada íntegra; células protegidas completas; W=7; head e
-journal externos compatíveis; evidência externa do snapshot original; contrato
+Exige: release já contabilizada íntegra; células protegidas completas; W=7; base, cadeia e
+posição externos compatíveis; evidência externa do snapshot original; contrato
 implementado de pós-processamento; hash e timestamp originais verificáveis. Executa
 sob lock Institution/global e commit durável. Reconstrói exatamente o payload atual
 ou o verificador histórico H/F explicitamente suportado, versão e timestamp da
@@ -241,11 +334,11 @@ pode terminar com erro antes de haver evento.
 Operações: `retention_prepare`, `retention_verify`, `retention_cleanup`,
 `ledger_audit`, `snapshot_recovery`, `cohort_publication`, `v4_publication`.
 Motivos: `configuration`, `retention_integrity`, `infrastructure`, `concurrency`,
-`operation_failed`, `deadline_missed`, `institution_unavailable`. SQLSTATE de deadlock,
+`operation_failed`, `ledger_integrity`, `deadline_missed`, `institution_unavailable`. SQLSTATE de deadlock,
 serialization, lock-not-available e timeout é classificado como concorrência.
-Auditoria usa `findings` estáveis como `external_ledger_mismatch`,
-`external_spent_intent_missing`, `external_anchor_unavailable`,
-`external_journal_unavailable`, `cohort_release_invalid` e `cohort_snapshot_missing`.
+Auditoria usa `findings` estáveis como `external_evidence_invalid`,
+`external_institution_quarantined`, `external_anchor_unavailable`,
+`external_protocol_migration_required`, `cohort_release_invalid` e `cohort_snapshot_missing`.
 
 Nunca serializar `str(exception)`, traceback, SQL com parâmetros, perguntas, mensagens,
 Feedback, credenciais/tokens, identidades externas, IDs de Conversation/Message,
