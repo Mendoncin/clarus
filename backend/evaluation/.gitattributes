@@ -1,0 +1,2 @@
+# Source SHA-256 authenticates exact bytes, including TXT newlines across OSes.
+corpus/** -text
