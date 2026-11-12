@@ -34,7 +34,7 @@ Gasto potencial é conservado pelo hold institucional integral; não há reserva
 | B14 | Outra família com orçamento compartilhado — Outra família bloqueada integralmente, sem supor saldo | 0 em todas as tentativas bloqueadas | instituição | [test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]](../backend/tests/test_f07_remediation.py#L156); 1/1 casos referidos aprovados | RESOLVED |
 | B15 | Outro período da instituição ambígua — Bloqueio conservador também em outro mês; v4 não é esquecido | 0 no outro período | instituição | [test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]](../backend/tests/test_f07_remediation.py#L156); 1/1 casos referidos aprovados | RESOLVED |
 | B16 | Reconciliação/validação repetida — Mesmos achados, nenhum write externo/DB ou liberação | 0 | instituição | [test_B16_validation_repeated_is_readonly_and_does_not_clear](../backend/tests/test_f07_remediation.py#L1036); 1/1 casos referidos aprovados | RESOLVED |
-| B17 | Validação concorrente com publicação — Auditorias read-only veem intent pendente enquanto writer pausa; não liberam chave | Auditorias 0; publicações finais 3 ou 6 | instituição enquanto pendente | [test_process_wait_observed_until_first_transaction_commits](../backend/tests/test_f07_remediation.py#L1064); 2/2 casos referidos aprovados | RESOLVED |
+| B17 | RV1/F-01: auditoria concorrente aguarda o writer e lê snapshot pós-commit; controle negativo reproduz falha antiga e snapshot obsoleto | H: 3 samplers, uma release/custo; auditoria 0 | sem quarentena por contenção resolvida; ambiguidade real continua bloqueada | [regressão RV1](../backend/tests/test_f07_rv1.py); 20/20 casos focalizados aprovados nesta rodada; ver seção abaixo | RV1 REMEDIATED — revisão focal pendente |
 | B18 | v4 não obtém reserva — Nenhuma intent nem ruído | 0 | nenhum | [test_B18_v4_no_reservation_no_intent](../backend/tests/test_f07_remediation.py#L314); 1/1 casos referidos aprovados | RESOLVED |
 | C01 | Banco anterior à release, evidência atual — Nenhum redraw após perda; probe DELETE e clone pg_restore distinguidos | 3 iniciais; retry 0 | instituição | [test_C01_D04_D15_lost_release_quarantines_tenant_not_installation](../backend/tests/test_f07_remediation.py#L431); [test_C01_real_pg_dump_restore_keeps_authority_current](../backend/tests/test_f07_remediation.py#L719); 2/2 casos referidos aprovados | RESOLVED |
 | C02 | Banco anterior ao checkpoint-base — Ausência de release da base bloqueia a instituição | 0 no probe; base sintética pré-provisionada | instituição | [test_restore_old_database_detected_and_publication_blocked](../backend/tests/test_f07_ledger.py#L147); 1/1 casos referidos aprovados | RESOLVED |
@@ -106,3 +106,64 @@ privilegiado e replay conjunto de arquivos permanecem identificados como probes,
 sem equivalência a restore físico de armazenamento confiável. As dependências
 externas e o limite C18 não mudaram de status. A conferência de encerramento está
 registrada em `final_consolidation` no verification.json.
+
+
+## B17 — RV1/F-01
+
+Esta seção substitui a conclusão anterior de B17. As demais linhas e o
+`bk-019-f07-r01-r02-verification.json` conservam evidência histórica R-01/R-02;
+não representam execuções novas. O teste antigo
+`test_process_wait_observed_until_first_transaction_commits` exercita dois writers
+e uma chamada interna de diagnóstico durante a intent; não cobria a contenção do
+comando de auditoria. Evidência atual: [relatório RV1](bk-019-f07-rv1-remediation-report.md)
+e [verification RV1](bk-019-f07-rv1-verification.json).
+
+Defeito reproduzido ANTES do patch, PostgreSQL 18.6, conexões/processos distintos,
+journal/posição temporários e barreiras por pipes (2 casos aprovados enquanto
+reproduções de falha, não enquanto correções):
+
+1. Writer retém `1900701`, persiste intent/receipt, faz 3 samplers H e pausa antes
+   de `record_result`. Auditoria antiga lê ledger com 0 releases, obtém arquivo;
+   writer retomado falha imediatamente com `ExternalEvidenceError`, faz rollback,
+   fica sem release e com intent externa pendente/quarentena institucional.
+2. Writer pausa após append+fsync da intent, antes do receipt, ainda com arquivos
+   retidos. Auditoria antiga produz `external_evidence_invalid`; writer retomado
+   termina normalmente, e a evidência final é íntegra. Era um finding transitório falso.
+
+Ordem anterior: writer = Institution → cobertura → PostgreSQL `1900701` → arquivos;
+auditoria = snapshot RR → ledger → arquivos, sem serialização PostgreSQL.
+Ordem corrigida: auditoria obtém `1900701` de sessão em transação READ ONLY curta,
+termina essa transação e só então abre REPEATABLE READ READ ONLY; ledger → journal
+→ posição; termina leitura e libera sessão em `finally`. Não adquire Institution
+ou cobertura depois do global. Nenhum arquivo é retido enquanto espera PostgreSQL.
+
+Snapshot: o controle negativo `stale` usa `pg_advisory_xact_lock` dentro de RR e
+observa **0 releases após o commit**, com falso finding institucional. A sequência
+corrigida observa **1 release**, `findings={}`, `v2_position_compared` e `completed`
+nas pausas `before_intent`, `partial_intent` e `before_result`. `pg_locks` comprova
+que o auditor esteve aguardando a chave, e a visão do processo coordenador antes
+do commit era 0. O teste falha se a leitura continuar anterior ao commit.
+
+Execução focalizada: **20 passed, 0 failures/errors/skips**, 88,46 s. Inclui as duas
+reproduções antigas por substituição somente no processo filho, três regressões
+pós-commit, controle de snapshot obsoleto, timeout, duas auditorias/writer com e sem
+exceção, rollback/kill writer/kill auditor, lote e auditorias repetidas, arquivo fora
+do protocolo, recusa de transações externas, dois cancelamentos SQL e três falhas
+com reutilização da conexão. Processos reais usam pipes e espera observada no banco;
+a proteção READ ONLY recusa UPDATE com SQLSTATE 25006. A suíte backend completa
+desta rodada também passou: **2918 passed**, 1 integração Redis desmarcada, 0
+failures/errors/skips, 893,44 s; inclui 136 casos F07 (83 protocolo, 18 ledger, 15
+operações, 20 RV1). Não somar contagens sobrepostas. O relatório discrimina os erros
+de preparação e a falha corrigida no teste de leitura sob lock Windows.
+
+Timeout advisory: 5000 ms por padrão, configurável 1..60000 ms; erro operacional
+`concurrency`, exit não zero, sem findings fabricados ou mutação/quarentena.
+Contenção no arquivo por holder fora do protocolo conserva a recusa imediata e o
+finding fail-closed anterior; não se implementou timeout/retry no arquivo.
+Rollback/queda reais mantêm intent/resultados externos, release ausente e quarentena;
+retentativa recusada sem draw. Corrupção real segue nas regressões R-01/R-02.
+
+Limites: conexão direta/pool de sessão; não suporta pool de transação. Sem limite
+agregado de duração da auditoria; limites SQL são por statement/lock, e capacidade,
+I/O, frequência, rede e armazenamento confiável ainda exigem validação operacional.
+Nenhum gate foi aberto. Aprovação técnica independente desta correção permanece pendente.

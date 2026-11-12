@@ -39,7 +39,8 @@ Este runbook F07 substitui as instruções operacionais que ainda diziam manter 
   Depois da trava Institution, adquirem a trava global de cobertura F05 e então
   a trava global de publicação `1900701`, evitando inversão entre v4 e T.
   A leitura HTTP não publica, prepara, limpa, reconcilia nem cobra.
-- `audit_analytics_ledger` usa transação PostgreSQL REPEATABLE READ / READ ONLY.
+- `audit_analytics_ledger` adquire o advisory de sessão `1900701` antes de abrir
+  sua transação PostgreSQL REPEATABLE READ / READ ONLY (RV1/F-01, abaixo).
   `recover_analytics_snapshot` usa somente células já protegidas e material
   operacional autenticado, sem consultar perguntas ou chamar o mecanismo de ruído.
 - Nenhum novo serviço cloud, Celery Beat, integração de alertas ou endpoint foi criado.
@@ -138,6 +139,73 @@ exige checkpoint/journal externos. Ausência/divergência é achado e exit 1. O 
 cria arquivo candidato exclusivo; não sobrescreve arquivo existente, não configura
 settings, não atualiza âncora e não reconcilia banco. Proteger diretório/ACL do arquivo.
 Nenhum desses modos escreve no banco. Não executar dentro de uma transação externa.
+
+### Serialização da auditoria — RV1/F-01
+
+O comando exige autocommit inicial e conexão direta ao PostgreSQL ou pool de
+sessão. O backend precisa permanecer o mesmo entre as duas transações e o unlock;
+**pool de transação/statement não é suportado** para este comando. A configuração
+Django atual usa conexão direta, sem pool configurado. Não presumir que uma futura
+topologia com proxy preserva essa condição. Locks de sessão sobrevivem a rollback.
+
+Ordem dos writers e recuperação: transação → lock Institution → advisory de cobertura
+`(190019, 1)` → advisory transacional `1900701` → consultas do ledger → arquivo journal
+→ arquivo posição. Os arquivos são liberados entre as chamadas; `1900701` permanece
+até o commit/rollback da transação mais externa. Intent e receipt são duráveis antes
+do draw; resultado e receipt são duráveis antes do commit PostgreSQL.
+
+Ordem do comando de auditoria: transação curta READ ONLY com `lock_timeout` local
+→ `pg_advisory_lock(1900701)` de sessão → commit da transação de aquisição → nova
+transação REPEATABLE READ READ ONLY → ledger → journal → posição → commit/rollback
+da leitura → `pg_advisory_unlock(1900701)` em `finally`. A auditoria não adquire locks
+Institution nem de cobertura, e nunca segura arquivo enquanto aguarda PostgreSQL.
+O candidato é materializado sob a mesma leitura, mas gravado em arquivo novo apenas
+após liberar o advisory. Aquisição transitória de locks não modifica dados/evidências.
+
+O snapshot de REPEATABLE READ é estabelecido na primeira consulta que precisa dele.
+Nesta sequência, o SELECT de configuração local da transação de leitura já ocorre
+depois da obtenção do advisory e do descarte da transação de aquisição. O writer
+anterior já terminou; novos writers não podem avançar o journal enquanto esse
+advisory estiver retido. O snapshot permanece estável em todas as leituras do ledger.
+Adicionar apenas `pg_advisory_xact_lock` dentro da antiga transação REPEATABLE READ
+seria incorreto: o SELECT fixa snapshot antes da espera. O controle negativo RV1
+demonstrou em PostgreSQL 18.6 release count=0 após o commit, contra count=1 na
+sequência corrigida. A alternativa READ COMMITTED foi descartada para preservar
+o isolamento aprovado, inclusive perante mudanças fora do protocolo.
+
+Espera padrão por lock PostgreSQL: 5000 ms. O argumento operacional
+`--lock-timeout-ms N` aceita 1..60000 ms, inclusive em `--local-only` e exportação.
+O limite vale por aquisição; cada SQL da leitura tem também `statement_timeout=60s`.
+Ambos são locais às transações e não persistem na conexão reutilizada. Não há retry
+interno de publicação, intent ou resultado. O lock de arquivo mantém a recusa imediata
+existente; não foi adicionada espera nem alterada sua classificação fail-closed.
+Não há limite global de duração da auditoria: muitas consultas/arquivos grandes
+podem prolongar a posse do advisory. Medir em clone representativo, controlar a
+frequência e cancelar auditorias excessivas antes de operação futura. Os limites
+SQL não garantem prazo de I/O do armazenamento ou de detecção de queda de rede.
+
+| Situação | Resposta e procedimento |
+| --- | --- |
+| Writer ativo, contenção resolvida no limite | Auditoria espera sem tocar no journal; lê o estado após commit/rollback; nenhuma quarentena por espera |
+| Timeout/cancelamento SQL | Evento `failed`, `code=concurrency`, exit não zero; sem findings de integridade fabricados e sem atestar conclusão |
+| Exceção/rollback da leitura | Liberação em `finally`; não modifica releases, snapshots, custos, intents ou quarentena |
+| Falha/cancelamento na aquisição, commit de aquisição incerto ou falha de unlock | Conexão fechada para impedir que lock de sessão retorne ao pool; nova auditoria exige sessão válida |
+| Queda do processo | Encerramento da sessão libera advisory; arquivos liberados pelo SO. Queda de rede depende da detecção do servidor/topologia |
+| Arquivo disputado apesar do advisory | Holder fora da serialização/armazenamento indisponível: comportamento anterior de `external_evidence_invalid`, sem retry ou liberação; investigar. Não equivale ao timeout PostgreSQL |
+| Divergência real de base/cadeia/posição/conteúdo | Finding e bloqueio existentes preservados; escalar ao procedimento externo aprovado |
+| Intent sem resultado ou resultado sem release após abort real | Quarentena institucional conservada; nenhum reaproveitamento, refund, redraw ou clear |
+
+Para inspecionar contenção, consultar `pg_stat_activity`/`pg_locks` na instalação
+autorizada, correlacionando sessão, `wait_event_type=Lock`, advisory `1900701` e
+`granted`; evitar exportar query text/params. Espera não é evidência de corrupção.
+Só repetir uma auditoria após resolver a causa operacional, com gates fechados.
+Não executar force/clear, não repetir draw e não declarar reconciliação com base
+apenas no banco. A função interna `audit_ledger` continua sendo um leitor de baixo
+nível: writers/recovery já a chamam sob lock; diagnóstico concorrente deve usar o
+comando serializado. Não invocá-la isoladamente para atestar um writer em andamento.
+
+Ensaios e limites desta correção: [relatório RV1](bk-019-f07-rv1-remediation-report.md)
+e [B17 atualizado](bk-019-f07-r01-r02-adversarial-matrix.md#b17--rv1f-01).
 
 Verifica evidência de releases, unicidade H/F/T, família/mês, digest/perfil/custo,
 composição e teto, snapshots faltantes ou determinísticos incompatíveis, vínculos
