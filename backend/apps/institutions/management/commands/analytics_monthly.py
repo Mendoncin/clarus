@@ -1,4 +1,4 @@
-"""No release/force/test switches: commands obey the exact API policy gate."""
+"""Retention cleanup; historical v4 publication writer permanently retired."""
 
 from datetime import UTC, date
 
@@ -21,7 +21,9 @@ from apps.institutions.operational_events import Operation, error_code
 
 
 class Command(BaseCommand):
-    help = "Clean expired derived marks independently, then publish eligible months under backend policy."
+    help = (
+        "Clean expired derived marks. v4 publication is permanently retired by D-N1(a)."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -91,6 +93,9 @@ class Command(BaseCommand):
         operation.emit("completed", failures=0, processed_scopes=stats.processed_scopes)
         self.cleanup_result("success", stats, self.stdout)
         if not options["cleanup_only"]:
+            self.stdout.write(
+                "D-N1(a): v4 publication permanently retired; historical reads preserved."
+            )
             publication = Operation(
                 self.stdout, "v4_publication", period=options["month"]
             )

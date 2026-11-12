@@ -17,7 +17,7 @@ from .cohort_contributions import cohort_inputs
 from .models import AnalyticsCohortRelease, AnalyticsCohortSnapshot, Institution
 from .monthly import bounds, first_month, institution_month_eligible, next_month
 
-DEFINITIONS_VERSION = 5  # Separate opt-in schema; v4 remains compatible.
+DEFINITIONS_VERSION = 5  # D-N1(a): canonical; v4 is historical read-only.
 COHORT_RELEASE_APPROVED = False
 THEMATIC_COHORT_COVERAGE_APPROVED = False
 logger = logging.getLogger(__name__)

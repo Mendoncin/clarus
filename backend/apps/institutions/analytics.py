@@ -1,4 +1,4 @@
-"""Monthly institutional Analytics v4; Feedback remains live current state."""
+"""Historical read-only Analytics v4; canonical Analytics is cohort API v5."""
 
 import re
 from datetime import date
@@ -242,18 +242,18 @@ class InstitutionAnalyticsView(APIView):
             "Privacy boundary: differential privacy covers only protected H/F/T metrics with add/remove adjacency of one complete Conversation and eligible derived records, not an individual person or the whole platform. "
             "A person contributing k Conversations has a group-privacy bound degrading with k. Login, anonymous sessions, IP throttling and Widget limits do not reliably bound contributions per person. "
             "Feedback is exact, institution-scoped and outside differential privacy; comments and timestamps retain participation-correlation risk. No person-level bounding is implemented. F08 residual acceptance pending. "
-            "Analytics v4 institucional administrativo. Somente month; period/start/end/assistant são rejeitados (400). "
-            "Atividade mensal consolidada e aproximada, com faixas/supressão e liberação backend bloqueada por padrão. "
+            "D-N1(a): v5 canônica em GET /api/institution/analytics/cohorts/. Esta interface v4 é exclusivamente de leitura histórica; novas publicações e reservas v4 estão permanentemente retiradas, sem flag de reativação. Somente month; period/start/end/assistant são rejeitados (400). "
+            "Snapshots v4 medidos conservam a proteção geométrica histórica, os limites de contribuição por Conversation, faixas e supressão; registros legados não ganham certificação retroativa. A leitura depende da compatibilidade do perfil e das permissões existentes. "
             "GET e HEAD somente consultam: não publicam nem alteram orçamento, retenção ou cobertura. "
-            "Publicação é operação interna Clarus. not_published indica mês elegível sem snapshot nem release; "
+            "Nenhuma consulta publica ou reconcilia orçamento. not_published indica mês elegível sem snapshot nem release histórico; "
             "not_consolidated indica prazo mensal ainda aberto; withheld_by_policy indica bloqueio ou incompatibilidade. "
-            "O mês de criação institucional pode ser parcial; meses inteiramente anteriores não admitem nova publicação. "
+            "O mês de criação institucional pode ser parcial. Snapshots, releases e orçamento antigos são preservados; histórico v4 incompatível continua bloqueando novas releases v5. "
             "Conhecimento usa histórico operacional independente; coverage=partial não garante processamento completo. "
             "Falhas individuais não determinam disponibilidade temática. "
             "Feedback mantém estado atual por Feedback.created_at; sem histórico de votos. "
             "available_months representa elegibilidade do calendário global, não existência de publicação nem elegibilidade institucional. "
             "Sem identidades ou textos privados; "
-            "sem alegação de anonimato ou privacidade diferencial. Cache-Control: private, no-store."
+            "sem garantia universal de anonimato, proteção por pessoa ou DP para Feedback/plataforma inteira. T depende de certificação humana independente e aprovação de domínio; permanecem pendentes. Cache-Control: private, no-store."
         ),
         responses={
             200: InstitutionAnalyticsSerializer,

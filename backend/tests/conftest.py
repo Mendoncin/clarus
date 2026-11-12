@@ -5,6 +5,60 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def historical_v4_properties_only(request, monkeypatch):
+    """Explicit pre-F08 algorithm regressions; NEVER the runtime contract.
+
+    Restricted to old property suites and four historical protocol scenarios.
+    F08 tests exercise the unchanged runtime prohibition without this substitution.
+    No runtime flag, setting, CLI option or import of this harness exists.
+    """
+    files = {
+        "test_analytics_v4.py",
+        "test_analytics_v4_concurrency.py",
+        "test_analytics_privacy.py",
+        "test_analytics_privacy_concurrency.py",
+        "test_analytics_f01.py",
+        "test_analytics_f01_concurrency.py",
+        "test_analytics_f01_fallback.py",
+        "test_knowledge_gaps.py",
+        "test_knowledge_gap_coverage.py",
+        "test_knowledge_gap_coverage_concurrency.py",
+        "test_knowledge_gap_retention.py",
+        "test_knowledge_gap_retention_concurrency.py",
+        "test_n2_publication_security.py",
+        "test_f05_legacy_readonly.py",
+        "test_f05_rr_legacy.py",
+    }
+    historical_protocol_cases = {
+        "test_B18_v4_no_reservation_no_intent",
+        "test_v4_sequential_and_both_history_barriers",
+        "test_D09_cohort_history_blocks_v4_without_consuming_intent",
+        "test_D14_v4_missing_snapshot_unrecoverable",
+    }
+    if request.node.path.name not in files and not (
+        request.node.path.name == "test_f07_remediation.py"
+        and request.node.originalname in historical_protocol_cases
+    ):
+        return
+    from types import FunctionType
+
+    from apps.institutions import monthly, privacy_accounting
+    from apps.institutions.management.commands import analytics_monthly
+    from django.db import connection
+
+    from . import historical_v4
+
+    assert connection.settings_dict["NAME"].startswith("test_")
+    writer = FunctionType(historical_v4.publish_month.__code__, monthly.__dict__)
+    reservation = FunctionType(
+        historical_v4.reserve_release.__code__, historical_v4.__dict__
+    )
+    monkeypatch.setattr(monthly, "publish_month", writer)
+    monkeypatch.setattr(analytics_monthly, "publish_month", writer)
+    monkeypatch.setattr(privacy_accounting, "reserve_release", reservation)
+
+
+@pytest.fixture(autouse=True)
 def isolated_media(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
 

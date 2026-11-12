@@ -152,13 +152,13 @@ class InstitutionCohortAnalyticsView(InstitutionAnalyticsView):
             "Privacy boundary: differential privacy covers only protected H/F/T metrics with add/remove adjacency of one complete Conversation and eligible derived records, not an individual person or the whole platform. "
             "A person contributing k Conversations has a group-privacy bound degrading with k. Login, anonymous sessions, IP throttling and Widget limits do not reliably bound contributions per person. "
             "Feedback is exact, institution-scoped and outside differential privacy; comments and timestamps retain participation-correlation risk. No person-level bounding is implemented. F08 residual acceptance pending. "
-            "Proposed Analytics definitions v5; production release disabled. GET/HEAD only read. "
+            "D-N1(a): canonical Analytics definitions v5 at GET /api/institution/analytics/cohorts/. v4 is historical read-only; new v4 publications and reservations are permanently unavailable. Production release disabled. GET/HEAD only read. "
             "H: first-USER UTC cohort month, protected Conversations-started coverage interval and question-intensity proportions (basis points), not total Messages. "
             "F: calendar quarter containing month; percentage of answered Conversations with at least one deterministic fallback, derived from three monthly protected histograms. "
             "Missing inputs are unavailable, never zero. F coverage >=95% conditional on publication selected only by independent protected H (and public operational prerequisites). The 15 pp width is a probabilistic utility target, never a suppression rule. "
             "T: quarterly cohort themes blocked pending F05 classifier, domain and taxonomy approval. "
-            "Feedback: separately authorized live current state by Feedback.created_at for feedback_month, outside the proposed mechanism. "
-            "One complete Conversation is the privacy unit, not a person. No raw counts, denominators, text or identities. "
+            "Feedback: separately authorized live current state by Feedback.created_at for feedback_month, outside the H/F/T differential privacy guarantee. "
+            "One complete Conversation is the privacy unit, not a person. Protected H/F/T fields contain no raw counts, denominators, text or identities; Feedback counts and rates remain exact. "
             "W=7 elapsed days from first USER, end exclusive, plus one consolidation day. P2 is technically approved with exact H*F*T ceiling; production profile absent and gates closed. month only; unknown/repeated parameters rejected."
         ),
     )
