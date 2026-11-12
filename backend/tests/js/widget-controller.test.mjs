@@ -1,9 +1,10 @@
+import { u } from './public-id-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createController } from '../../apps/widget/static/widget/js/controller.js';
 import { credentialStorage } from '../../apps/widget/static/widget/js/state.js';
 const token='a'.repeat(43); const credential={token,expires_at:'2099-01-01T00:00:00Z'};
-const msg=(id,role='user')=>({id,role,content:'Q',sources:[]});
+const msg=(id,role='user')=>({ id: u(id), role,content:'Q',sources:[]});
 const ok=(data)=>({ok:true,data});
 function fixture(initial=null){
   let stored=initial;const calls=[];
@@ -31,8 +32,8 @@ test('storage persists when available and falls back to memory when denied',()=>
   const denied=credentialStorage('uuid',()=>{throw Error('denied');});denied.write(credential);assert.deepEqual(denied.read(),credential);denied.clear();assert.equal(denied.read(),null);
 });
 test('restored history uses retained token and reconciles IDs',async()=>{
-  const f=fixture(credential);f.api.getMessages=async()=>ok({count:2,results:[msg(2,'assistant'),msg(1)]});
-  await f.controller.init();await f.controller.refresh();assert.deepEqual(f.controller.state.messages.map(m=>m.id),[1,2]);assert.equal(f.controller.state.credential.token,token);
+  const f=fixture(credential);f.api.getMessages=async()=>ok({count:2,results:[msg(1),msg(2,'assistant')]});
+  await f.controller.init();await f.controller.refresh();assert.deepEqual(f.controller.state.messages.map(m=>m.id),[u(1),u(2)]);assert.equal(f.controller.state.credential.token,token);
 });
 test('expired or invalid session is cleared; new conversation requires deliberate action',async()=>{
   const f=fixture({...credential,expires_at:'2000-01-01'});await f.controller.init();assert.equal(f.stored,null);assert.ok(f.controller.state.ended);
@@ -49,7 +50,7 @@ for(const [kind,status] of [['network',0],['timeout',0],['technical',500],['tech
   test(`uncertain message ${kind}/${status} refreshes history and never resends`,async()=>{
     const f=fixture(credential);let sends=0;f.api.sendMessage=async()=>{sends++;return {ok:false,kind,status};};
     f.api.getMessages=async()=>ok({count:1,results:[msg(8)]});await f.controller.init();await f.controller.send('Q');
-    assert.equal(sends,1);assert.equal(f.controller.state.pending,null);assert.equal(f.controller.state.draft,'Q');assert.deepEqual(f.controller.state.messages.map(m=>m.id),[8]);assert.match(f.controller.state.error,/pode ter sido registrada/);
+    assert.equal(sends,1);assert.equal(f.controller.state.pending,null);assert.equal(f.controller.state.draft,'Q');assert.deepEqual(f.controller.state.messages.map(m=>m.id),[u(8)]);assert.match(f.controller.state.error,/pode ter sido registrada/);
   });
 }
 test('429 shows Retry-After without retry and 404 becomes unavailable',async()=>{
@@ -68,7 +69,7 @@ test('absolute expiration during a visit blocks send without new session or repl
 test('history pagination uses trusted numbered pages and merges older persisted messages',async()=>{
   const f=fixture(credential);const pages=[];
   f.api.getMessages=async(t,p)=>{pages.push(p);return ok({count:101,results:p===2?[msg(101,'assistant')]:Array.from({length:100},(_,i)=>msg(i+1)),next:'https://evil.example'});};
-  await f.controller.init();assert.deepEqual(pages,[1,2]);assert.equal(f.controller.state.olderPage,1);assert.deepEqual(f.controller.state.messages.map(m=>m.id),[101]);
+  await f.controller.init();assert.deepEqual(pages,[1,2]);assert.equal(f.controller.state.olderPage,1);assert.deepEqual(f.controller.state.messages.map(m=>m.id),[u(101)]);
   await f.controller.refresh(true);assert.deepEqual(pages,[1,2,1]);assert.equal(f.controller.state.messages.length,101);assert.equal(f.controller.state.olderPage,0);
 });
 test('valid send renders exactly one local USER immediately and reconciles persisted IDs',async()=>{
@@ -87,7 +88,7 @@ test('valid send renders exactly one local USER immediately and reconciles persi
   const answer={...msg(21,'assistant'),sources:[{document_name:'Manual'}]};
   resolve(ok({status:'answered',user_message:{...msg(20),content:submitted},assistant_message:answer}));await request;
   assert.equal(f.controller.state.pending,null);assert.equal(f.controller.state.sending,false);
-  assert.deepEqual(f.controller.state.messages.map(m=>m.id),[20,21]);
+  assert.deepEqual(f.controller.state.messages.map(m=>m.id),[u(20),u(21)]);
   assert.equal(f.controller.state.messages[0].content,submitted);assert.deepEqual(f.controller.state.messages[0].sources,[]);
   assert.deepEqual(f.controller.state.messages[1].sources,[{document_name:'Manual'}]);assert.equal(f.controller.state.draft,'');
   assert.ok(!JSON.stringify(f.notices).includes(token));assert.ok(!JSON.stringify(f.controller.state.messages).includes(token));
@@ -109,7 +110,7 @@ test('optimistic state disappears before uncertain history refresh finishes',asy
   await Promise.resolve();await Promise.resolve();
   assert.equal(f.controller.state.pending,null);assert.equal(f.controller.state.sending,true);
   resolveHistory(ok({count:1,results:[msg(25)]}));await request;
-  assert.equal(sends,1);assert.deepEqual(f.controller.state.messages.map(m=>m.id),[25]);
+  assert.equal(sends,1);assert.deepEqual(f.controller.state.messages.map(m=>m.id),[u(25)]);
   assert.equal(f.controller.state.pending,null);assert.equal(f.controller.state.draft,'Q');
   assert.match(f.controller.state.error,/pode ter sido registrada/);
 });

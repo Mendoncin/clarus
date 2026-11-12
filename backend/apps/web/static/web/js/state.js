@@ -1,3 +1,4 @@
+import { publicId } from "./api.js?v=f06";
 export function createState() {
   return { assistants: [], selectedAssistant: null, conversationId: null, generation: 0, messages: [], feedbackUi: {}, feedbackAnnouncement: "", pending: null, sending: false, sendTicket: null, loading: false, loadingOlder: false, olderPage: 0, error: "", uncertain: false, answerStatus: null, conversations: [], conversationPage: 0, conversationCount: 0, navigationLoading: false, navigationError: "", ready: false, accountError: "", creationUncertain: false, lastOperation: null, operationNotice: "" };
 }
@@ -5,8 +6,8 @@ export const lastPage = (count, size = 100) => Math.max(1, Math.ceil(count / siz
 export const hasMore = (count, page, size = 20) => page * size < count;
 export function mergeMessages(...groups) {
   const unique = new Map();
-  for (const message of groups.flat()) if (Number.isSafeInteger(message.id) && message.id > 0) unique.set(message.id, message);
-  return [...unique.values()].sort((a, b) => a.id - b.id);
+  for (const message of groups.flat()) if (publicId(message.id)) { unique.delete(message.id); unique.set(message.id, message); }
+  return [...unique.values()];
 }
 export function ticket(state) { return { generation: state.generation, conversationId: state.conversationId }; }
 export function isCurrent(state, request) { return state.generation === request.generation && state.conversationId === request.conversationId; }

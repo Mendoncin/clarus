@@ -1,0 +1,139 @@
+{
+  "scope": "SYNTHETIC TEST ONLY; no production parameter approval; not a privacy proof",
+  "repetitions_per_volume": 5000,
+  "seed": "test-experiment-only-731019",
+  "profile": {
+    "mechanism": "conversation-geometric-v1",
+    "reporting_version": "synthetic-review-only-1",
+    "c_messages": 20,
+    "c_assistant": 10,
+    "q": {
+      "conversations": [
+        9,
+        10
+      ],
+      "messages": [
+        199,
+        200
+      ],
+      "assistant": [
+        99,
+        100
+      ],
+      "fallback": [
+        99,
+        100
+      ],
+      "topics": [
+        9,
+        10
+      ]
+    },
+    "release_limit_ratio": [
+      2,
+      1
+    ],
+    "cumulative_limit_ratio": [
+      1000,
+      1
+    ]
+  },
+  "epsilon_components": {
+    "conversations": 0.10536051565782635,
+    "messages": 0.10025083647088387,
+    "assistant": 0.10050335853501506,
+    "fallback": 0.10050335853501506,
+    "topics": 0.10536051565782635
+  },
+  "epsilon_release": 0.5119785848565671,
+  "epsilon_cumulative_limit": 6.907755278982137,
+  "utility_noise_radii": {
+    "fallback": 367,
+    "assistant": 367
+  },
+  "scenarios": [
+    {
+      "conversations": 20,
+      "bounded_messages": 400,
+      "bounded_assistant": 200,
+      "bounded_fallback": 40,
+      "true_fallback_percent": 20,
+      "true_one_category_count": 4,
+      "conversation_outputs_fraction": {
+        "30_99": 0.1888,
+        "insufficient_data": 0.8112
+      },
+      "fallback_unavailable_fraction": 1.0,
+      "fallback_published_median_midpoint_error_pp": null,
+      "category_recurring_fraction": 0.2766,
+      "zero_category_false_positive_fraction": 0.1838,
+      "median_absolute_noise": {
+        "conversations": 7.0,
+        "messages": 135.0,
+        "assistant": 67.0,
+        "fallback": 70.0
+      },
+      "p95_absolute_noise": {
+        "conversations": 28,
+        "messages": 608,
+        "assistant": 294,
+        "fallback": 302
+      }
+    },
+    {
+      "conversations": 150,
+      "bounded_messages": 3000,
+      "bounded_assistant": 1500,
+      "bounded_fallback": 300,
+      "true_fallback_percent": 20,
+      "true_one_category_count": 30,
+      "conversation_outputs_fraction": {
+        "100_249": 0.9978,
+        "30_99": 0.0022
+      },
+      "fallback_unavailable_fraction": 1.0,
+      "fallback_published_median_midpoint_error_pp": null,
+      "category_recurring_fraction": 0.951,
+      "zero_category_false_positive_fraction": 0.1786,
+      "median_absolute_noise": {
+        "conversations": 7.0,
+        "messages": 141.0,
+        "assistant": 70.0,
+        "fallback": 70.0
+      },
+      "p95_absolute_noise": {
+        "conversations": 29,
+        "messages": 597,
+        "assistant": 301,
+        "fallback": 308
+      }
+    },
+    {
+      "conversations": 2000,
+      "bounded_messages": 40000,
+      "bounded_assistant": 20000,
+      "bounded_fallback": 4000,
+      "true_fallback_percent": 20,
+      "true_one_category_count": 400,
+      "conversation_outputs_fraction": {
+        "1000_4999": 1.0
+      },
+      "fallback_unavailable_fraction": 0.0,
+      "fallback_published_median_midpoint_error_pp": 2.5,
+      "category_recurring_fraction": 1.0,
+      "zero_category_false_positive_fraction": 0.1832,
+      "median_absolute_noise": {
+        "conversations": 7.0,
+        "messages": 142.0,
+        "assistant": 71.0,
+        "fallback": 68.5
+      },
+      "p95_absolute_noise": {
+        "conversations": 28,
+        "messages": 601,
+        "assistant": 304,
+        "fallback": 298
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________________ test_three_consecutive_consuming_cohorts ___________________
+backend\tests\test_f05_retention.py:156: in test_three_consecutive_consuming_cohorts
+    assert all(
+E   AssertionError: [{"cohort": "2026-10-01", "publication_time": "2026-11-09T00:00:00+00:00", "marks": [{"event_month": "2026-11-01", "consuming_cohort": "2026-10-01", "scope": 58, "deadline": "2027-01-15T00:00:00+00:00", "exists": true}], "original_november_deadline": "2027-01-15T00:00:00+00:00", "cleanup_time": "2026-11-09T00:00:00+00:00", "published": true, "post_publication_deadlines": ["2026-12-09T00:00:00+00:00"], "other_cohort_deadline_after_publication": "2026-12-09T00:00:00+00:00"}, {"cohort": "2026-11-01", "publication_time": "2026-12-09T00:00:00+00:00", "marks": [{"event_month": "2026-11-01", "consuming_cohort": "2026-11-01", "scope": 58, "deadline": "2026-12-09T00:00:00+00:00", "exists": false}], "original_november_deadline": "2027-01-15T00:00:00+00:00", "cleanup_time": "2026-12-09T00:00:00+00:00"}]
+E   assert False
+E    +  where False = all(<generator object test_three_consecutive_consuming_cohorts.<locals>.<genexpr> at 0x0000028EC459BE60>)
+=========================== short test summary info ===========================
+FAILED backend/tests/test_f05_retention.py::test_three_consecutive_consuming_cohorts
+1 failed in 2.57s

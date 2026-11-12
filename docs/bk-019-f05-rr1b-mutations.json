@@ -1,0 +1,61 @@
+[
+  {
+    "mutation": "baseline",
+    "status": "PASS",
+    "summary": "77 passed in 1.71s"
+  },
+  {
+    "mutation": "bypass_repertoire",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "38 failed, 39 deselected in 1.06s"
+  },
+  {
+    "mutation": "normalize_NFKC_before_raw_validation",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "7 failed, 31 passed, 39 deselected in 0.81s"
+  },
+  {
+    "mutation": "permit_braille_blank",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 37 passed, 39 deselected in 0.74s"
+  },
+  {
+    "mutation": "permit_mixed_script_a",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 37 passed, 39 deselected in 0.72s"
+  },
+  {
+    "mutation": "bypass_duplicate_and_visual_checks",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 76 deselected in 0.60s"
+  },
+  {
+    "mutation": "skip_mandatory_preflight",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "4 failed, 73 deselected in 1.00s"
+  },
+  {
+    "mutation": "rewrite_classifier_input",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 76 deselected in 0.49s"
+  },
+  {
+    "mutation": "skip_diversity",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "5 failed, 72 deselected in 6.02s"
+  },
+  {
+    "mutation": "ignore_unicode_version",
+    "status": "KILLED",
+    "exit_code": 1,
+    "summary": "1 failed, 76 deselected in 0.48s"
+  }
+]

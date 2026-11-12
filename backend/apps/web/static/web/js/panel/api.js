@@ -3,7 +3,7 @@ const pageNumber = value => positiveId(value) ?? 1;
 const pageSize = value => Math.min(100, pageNumber(value));
 
 const codes = new Set(['self_modification_forbidden', 'last_institution_admin', 'invitation_ineligible', 'file_conflict', 'file_missing', 'file_blob_missing', 'storage_unavailable']);
-const fields = new Set(['email', 'first_name', 'last_name', 'role', 'is_active', 'name', 'description', 'assistant', 'file', 'status', 'system_prompt', 'widget_allowed_origins', 'widget_primary_color', 'widget_greeting', 'widget_enabled']);
+const fields = new Set(['email', 'first_name', 'last_name', 'role', 'is_active', 'name', 'description', 'assistant', 'file', 'status', 'system_prompt', 'widget_allowed_origins', 'widget_primary_color', 'widget_greeting', 'widget_enabled', 'month']);
 export function errorMessage(result) {
   const messages = {
     self_modification_forbidden: 'Você não pode remover seu próprio acesso administrativo.',
@@ -15,8 +15,10 @@ export function errorMessage(result) {
   };
   if (messages[result.code]) return messages[result.code];
   const statuses = {400: 'Revise os campos informados.', 401: 'Sua sessão expirou. Acesse o login.', 403: 'Acesso negado ou sessão não validada. Atualize a página.', 404: 'Recurso ou página indisponível. Atualize a lista.', 409: 'A operação conflita com o estado atual. Atualize a lista.', 429: 'Limite de operações atingido. Aguarde antes de uma nova tentativa.'};
+  if (result.kind === 'timeout' && !result.uncertain) return 'A consulta demorou além do esperado. Atualize para tentar novamente.';
+  if (result.kind === 'network' && !result.uncertain) return 'Não foi possível conectar. Verifique sua conexão e atualize.';
   if (result.uncertain) return 'Resultado não confirmado. Atualize a lista e verifique o estado antes de repetir a ação. Nenhuma tentativa automática foi feita.';
-  const labels = {email: 'e-mail', file: 'arquivo', assistant: 'Assistente', name: 'nome', widget_allowed_origins: 'origens permitidas', widget_primary_color: 'cor do Widget', system_prompt: 'instruções'};
+  const labels = {email: 'e-mail', file: 'arquivo', assistant: 'Assistente', name: 'nome', widget_allowed_origins: 'origens permitidas', widget_primary_color: 'cor do Widget', system_prompt: 'instruções', month: 'mês UTC'};
   const suffix = result.fields?.length ? ` Campos: ${result.fields.map(f => labels[f] || f).join(', ')}.` : '';
   return (statuses[result.status] || 'Não foi possível concluir. Tente atualizar os dados.') + suffix;
 }
@@ -53,6 +55,13 @@ export function createPanelApi({fetchImpl = globalThis.fetch, csrfToken = '', ti
   return {
     me: () => request('/api/me/'),
     summary: () => request('/api/institution/summary/'),
+    analytics: async ({month} = {}) => {
+      const params = new URLSearchParams();
+      if (month) params.set('month', month);
+      const result = await request(`/api/institution/analytics/cohorts/?${params}`);
+      if (result.ok && result.data?.definitions_version !== 5) return {ok: false, status: 502};
+      return result;
+    },
     documents: filters => request(`/api/documents/?${query(filters)}`),
     createDocument: body => request('/api/documents/', {method: 'POST', body}),
     upload: (document, file) => { const body = new FormData(); body.append('file', file); return request(`/api/documents/${id(document)}/file/`, {method: 'POST', body, multipart: true}); },

@@ -1,0 +1,734 @@
+{
+  "epic": "BK-019",
+  "front": "F08",
+  "collected_at_utc": "2026-11-12T04:57:04.955320+00:00",
+  "status": "F08 TECHNICAL IMPLEMENTATION COMPLETE — READY FOR INDEPENDENT REVIEW",
+  "independent_review": "HUMAN APPROVAL PENDING",
+  "operational_authorization": "BLOCKED; production does not exist",
+  "sources": {
+    "binding": "Product-owner F08 briefing in this session; approved D-N1(a); AC-F08-01 to AC-F08-20",
+    "missing": [
+      "Original BK-019 backlog",
+      "Full official F08 criteria outside briefing",
+      "Full independent F08 pre-analysis",
+      "Completed independent final F08 review"
+    ],
+    "tasks": "T01–T08 reconstructed, not represented as original backlog"
+  },
+  "git": {
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "bfe9009349ce3dd815c8006e7db37f8e15c08ff7",
+    "initial_worktree": "clean",
+    "initial_index": "empty",
+    "ahead_of_main": 54,
+    "upstream": null,
+    "final_index": "empty",
+    "commits_created": 0,
+    "pushes": 0,
+    "existing_changes_discarded": false,
+    "status_porcelain": [
+      " M README.md",
+      " M backend/apps/institutions/analytics.py",
+      " M backend/apps/institutions/cohort_api.py",
+      " M backend/apps/institutions/cohort_reporting.py",
+      " M backend/apps/institutions/management/commands/analytics_monthly.py",
+      " M backend/apps/institutions/monthly.py",
+      " M backend/apps/institutions/privacy_accounting.py",
+      " M backend/apps/web/static/web/js/panel/api.js",
+      " M backend/apps/web/static/web/js/panel/cohort-render.js",
+      " M backend/apps/web/static/web/js/panel/render.js",
+      " M backend/apps/web/templates/web/panel.html",
+      " M backend/tests/conftest.py",
+      " M backend/tests/js/panel-analytics.test.mjs",
+      " M backend/tests/js/panel-browser-smoke.mjs",
+      " M backend/tests/js/panel-cohort-analytics.test.mjs",
+      " M docs/analytics-disclosure-decision.md",
+      " M docs/architecture/api.md",
+      " M docs/bk-019-f06-d10-closure-assessment.md",
+      " M docs/bk-019-f06-implementation-report.md",
+      " M docs/bk-019-f06-runbook.md",
+      " M docs/bk-019-f07-operations-runbook.md",
+      " M docs/institutional-administration.md",
+      "?? backend/tests/historical_v4.py",
+      "?? backend/tests/test_f08_acceptance.py",
+      "?? docs/bk-019-f08-acceptance.md",
+      "?? docs/bk-019-f08-implementation-report.md",
+      "?? docs/bk-019-f08-reconciliation.md",
+      "?? docs/bk-019-f08-verification.json"
+    ],
+    "files_changed": [
+      {
+        "path": "README.md",
+        "sha256": "a1f4bc861e923c7f33993d37fb812253eabc5bd403072be35b4a305f9204674c",
+        "bytes": 8256
+      },
+      {
+        "path": "backend/apps/institutions/analytics.py",
+        "sha256": "634df3fb3d8a9000ad513f10cae43729da6fe420d5efda27b02612f33e06ddfb",
+        "bytes": 13771
+      },
+      {
+        "path": "backend/apps/institutions/cohort_api.py",
+        "sha256": "97b4c1cdb966da318694efa809560695c0a56230b4fae156bbbc282b41b63ec1",
+        "bytes": 9552
+      },
+      {
+        "path": "backend/apps/institutions/cohort_reporting.py",
+        "sha256": "3b1f74396b4eaaacaaeb3cb68410c3cf65e6a52075a958974a95e9e4a32c1333",
+        "bytes": 20909
+      },
+      {
+        "path": "backend/apps/institutions/management/commands/analytics_monthly.py",
+        "sha256": "888c4a6263a183ac8a94b516cba379a142cbf7dba12600b16369e52302ec3f25",
+        "bytes": 6317
+      },
+      {
+        "path": "backend/apps/institutions/monthly.py",
+        "sha256": "edfb2b0ffa974c48e58b2d9b40eef29dcd5a8eeb8eceb43684ef9b7bb12fc7cf",
+        "bytes": 16393
+      },
+      {
+        "path": "backend/apps/institutions/privacy_accounting.py",
+        "sha256": "28857b0eabfd1f5ed7d1b6fa5c2e55750530579eaa1b87ffa24675126abf59f6",
+        "bytes": 1449
+      },
+      {
+        "path": "backend/apps/web/static/web/js/panel/api.js",
+        "sha256": "5696488566f73ec6b9519ade7227f3226c63ae4de8dc4920fd11bf17d564265d",
+        "bytes": 6426
+      },
+      {
+        "path": "backend/apps/web/static/web/js/panel/cohort-render.js",
+        "sha256": "3f48c7fadd437c05e0c6599e845747e9ee04a0226f5fb31f946da607caa82307",
+        "bytes": 4598
+      },
+      {
+        "path": "backend/apps/web/static/web/js/panel/render.js",
+        "sha256": "ddef15a571b20d0fea636d2e28360e197800b034d933da7294a78b0311b859b7",
+        "bytes": 15511
+      },
+      {
+        "path": "backend/apps/web/templates/web/panel.html",
+        "sha256": "6044535c97df83182ccd7c720592a1ed3e3dbb5fc48d7a5ba5a2ee56c2383914",
+        "bytes": 14527
+      },
+      {
+        "path": "backend/tests/conftest.py",
+        "sha256": "76c53e1623d460780d6bf54a5e512253ab361f47568ba98bc8d6192a3af4ca55",
+        "bytes": 7392
+      },
+      {
+        "path": "backend/tests/historical_v4.py",
+        "sha256": "032c2c5512969b7d5749791724e0f68fd2e5a02695dbde6e0515500c0df1abcc",
+        "bytes": 8116
+      },
+      {
+        "path": "backend/tests/js/panel-analytics.test.mjs",
+        "sha256": "60c16453971f2033d91d576ff8f444dc12be01aab54723b2ba35b65184d7a1f4",
+        "bytes": 12142
+      },
+      {
+        "path": "backend/tests/js/panel-browser-smoke.mjs",
+        "sha256": "b94f251bb29d1208cf30ba602536271d2a43779b4eff8f7afd05b0802398a49e",
+        "bytes": 23019
+      },
+      {
+        "path": "backend/tests/js/panel-cohort-analytics.test.mjs",
+        "sha256": "96100e4ffc75238a9fff4957979d9c738eaec9900a7688af40f49ae097fa4aee",
+        "bytes": 3841
+      },
+      {
+        "path": "backend/tests/test_f08_acceptance.py",
+        "sha256": "8d029c4279dcc2167400b6bf0099f3dc628b761a6261deac904f6f71aa4310df",
+        "bytes": 30347
+      },
+      {
+        "path": "docs/analytics-disclosure-decision.md",
+        "sha256": "07908f8aa58f4ef33ff0d413af08b8eaaad771afe56a703eae64446beb99ced1",
+        "bytes": 20193
+      },
+      {
+        "path": "docs/architecture/api.md",
+        "sha256": "ba21b88df52892002ae6bc8ac04bccac20b5304ed909c9bcc1c1a1d6eacd9977",
+        "bytes": 41119
+      },
+      {
+        "path": "docs/bk-019-f06-d10-closure-assessment.md",
+        "sha256": "2d8a2fd54b7e1171347e853a0ac01eeea5a7ae89b653d5a6b958d774ae59d246",
+        "bytes": 35648
+      },
+      {
+        "path": "docs/bk-019-f06-implementation-report.md",
+        "sha256": "f8f1763e171c47f13bd4a86531d9df54b8a65127050e498dd7d2fb3d8e7c0aa3",
+        "bytes": 29562
+      },
+      {
+        "path": "docs/bk-019-f06-runbook.md",
+        "sha256": "cdf35557bed8e4c71423a9a75d646fa5a985b23efa7ca0ff76395d71099a229b",
+        "bytes": 9532
+      },
+      {
+        "path": "docs/bk-019-f07-operations-runbook.md",
+        "sha256": "f673a407b8c7e12242864b2dad0b997917cb3b1a07cab2289608c4de551f0eb1",
+        "bytes": 37556
+      },
+      {
+        "path": "docs/bk-019-f08-acceptance.md",
+        "sha256": "d66d8d3dbc759b0c326d0ba5497c912fe49ef9080d566ccdddc1bc12d987615f",
+        "bytes": 22725
+      },
+      {
+        "path": "docs/bk-019-f08-implementation-report.md",
+        "sha256": "be6575587c0d2d43433ebc46d08470bae2e596363e98a53322c39700ad2ecd1b",
+        "bytes": 19019
+      },
+      {
+        "path": "docs/bk-019-f08-reconciliation.md",
+        "sha256": "e65baada75b434535c3688101af9a90c0704906790f776e0192343ebc25c239b",
+        "bytes": 5548
+      },
+      {
+        "path": "docs/bk-019-f08-verification.json",
+        "sha256": null,
+        "reason": "self-document; excluded to avoid recursive digest"
+      },
+      {
+        "path": "docs/institutional-administration.md",
+        "sha256": "4af8181889e95f5e7732fd8386a0270015b566b6afdabac5540927410fef1250",
+        "bytes": 23572
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.13.15",
+    "node": "24.14.0",
+    "ruff": "0.17.2",
+    "database": {
+      "database": "clarus_f07_f08",
+      "server": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "timezone": "UTC",
+      "pgvector": "0.8.7",
+      "settings_gates": {
+        "CLARUS_ANALYTICS_ACTIVITY_ENABLED": false,
+        "CLARUS_ANALYTICS_THEMES_ENABLED": false,
+        "CLARUS_ANALYTICS_COHORT_ENABLED": false,
+        "CLARUS_ANALYTICS_ISOLATED_TEST_MODE": false,
+        "CLARUS_KNOWLEDGE_CAPTURE_ENABLED": false
+      },
+      "production_profiles_absent": true,
+      "observation_days": 7,
+      "code_gates": {
+        "ACTIVITY_RELEASE_APPROVED": false,
+        "THEMES_RELEASE_APPROVED": false,
+        "THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED": false,
+        "THEMES_PRODUCT_PRIVACY_APPROVED": false
+      },
+      "cohort_gates": {
+        "COHORT_RELEASE_APPROVED": false,
+        "THEMATIC_COHORT_COVERAGE_APPROVED": false
+      },
+      "domain_policies_empty": true,
+      "external_authority_configured": false
+    },
+    "launcher": "backend/tests/f07_verify.py",
+    "postgres_container": "clarus-bk012-postgres (dedicated preexisting pgvector container, started for disposable tests)",
+    "pytest_database": "test_clarus_f07_f08",
+    "focused_pytest_database": "test_clarus_f07_f08_e2e",
+    "openai_real_calls": false
+  },
+  "backend_full": {
+    "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_f08 -m pytest backend/tests -q --tb=short --reuse-db --junitxml=.pytest_cache/f08/backend-full.xml",
+    "exit_code": 0,
+    "result": {
+      "tests": 2936,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2936,
+      "seconds": 937.996,
+      "modules": {
+        "backend.tests.test_accounts": 25,
+        "backend.tests.test_accounts_admin": 5,
+        "backend.tests.test_accounts_api": 24,
+        "backend.tests.test_admin_panel_web": 3,
+        "backend.tests.test_analytics_f01": 44,
+        "backend.tests.test_analytics_f01_concurrency": 11,
+        "backend.tests.test_analytics_f01_fallback": 9,
+        "backend.tests.test_analytics_privacy": 44,
+        "backend.tests.test_analytics_privacy_concurrency": 2,
+        "backend.tests.test_analytics_privacy_mechanism": 31,
+        "backend.tests.test_analytics_privacy_migrations": 2,
+        "backend.tests.test_analytics_v4": 67,
+        "backend.tests.test_analytics_v4_concurrency": 4,
+        "backend.tests.test_api_contracts": 28,
+        "backend.tests.test_api_settings": 10,
+        "backend.tests.test_assistants": 8,
+        "backend.tests.test_assistants_admin": 3,
+        "backend.tests.test_assistants_api": 41,
+        "backend.tests.test_chunking": 13,
+        "backend.tests.test_cohort_accounting": 13,
+        "backend.tests.test_cohort_api": 11,
+        "backend.tests.test_cohort_closure": 44,
+        "backend.tests.test_cohort_closure_utility": 3,
+        "backend.tests.test_cohort_inputs": 18,
+        "backend.tests.test_cohort_legacy_state": 16,
+        "backend.tests.test_cohort_mechanism": 31,
+        "backend.tests.test_cohort_migrations": 2,
+        "backend.tests.test_cohort_publication": 24,
+        "backend.tests.test_conversation_sources": 1,
+        "backend.tests.test_conversation_turns": 34,
+        "backend.tests.test_conversations": 11,
+        "backend.tests.test_conversations_api": 24,
+        "backend.tests.test_conversations_flow_api": 38,
+        "backend.tests.test_document_files": 76,
+        "backend.tests.test_document_processing": 61,
+        "backend.tests.test_document_processing_api": 30,
+        "backend.tests.test_document_processing_concurrency": 2,
+        "backend.tests.test_documents": 17,
+        "backend.tests.test_documents_admin": 7,
+        "backend.tests.test_documents_api": 32,
+        "backend.tests.test_embeddings": 32,
+        "backend.tests.test_f05_classifier_configuration": 54,
+        "backend.tests.test_f05_contract_alignment": 36,
+        "backend.tests.test_f05_contributions": 7,
+        "backend.tests.test_f05_evaluation": 27,
+        "backend.tests.test_f05_legacy_readonly": 3,
+        "backend.tests.test_f05_migrations": 3,
+        "backend.tests.test_f05_retention": 13,
+        "backend.tests.test_f05_review_database": 7,
+        "backend.tests.test_f05_review_evaluation": 11,
+        "backend.tests.test_f05_review_migrations": 2,
+        "backend.tests.test_f05_review_remediation": 17,
+        "backend.tests.test_f05_rr1b_integrity": 77,
+        "backend.tests.test_f05_rr1cf_evidence": 28,
+        "backend.tests.test_f05_rr1cf_integrity": 93,
+        "backend.tests.test_f05_rr_corpus": 56,
+        "backend.tests.test_f05_rr_legacy": 25,
+        "backend.tests.test_f05_rr_preparation": 4,
+        "backend.tests.test_f05_structural_contract": 58,
+        "backend.tests.test_f06_legacy_retirement_plan": 2,
+        "backend.tests.test_f06_privacy_boundaries": 4,
+        "backend.tests.test_f06_public_identifiers": 23,
+        "backend.tests.test_f06_uuid_migrations": 6,
+        "backend.tests.test_f07_ledger": 18,
+        "backend.tests.test_f07_operations": 15,
+        "backend.tests.test_f07_remediation": 83,
+        "backend.tests.test_f07_rv1": 20,
+        "backend.tests.test_f08_acceptance": 18,
+        "backend.tests.test_feedback": 126,
+        "backend.tests.test_feedback_openapi": 2,
+        "backend.tests.test_feedback_throttling": 13,
+        "backend.tests.test_feedback_transactions": 3,
+        "backend.tests.test_generation": 176,
+        "backend.tests.test_health": 1,
+        "backend.tests.test_indexing": 35,
+        "backend.tests.test_indexing_concurrency": 1,
+        "backend.tests.test_indexing_unit": 13,
+        "backend.tests.test_institution_activity_analytics": 27,
+        "backend.tests.test_institution_admin_isolation": 15,
+        "backend.tests.test_institution_analytics": 25,
+        "backend.tests.test_institution_analytics_openapi": 1,
+        "backend.tests.test_institution_concurrency": 12,
+        "backend.tests.test_institution_openapi": 1,
+        "backend.tests.test_institution_revocation": 5,
+        "backend.tests.test_institution_summary": 5,
+        "backend.tests.test_institution_users_api": 44,
+        "backend.tests.test_institutions": 10,
+        "backend.tests.test_institutions_admin": 5,
+        "backend.tests.test_integration_concurrency": 4,
+        "backend.tests.test_integration_migrations": 1,
+        "backend.tests.test_integration_openapi": 1,
+        "backend.tests.test_integration_resource_limits": 24,
+        "backend.tests.test_integration_throttling": 12,
+        "backend.tests.test_integrations": 138,
+        "backend.tests.test_jobs": 18,
+        "backend.tests.test_jobs_integration": 1,
+        "backend.tests.test_knowledge_gap_coverage": 29,
+        "backend.tests.test_knowledge_gap_coverage_concurrency": 3,
+        "backend.tests.test_knowledge_gap_coverage_lifecycle": 36,
+        "backend.tests.test_knowledge_gap_coverage_migrations": 2,
+        "backend.tests.test_knowledge_gap_retention": 43,
+        "backend.tests.test_knowledge_gap_retention_concurrency": 7,
+        "backend.tests.test_knowledge_gap_retention_migrations": 2,
+        "backend.tests.test_knowledge_gaps": 56,
+        "backend.tests.test_n2_classifier_acceptance": 172,
+        "backend.tests.test_n2_migrations": 1,
+        "backend.tests.test_n2_publication_security": 19,
+        "backend.tests.test_openapi": 2,
+        "backend.tests.test_pagination": 5,
+        "backend.tests.test_rag": 91,
+        "backend.tests.test_session_revocation_migration": 1,
+        "backend.tests.test_setup": 2,
+        "backend.tests.test_throttling": 6,
+        "backend.tests.test_web": 35,
+        "backend.tests.test_widget": 72,
+        "backend.tests.test_widget_migrations": 1,
+        "backend.tests.test_widget_throttling": 21
+      }
+    },
+    "warnings": 5,
+    "wall_seconds_reported": 938.1,
+    "deselected": 1,
+    "integration_redis": "NOT EXECUTED: excluded by repository default not integration marker; never counted as passed"
+  },
+  "acceptance_final": {
+    "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_f08_e2e -m pytest backend/tests/test_f08_acceptance.py -q --tb=short --reuse-db --junitxml=.pytest_cache/f08/acceptance-final.xml",
+    "exit_code": 0,
+    "result": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 18,
+      "seconds": 23.705,
+      "modules": {
+        "backend.tests.test_f08_acceptance": 18
+      }
+    },
+    "note": "Focused rerun after strengthening live Widget isolation and clarifying schema wording; runtime behavior unchanged after full regression began."
+  },
+  "node": {
+    "command": "node.exe --test --test-timeout=30000 backend/tests/js/*.test.mjs",
+    "exit_code": 0,
+    "passed": 224,
+    "failures": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "chrome": {
+    "command": "node.exe backend/tests/js/panel-browser-smoke.mjs",
+    "exit_code": 0,
+    "passed": 59,
+    "failures": 0,
+    "backend": "Real Chrome/CDP + Django sessions + isolated PostgreSQL; test mail and mocked external processing",
+    "limitations": [
+      "No screen reader test",
+      "No real SMTP",
+      "No production infrastructure"
+    ]
+  },
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "log": ".pytest_cache\\f08\\ruff.log"
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "log": ".pytest_cache\\f08\\format.log"
+    },
+    {
+      "check": "django-check",
+      "command": [
+        "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_f08",
+        "backend/manage.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log": ".pytest_cache\\f08\\django-check.log"
+    },
+    {
+      "check": "makemigrations",
+      "command": [
+        "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_f08",
+        "backend/manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": ".pytest_cache\\f08\\makemigrations.log"
+    },
+    {
+      "check": "openapi",
+      "command": [
+        "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_f08",
+        "backend/manage.py",
+        "spectacular",
+        "--validate",
+        "--file",
+        ".pytest_cache/f08/openapi.yaml"
+      ],
+      "exit_code": 0,
+      "log": ".pytest_cache\\f08\\openapi.log"
+    }
+  ],
+  "preservation": {
+    "checks": {
+      "publish_month_archive_ast_identical": true,
+      "monthly_other_functions_ast_identical": true,
+      "reserve_release_archive_ast_identical": true,
+      "privacy_accounting_other_functions_ast_identical": true,
+      "cohort_reporting_ast_identical": true,
+      "no_migration_diff": true,
+      "no_staging": true,
+      "activation_unchanged": true,
+      "settings_unchanged": true,
+      "protected_modules_unchanged": true
+    },
+    "protected_paths": [
+      "backend/apps/institutions/disclosure.py",
+      "backend/apps/institutions/cohort_privacy.py",
+      "backend/apps/institutions/privacy.py",
+      "backend/apps/institutions/cohort_contributions.py",
+      "backend/apps/institutions/analytics_contributions.py",
+      "backend/apps/institutions/cohort_accounting.py",
+      "backend/apps/institutions/ledger_integrity.py",
+      "backend/apps/institutions/external_evidence.py",
+      "backend/apps/institutions/publication_journal.py",
+      "backend/apps/conversations/knowledge_gaps.py",
+      "backend/apps/conversations/knowledge_gap_census.py",
+      "backend/apps/conversations/knowledge_gap_configuration.py",
+      "backend/apps/conversations/knowledge_gap_coverage.py",
+      "backend/apps/conversations/knowledge_gap_domains.py",
+      "backend/apps/conversations/knowledge_gap_evaluation.py",
+      "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+      "backend/apps/conversations/knowledge_gap_retention.py",
+      "backend/apps/conversations/knowledge_gap_statistics.py",
+      "backend/apps/conversations/knowledge_gap_utility.py"
+    ],
+    "head": "bfe9009349ce3dd815c8006e7db37f8e15c08ff7",
+    "branch": "feat/bk-019-product-analytcs",
+    "diff_check_exit_code": 0
+  },
+  "historical_harness_final": {
+    "result": {
+      "tests": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 44,
+      "seconds": 7.156,
+      "modules": {
+        "backend.tests.test_analytics_f01": 44
+      }
+    },
+    "ordinary_runtime_import_guard": "PASS: historical v4 module refuses ordinary runtime import before any write",
+    "guard_configuration": "pytest loaded + config.settings.test + test_ database required at module import; no runtime toggle"
+  },
+  "e2e": {
+    "E2E-1": "VERIFIED: real Chat/Widget/BK-016 v2 turns, local pgvector/RAG/fallback/persistence/contributions, H/F publication, fixed-base v2 protocol, API v5, A×B, exact Feedback, no redraw/recharge. Native RNG plus explicit test-only independent-H selection branch.",
+    "E2E-2": "VERIFIED: runtime v4 snapshot and reservation writers refused, CLI/batch/guard refused, historical GET/HEAD/read permissions/records/bytes preserved, incompatible history blocks v5, panel v5 no fallback.",
+    "E2E-3": "VERIFIED: positive synthetic thematic inputs do not authorize T; unregistered unapproved local pure-calculation policy, real registry empty, no certification/release/cost/category leak."
+  },
+  "exploratory_runs": [
+    {
+      "phase": "pre-block regression",
+      "passed": 0,
+      "failed": 5,
+      "disposition": "Expected red before retiring both writers"
+    },
+    {
+      "phase": "initial integrated suite",
+      "passed": 14,
+      "failed": 2,
+      "disposition": "Moved foreign Integration session check before W=7 expiry; application unchanged"
+    },
+    {
+      "phase": "historical harness diagnosis",
+      "passed": 139,
+      "failed": 32,
+      "disposition": "Rebound removed reservation imports to frozen historical namespace; two additional stop-on-first-failure diagnostic runs each failed one test"
+    },
+    {
+      "phase": "historical focused confirmation",
+      "passed": 44,
+      "failed": 0
+    },
+    {
+      "phase": "initial E2E green",
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "phase": "Chrome observation diagnostics",
+      "runs": 2,
+      "passed_per_run": 58,
+      "failed_per_run": 1,
+      "disposition": "API had captured fetch at construction; replaced late fetch monkeypatch with actual CDP Network observation"
+    },
+    {
+      "phase": "strengthened live Widget isolation",
+      "passed": 16,
+      "failed": 2,
+      "disposition": "Corrected expected live foreign-session 404; expiry had correctly been 401. No auth code change."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".pytest_cache/f08/acceptance-final.log",
+      "sha256": "1020e3f9a7f8d917bb8a816f4e5117cbd45626c6ef9db8c3b764f1569f4077ce",
+      "bytes": 102
+    },
+    {
+      "path": ".pytest_cache/f08/acceptance-final.xml",
+      "sha256": "18c66c7f64b8c361711b329d089409effaef31a4b96d9b027324371ca0fff056",
+      "bytes": 2908
+    },
+    {
+      "path": ".pytest_cache/f08/acceptance.log",
+      "sha256": "a77e186d063ff85aff1349c07724a150c67ca1df09e15c4e187d9ba5ab3da556",
+      "bytes": 3471
+    },
+    {
+      "path": ".pytest_cache/f08/acceptance.xml",
+      "sha256": "edbb42e6e9af8071fd525ac84243754ac0fdd6ba19221632f42bad5dc34dafbd",
+      "bytes": 5948
+    },
+    {
+      "path": ".pytest_cache/f08/backend-full.log",
+      "sha256": "ed8f3fc0e2d41dba93bc3034321b3e91ae4abe4fa407d953f25f13d903aeeea9",
+      "bytes": 4981
+    },
+    {
+      "path": ".pytest_cache/f08/backend-full.xml",
+      "sha256": "8ee297044fe94e535427b9765c03a6220c413b59bb8b18dccf4aafb087a31778",
+      "bytes": 566229
+    },
+    {
+      "path": ".pytest_cache/f08/browser-final.log",
+      "sha256": "1acb639ffdf174be641729031cd6030f549836684ea4b2c6f25d8b56668701b1",
+      "bytes": 3329
+    },
+    {
+      "path": ".pytest_cache/f08/browser-server-final.log",
+      "sha256": "379ef3158e94b144baa8e7205b24de8cc4a22dd33486392284b0c72d07c48c7b",
+      "bytes": 13592
+    },
+    {
+      "path": ".pytest_cache/f08/browser-server.log",
+      "sha256": "96bdf6c212f61b4e3fb1d51c50b34928d3973e175df5d49bc642f067af68d5f5",
+      "bytes": 13584
+    },
+    {
+      "path": ".pytest_cache/f08/browser.log",
+      "sha256": "78747f64520c1136f0e86a0ae5ffe6a0465bf212df051a5a231550ba1131a3b5",
+      "bytes": 3385
+    },
+    {
+      "path": ".pytest_cache/f08/check-results.json",
+      "sha256": "c54c62bd747e6a0ef1b491985e1ff4787c58c16aa4aea719738e4e6a4c63933f",
+      "bytes": 1846
+    },
+    {
+      "path": ".pytest_cache/f08/checks-output.log",
+      "sha256": "c9d6b0dfe3b90fd03ca911956efbc15d96f3a8f686e5206a63f72b37d2b14463",
+      "bytes": 1848
+    },
+    {
+      "path": ".pytest_cache/f08/django-check.log",
+      "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63",
+      "bytes": 49
+    },
+    {
+      "path": ".pytest_cache/f08/e2e-initial-green.log",
+      "sha256": "93751a1dd183ba92b1cad08bffa589848eb5b2c674afa8f2c37d8b554a71ebfd",
+      "bytes": 102
+    },
+    {
+      "path": ".pytest_cache/f08/format.log",
+      "sha256": "ae580baa3765ab3a6c9a824da785915f79b65e5f645481a59af4d96a8fb0d9d5",
+      "bytes": 29
+    },
+    {
+      "path": ".pytest_cache/f08/gates.json",
+      "sha256": "abf34e49f5ada9e952f4568b1d08aec0ef568902abc3cd078046fd4c012cd4a4",
+      "bytes": 957
+    },
+    {
+      "path": ".pytest_cache/f08/historical-final.log",
+      "sha256": "2e2d57e9d5576162081153d57523142dde5b747d9ab512ecc72a0adb956ada6b",
+      "bytes": 101
+    },
+    {
+      "path": ".pytest_cache/f08/historical-final.xml",
+      "sha256": "b28414ab4ad0a68e968c06b85943836d88d37023d886b687bce4e1452889c287",
+      "bytes": 6326
+    },
+    {
+      "path": ".pytest_cache/f08/historical-focused.log",
+      "sha256": "5df3ac3a22ec5abe5823850e5292755462b6a45bcf1ad4b754f8b235e4e01e04",
+      "bytes": 101
+    },
+    {
+      "path": ".pytest_cache/f08/historical-import-guard.log",
+      "sha256": "8a55bb847ff243074899c862d52829326729ddbb25906c7ae7c89919377b0093",
+      "bytes": 77
+    },
+    {
+      "path": ".pytest_cache/f08/makemigrations.log",
+      "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a",
+      "bytes": 21
+    },
+    {
+      "path": ".pytest_cache/f08/node.log",
+      "sha256": "af76981b29e47fd9465f54234b977fb53a7476e33a57cca31b069f27defa28c7",
+      "bytes": 19045
+    },
+    {
+      "path": ".pytest_cache/f08/openapi.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".pytest_cache/f08/openapi.yaml",
+      "sha256": "690eeb2d90196077e0208fa3fa0fc1dfdf5622333bdafd630162ec028b34ed5a",
+      "bytes": 113880
+    },
+    {
+      "path": ".pytest_cache/f08/preblock-red.log",
+      "sha256": "0a26ac2e4bdcfe9ca640fe1d3a1baf26b556b655507fb084edc1ef1bb158e936",
+      "bytes": 15018
+    },
+    {
+      "path": ".pytest_cache/f08/preservation-output.log",
+      "sha256": "e0e7c45edf51f0ae2058d0ba0994b20b8d4f840b1f61d7a703be85995eaaca66",
+      "bytes": 1675
+    },
+    {
+      "path": ".pytest_cache/f08/preservation.json",
+      "sha256": "b3fbcdcfb2953873a815ab67e43a72fbdf76a7981e721cb85aca6bc3adacbd32",
+      "bytes": 1674
+    },
+    {
+      "path": ".pytest_cache/f08/ruff.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "bytes": 20
+    }
+  ],
+  "limitations": [
+    "No production exists or is authorized",
+    "Original sources absent as reconciled",
+    "Independent F08 review pending",
+    "Human F05 certification, utility/domain/institution approval pending",
+    "Risks documented, not formally accepted",
+    "Operational infrastructure/scheduler/backup/restore/alerts/authority and real D10 ingress cutover pending",
+    "Historical v4 property harness is test-only, not runtime publication",
+    "Repository worktree intentionally uncommitted and unstaged per instruction"
+  ]
+}

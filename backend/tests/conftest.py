@@ -5,6 +5,60 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def historical_v4_properties_only(request, monkeypatch):
+    """Explicit pre-F08 algorithm regressions; NEVER the runtime contract.
+
+    Restricted to old property suites and four historical protocol scenarios.
+    F08 tests exercise the unchanged runtime prohibition without this substitution.
+    No runtime flag, setting, CLI option or import of this harness exists.
+    """
+    files = {
+        "test_analytics_v4.py",
+        "test_analytics_v4_concurrency.py",
+        "test_analytics_privacy.py",
+        "test_analytics_privacy_concurrency.py",
+        "test_analytics_f01.py",
+        "test_analytics_f01_concurrency.py",
+        "test_analytics_f01_fallback.py",
+        "test_knowledge_gaps.py",
+        "test_knowledge_gap_coverage.py",
+        "test_knowledge_gap_coverage_concurrency.py",
+        "test_knowledge_gap_retention.py",
+        "test_knowledge_gap_retention_concurrency.py",
+        "test_n2_publication_security.py",
+        "test_f05_legacy_readonly.py",
+        "test_f05_rr_legacy.py",
+    }
+    historical_protocol_cases = {
+        "test_B18_v4_no_reservation_no_intent",
+        "test_v4_sequential_and_both_history_barriers",
+        "test_D09_cohort_history_blocks_v4_without_consuming_intent",
+        "test_D14_v4_missing_snapshot_unrecoverable",
+    }
+    if request.node.path.name not in files and not (
+        request.node.path.name == "test_f07_remediation.py"
+        and request.node.originalname in historical_protocol_cases
+    ):
+        return
+    from types import FunctionType
+
+    from apps.institutions import monthly, privacy_accounting
+    from apps.institutions.management.commands import analytics_monthly
+    from django.db import connection
+
+    from . import historical_v4
+
+    assert connection.settings_dict["NAME"].startswith("test_")
+    writer = FunctionType(historical_v4.publish_month.__code__, monthly.__dict__)
+    reservation = FunctionType(
+        historical_v4.reserve_release.__code__, historical_v4.__dict__
+    )
+    monkeypatch.setattr(monthly, "publish_month", writer)
+    monkeypatch.setattr(analytics_monthly, "publish_month", writer)
+    monkeypatch.setattr(privacy_accounting, "reserve_release", reservation)
+
+
+@pytest.fixture(autouse=True)
 def isolated_media(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
 
@@ -78,3 +132,84 @@ def setup_widget(monkeypatch):
         rag=rag,
         client=APIClient(),
     )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def append_only_database_owner_teardown():
+    """Django flush uses privileged TRUNCATE; permit it only during teardown.
+
+    Triggers remain enabled throughout every test, including ordinary TRUNCATE
+    assertions. This harness exercises the documented schema-owner exception.
+    """
+    from django.test import TransactionTestCase
+
+    from .analytics_db_owner import owner_maintenance
+
+    original = TransactionTestCase._fixture_teardown
+
+    def teardown(self):
+        with (
+            owner_maintenance(trigger="analytics_release_truncate_guard"),
+            owner_maintenance(trigger="kg_integrity_truncate_guard"),
+        ):
+            return original(self)
+
+    TransactionTestCase._fixture_teardown = teardown
+    yield
+    TransactionTestCase._fixture_teardown = original
+
+
+@pytest.fixture(autouse=True)
+def historical_migration_uuid_schema_owner(request, monkeypatch):
+    """Old migration regressions deliberately dismantle populated test schemas.
+
+    Explicit test-only owner bypass of F06 downgrade guard, never available to
+    application code. The new F06 rollback tests exercise the real guard.
+    """
+    if (
+        "migration" not in request.node.path.name
+        and request.node.path.name
+        not in {"test_f05_rr_preparation.py", "test_feedback_transactions.py"}
+    ) or request.node.path.name.startswith("test_f06"):
+        return
+    import importlib
+
+    from django.db import connection
+
+    assert connection.settings_dict["NAME"].startswith("test_")
+    migration = importlib.import_module(
+        "apps.conversations.migrations.0017_public_uuid_contract"
+    )
+    monkeypatch.setattr(
+        migration.Migration.operations[-1], "reverse_code", lambda apps, editor: None
+    )
+
+
+@pytest.fixture
+def external_checkpoint(monkeypatch):
+    """Isolate downstream DP tests from external I/O, NOT integrity evidence.
+
+    The protocol suites override this fixture and exercise real validators,
+    fixed bases and a separately retained simulated latest-position authority.
+    No dynamic self-pin is used even in this downstream isolation fixture.
+    """
+    from apps.institutions import ledger_integrity, privacy_accounting
+
+    def isolated_permit(*, institution_id, month, kind="v4", **kwargs):
+        ledger_integrity.ledger_lock()
+        if ledger_integrity.audit_ledger(institution_id=institution_id)["findings"]:
+            raise ValueError("Local accounting integrity incomplete")
+        if (
+            kind == "v4"
+            and privacy_accounting.reserve_release(
+                institution_id=institution_id, month=month
+            )
+            is None
+        ):
+            return None
+        return "downstream-isolation-only"
+
+    monkeypatch.setattr(
+        ledger_integrity, "require_publication_integrity", isolated_permit
+    )
+    monkeypatch.setattr(ledger_integrity, "complete_publication", lambda **kwargs: None)

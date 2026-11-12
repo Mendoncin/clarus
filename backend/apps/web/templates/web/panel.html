@@ -13,6 +13,7 @@
       <a href="#documentos" data-section-link="documentos">Documentos</a>
       <a href="#assistentes" data-section-link="assistentes">Assistentes</a>
       <a href="#usuarios" data-section-link="usuarios">Usuários</a>
+      <a href="#analytics" data-section-link="analytics">Analytics</a>
       <a href="#feedbacks" data-section-link="feedbacks">Feedbacks</a>
     </nav>
   </aside>
@@ -23,7 +24,7 @@
       <div class="section-heading"><h1 id="overview-title">Visão geral</h1><button type="button" data-refresh>Atualizar resumo</button></div>
       <p id="visao-geral-loading" role="status"></p><p id="visao-geral-error" class="error" role="alert"></p>
       <div id="summary-metrics" class="metric-grid"></div>
-      <p class="panel-card">Por privacidade, o painel não disponibiliza estatísticas de conversas individuais ou de atividade dos usuários.</p>
+      <p class="panel-card">O painel não disponibiliza o conteúdo das conversas privadas dos membros. A lista de usuários mostra o último login autorizado (last_login); Feedback e seus horários são apresentados aos administradores da instituição.</p>
       <h2>Atenção operacional</h2><p id="summary-limitations" class="muted"></p><div id="summary-attention" class="card-grid"></div>
       <p>As Conversas privadas permanecem acessíveis apenas aos seus titulares. Este painel não oferece transcrições nem monitoramento da infraestrutura.</p>
     </section>
@@ -81,6 +82,20 @@
       </details>
       <div id="usuarios-list" class="card-grid"></div>
       <nav class="pagination" aria-label="Páginas de usuários"><button id="usuarios-previous" type="button" data-page="-1">Anterior</button><span id="usuarios-page"></span><button id="usuarios-next" type="button" data-page="1">Próxima</button></nav>
+    </section>
+    <section data-section="analytics" hidden aria-labelledby="analytics-title">
+      <div class="section-heading"><h1 id="analytics-title">Analytics</h1><button id="analytics-refresh" type="button" data-refresh>Atualizar Analytics</button></div>
+      <p id="analytics-privacy" class="panel-card">Analytics v5 é o contrato canônico. A divulgação de utilização (H), fallback (F) e temas (T) permanece bloqueada por governança. A proteção de privacidade diferencial dessas métricas considera uma conversa completa, não uma pessoa (unidade Conversation). Uma pessoa pode iniciar várias conversas, enfraquecendo a proteção interpretada por pessoa. Não há garantia de anonimato ou de privacidade por pessoa. Feedback apresenta dados exatos, com acesso restrito à instituição, e não está coberto pela proteção de privacidade diferencial das métricas de utilização e conhecimento. Comentários e horários podem revelar informações sobre participação.</p>
+      <form id="analytics-filters" class="filters" aria-describedby="analytics-definitions">
+        <div class="field"><label for="analytics-month">Mês completo (UTC)</label><input id="analytics-month" name="month" type="month" aria-label="Mês completo UTC; vazio seleciona o último elegível"></div>
+        <button id="analytics-apply" type="submit">Aplicar mês</button>
+      </form>
+      <p id="analytics-definitions">H apresenta volume e intensidade de perguntas por coorte mensal. A coorte começa na primeira mensagem do usuário de todo o histórico e observa 7 dias decorridos, com fim exclusivo (W=7), mais um dia para consolidação. F apresenta por trimestre a proporção de Conversations respondidas com ao menos um fallback formal de contexto insuficiente nessa janela. Valores indisponíveis não significam zero ou ausência de atividade. Intervalos e estados não permitem acesso a dados brutos. Feedback representa o estado atual por mês de criação: alterações posteriores podem modificar seus indicadores; não há histórico de mudanças de votos. Percentuais usam somente avaliações recebidas como denominador. Feedback é voluntário e não representa necessariamente a satisfação de todos.</p>
+      <p id="analytics-themes">A publicação temática está bloqueada até validação independente e aprovação explícita de produto e privacidade. Tipos de lacunas recorrentes representam cinco tipos de intenção, não serviços ou assuntos específicos. Os resultados protegidos agregam classificações válidas capturadas pelos Assistentes autorizados da instituição, com cobertura parcial de processamento. A ausência de temas não significa ausência de perguntas ou lacunas de conhecimento. Divulgação bloqueada não significa ausência de lacunas.</p>
+      <p id="analytics-loading" role="status" aria-live="polite"></p><p id="analytics-error" class="error" role="alert"></p>
+      <p id="analytics-publication" role="status" aria-live="polite"></p>
+      <p id="analytics-window"></p><p id="analytics-empty" role="status"></p>
+      <div id="analytics-metrics" class="metric-grid" aria-busy="false"></div>
     </section>
     <section data-section="feedbacks" hidden aria-labelledby="feedback-title">
       <div class="section-heading"><h1 id="feedback-title">Feedbacks</h1><button id="feedbacks-refresh" type="button" data-refresh>Atualizar Feedbacks</button></div>

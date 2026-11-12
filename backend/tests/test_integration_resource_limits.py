@@ -3,6 +3,7 @@
 import secrets
 from datetime import timedelta
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 from apps.conversations import turns
@@ -16,7 +17,7 @@ from apps.integrations.throttling import (
     MessageAttemptIPBucket,
     MessageAttemptSessionBucket,
 )
-from apps.integrations.views import IntegrationConversationViewSet
+from apps.integrations.views import UUIDIntegrationConversationViewSet
 from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.throttling import SimpleRateThrottle
@@ -174,7 +175,7 @@ def test_nonexistent_ids_cannot_exhaust_assistant_three_per_hour_reproduction(
     client, _ = session_client(env)
     session = latest_session()
     before = snapshots(session)
-    codes = [post(client, 999999 + index).status_code for index in range(3)]
+    codes = [post(client, str(uuid4())).status_code for index in range(3)]
     assert codes == [404, 404, 404]
     assert snapshots(session) == before
     assert hits(attempt_keys(session)) == [[10000] * 3, [10000] * 3]
@@ -213,7 +214,7 @@ def test_inaccessible_conversations_preserve_all_admitted_budgets_and_history(
     elif owner == "internal":
         pk = Conversation.objects.create(
             institution=env.institution, assistant=env.assistant, user=env.user
-        ).pk
+        ).public_id
     else:
         widget = WidgetSession.objects.create(
             institution=env.institution,
@@ -223,8 +224,8 @@ def test_inaccessible_conversations_preserve_all_admitted_budgets_and_history(
         )
         pk = Conversation.objects.create(
             institution=env.institution, assistant=env.assistant, widget_session=widget
-        ).pk
-    conversation = Conversation.objects.get(pk=pk)
+        ).public_id
+    conversation = Conversation.objects.get(public_id=pk)
     original_activity = conversation.updated_at
     Message.objects.create(
         conversation=conversation, role="user", content="Existing private history"
@@ -246,12 +247,12 @@ def test_inaccessible_conversations_preserve_all_admitted_budgets_and_history(
 def test_attempt_guard_stops_lookup_after_sixty_invalid_requests(env, monkeypatch):
     client, _ = session_client(env)
     session = latest_session()
-    lookup = Mock(wraps=IntegrationConversationViewSet.get_object)
+    lookup = Mock(wraps=UUIDIntegrationConversationViewSet.get_object)
     monkeypatch.setattr(
-        IntegrationConversationViewSet, "get_object", lambda view: lookup(view)
+        UUIDIntegrationConversationViewSet, "get_object", lambda view: lookup(view)
     )
     for index in range(60):
-        assert post(client, 999999 + index).status_code == 404
+        assert post(client, str(uuid4())).status_code == 404
     before = hits(attempt_keys(session))
     response = post(client, 999999)
     assert response.status_code == 429 and response["Retry-After"] == "60"
@@ -334,7 +335,7 @@ def test_valid_admission_records_once_and_shared_rejection_preserves_other_budge
     assert response.status_code == 429 and response["Retry-After"] == "3600"
     assert snapshots(other_session) == before
     assert hits(attempt_keys(other_session)) == [[10000], [10000, 10000]]
-    assert not Message.objects.filter(conversation_id=other_pk).exists()
+    assert not Message.objects.filter(conversation__public_id=other_pk).exists()
     assert Message.objects.count() == 2 and env.rag.call_count == 1
 
 

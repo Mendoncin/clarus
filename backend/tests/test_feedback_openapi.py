@@ -20,7 +20,7 @@ def test_feedback_schema_contract():
             {"200", "201", "400", "401", "404", "429"},
         ),
         (
-            "/api/integration/conversations/{id}/messages/{message_id}/feedback/",
+            "/api/v2/integration/conversations/{id}/messages/{message_id}/feedback/",
             [{"integrationSessionAuth": []}],
             {"200", "201", "400", "401", "404", "429"},
         ),
@@ -35,7 +35,7 @@ def test_feedback_schema_contract():
         assert set(request["properties"]) == {"rating", "comment"}
         assert request["properties"]["rating"]["enum"] == ["positive", "negative"]
     components = schema["components"]["schemas"]
-    for name in ("Message", "WidgetMessage", "IntegrationMessage"):
+    for name in ("Message", "WidgetMessage", "UUIDIntegrationMessage"):
         field = components[name]["properties"]["feedback"]
         assert field["readOnly"] is True
         assert field["nullable"] is True
@@ -58,7 +58,6 @@ def test_feedback_schema_contract():
         "updated_at",
         "assistant",
         "channel",
-        "message",
     }
     for path in ("/api/feedback/", "/api/feedback/{id}/"):
         assert set(paths[path]) == {"get"}

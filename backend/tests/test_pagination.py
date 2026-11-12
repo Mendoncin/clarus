@@ -67,8 +67,9 @@ def test_pagination_bounds_ordering_and_isolation(conversation, people, resource
         expected = list(
             Conversation.objects.filter(user=user)
             .order_by("-updated_at", "-id")
-            .values_list("id", flat=True)
+            .values_list("public_id", flat=True)
         )
+        expected = list(map(str, expected))
     else:
         Message.objects.bulk_create(
             [
@@ -77,12 +78,17 @@ def test_pagination_bounds_ordering_and_isolation(conversation, people, resource
             ]
         )
         expected = list(
-            conversation.messages.order_by("id").values_list("id", flat=True)
+            map(
+                str,
+                conversation.messages.order_by("id").values_list(
+                    "public_id", flat=True
+                ),
+            )
         )
     url = (
         f"/api/{resource}/"
         if resource != "messages"
-        else f"/api/conversations/{conversation.pk}/messages/"
+        else f"/api/conversations/{conversation.public_id}/messages/"
     )
     api = authenticated_client(user)
     response = api.get(url)
@@ -120,7 +126,9 @@ def test_assistant_filter(conversation, people):
             "institution": people.institutions[1].pk,
         },
     )
-    assert [row["id"] for row in response.data["results"]] == [conversation.pk]
+    assert [row["id"] for row in response.data["results"]] == [
+        str(conversation.public_id)
+    ]
 
     # Same Institution and requested Assistant must not bypass User ownership.
     other_assistant = Assistant.objects.create(

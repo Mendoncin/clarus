@@ -1,4 +1,9 @@
+import uuid
+
 from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
+from django.contrib.postgres.functions import RandomUUID
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Length
@@ -37,6 +42,10 @@ class WidgetSession(models.Model):
 
 
 class Conversation(models.Model):
+    public_id = models.UUIDField(
+        default=uuid.uuid4, db_default=RandomUUID(), unique=True, editable=False
+    )
+
     institution = models.ForeignKey(
         "institutions.Institution",
         on_delete=models.PROTECT,
@@ -158,6 +167,10 @@ class Conversation(models.Model):
 
 
 class Message(models.Model):
+    public_id = models.UUIDField(
+        default=uuid.uuid4, db_default=RandomUUID(), unique=True, editable=False
+    )
+
     class Role(models.TextChoices):
         USER = "user", "User"
         ASSISTANT = "assistant", "Assistant"
@@ -241,3 +254,181 @@ class Feedback(models.Model):
         self._validate_target()
         self.comment = validate_feedback(self.rating, self.comment)
         return super().save(*args, **kwargs)
+
+
+class KnowledgeGapMark(models.Model):
+    """Derived potentially personal data; never register in Admin or an API."""
+
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    month = models.DateField()
+    category = models.CharField(max_length=32)
+    taxonomy_version = models.PositiveSmallIntegerField()
+    # Prospective evidence only. NULL historical marks cannot be reconstructed
+    # from Message ordering and are never eligible for v2 inputs.
+    cohort_month = models.DateField(null=True, blank=True)
+    observation_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    retention_scope = models.ForeignKey(
+        "KnowledgeGapRetentionScope", on_delete=models.PROTECT, null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation", "month", "category", "taxonomy_version"],
+                name="knowledge_gap_conversation_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    category__in=(
+                        "service_channels",
+                        "required_documents",
+                        "deadlines",
+                        "procedures",
+                        "requirements",
+                        "unknown",
+                    )
+                ),
+                name="kg_mark_category_domain",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["institution", "month"], name="knowledge_gap_month")
+        ]
+
+
+class KnowledgeGapRetentionScope(models.Model):
+    """Durable upper deadline shared by all taxonomy/publication versions.
+
+    Retain even after physical purge; ordinary operations may only shorten it.
+    Contains no question, category or link to an individual conversation.
+    """
+
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    month = models.DateField()
+    deadline = models.DateTimeField()
+    # NULL is the historical event-month scope, retained without reinterpretation.
+    cohort_month = models.DateField(null=True, blank=True)
+    # Operator-created BEFORE the cohort starts, including empty institutions.
+    # Private capture cannot establish this publication-integrity evidence.
+    prepared_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month", "cohort_month"],
+                nulls_distinct=False,
+                name="knowledge_gap_retention_owner_unique",
+            )
+        ]
+
+
+class KnowledgeGapCaptureEpoch(models.Model):
+    """One deployment epoch per taxonomy; seeded by migration, never inferred."""
+
+    taxonomy_version = models.PositiveSmallIntegerField(primary_key=True)
+    started_at = models.DateTimeField()
+    # Independent deployment boundary, never inferred from marks/traffic.
+    retention_owned_from = models.DateTimeField(null=True, blank=True)
+    # R1 remediation boundary; previous ownership alone did not prove integrity.
+    retention_integrity_from = models.DateTimeField(null=True, blank=True)
+
+
+class KnowledgeGapCoverageFailure(models.Model):
+    institution = models.ForeignKey(
+        "institutions.Institution", on_delete=models.PROTECT
+    )
+    month = models.DateField()
+    taxonomy_version = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institution", "month", "taxonomy_version"],
+                name="knowledge_gap_coverage_unique",
+            )
+        ]
+
+
+class KnowledgeGapCaptureInterval(models.Model):
+    """Global operational configuration, never created/closed by private turns.
+
+    Open intervals are provisional. Only an independent operator certification
+    at closure can establish retrospective operational coverage, not completeness.
+    Immutable history is enforced by the migration's database trigger.
+    """
+
+    taxonomy_version = models.PositiveSmallIntegerField()
+    revision = models.CharField(max_length=64)
+    configuration_digest = models.CharField(max_length=64, blank=True, default="")
+    enabled = models.BooleanField()
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    certified = models.BooleanField(default=False)
+    retention_checked_at = models.DateTimeField(null=True)
+    published_retention_days = models.PositiveSmallIntegerField()
+    unpublished_retention_days = models.PositiveSmallIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ended_at__isnull=True)
+                | models.Q(ended_at__gt=models.F("started_at")),
+                name="kg_interval_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(certified=False) | models.Q(ended_at__isnull=False),
+                name="kg_interval_certified_closed",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    published_retention_days__lte=30,
+                    unpublished_retention_days__lte=45,
+                    taxonomy_version__gt=0,
+                )
+                & ~models.Q(revision=""),
+                name="kg_interval_valid_policy",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(retention_checked_at__isnull=True)
+                | (
+                    models.Q(retention_checked_at__gte=models.F("started_at"))
+                    & (
+                        models.Q(ended_at__isnull=True)
+                        | models.Q(retention_checked_at__lte=models.F("ended_at"))
+                    )
+                ),
+                name="kg_interval_clock_bounds",
+            ),
+            models.UniqueConstraint(
+                models.Value(1),
+                condition=models.Q(ended_at__isnull=True),
+                name="kg_interval_one_open",
+            ),
+            ExclusionConstraint(
+                name="kg_interval_no_overlap",
+                expressions=[
+                    (
+                        models.Func(
+                            "started_at",
+                            "ended_at",
+                            models.Value("[)"),
+                            function="TSTZRANGE",
+                            output_field=DateTimeRangeField(),
+                        ),
+                        RangeOperators.OVERLAPS,
+                    )
+                ],
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["taxonomy_version", "started_at"],
+                name="kg_interval_version_start",
+            )
+        ]

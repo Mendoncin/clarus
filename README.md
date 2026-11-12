@@ -57,11 +57,90 @@ Clarus accounts. See the [institutional integration guide](docs/integrations.md)
 for server-side credential exchange, temporary sessions, persistent identity-owned
 history and credential rotation. Authenticated iframe embedding is deferred.
 
-Institutional administrators can open `/painel/` from Chat to manage Documents,
-configured Assistants, institutional users and Feedback. The dashboard shows
-operational indicators and authorized Feedback, without private Conversation
-activity metrics. Django Admin stays internal. Configure the trusted public HTTPS
-URL and Django SMTP mailer before inviting users; delivery failure preserves the
-account for controlled resend. See the
-[institutional administration guide](docs/institutional-administration.md) and
+Institutional administrators can open /painel/ from Chat to manage Documents,
+Assistants, institutional users and authorized Feedback. The Analytics panel uses
+canonical v5: monthly H cohort metrics, quarterly F, and unavailable T. Feedback
+keeps exact current-state semantics in a separate card. New v4 publication and
+budget writers are permanently retired; historical v4 remains read-only.
+
+**Sensitive disclosure remains code-locked with all gates closed.** A contract
+choice does not authorize production. The [historical R1/R2 mechanism](docs/bk-019-r1-r2-remediation.md)
+and [current canonical contract](docs/architecture/api.md) document protected
+Conversation contributions, immutable releases and privacy exclusions. F05 uses
+closed grammar and five categories with independent human certification still
+pending. No production domains or privacy profiles are configured. Details of
+F05–F08, UUIDv4, v1 retirement and operational prerequisites appear below.
+
+Apply migrations using the normal deployment procedure.
+The [N1 operational-coverage protocol](docs/bk-019-n1-coverage-remediation.md)
+now requires independently recorded global configuration intervals. Individual
+classification errors are internal diagnostics and cannot disable monthly themes.
+An enabled interval is provisional until closed and independently certified;
+unknown history/deployments fail closed. No enabled history is backfilled.
+The new `knowledge_gap_capture` command is server-only and cannot enable
+publication. Production capture still defaults off, its revision is empty, and
+all Analytics release gates remain closed.
+Capture is separately authorized by server setting
+`CLARUS_KNOWLEDGE_CAPTURE_ENABLED=False` by default. The operator command
+`python backend/manage.py analytics_monthly --cleanup-only` removes expired marks
+without publication: the earlier of first publication + 30 days or UTC month
+closure + 45 days. A durable deadline per institution/month only decreases:
+increasing settings, removing publications or changing definition/taxonomy versions
+cannot reactivate expired marks. Migration `0007` backfills existing scopes and
+blocks rollback once deadlines exist. Cleanup reports status, UTC completion time,
+actual deleted marks, processed scopes and affected scopes; verify exit code 0,
+`status=success` and a recent `completed_at` in the job log.
+`--check-retention` remains read-only and verifies parameters, not scheduling.
+The normal command cleans before reaching the permanently retired v4 writer; it cannot publish. There is no force/enable bypass. An external periodic job must be installed and verified; none is supplied
+as an active schedule. See [N2/D8 retention policy and operations](docs/bk-019-d8-retention-remediation.md).
+Operational BK-018 summary and BK-017 Feedback report remain unchanged. Django
+Admin stays internal. Configure trusted HTTPS and SMTP before invitations.
+See [institutional administration](docs/institutional-administration.md) and
 [Accounts contracts](docs/architecture/accounts.md).
+
+Node v24.14.0 verification uses bounded tests without npm dependencies:
+
+```bash
+node --test --test-timeout=30000 backend/tests/js/*.test.mjs
+```
+
+The Node suite exits naturally without force-exit; timeout bounds do not replace resource cleanup.
+
+
+BK-019 uses **Analytics v5 as its canonical contract**, by approved D-N1(a).
+The institutional panel consumes `GET /api/institution/analytics/cohorts/`:
+H is the protected monthly Conversation volume/question intensity histogram;
+F is the protected quarterly proportion of answered Conversations with fallback;
+T is the thematic family and remains blocked. P2, W=7 elapsed days from first USER
+(end exclusive), L1=60 for T and exact rational accounting remain unchanged.
+Intervals and unavailable states expose no raw data; unavailable never means zero.
+The v4 endpoint remains historical read-only. Its snapshot and budget writers are
+permanently retired, without a reactivation setting; historical releases and
+conservative v4/v5 composition barriers remain intact.
+
+The privacy unit is one **Conversation**, not a person. Multiple Conversations
+per person are not bounded. Feedback ratings/comments/timestamps/counts/rates
+remain exact, authorized separately and outside H/F/T DP. Authorized `last_login`
+and secondary sequential IDs also remain outside that guarantee.
+
+F05 implements the closed grammar, five-category taxonomy, full structural census,
+retention and prospective preparation. Technical tests do not constitute independent
+human certification, utility validation, domain approval or institutional approval.
+`DOMAIN_POLICIES=()` remains the default. F06 provides UUIDv4 public
+Conversation/Message IDs for Chat, Widget and BK-016 v2, preserving internal PK/FK;
+BK-017 exposes no correlatable Message locator. **F07 removed BK-016 v1 routes
+from code.** Real ingress cutover has not been demonstrated because no production
+exists. Earlier F06 reports are preserved with supersession notes.
+
+F07 provides monthly preparation, safe cleanup, append-only ledger verification,
+checkpoint/journal/latest-position protocol v2, conservative quarantine (R-02),
+RV1 synchronization and restricted recovery without redraw. A trusted independent
+external authority, scheduler, backup/restore, alerts and deployment are still
+operational dependencies. All real release gates remain closed and production
+privacy/cohort profiles remain absent. No production release is authorized.
+
+See [F08 acceptance, risks and two independent milestones](docs/bk-019-f08-acceptance.md),
+[F08 reconciliation](docs/bk-019-f08-reconciliation.md),
+[F05 structural contract](docs/bk-019-f05-structural-contract.md),
+[F06 historical report](docs/bk-019-f06-implementation-report.md) and
+[F07 operations runbook](docs/bk-019-f07-operations-runbook.md).

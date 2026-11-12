@@ -1,0 +1,292 @@
+{
+  "notice": "TEST ONLY; all candidates, W=7 and categories remain unapproved. Decimal strings are informational renderings of exact rational bounds. Center intervals are not release probabilities. Conditional experiment q=1/2 is a separate mathematical counterexample, not P1/P2/P3.",
+  "profiles": {
+    "P1": {
+      "test_only": true,
+      "H_radius": 25,
+      "H_coverage": "0.954923369361460900",
+      "H_interval_at_protected_sum_250": [
+        225,
+        275
+      ],
+      "F_monthly_cell_radius": 37,
+      "F_quarterly_cell_radius": 59,
+      "F_intervals_at_protected_25pct": [
+        {
+          "protected_total": 40,
+          "monthly": {
+            "state": "insufficient_protected_evidence"
+          },
+          "quarterly": {
+            "state": "insufficient_protected_evidence"
+          }
+        },
+        {
+          "protected_total": 250,
+          "monthly": {
+            "state": "insufficient_protected_evidence"
+          },
+          "quarterly": {
+            "state": "insufficient_protected_evidence"
+          }
+        },
+        {
+          "protected_total": 1000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2130,
+            "upper_bp": 2870,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 1910,
+            "upper_bp": 3090,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        },
+        {
+          "protected_total": 3000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2376,
+            "upper_bp": 2624,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2303,
+            "upper_bp": 2697,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        }
+      ],
+      "T_monthly_threshold_units": 1657,
+      "T_quarterly_threshold_units": 2460,
+      "T_monthly_joint_zero_input_fp_upper": "0.00999792959326894785",
+      "T_quarterly_joint_zero_input_fp_upper": "0.00999034657220817919",
+      "max_cohort_charge_ratio_24_60_120": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000/60653066143237824066091741763708211845769647657425124433275976115393168962195053872270788588896655855240779002039721516088617887532280074520282595382541533920929779920328067072596293154535089968316089525480360091731731404385756300758392804502064493614177928042563183964075970307566755833268684915518130490375916117417850667005864726289648727943456957525700532115400819165241647356749530044280903314980077445709532833648450586625124157987247697737803896889834282029336702382014474522997003527428404634932973287335410256947845771972274806223964582660480004456110756817646600753939398262022467848025860305706286270939594711",
+      "max_cohort_epsilon_informational": "0.499999997164620141"
+    },
+    "P2": {
+      "test_only": true,
+      "H_radius": 17,
+      "H_coverage": "0.960014727617832902",
+      "H_interval_at_protected_sum_250": [
+        233,
+        267
+      ],
+      "F_monthly_cell_radius": 18,
+      "F_quarterly_cell_radius": 29,
+      "F_intervals_at_protected_25pct": [
+        {
+          "protected_total": 40,
+          "monthly": {
+            "state": "insufficient_protected_evidence"
+          },
+          "quarterly": {
+            "state": "insufficient_protected_evidence"
+          }
+        },
+        {
+          "protected_total": 250,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 1760,
+            "upper_bp": 3200,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "insufficient_protected_evidence"
+          }
+        },
+        {
+          "protected_total": 1000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2320,
+            "upper_bp": 2680,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2210,
+            "upper_bp": 2790,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        },
+        {
+          "protected_total": 3000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2440,
+            "upper_bp": 2560,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2403,
+            "upper_bp": 2597,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        }
+      ],
+      "T_monthly_threshold_units": 1105,
+      "T_quarterly_threshold_units": 1640,
+      "T_monthly_joint_zero_input_fp_upper": "0.00998958343889178807",
+      "T_quarterly_joint_zero_input_fp_upper": "0.00999711408378026308",
+      "max_cohort_charge_ratio_24_60_120": "65253044679985245267102941092565475557011642580689665477586364554697232445974862272228961268538682816142681986093521118164062500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000/29320082986002461380767016908312964119134149605751197995680342239910869394432911275180428302483948823305347802415259994407224750566042216534567390243930777495157078711703160856931214270742323042840301219485708621102099539096917539088793139411109731757483713311659676044371070873608844578427468091689363195782516910853588483029248884083799136949795940387404485569267017246899774697845271978259405058703146180135462221151935470799188330699958392314066181735435120819139047946982198894787840817283471218239056098132516638722184286029378219381009503984651707695950388917",
+      "max_cohort_epsilon_informational": "0.799999999507166680"
+    },
+    "P3": {
+      "test_only": true,
+      "H_radius": 10,
+      "H_coverage": "0.960986126015809813",
+      "H_interval_at_protected_sum_250": [
+        240,
+        260
+      ],
+      "F_monthly_cell_radius": 7,
+      "F_quarterly_cell_radius": 12,
+      "F_intervals_at_protected_25pct": [
+        {
+          "protected_total": 40,
+          "monthly": {
+            "state": "insufficient_protected_evidence"
+          },
+          "quarterly": {
+            "state": "insufficient_protected_evidence"
+          }
+        },
+        {
+          "protected_total": 250,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2200,
+            "upper_bp": 2760,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2000,
+            "upper_bp": 2960,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        },
+        {
+          "protected_total": 1000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2430,
+            "upper_bp": 2570,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2380,
+            "upper_bp": 2620,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        },
+        {
+          "protected_total": 3000,
+          "monthly": {
+            "state": "interval",
+            "lower_bp": 2476,
+            "upper_bp": 2524,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          },
+          "quarterly": {
+            "state": "interval",
+            "lower_bp": 2460,
+            "upper_bp": 2540,
+            "coverage_percent": 95,
+            "coverage_scope": "unconditional_with_withholding"
+          }
+        }
+      ],
+      "T_monthly_threshold_units": 664,
+      "T_quarterly_threshold_units": 985,
+      "T_monthly_joint_zero_input_fp_upper": "0.00992315291086112588",
+      "T_quarterly_joint_zero_input_fp_upper": "0.00994279998591668976",
+      "max_cohort_charge_ratio_24_60_120": "25000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000/5578254025946885241452801217599818729612680837942865515268316924183649016926467689141877070060110429223905020552988453798907279104885487341346472800522539750246112723476800299317998774031560680348543894170843465179943090368066941586330638885570432436263997361976725340416332220456605176692198542703495629547133622142507452725444634740333098718836768828162515695505283495043018262508730358515816848629399891498053954369272208154727736186471400162387969390239209710590882096982332478829451385441062020489142447911332005388529760384843501060392440525464715310903223875622112085341322586068542455052409000802429275490905001",
+      "max_cohort_epsilon_informational": "1.49999999601378147"
+    }
+  },
+  "conditional_exact_enumeration": [
+    {
+      "synthetic_q": [
+        1,
+        2
+      ],
+      "true_cells": [
+        0,
+        20
+      ],
+      "release_probability_lower": "0.0854999224344889323",
+      "release_probability_upper": "0.0855202673830919796",
+      "conditional_coverage_lower": "0.999762103776968901",
+      "conditional_coverage_upper": "1",
+      "omitted_probability_upper": "0.0000203449486030472649"
+    },
+    {
+      "synthetic_q": [
+        1,
+        2
+      ],
+      "true_cells": [
+        10,
+        30
+      ],
+      "release_probability_lower": "0.000316109844586915440",
+      "release_probability_upper": "0.000336454793189962705",
+      "conditional_coverage_lower": "0.00000369072891204001119",
+      "conditional_coverage_upper": "0.0643643047342229600",
+      "omitted_probability_upper": "0.0000203449486030472649"
+    },
+    {
+      "synthetic_q": [
+        1,
+        2
+      ],
+      "true_cells": [
+        50,
+        150
+      ],
+      "release_probability_lower": "0.999979655051396953",
+      "release_probability_upper": "1",
+      "conditional_coverage_lower": "0.990270431670877669",
+      "conditional_coverage_upper": "0.990310924444339572",
+      "omitted_probability_upper": "0.0000203449486030472649"
+    },
+    {
+      "synthetic_q": [
+        1,
+        2
+      ],
+      "true_cells": [
+        0,
+        250
+      ],
+      "release_probability_lower": "0.989568180559823910",
+      "release_probability_upper": "0.989588525508426958",
+      "conditional_coverage_lower": "0.989458427243973479",
+      "conditional_coverage_upper": "0.989499329356880222",
+      "omitted_probability_upper": "0.0000203449486030472649"
+    }
+  ]
+}

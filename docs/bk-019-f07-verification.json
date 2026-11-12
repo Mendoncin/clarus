@@ -1,0 +1,968 @@
+{
+  "scope": "Technical preparation only; no production exists",
+  "git": {
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "5ed9a211bd72cb572ee2f676d981c2b7fa3d283f",
+    "status": " M README.md\n M backend/apps/conversations/management/commands/prepare_thematic_retention.py\n M backend/apps/institutions/cohort_reporting.py\n M backend/apps/institutions/management/commands/analytics_cohorts.py\n M backend/apps/institutions/management/commands/analytics_monthly.py\n M backend/apps/institutions/monthly.py\n M backend/apps/integrations/urls.py\n M backend/apps/integrations/views.py\n M backend/apps/web/static/web/js/activation.js\n M backend/config/settings/base.py\n M backend/tests/conftest.py\n M backend/tests/test_analytics_v4.py\n M backend/tests/test_cohort_publication.py\n M backend/tests/test_f06_legacy_retirement_plan.py\n M backend/tests/test_f06_public_identifiers.py\n M backend/tests/test_feedback.py\n M backend/tests/test_feedback_openapi.py\n M backend/tests/test_feedback_throttling.py\n M backend/tests/test_institution_admin_isolation.py\n M backend/tests/test_integration_openapi.py\n M backend/tests/test_integration_resource_limits.py\n M backend/tests/test_integrations.py\n M backend/tests/test_knowledge_gap_retention.py\n M docs/architecture/api.md\n M docs/bk-019-f05-monthly-preparation-runbook.md\n M docs/bk-019-f06-runbook.md\n M docs/integrations.md\n?? backend/apps/institutions/ledger_integrity.py\n?? backend/apps/institutions/management/commands/audit_analytics_ledger.py\n?? backend/apps/institutions/management/commands/recover_analytics_snapshot.py\n?? backend/apps/institutions/operational_events.py\n?? backend/apps/institutions/publication_journal.py\n?? backend/tests/f07_verify.py\n?? backend/tests/test_f07_ledger.py\n?? backend/tests/test_f07_operations.py\n?? docs/bk-019-f07-adversarial-matrix.json\n?? docs/bk-019-f07-adversarial-matrix.md\n?? docs/bk-019-f07-decisions.md\n?? docs/bk-019-f07-implementation-report.md\n?? docs/bk-019-f07-initial-worktree.json\n?? docs/bk-019-f07-operations-runbook.md\n?? docs/bk-019-f07-verification.json\n",
+    "staged": "",
+    "modified_files": [
+      "README.md",
+      "backend/apps/conversations/management/commands/prepare_thematic_retention.py",
+      "backend/apps/institutions/cohort_reporting.py",
+      "backend/apps/institutions/management/commands/analytics_cohorts.py",
+      "backend/apps/institutions/management/commands/analytics_monthly.py",
+      "backend/apps/institutions/monthly.py",
+      "backend/apps/integrations/urls.py",
+      "backend/apps/integrations/views.py",
+      "backend/config/settings/base.py",
+      "backend/tests/conftest.py",
+      "backend/tests/test_analytics_v4.py",
+      "backend/tests/test_cohort_publication.py",
+      "backend/tests/test_f06_legacy_retirement_plan.py",
+      "backend/tests/test_f06_public_identifiers.py",
+      "backend/tests/test_feedback.py",
+      "backend/tests/test_feedback_openapi.py",
+      "backend/tests/test_feedback_throttling.py",
+      "backend/tests/test_institution_admin_isolation.py",
+      "backend/tests/test_integration_openapi.py",
+      "backend/tests/test_integration_resource_limits.py",
+      "backend/tests/test_integrations.py",
+      "backend/tests/test_knowledge_gap_retention.py",
+      "docs/architecture/api.md",
+      "docs/bk-019-f05-monthly-preparation-runbook.md",
+      "docs/bk-019-f06-runbook.md",
+      "docs/integrations.md"
+    ],
+    "new_files": [
+      "backend/apps/institutions/ledger_integrity.py",
+      "backend/apps/institutions/management/commands/audit_analytics_ledger.py",
+      "backend/apps/institutions/management/commands/recover_analytics_snapshot.py",
+      "backend/apps/institutions/operational_events.py",
+      "backend/apps/institutions/publication_journal.py",
+      "backend/tests/f07_verify.py",
+      "backend/tests/test_f07_ledger.py",
+      "backend/tests/test_f07_operations.py",
+      "docs/bk-019-f07-adversarial-matrix.json",
+      "docs/bk-019-f07-adversarial-matrix.md",
+      "docs/bk-019-f07-decisions.md",
+      "docs/bk-019-f07-implementation-report.md",
+      "docs/bk-019-f07-initial-worktree.json",
+      "docs/bk-019-f07-operations-runbook.md",
+      "docs/bk-019-f07-verification.json"
+    ],
+    "source_sha256": {
+      "backend/apps/conversations/management/commands/prepare_thematic_retention.py": "68a21aaf5ba5e9767f70978995faeff91138817d365de7c1487d530c2143a7a7",
+      "backend/apps/institutions/cohort_reporting.py": "56c18d84fd7689e565a4ef23e6cafc038041ff4ab910a204b1dbf7e561ccb5fd",
+      "backend/apps/institutions/ledger_integrity.py": "11bf0625ddabb586422a671bb0b58fdcfb23bef3349fac06e3872e747d06d1f1",
+      "backend/apps/institutions/management/commands/analytics_cohorts.py": "e067eee029a9c2110a4aaa2072520e1a2a6f9ad1ca439b5009a96764cc6bb74a",
+      "backend/apps/institutions/management/commands/analytics_monthly.py": "73eb21760d39fa9e8d5347c5baa8ce204b6337dbc8c4f6ace8ce947bd35e28b9",
+      "backend/apps/institutions/management/commands/audit_analytics_ledger.py": "4c4bc3cb68fdecb7ad063b6c19cd9ced6a0ebacaccd6347883247e1fdb2c51d4",
+      "backend/apps/institutions/management/commands/recover_analytics_snapshot.py": "d949c36b57f82c9ca4fd54320f71d0e024103d94b4b47c37cf45581fbe643092",
+      "backend/apps/institutions/monthly.py": "638effa56851213b998ca99be48a263961afac2f2e9d28c8b126f59c2b483ed1",
+      "backend/apps/institutions/operational_events.py": "de087e2b57b4b0fd73c6ae9e3ae3a834d575229092b8f509c2d7ffe676f29e06",
+      "backend/apps/institutions/publication_journal.py": "7265a24fd3ab111aeaf78f379e3910ad82dd2280f9ec56b2c140fa0a50c572f5",
+      "backend/apps/integrations/urls.py": "469ccda7b92f02b3013f4ed46218d303274b020ea7bbf56c4eef717f6722b46f",
+      "backend/apps/integrations/views.py": "df48d512ec226afe9176fcec2633ed3775a71e7b9a734f2624730e3440a0eb82",
+      "backend/config/settings/base.py": "8263892468ccc99e1a3d76e5f40d2a719d927dc28e9af10ec47b1112c7276dab",
+      "backend/tests/conftest.py": "ac59dd134f343e9fb8daf0b04f2e0898ed1adf2085fec29f42d4455c0d4aa8d6",
+      "backend/tests/f07_verify.py": "493f733359d9566f6418ba2bc62712d64b51fddb77d23907d1c5d659f4a69600",
+      "backend/tests/test_analytics_v4.py": "5166c59b9755b44c221ecdbe16cfed5e636c22a6f59498725903027aecac9f19",
+      "backend/tests/test_cohort_publication.py": "a35579f79a75a152290f045a9bc24169c668c675f3db35f7e3a425739a031753",
+      "backend/tests/test_f06_legacy_retirement_plan.py": "92630d6854002fa98b8c3c88798680440b708433a7a5c3b2361bed6159f09915",
+      "backend/tests/test_f06_public_identifiers.py": "13f112b6844016cbc7792df280bdfa7e29a400d501282c84e27b4554ecba705b",
+      "backend/tests/test_f07_ledger.py": "6be1ab6445720068258c5ddeeca1b9a361a36db6e6ad47f4c07cfed5b6f3c61a",
+      "backend/tests/test_f07_operations.py": "7683a8a67e559adb2be1efe6fa1cc7f0e770247cb865e55aeb4ed875de1c96d4",
+      "backend/tests/test_feedback.py": "4d3d2aa6e545d01961eb070f5f9cb4c9edeaa83c2b8dd7d6f0b49b9ef75b0d97",
+      "backend/tests/test_feedback_openapi.py": "99bd811b9aa7826e0e9d4a1f76870aba1c543940f95cc282d1de6839be8fe5ab",
+      "backend/tests/test_feedback_throttling.py": "3143fcac32dfe3b6c6365e770adf2a4ca4aee0f6eb3fa31eb68911d93af5a21e",
+      "backend/tests/test_institution_admin_isolation.py": "e4a3561fa872abb47f26fe42d9124a973f4c955f6d20ab0ce04b304123d38a04",
+      "backend/tests/test_integration_openapi.py": "c8414f8c85cb5d3e20b2104fd19d72472cf8d3b1565ee07384528f13dbe51a22",
+      "backend/tests/test_integration_resource_limits.py": "4dca49c6920fdd4e3f3071a34055b0d873762fbbd444c1ca05b2a4f6fd070abd",
+      "backend/tests/test_integrations.py": "e48f0a2e2012782ab65573ee594553c80f7a4aaab3f67a8da876faa840d1d084",
+      "backend/tests/test_knowledge_gap_retention.py": "4bda52400f0a97375f1686be72f3c78a15e75e9f350de0a5c71256cee4e1cc8d"
+    },
+    "protected_unchanged": {
+      "backend/apps/web/static/web/js/activation.js": true,
+      "backend/apps/conversations/migrations/0015_public_uuid_expand.py": true,
+      "backend/apps/conversations/migrations/0016_public_uuid_backfill.py": true,
+      "backend/apps/conversations/migrations/0017_public_uuid_contract.py": true,
+      "backend/apps/conversations/classification.py": true,
+      "backend/apps/institutions/cohort_privacy.py": true,
+      "backend/apps/institutions/cohort_contributions.py": true
+    }
+  },
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.77,
+      "log": "/tmp/clarus-f07-check-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "check": "format",
+      "command": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.628,
+      "log": "/tmp/clarus-f07-check-format.log",
+      "sha256": "36cf8af8d105b4a260074246b932f4daff21638d0552a8d54fc9d92076312dfd"
+    },
+    {
+      "check": "django_check",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.496,
+      "log": "/tmp/clarus-f07-check-django_check.log",
+      "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63"
+    },
+    {
+      "check": "model_drift",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 5.556,
+      "log": "/tmp/clarus-f07-check-model_drift.log",
+      "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a"
+    },
+    {
+      "check": "openapi",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "spectacular",
+        "--file",
+        "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-openapi.yaml",
+        "--validate",
+        "--fail-on-warn"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 5.418,
+      "log": "/tmp/clarus-f07-check-openapi.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "node",
+      "command": [
+        "node.exe",
+        "--test",
+        "--test-timeout=30000",
+        "backend/tests/js/api.test.mjs",
+        "backend/tests/js/controller.test.mjs",
+        "backend/tests/js/f06-public-identifiers.test.mjs",
+        "backend/tests/js/feedback.test.mjs",
+        "backend/tests/js/panel-activation.test.mjs",
+        "backend/tests/js/panel-analytics.test.mjs",
+        "backend/tests/js/panel-api.test.mjs",
+        "backend/tests/js/panel-cohort-analytics.test.mjs",
+        "backend/tests/js/panel-controller.test.mjs",
+        "backend/tests/js/panel-render.test.mjs",
+        "backend/tests/js/state.test.mjs",
+        "backend/tests/js/widget-api.test.mjs",
+        "backend/tests/js/widget-controller.test.mjs",
+        "backend/tests/js/widget-loader.test.mjs",
+        "backend/tests/js/widget-render.test.mjs",
+        "backend/tests/js/widget-state.test.mjs"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.611,
+      "log": "/tmp/clarus-f07-check-node.log",
+      "sha256": "0c7a40a7eddae13ab887af29140dd1a8a00d55e4ae5c5be527a631bc2c88aaf6"
+    },
+    {
+      "check": "diff_check",
+      "command": [
+        "git",
+        "-c",
+        "core.safecrlf=false",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.855,
+      "log": "/tmp/clarus-f07-check-diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "cli_checks": [
+    {
+      "name": "cleanup",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "analytics_monthly",
+        "--cleanup-only"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matched": true,
+      "sha256": "143b9835e5557c0b549f5ca4e04531a0fb77c39f46a3f57538dbf2a14bbb945d",
+      "output": "{\"duration_ms\": 0, \"operation\": \"retention_cleanup\", \"period\": null, \"run_id\": \"aeab0170-62dc-4db7-aa93-026ae12840e3\", \"schema\": \"clarus.operations.v1\", \"state\": \"started\", \"timestamp\": \"2026-11-10T04:13:43.372441Z\"}\r\n{\"duration_ms\": 113, \"failures\": 0, \"operation\": \"retention_cleanup\", \"period\": null, \"processed_scopes\": 0, \"run_id\": \"aeab0170-62dc-4db7-aa93-026ae12840e3\", \"schema\": \"clarus.operations.v1\", \"state\": \"completed\", \"timestamp\": \"2026-11-10T04:13:43.485330Z\"}\r\nAnalytics retention cleanup completed\r\nstatus=success\r\ncompleted_at=2026-11-10T04:13:43.485430Z\r\ndeleted_marks=0\r\nprocessed_scopes=0\r\naffected_scopes=0\r\nAnalytics policy evaluated; eligible derived records cleaned.\r\n"
+    },
+    {
+      "name": "audit_local",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "audit_analytics_ledger",
+        "--local-only"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "matched": true,
+      "sha256": "e47e9f339d5c0cb97fb95f3eb06040c9f9c9723e32bcdbbc4632c626df6dee62",
+      "output": "{\"duration_ms\": 0, \"operation\": \"ledger_audit\", \"period\": null, \"run_id\": \"7dbd032a-1ddc-4adb-a0dc-d53e78694e9a\", \"schema\": \"clarus.operations.v1\", \"state\": \"started\", \"timestamp\": \"2026-11-10T04:13:47.907260Z\"}\r\n{\"cohort_releases\": 0, \"duration_ms\": 85, \"external_checked\": false, \"failures\": 0, \"findings\": {}, \"legacy_releases\": 0, \"operation\": \"ledger_audit\", \"period\": null, \"reconciliation\": \"not_attested\", \"run_id\": \"7dbd032a-1ddc-4adb-a0dc-d53e78694e9a\", \"schema\": \"clarus.operations.v1\", \"state\": \"completed\", \"timestamp\": \"2026-11-10T04:13:47.992231Z\"}\r\n"
+    },
+    {
+      "name": "audit_external_missing",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "audit_analytics_ledger"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "matched": true,
+      "sha256": "42e88e23bb325100e6830a96834eabe8590621fb9bfd5baf93f2786ff0e95b08",
+      "output": "CommandError: Ledger audit found integrity gaps; publication remains fenced.\r\n{\"duration_ms\": 0, \"operation\": \"ledger_audit\", \"period\": null, \"run_id\": \"d9c70c7b-ff02-478a-92da-7ec64d07a02f\", \"schema\": \"clarus.operations.v1\", \"state\": \"started\", \"timestamp\": \"2026-11-10T04:13:52.026180Z\"}\r\n{\"cohort_releases\": 0, \"duration_ms\": 62, \"external_checked\": true, \"failures\": 1, \"findings\": {\"external_anchor_unavailable\": 1}, \"legacy_releases\": 0, \"operation\": \"ledger_audit\", \"period\": null, \"reconciliation\": \"external_checkpoint_compared\", \"run_id\": \"d9c70c7b-ff02-478a-92da-7ec64d07a02f\", \"schema\": \"clarus.operations.v1\", \"state\": \"failed\", \"timestamp\": \"2026-11-10T04:13:52.088507Z\"}\r\n"
+    },
+    {
+      "name": "recover_missing",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "recover_analytics_snapshot",
+        "--institution",
+        "1",
+        "--month",
+        "2026-10",
+        "--family",
+        "H"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "matched": true,
+      "sha256": "58bf6f8b575dd82ab39089118f12946d98bf771f3c263f3675122a279dbc7f06",
+      "output": "CommandError: Snapshot recovery blocked; no draw or ledger change authorized.\r\n{\"duration_ms\": 0, \"operation\": \"snapshot_recovery\", \"period\": \"2026-10\", \"run_id\": \"02c8f1ca-c181-4a56-9220-26cabfc3e37f\", \"schema\": \"clarus.operations.v1\", \"state\": \"started\", \"timestamp\": \"2026-11-10T04:13:56.016576Z\"}\r\n{\"code\": \"operation_failed\", \"duration_ms\": 50, \"failures\": 1, \"operation\": \"snapshot_recovery\", \"period\": \"2026-10\", \"run_id\": \"02c8f1ca-c181-4a56-9220-26cabfc3e37f\", \"schema\": \"clarus.operations.v1\", \"state\": \"failed\", \"timestamp\": \"2026-11-10T04:13:56.067012Z\"}\r\n"
+    },
+    {
+      "name": "ambiguous_cleanup",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_checks",
+        "backend/manage.py",
+        "analytics_monthly",
+        "--cleanup-only",
+        "--month",
+        "2026-10"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "matched": true,
+      "sha256": "e1bfae7a47553f67f039bb618e78cd088f45c768054554c2fc80c55a557a3f3d",
+      "output": "CommandError: Use --cleanup-only without --month.\r\n"
+    }
+  ],
+  "suites": [
+    {
+      "name": "baseline_operations",
+      "command": "venv/Scripts/python.exe backend/tests/f06_verify.py --database clarus_f06_f07 -m pytest backend/tests/test_f07_operations.py -q --tb=short",
+      "log": "/tmp/clarus-f07-baseline.log",
+      "sha256": "e1d61cba27c08ae69d39566a91b526d3a9d94c73cb0636d46b92290529a94dba",
+      "summary": "7 failed, 6 passed in 27.91s"
+    },
+    {
+      "name": "baseline_ledger",
+      "command": "venv/Scripts/python.exe backend/tests/f06_verify.py --database clarus_f06_f07 -m pytest backend/tests/test_f07_ledger.py -q --tb=short",
+      "log": "/tmp/clarus-f07-ledger-baseline.log",
+      "sha256": "4122c7ae91d75285464c976c37793b6e3559ac14ed02624429131c20303e17ad",
+      "summary": "11 failed in 9.85s"
+    },
+    {
+      "name": "focused_1",
+      "command": "venv/Scripts/python.exe backend/tests/f06_verify.py --database clarus_f06_f07 -m pytest backend/tests/test_f07_operations.py backend/tests/test_f07_ledger.py -q --tb=short",
+      "log": "/tmp/clarus-f07-focused-1.log",
+      "sha256": "3608fb66727bb0234b0caa9944d2840f4e2d05927360b1557454132d4871f84d",
+      "summary": "1 failed, 23 passed in 33.82s"
+    },
+    {
+      "name": "focused_2",
+      "command": "venv/Scripts/python.exe backend/tests/f06_verify.py --database clarus_f06_f07 -m pytest backend/tests/test_f07_operations.py backend/tests/test_f07_ledger.py backend/tests/test_integrations.py backend/tests/test_integration_openapi.py backend/tests/test_f06_legacy_retirement_plan.py backend/tests/test_f06_public_identifiers.py backend/tests/test_feedback.py backend/tests/test_feedback_throttling.py backend/tests/test_feedback_openapi.py backend/tests/test_knowledge_gap_retention.py backend/tests/test_cohort_publication.py -q --tb=short",
+      "log": "/tmp/clarus-f07-focused-2.log",
+      "sha256": "8b599c5025bcb690a206ee2c7538088b0a86ef1e9bb15e6f3f75d1e1dfb500b4",
+      "summary": "11 failed, 385 passed in 108.31s (0:01:48)"
+    },
+    {
+      "name": "focused_3",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_focused -m pytest backend/tests/test_f07_operations.py backend/tests/test_f07_ledger.py backend/tests/test_feedback_throttling.py backend/tests/test_integrations.py backend/tests/test_integration_openapi.py backend/tests/test_knowledge_gap_retention.py -q --tb=short",
+      "log": "/tmp/clarus-f07-focused-3.log",
+      "sha256": "8c0afcff1c20126c6468f1b14d9691abf9ce44cbcfa0f78c671c0e78ba319174",
+      "summary": "1 failed, 226 passed in 79.94s (0:01:19)"
+    },
+    {
+      "name": "focused_4",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_focused -m pytest backend/tests/test_f07_operations.py backend/tests/test_f07_ledger.py backend/tests/test_feedback_throttling.py -q --tb=short --junitxml=C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-focused.xml",
+      "log": "/tmp/clarus-f07-focused-4.log",
+      "sha256": "06ae6f382d97454fe217b173de4a48b11761088c69b2f9d02c6cf6feecea12f1",
+      "summary": "45 passed in 48.52s"
+    },
+    {
+      "name": "lock_prefix",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_focused -m pytest backend/tests/test_f07_ledger.py::test_publication_fence_respects_retention_lock_order -q --tb=short",
+      "log": "/tmp/clarus-f07-lock-prefix.log",
+      "sha256": "eae61ef9ed16bcdf0dacaa8fed07e9723940c46f08ccc776c0e9e93fde16f905",
+      "summary": "1 failed in 15.91s"
+    },
+    {
+      "name": "lock_postfix_regression",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_focused -m pytest backend/tests/test_f07_operations.py backend/tests/test_f07_ledger.py backend/tests/test_cohort_closure.py backend/tests/test_analytics_f01.py backend/tests/test_analytics_f01_concurrency.py -q --tb=short --junitxml=C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-postfix.xml",
+      "log": "/tmp/clarus-f07-postfix.log",
+      "sha256": "5a64495543fa3999c1977e87d06b66b5cbf0eba613ad718c4953aa75d23cbe16",
+      "summary": "132 passed in 107.57s (0:01:47)"
+    },
+    {
+      "name": "full_exploratory",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_full -m pytest -q --tb=short --junitxml=C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-full.xml",
+      "log": "/tmp/clarus-f07-full-1.log",
+      "sha256": "0121052f561eb38c90e73d5bf2ce7fafb36e44f06b6bf25a513b59f19b6ad357",
+      "summary": "19 failed, 2792 passed, 1 deselected, 5 warnings in 827.22s (0:13:47)"
+    },
+    {
+      "name": "full_intermediate",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_final -m pytest -q --tb=short --junitxml=C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-final.xml",
+      "log": "/tmp/clarus-f07-full-final.log",
+      "sha256": "f1f010e831ee2ba0d100d6a8ba5d7437067bbb8396b41946640b11cca80ee38a",
+      "summary": "interrompida após correções; substituída por full_review, sem resultado agregado completo"
+    },
+    {
+      "name": "resource_regression",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_resource -m pytest backend/tests/test_integration_resource_limits.py backend/tests/test_integration_throttling.py backend/tests/test_integrations.py backend/tests/test_integration_openapi.py backend/tests/test_feedback_throttling.py -q --tb=short",
+      "log": "/tmp/clarus-f07-resource.log",
+      "sha256": "8e9a508f295ec4935f3c17f680fc160c7e772c78b40eb7b3c11e8511ba3f9bee",
+      "summary": "188 passed in 69.75s (0:01:09)"
+    },
+    {
+      "name": "full_review",
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_review -m pytest -q --tb=short -o junit_family=xunit1 --junitxml=C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-review.xml",
+      "log": "/tmp/clarus-f07-review.log",
+      "sha256": "df17394c99ef6eace96134c7cd9adaa82105b2ca792f6e6a4e767c0402c8886f",
+      "summary": "2815 passed, 1 deselected in 844.17s (0:14:04)"
+    }
+  ],
+  "full_review_outcomes": {
+    "passed": 2815
+  },
+  "outcomes_by_module": {
+    "backend.tests.test_accounts": {
+      "passed": 25
+    },
+    "backend.tests.test_accounts_admin": {
+      "passed": 5
+    },
+    "backend.tests.test_accounts_api": {
+      "passed": 24
+    },
+    "backend.tests.test_admin_panel_web": {
+      "passed": 3
+    },
+    "backend.tests.test_analytics_f01": {
+      "passed": 44
+    },
+    "backend.tests.test_analytics_f01_fallback": {
+      "passed": 9
+    },
+    "backend.tests.test_analytics_privacy": {
+      "passed": 44
+    },
+    "backend.tests.test_analytics_v4": {
+      "passed": 67
+    },
+    "backend.tests.test_api_contracts": {
+      "passed": 28
+    },
+    "backend.tests.test_assistants": {
+      "passed": 8
+    },
+    "backend.tests.test_assistants_admin": {
+      "passed": 3
+    },
+    "backend.tests.test_assistants_api": {
+      "passed": 41
+    },
+    "backend.tests.test_cohort_accounting": {
+      "passed": 13
+    },
+    "backend.tests.test_cohort_api": {
+      "passed": 11
+    },
+    "backend.tests.test_cohort_inputs": {
+      "passed": 18
+    },
+    "backend.tests.test_cohort_legacy_state": {
+      "passed": 16
+    },
+    "backend.tests.test_conversation_sources": {
+      "passed": 1
+    },
+    "backend.tests.test_conversations": {
+      "passed": 11
+    },
+    "backend.tests.test_conversations_api": {
+      "passed": 24
+    },
+    "backend.tests.test_document_files": {
+      "passed": 76
+    },
+    "backend.tests.test_document_processing": {
+      "passed": 61
+    },
+    "backend.tests.test_document_processing_api": {
+      "passed": 30
+    },
+    "backend.tests.test_documents": {
+      "passed": 17
+    },
+    "backend.tests.test_documents_admin": {
+      "passed": 7
+    },
+    "backend.tests.test_documents_api": {
+      "passed": 32
+    },
+    "backend.tests.test_f05_classifier_configuration": {
+      "passed": 54
+    },
+    "backend.tests.test_f05_contributions": {
+      "passed": 7
+    },
+    "backend.tests.test_f05_legacy_readonly": {
+      "passed": 3
+    },
+    "backend.tests.test_f05_rr1cf_evidence": {
+      "passed": 28
+    },
+    "backend.tests.test_f05_structural_contract": {
+      "passed": 58
+    },
+    "backend.tests.test_f06_legacy_retirement_plan": {
+      "passed": 2
+    },
+    "backend.tests.test_f06_privacy_boundaries": {
+      "passed": 4
+    },
+    "backend.tests.test_f06_public_identifiers": {
+      "passed": 23
+    },
+    "backend.tests.test_feedback": {
+      "passed": 126
+    },
+    "backend.tests.test_feedback_throttling": {
+      "passed": 13
+    },
+    "backend.tests.test_indexing": {
+      "passed": 35
+    },
+    "backend.tests.test_institution_activity_analytics": {
+      "passed": 27
+    },
+    "backend.tests.test_institution_admin_isolation": {
+      "passed": 15
+    },
+    "backend.tests.test_institution_analytics": {
+      "passed": 25
+    },
+    "backend.tests.test_institution_revocation": {
+      "passed": 5
+    },
+    "backend.tests.test_institution_summary": {
+      "passed": 5
+    },
+    "backend.tests.test_institution_users_api": {
+      "passed": 44
+    },
+    "backend.tests.test_institutions": {
+      "passed": 10
+    },
+    "backend.tests.test_institutions_admin": {
+      "passed": 5
+    },
+    "backend.tests.test_integration_resource_limits": {
+      "passed": 24
+    },
+    "backend.tests.test_integration_throttling": {
+      "passed": 12
+    },
+    "backend.tests.test_integrations": {
+      "passed": 138
+    },
+    "backend.tests.test_knowledge_gap_coverage": {
+      "passed": 29
+    },
+    "backend.tests.test_knowledge_gap_coverage_lifecycle": {
+      "passed": 36
+    },
+    "backend.tests.test_knowledge_gap_retention": {
+      "passed": 43
+    },
+    "backend.tests.test_knowledge_gaps": {
+      "passed": 56
+    },
+    "backend.tests.test_n2_publication_security": {
+      "passed": 19
+    },
+    "backend.tests.test_pagination": {
+      "passed": 5
+    },
+    "backend.tests.test_rag": {
+      "passed": 91
+    },
+    "backend.tests.test_setup": {
+      "passed": 2
+    },
+    "backend.tests.test_web": {
+      "passed": 35
+    },
+    "backend.tests.test_widget": {
+      "passed": 72
+    },
+    "backend.tests.test_widget_throttling": {
+      "passed": 21
+    },
+    "backend.tests.test_analytics_f01_concurrency": {
+      "passed": 11
+    },
+    "backend.tests.test_analytics_privacy_concurrency": {
+      "passed": 2
+    },
+    "backend.tests.test_analytics_privacy_migrations": {
+      "passed": 2
+    },
+    "backend.tests.test_analytics_v4_concurrency": {
+      "passed": 4
+    },
+    "backend.tests.test_cohort_closure": {
+      "passed": 44
+    },
+    "backend.tests.test_cohort_migrations": {
+      "passed": 2
+    },
+    "backend.tests.test_cohort_publication": {
+      "passed": 24
+    },
+    "backend.tests.test_conversation_turns": {
+      "passed": 34
+    },
+    "backend.tests.test_conversations_flow_api": {
+      "passed": 38
+    },
+    "backend.tests.test_document_processing_concurrency": {
+      "passed": 2
+    },
+    "backend.tests.test_f05_migrations": {
+      "passed": 3
+    },
+    "backend.tests.test_f05_retention": {
+      "passed": 13
+    },
+    "backend.tests.test_f05_review_database": {
+      "passed": 7
+    },
+    "backend.tests.test_f05_review_migrations": {
+      "passed": 2
+    },
+    "backend.tests.test_f05_review_remediation": {
+      "passed": 17
+    },
+    "backend.tests.test_f05_rr_legacy": {
+      "passed": 25
+    },
+    "backend.tests.test_f05_rr_preparation": {
+      "passed": 4
+    },
+    "backend.tests.test_f06_uuid_migrations": {
+      "passed": 6
+    },
+    "backend.tests.test_f07_ledger": {
+      "passed": 18
+    },
+    "backend.tests.test_f07_operations": {
+      "passed": 15
+    },
+    "backend.tests.test_feedback_transactions": {
+      "passed": 3
+    },
+    "backend.tests.test_indexing_concurrency": {
+      "passed": 1
+    },
+    "backend.tests.test_institution_concurrency": {
+      "passed": 12
+    },
+    "backend.tests.test_integration_concurrency": {
+      "passed": 4
+    },
+    "backend.tests.test_integration_migrations": {
+      "passed": 1
+    },
+    "backend.tests.test_knowledge_gap_coverage_concurrency": {
+      "passed": 3
+    },
+    "backend.tests.test_knowledge_gap_coverage_migrations": {
+      "passed": 2
+    },
+    "backend.tests.test_knowledge_gap_retention_concurrency": {
+      "passed": 7
+    },
+    "backend.tests.test_knowledge_gap_retention_migrations": {
+      "passed": 2
+    },
+    "backend.tests.test_n2_migrations": {
+      "passed": 1
+    },
+    "backend.tests.test_session_revocation_migration": {
+      "passed": 1
+    },
+    "backend.tests.test_widget_migrations": {
+      "passed": 1
+    },
+    "backend.tests.test_analytics_privacy_mechanism": {
+      "passed": 31
+    },
+    "backend.tests.test_api_settings": {
+      "passed": 10
+    },
+    "backend.tests.test_chunking": {
+      "passed": 13
+    },
+    "backend.tests.test_cohort_closure_utility": {
+      "passed": 3
+    },
+    "backend.tests.test_cohort_mechanism": {
+      "passed": 31
+    },
+    "backend.tests.test_embeddings": {
+      "passed": 32
+    },
+    "backend.tests.test_f05_contract_alignment": {
+      "passed": 36
+    },
+    "backend.tests.test_f05_evaluation": {
+      "passed": 27
+    },
+    "backend.tests.test_f05_review_evaluation": {
+      "passed": 11
+    },
+    "backend.tests.test_f05_rr1b_integrity": {
+      "passed": 77
+    },
+    "backend.tests.test_f05_rr1cf_integrity": {
+      "passed": 93
+    },
+    "backend.tests.test_f05_rr_corpus": {
+      "passed": 56
+    },
+    "backend.tests.test_feedback_openapi": {
+      "passed": 2
+    },
+    "backend.tests.test_generation": {
+      "passed": 176
+    },
+    "backend.tests.test_health": {
+      "passed": 1
+    },
+    "backend.tests.test_indexing_unit": {
+      "passed": 13
+    },
+    "backend.tests.test_institution_analytics_openapi": {
+      "passed": 1
+    },
+    "backend.tests.test_institution_openapi": {
+      "passed": 1
+    },
+    "backend.tests.test_integration_openapi": {
+      "passed": 1
+    },
+    "backend.tests.test_jobs": {
+      "passed": 18
+    },
+    "backend.tests.test_jobs_integration": {
+      "passed": 1
+    },
+    "backend.tests.test_n2_classifier_acceptance": {
+      "passed": 172
+    },
+    "backend.tests.test_openapi": {
+      "passed": 2
+    },
+    "backend.tests.test_throttling": {
+      "passed": 6
+    }
+  },
+  "f07_cases": [
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_audit_read_only_detects_missing_snapshot",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change[H]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change[F]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_exact_no_raw_inputs_redraw_or_accounting_change[T]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_without_trusted_anchor_fails_closed",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_requires_original_snapshot_evidence",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_corrupt_protected_cells_and_ledger_cost_detected",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_restore_old_database_detected_and_publication_blocked",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_external_anchor_digest_mismatch_and_missing_block_publication",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_concurrent_recovery_and_publication_never_redraw",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_audit_command_no_external_anchor_nonzero_sanitized",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_external_checkpoint_is_single_head_not_a_permanent_unlock",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_refuses_missing_cells_and_does_not_refund",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_recovery_refuses_unpublished_period",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_draw_rollback_burns_external_intent_and_fences_all_new_publication",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_restore_before_checkpoint_advance_still_fenced_by_external_intent",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_audit_export_is_read_only_and_does_not_overwrite_anchor",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_ledger",
+      "test": "test_publication_fence_respects_retention_lock_order",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_retired_namespace_methods_aliases_schema_and_no_queries",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_verify_missing_does_not_prepare",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_partial_failure_continues_and_sanitizes",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_concurrent_preserves_deadlines",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_utc_milestones_and_missed_deadline[10]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_utc_milestones_and_missed_deadline[5]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_utc_milestones_and_missed_deadline[2]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_ambiguous_arguments_rejected[options0]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_ambiguous_arguments_rejected[options1]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_ambiguous_arguments_rejected[options2]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_preparation_ambiguous_arguments_rejected[options3]",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_cleanup_partial_failure_continues_without_publication",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_verify_is_enforced_read_only_by_postgresql",
+      "status": "passed"
+    },
+    {
+      "module": "backend.tests.test_f07_operations",
+      "test": "test_cleanup_incompatible_configuration_never_publishes",
+      "status": "passed"
+    }
+  ],
+  "production_gates": {
+    "database": "clarus_f07_checks",
+    "server": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+    "timezone": "UTC",
+    "vector": "0.8.7",
+    "pending_migrations": 0,
+    "uuid_counts": {
+      "conversations_conversation": [
+        0,
+        0,
+        0
+      ],
+      "conversations_message": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ledger_rows": 0,
+    "settings_gates": {
+      "CLARUS_ANALYTICS_ACTIVITY_ENABLED": false,
+      "CLARUS_ANALYTICS_THEMES_ENABLED": false,
+      "CLARUS_ANALYTICS_COHORT_ENABLED": false,
+      "CLARUS_ANALYTICS_ISOLATED_TEST_MODE": false,
+      "CLARUS_KNOWLEDGE_CAPTURE_ENABLED": false
+    },
+    "code_gates": {
+      "ACTIVITY_RELEASE_APPROVED": false,
+      "THEMES_RELEASE_APPROVED": false,
+      "THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED": false,
+      "THEMES_PRODUCT_PRIVACY_APPROVED": false
+    },
+    "cohort_gates": {
+      "COHORT_RELEASE_APPROVED": false,
+      "THEMATIC_COHORT_COVERAGE_APPROVED": false
+    },
+    "production_profiles_absent": true,
+    "external_anchor_configured": false,
+    "external_journal_configured": false
+  },
+  "consumer_inspection": {
+    "scope": "configured local development database; no production conclusion",
+    "loopback_verified": false,
+    "inspection": "connection_not_attempted_unapproved_local_target"
+  },
+  "limitations": [
+    "Original F07 pre-analysis, §22 IDs and individual D01–D17 assignment unavailable",
+    "No production, scheduler, alert destination, real backup or independent journal durability configured",
+    "No representative migration/performance results",
+    "F05 independent human certification and F08 authorization pending",
+    "Browser not rerun: no UI implementation changed; API/Node regressions executed",
+    "Redis integration deselected by repository default"
+  ],
+  "junit": {
+    "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-f07-review.xml",
+    "sha256": "8cf58d0e39bd8946e20604a3eb04aea8edebdf7adf7a4d5ff8f636d699027493"
+  }
+}

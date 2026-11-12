@@ -1,5 +1,5 @@
-import { positiveId } from "./api.js";
-import { createState, ticket, isCurrent, selectView, beginSend, attachConversation, reconcileTurn, failSend, finishSend, applyHistory, mergeMessages, lastPage, hasMore, isUncertain, errorText, uncertaintyText, creationUncertaintyText } from "./state.js";
+import { publicId } from "./api.js?v=f06";
+import { createState, ticket, isCurrent, selectView, beginSend, attachConversation, reconcileTurn, failSend, finishSend, applyHistory, mergeMessages, lastPage, hasMore, isUncertain, errorText, uncertaintyText, creationUncertaintyText } from "./state.js?v=f06";
 
 // Browser orchestration, with only HTTP and view effects supplied by main.js.
 export function createController({ api, ui, state = createState() }) {
@@ -105,7 +105,7 @@ export function createController({ api, ui, state = createState() }) {
     if (!state.ready) return;
     const raw = ui.getConversationParam();
     if (raw !== null) {
-      const id = positiveId(raw);
+      const id = publicId(raw);
       if (id) { await openConversation(id, false); return; }
       selectView(state, null);
       state.error = "Conversa indisponível.";
@@ -276,7 +276,7 @@ export function createController({ api, ui, state = createState() }) {
   }
   function feedbackEditor(messageId, draft) {
     const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
-    if (!message || !Number.isSafeInteger(messageId) || messageId <= 0) return;
+    if (!message || !publicId(messageId)) return;
     const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
     if (draft !== undefined) { local.draft = draft; return; }
     if (local.saving) return;
@@ -286,7 +286,7 @@ export function createController({ api, ui, state = createState() }) {
   async function rateMessage(conversationId, messageId, rating, comment) {
     if (conversationId !== state.conversationId) return;
     const message = state.messages.find((m) => m.id === messageId && m.role === "assistant");
-    if (!message || !Number.isSafeInteger(messageId) || messageId <= 0 || !["positive", "negative"].includes(rating)) return;
+    if (!message || !publicId(messageId) || !["positive", "negative"].includes(rating)) return;
     const local = state.feedbackUi[messageId] ??= { saving: false, error: null, open: false, draft: message.feedback?.comment ?? "" };
     if (local.saving) return;
     const request = ticket(state);

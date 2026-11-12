@@ -1,0 +1,419 @@
+{
+  "initial_head": "a21b151c2270541f89b4d6dee461eae74ef1fba8",
+  "final_head": "a21b151c2270541f89b4d6dee461eae74ef1fba8",
+  "branch": "feat/bk-019-product-analytcs",
+  "initial_pending_count": 48,
+  "final_pending_count": 69,
+  "nothing_staged": true,
+  "initial_files": [
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/knowledge_gap_coverage.py",
+      "sha256": "570af0b32ae44238f486a48bd19928d82d250ed7f6af5055bd29fa9de201d27d",
+      "after_sha256": "570af0b32ae44238f486a48bd19928d82d250ed7f6af5055bd29fa9de201d27d",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/knowledge_gap_domains.py",
+      "sha256": "d134e77e521ac258d1b8069a2ede35fe20634702ed9ea7bb1511d7c62f36bfe8",
+      "after_sha256": "d134e77e521ac258d1b8069a2ede35fe20634702ed9ea7bb1511d7c62f36bfe8",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/knowledge_gap_retention.py",
+      "sha256": "5e6a22077ef5c6c371447cb5170bcb10ab795d52189af8a5d76476159e6338f0",
+      "after_sha256": "86ccefcf91045ccce917cb2d10f7a5d3cbabad7c07db764a57f94829723454fd",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/knowledge_gaps.py",
+      "sha256": "ad234c25eee759331dc6644b44a61e328d1c35a3ef405f555b1f1fd9a51f588c",
+      "after_sha256": "cc0923af3fa1a6129f512e4e3bd79037b2c6048b3c8c2c3670ebe3351fe0ea30",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/management/commands/knowledge_gap_capture.py",
+      "sha256": "bd90e3b9d028f22a6d4b26f89bc5323fe365ccd6cf8f6b44b53da9b1b3dd5083",
+      "after_sha256": "bd90e3b9d028f22a6d4b26f89bc5323fe365ccd6cf8f6b44b53da9b1b3dd5083",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/conversations/models.py",
+      "sha256": "d506beba49d4af15b07b8c48c01cfc0d7ba818e557585362a0a8cd0ff90a9e27",
+      "after_sha256": "234beaca5d52e2f953948df216965bf51259cc586cf8b5b94d8f3ff52a67cd00",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/institutions/cohort_reporting.py",
+      "sha256": "a67cdfa0b8dc75dd3b4580f509e469e0c27352abe267bbf602a7dc52e377b4af",
+      "after_sha256": "535c05e0d4697cdd7d37eebb499e13a9cd3e27ef42890fe0f994cce69ee9a28d",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/institutions/disclosure.py",
+      "sha256": "4daa5cfc7ad511d5b6914c11428e4c1f63e664430ecf0c023d294b31c83dfa2e",
+      "after_sha256": "4daa5cfc7ad511d5b6914c11428e4c1f63e664430ecf0c023d294b31c83dfa2e",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/institutions/monthly.py",
+      "sha256": "690bad99bfd25abe8d5da55976d3a270a937fd302e032b1557212d732879609e",
+      "after_sha256": "690bad99bfd25abe8d5da55976d3a270a937fd302e032b1557212d732879609e",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/web/static/web/js/panel/cohort-render.js",
+      "sha256": "9121c917ba89037314a552ccaa5e1a78c2a717e4b4387f5fd84b50da4c8c8662",
+      "after_sha256": "9121c917ba89037314a552ccaa5e1a78c2a717e4b4387f5fd84b50da4c8c8662",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/web/static/web/js/panel/render.js",
+      "sha256": "6a483aae31aa1539b7ee4e389d143eba8d476835e2ea3ca7b71de812487cf6a0",
+      "after_sha256": "6a483aae31aa1539b7ee4e389d143eba8d476835e2ea3ca7b71de812487cf6a0",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/apps/web/templates/web/panel.html",
+      "sha256": "76ef0a9f8498cb294c64c4ae2d0e8191fc48a09ec7657d0feb9d496fe5fc053b",
+      "after_sha256": "76ef0a9f8498cb294c64c4ae2d0e8191fc48a09ec7657d0feb9d496fe5fc053b",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/js/panel-analytics.test.mjs",
+      "sha256": "75c7849c7d655bda43ff0c414a6120982f0c1f57048863db9ae028b58cc9eda6",
+      "after_sha256": "75c7849c7d655bda43ff0c414a6120982f0c1f57048863db9ae028b58cc9eda6",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/js/panel-browser-smoke.mjs",
+      "sha256": "7b18c3aa0d60170247546b29dbf2ce9e05b79fa544c9f89adcfb2b633552900b",
+      "after_sha256": "7b18c3aa0d60170247546b29dbf2ce9e05b79fa544c9f89adcfb2b633552900b",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/js/panel-cohort-analytics.test.mjs",
+      "sha256": "596d7262f15eb0e034d016f54ff7e0b42a9f79e9bb1e09664a473ec67e5dff77",
+      "after_sha256": "596d7262f15eb0e034d016f54ff7e0b42a9f79e9bb1e09664a473ec67e5dff77",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/knowledge_gap_coverage_fixtures.py",
+      "sha256": "94287ac555ab496d87f9331e25b96e48eaa2287c1996d04b8c4dbbef6b681cbf",
+      "after_sha256": "14028147c4bd3a6186ad02b7723fa3a40f2e1cc392ced5c9c157390bff1283c6",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/knowledge_gap_fixtures.py",
+      "sha256": "ee1c9ffeaaf8f1d96a433957213a36a48e62047894690aeeb1b89c0042ca261a",
+      "after_sha256": "ee1c9ffeaaf8f1d96a433957213a36a48e62047894690aeeb1b89c0042ca261a",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_analytics_privacy.py",
+      "sha256": "fb85c2e3f0ed531b34ef1e05359d314f5d728beeffb7eaa91695f0486521b06b",
+      "after_sha256": "fb85c2e3f0ed531b34ef1e05359d314f5d728beeffb7eaa91695f0486521b06b",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_cohort_closure.py",
+      "sha256": "65deaab9b73042b6ce53d372c593e70a5f4bf1ef4071e23ce2c242d3ce9f2c19",
+      "after_sha256": "b20766c2e67297e5cb2ccd1b1924f54f0410d1d38acfd317776eea6cfa632ec3",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_cohort_inputs.py",
+      "sha256": "3d40d1be95ad12d6d285ddde49c1f211deaebbefb09db5cb112721c7bd536cd2",
+      "after_sha256": "6aa7c6d006bd938d5c119aa1fc0fd9da32ab40c23fbd2289f97f78bd073b18cc",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_knowledge_gap_coverage.py",
+      "sha256": "af2035271d32443916d587df808ba71e6e278c96c127c6bfa09efd63cd7b8b3a",
+      "after_sha256": "af2035271d32443916d587df808ba71e6e278c96c127c6bfa09efd63cd7b8b3a",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_knowledge_gap_coverage_lifecycle.py",
+      "sha256": "388f74cd3d2d01dfc80243ce7889ac3da48f214d4a7ccd307f72aeddda6aa110",
+      "after_sha256": "388f74cd3d2d01dfc80243ce7889ac3da48f214d4a7ccd307f72aeddda6aa110",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_knowledge_gap_retention_migrations.py",
+      "sha256": "a11f36244683984c9d7de7fee5dc00d00e257cc99400e93355a042c83b9f75ef",
+      "after_sha256": "a11f36244683984c9d7de7fee5dc00d00e257cc99400e93355a042c83b9f75ef",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_knowledge_gaps.py",
+      "sha256": "2af9823ec948ee3433695f22b1e0b686fde1621d4b2a46b81aa89478267a11cb",
+      "after_sha256": "6e9b1f05767e6c1940ed0c9a096225fcef12138e76d27c7cabdf5982d2210651",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": " M",
+      "path": "backend/tests/test_n2_migrations.py",
+      "sha256": "9b7ea87a24a59215a18b64c33097abee601c0c118db8abb87618618c3b7f5e09",
+      "after_sha256": "9b7ea87a24a59215a18b64c33097abee601c0c118db8abb87618618c3b7f5e09",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "docs/analytics-disclosure-decision.md",
+      "sha256": "eabc4573017936fc45e50f2c0b3f4c8f6009af0d3866a9c00f8a2c11fe618cff",
+      "after_sha256": "eabc4573017936fc45e50f2c0b3f4c8f6009af0d3866a9c00f8a2c11fe618cff",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "docs/architecture/api.md",
+      "sha256": "b54a4574aab605a3c3040068af4413970d8a8510c32573d34b09e3862656dcc1",
+      "after_sha256": "b54a4574aab605a3c3040068af4413970d8a8510c32573d34b09e3862656dcc1",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": " M",
+      "path": "docs/bk-019-d8-retention-remediation.md",
+      "sha256": "888517dfe2cb90e58823bc65e22387629fb9bdfbd6db4ad05d953556d638e7b4",
+      "after_sha256": "888517dfe2cb90e58823bc65e22387629fb9bdfbd6db4ad05d953556d638e7b4",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/knowledge_gap_configuration.py",
+      "sha256": "c1ae66bb7f723e13183dbf48911538cf9324726fc89c1a5ae6922b8fa8f472cd",
+      "after_sha256": "bd30a9dcc1ab7cf1f99c4898b2e1b9f7c392e547a90d0bf014ae4726d0d9410e",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/knowledge_gap_evaluation.py",
+      "sha256": "65eeb703d92a14425e65715efe8da8f78806b96a386a58083abbeee29e88bf22",
+      "after_sha256": "581ba28311034ca6009cfb0afaf47e529a7ddc8d2e017dd3c0343547ccb97f4e",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/knowledge_gap_statistics.py",
+      "sha256": "cec46eeb7337bff02be11f11d0ca5c18d11768f3e04aa43bb44722c7ff5232e0",
+      "after_sha256": "cec46eeb7337bff02be11f11d0ca5c18d11768f3e04aa43bb44722c7ff5232e0",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/management/commands/evaluate_knowledge_gaps.py",
+      "sha256": "8dd3e0cb71f786df5dd66badee1439b6c2611072bf7dc11a845dc769b57c4c5f",
+      "after_sha256": "8dd3e0cb71f786df5dd66badee1439b6c2611072bf7dc11a845dc769b57c4c5f",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+      "sha256": "928bcccfee63bc58a8dea26cdd5a1468b92e17b47fdf1fef44b7b170f40f1cc9",
+      "after_sha256": "928bcccfee63bc58a8dea26cdd5a1468b92e17b47fdf1fef44b7b170f40f1cc9",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+      "sha256": "04ebb526eff3ab43b517cf6492c63f6138aacf446916467dade63db95fd241d7",
+      "after_sha256": "04ebb526eff3ab43b517cf6492c63f6138aacf446916467dade63db95fd241d7",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/f05_fixtures.py",
+      "sha256": "80d260414c816801439ab7b92d440ad5bb784661740f5b5ab12922182cfb2bc8",
+      "after_sha256": "f3e01786985854aad62aedbe78d7c0348394035b8a9ac27b22d68902c0cda334",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/f05_pilot.py",
+      "sha256": "4674f2550ef4daa1041a067d927e50032816d38e11594460d843a55868b60299",
+      "after_sha256": "0e5e940094d44997f0d3708da7c477fcc476e83cbc2e9fff0e7ad897b150b0e1",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/fixtures/f05_administrative_development.json",
+      "sha256": "39289125bfbe230e196ea56836d501f37de41ba86129ffc23c321e6e4e66329f",
+      "after_sha256": "f980d95f6cbf33a41b7e9ec6d895f1031c3f4ead4981d9e62497a0b0273a1cdf",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_classifier_configuration.py",
+      "sha256": "62d757031e9b12e7cad1bf0a5b93869d39d4d56d9ba24b947575bd5ea66607d0",
+      "after_sha256": "62d757031e9b12e7cad1bf0a5b93869d39d4d56d9ba24b947575bd5ea66607d0",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_contributions.py",
+      "sha256": "0704faca0fd062958e3ba2197bb6366b809d01cd331a739685eed6f45d0e6ae3",
+      "after_sha256": "2bd6fc37f150ee9b4ec0ce8ced11fb2ac0795cb83330307319c3a8af505dc6a8",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_evaluation.py",
+      "sha256": "e865500eec1d0018f898b5ab43efd1d404721f610df6aeed0b6423697b9e481c",
+      "after_sha256": "459e74bc56d7a9760977bd27439910c1807a6002f5826e1f2711079ba414b1d0",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_legacy_readonly.py",
+      "sha256": "e03b0a904634f39f0182c6dc514ddbffa2c5aa617aa6c533da1cc6c275864a2b",
+      "after_sha256": "e03b0a904634f39f0182c6dc514ddbffa2c5aa617aa6c533da1cc6c275864a2b",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_migrations.py",
+      "sha256": "faf6883d67a52fcf0053d4e11de432a2564e6b1169bde1304dfb42d82d490e04",
+      "after_sha256": "4e89a4975595fdba3e41e2f01cb396700db61010769ccf310241dff4a7d8f733",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "backend/tests/test_f05_retention.py",
+      "sha256": "60f30d84b699bf16aad449d174b4375bb69cbdc3e0636f3b55789762dc9f2834",
+      "after_sha256": "a3c7a4e61fb5046568147b15f6df0b2d335c943fce00ff975b191b0aaca52e97",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "docs/bk-019-f05-development-report.json",
+      "sha256": "1fda1fc52a706051f4eef197c2d6f470e706e9bb6771593297ee28f14d8d16f6",
+      "after_sha256": "10eb3231031ddd1d4bec5f5c82a128e4f62523f4fcda840593679b95d046732d",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "docs/bk-019-f05-evaluation.md",
+      "sha256": "dbfeffc15266bd1f3f7a4ae9ff295a102e90d95bc3fa4a7164ae644c69f4e4e1",
+      "after_sha256": "7af007831353f82b8923afd10b88689d03354f52ddcbee30b381dc34b343a6cc",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "docs/bk-019-f05-h01-prefix.txt",
+      "sha256": "05ff9fb3e5aad9a398d8fbc11a09c8aee5aa8ba48fb52c6afbf21ca3a6646813",
+      "after_sha256": "05ff9fb3e5aad9a398d8fbc11a09c8aee5aa8ba48fb52c6afbf21ca3a6646813",
+      "preserved": true,
+      "changed_in_remediation": false
+    },
+    {
+      "status": "??",
+      "path": "docs/bk-019-f05-implementation-report.md",
+      "sha256": "190aba4333672f3f4bfba57dfd519a9cc1365782db4e314d85980a8b3b7a2600",
+      "after_sha256": "09e6e23b55330a00e381fc38881ce9b3e6b08c568146cdc6abcb22c3801fd1f0",
+      "preserved": true,
+      "changed_in_remediation": true
+    },
+    {
+      "status": "??",
+      "path": "docs/bk-019-f05-three-cohorts.json",
+      "sha256": "f939aa0f957745067bec55243cdd07dfa346661156ab6bcef500d04722ac8b03",
+      "after_sha256": "f939aa0f957745067bec55243cdd07dfa346661156ab6bcef500d04722ac8b03",
+      "preserved": true,
+      "changed_in_remediation": false
+    }
+  ],
+  "new_pending_paths": [
+    "backend/tests/analytics_db_owner.py",
+    "backend/tests/conftest.py",
+    "backend/tests/test_analytics_v4_concurrency.py",
+    "backend/tests/test_institution_activity_analytics.py",
+    "backend/tests/test_knowledge_gap_coverage_concurrency.py",
+    "backend/tests/test_knowledge_gap_retention.py",
+    "backend/tests/test_knowledge_gap_retention_concurrency.py",
+    "backend/tests/test_n2_publication_security.py",
+    "backend/apps/conversations/management/commands/prepare_thematic_retention.py",
+    "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+    "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+    "backend/tests/test_f05_review_database.py",
+    "backend/tests/test_f05_review_evaluation.py",
+    "backend/tests/test_f05_review_migrations.py",
+    "backend/tests/test_f05_review_remediation.py",
+    "docs/bk-019-f05-r1-prefix.txt",
+    "docs/bk-019-f05-r1-worlds.json",
+    "docs/bk-019-f05-r5-prefix.txt",
+    "docs/bk-019-f05-review-mutations.json",
+    "docs/bk-019-f05-review-remediation.md",
+    "docs/bk-019-f05-review-worktree.json"
+  ],
+  "final_modified_count": 36,
+  "final_untracked_count": 33
+}

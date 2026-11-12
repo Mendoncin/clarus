@@ -1,4 +1,5 @@
-import { hasMore } from "./state.js";
+import { publicId } from "./api.js?v=f06";
+import { hasMore } from "./state.js?v=f06";
 
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -95,7 +96,7 @@ export function messageNode(message, pending = false, feedbackUi) {
 }
 
 function appendFeedback(document, article, message, local = {}, blocked = false) {
-  if (message.role !== "assistant" || !Number.isSafeInteger(message.id) || message.id <= 0) return;
+  if (message.role !== "assistant" || !publicId(message.id)) return;
   const controls = document.createElement("section"); controls.className = "feedback";
   controls.setAttribute("aria-label", "Avaliar resposta");
   controls.setAttribute("aria-live", "off");
@@ -135,7 +136,7 @@ function captureFeedbackFocus(document) {
   const active = document.activeElement;
   const id = active?.dataset?.feedbackMessageId;
   const action = active?.dataset?.feedbackDraft ? "draft" : active?.dataset?.feedbackAction;
-  if (!/^[1-9][0-9]*$/.test(id ?? "") || !Number.isSafeInteger(Number(id)) || !["positive", "negative", "comment", "save", "draft"].includes(action)) return null;
+  if (!publicId(id) || !["positive", "negative", "comment", "save", "draft"].includes(action)) return null;
   return { element: active, id, action, start: active.selectionStart, end: active.selectionEnd, direction: active.selectionDirection };
 }
 function restoreFeedbackFocus(document, focused) {

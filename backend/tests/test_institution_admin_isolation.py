@@ -79,7 +79,9 @@ def test_assistant_member_read_confidentiality_and_admin_patch_compatibility(
     own = Conversation.objects.create(
         institution=a.institution, assistant=a.assistant, user=a.member
     )
-    assert a.member_api.get(f"/api/conversations/{own.pk}/").json()["assistant"] == {
+    assert a.member_api.get(f"/api/conversations/{own.public_id}/").json()[
+        "assistant"
+    ] == {
         "id": a.assistant.pk,
         "name": a.assistant.name,
     }
@@ -174,10 +176,15 @@ def test_no_admin_override_for_any_conversation_owner(institution_env):
     )
     for conv in (internal, public, external):
         Message.objects.create(conversation=conv, role="user", content="PRIVATE")
-        assert a.api.get(f"/api/conversations/{conv.pk}/").status_code == 404
-        assert a.api.get(f"/api/conversations/{conv.pk}/messages/").status_code == 404
+        assert a.api.get(f"/api/conversations/{conv.public_id}/").status_code == 404
         assert (
-            a.api.get(f"/api/integration/conversations/{conv.pk}/messages/").status_code
+            a.api.get(f"/api/conversations/{conv.public_id}/messages/").status_code
+            == 404
+        )
+        assert (
+            a.api.get(
+                f"/api/v2/integration/conversations/{conv.pk}/messages/"
+            ).status_code
             == 401
         )
     assert a.api.get("/api/conversations/").json()["results"] == []

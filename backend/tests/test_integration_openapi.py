@@ -21,14 +21,14 @@ def test_integration_schema_contract_and_channel_security():
         in security["integrationSessionAuth"]["description"]
     )
     for path in (
-        "/api/integration/conversations/",
-        "/api/integration/conversations/{id}/messages/",
+        "/api/v2/integration/conversations/",
+        "/api/v2/integration/conversations/{id}/messages/",
     ):
         assert set(paths[path]) == {"get", "post"}
         assert "Paginated" in str(paths[path]["get"]["responses"]["200"])
         for op in paths[path].values():
             assert op["security"] == [{"integrationSessionAuth": []}]
-    exchange = paths["/api/integration/sessions/"]["post"]
+    exchange = paths["/api/v2/integration/sessions/"]["post"]
     assert exchange["security"] == [{"integrationAuth": []}]
     body = exchange["requestBody"]["content"]["application/json"]["schema"]
     assert body["additionalProperties"] is False
@@ -47,7 +47,7 @@ def test_integration_schema_contract_and_channel_security():
     assert set(paths["/api/integrations/{id}/"]) == {"get", "patch"}
     components = schema["components"]["schemas"]
     assert set(components["IntegrationSource"]["properties"]) == {"document_name"}
-    assert set(components["IntegrationConversation"]["properties"]) == {
+    assert set(components["UUIDIntegrationConversation"]["properties"]) == {
         "id",
         "created_at",
         "updated_at",
@@ -64,7 +64,7 @@ def test_integration_schema_contract_and_channel_security():
     assert paths["/api/widget/{public_id}/messages/"]["post"]["security"] == [
         {"widgetAuth": []}
     ]
-    assert set(paths["/api/integration/conversations/"]["post"]["responses"]) == {
+    assert set(paths["/api/v2/integration/conversations/"]["post"]["responses"]) == {
         "201",
         "400",
         "401",
@@ -72,7 +72,7 @@ def test_integration_schema_contract_and_channel_security():
         "429",
     }
     assert {"201", "400", "401", "404", "429", "502", "503"} == set(
-        paths["/api/integration/conversations/{id}/messages/"]["post"]["responses"]
+        paths["/api/v2/integration/conversations/{id}/messages/"]["post"]["responses"]
     )
 
     create = paths["/api/integrations/"]["post"]["requestBody"]["content"][
@@ -98,7 +98,7 @@ def test_integration_schema_contract_and_channel_security():
     )
     assert (
         "integration_session_invalid"
-        in paths["/api/integration/conversations/"]["get"]["responses"]["401"][
+        in paths["/api/v2/integration/conversations/"]["get"]["responses"]["401"][
             "description"
         ]
     )
@@ -106,8 +106,8 @@ def test_integration_schema_contract_and_channel_security():
         "User" in paths["/api/integrations/"]["get"]["responses"]["401"]["description"]
     )
 
-    conversation_post = paths["/api/integration/conversations/"]["post"]
-    message_post = paths["/api/integration/conversations/{id}/messages/"]["post"]
+    conversation_post = paths["/api/v2/integration/conversations/"]["post"]
+    message_post = paths["/api/v2/integration/conversations/{id}/messages/"]["post"]
     assert "10/hour" in conversation_post["description"]
     assert "30/day" in conversation_post["description"]
     assert "60/min" in message_post["description"]

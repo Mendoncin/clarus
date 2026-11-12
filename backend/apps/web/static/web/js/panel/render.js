@@ -1,3 +1,5 @@
+import {renderCohortReport} from './cohort-render.js';
+
 export const statusLabels = {pending: 'Pendente', processing: 'Em processamento', ready: 'Pronto', failed: 'Falhou'};
 export const processingErrors = {
   corrupted_file: 'Arquivo corrompido. Verifique o arquivo original.',
@@ -111,7 +113,7 @@ export function createPanelUI(doc = document) {
         if (node.dataset.sectionLink === section) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
       }
     },
-    loading(section, loading) { const node = byId(`${section}-loading`); if (node) node.textContent = loading ? 'Carregando…' : ''; },
+    loading(section, loading) { if (section === 'analytics') byId('analytics-metrics').setAttribute('aria-busy', String(loading)); const node = byId(`${section}-loading`); if (node) node.textContent = loading ? 'Carregando…' : ''; },
     error(section, text) { const node = byId(`${section}-error`); if (node) node.textContent = text; },
     notice(section, text) { const node = byId(`${section}-notice`); if (node) node.textContent = text; },
     busy(key, value) {
@@ -131,6 +133,18 @@ export function createPanelUI(doc = document) {
       }
       const create = byId('document-assistant');
       if (create) create.firstElementChild.textContent = 'Selecione um Assistente';
+    },
+    analytics(data) {
+      const root = byId('analytics-metrics'); root.replaceChildren();
+      byId('analytics-window').textContent = '';
+      byId('analytics-empty').textContent = '';
+      byId('analytics-publication').textContent = '';
+      if (!data) return;
+      if (data.definitions_version !== 5) {
+        byId('analytics-publication').textContent = 'Contrato Analytics indisponível. Atualize a consulta.';
+        return;
+      }
+      return renderCohortReport(doc, data);
     },
     summary(data) {
       const metrics = byId('summary-metrics'); metrics.replaceChildren();

@@ -17,12 +17,13 @@ from rest_framework.response import Response
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.models import Assistant
+from apps.conversations.classification import is_insufficient_context
 from apps.documents.embeddings import EmbeddingError
-from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from . import turns
 from .feedback_views import feedback_response
 from .models import Conversation, Feedback, Message
+from .public_identifiers import PublicConversationLookupMixin
 from .serializers import (
     FEEDBACK_REQUEST,
     ConversationCreateSerializer,
@@ -55,11 +56,21 @@ HTTP_ERRORS = {
         responses={200: ConversationSerializer(many=True), 400: HTTP_ERRORS[400]},
     ),
     retrieve=extend_schema(
-        responses={200: ConversationDetailSerializer, **HTTP_ERRORS}
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: ConversationDetailSerializer, **HTTP_ERRORS},
     ),
 )
 class ConversationViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+    PublicConversationLookupMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
 ):
     permission_classes = [IsAuthenticated, HasActiveInstitution]
     http_method_names = ["get", "post", "put", "head", "options"]
@@ -164,10 +175,25 @@ class ConversationViewSet(
         return Response(ConversationSerializer(conversation).data, status=201)
 
     @extend_schema(
-        methods=["GET"], responses={200: MessageSerializer(many=True), **HTTP_ERRORS}
+        methods=["GET"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
+        responses={200: MessageSerializer(many=True), **HTTP_ERRORS},
     )
     @extend_schema(
         methods=["POST"],
+        parameters=[
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
         request=MessageCreateSerializer,
         responses={201: TurnSerializer, **HTTP_ERRORS, **DOMAIN_RESPONSES},
     )
@@ -191,12 +217,11 @@ class ConversationViewSet(
             raise NotFound() from None
         except (GenerationError, EmbeddingError) as error:
             return self.domain_failure(error, conversation.pk)
-        status = "answered"
-        if (
-            not assistant_message.sources
-            and assistant_message.content == INSUFFICIENT_CONTEXT_ANSWER
-        ):
-            status = "insufficient_context"
+        status = (
+            "insufficient_context"
+            if is_insufficient_context(assistant_message)
+            else "answered"
+        )
         return Response(
             {
                 "status": status,
@@ -213,7 +238,16 @@ class ConversationViewSet(
     @extend_schema(
         description="Evaluate a persisted Assistant response in the User's own Conversation, including historical inactive Assistants. Independent 30/min per-User Feedback quota plus the existing global authenticated-user throttle.",
         parameters=[
-            OpenApiParameter("message_id", int, location=OpenApiParameter.PATH)
+            OpenApiParameter(
+                "id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
+            OpenApiParameter(
+                "message_id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            ),
         ],
         request={"application/json": FEEDBACK_REQUEST},
         responses={200: FeedbackSerializer, 201: FeedbackSerializer, **HTTP_ERRORS},
@@ -221,7 +255,7 @@ class ConversationViewSet(
     @action(
         detail=True,
         methods=["put"],
-        url_path=r"messages/(?P<message_id>[0-9]+)/feedback",
+        url_path=r"messages/(?P<message_id>[^/.]+)/feedback",
     )
     def feedback(self, request, pk=None, message_id=None):
         return feedback_response(
@@ -235,7 +269,7 @@ class ConversationViewSet(
             OpenApiParameter("assistant", int),
             OpenApiParameter("rating", str, enum=["positive", "negative"]),
         ],
-        description="Institutional administrators only. Lists institution-scoped Feedback comments, which may contain sensitive user-submitted data. No private Message content, questions, history or evaluator identities are exposed.",
+        description="Institutional administrators only. Lists exact institution-scoped Feedback outside the H/F/T differential privacy mechanism. Comments and timestamps may reveal participation. No private Message content, questions, history or evaluator identities are exposed.",
         responses={
             200: FeedbackReportSerializer(many=True),
             **HTTP_ERRORS,
@@ -248,7 +282,7 @@ class ConversationViewSet(
         },
     ),
     retrieve=extend_schema(
-        description="Institutional administrators only; Feedback must belong to their Institution. Private Message content and evaluator identities are excluded.",
+        description="Institutional administrators only; Feedback must belong to their Institution. Exact Feedback is outside differential privacy; comments and timestamps may reveal participation. Private Message content and evaluator identities are excluded.",
         responses={
             200: FeedbackReportSerializer,
             **HTTP_ERRORS,

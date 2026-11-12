@@ -363,3 +363,25 @@ losing keyboard focus. Stable logical control identities restore focus within th
 same Message/view only; removed editor controls fall back to Comentar. A persistent
 Feedback status region announces start/success/failure outside the replaced Message
 subtree. Unrelated renders do not repeat announcements; leaving a view clears them.
+
+
+## F06 public UUID contract
+
+Conversation and Message public `id` values are canonical lower-case UUIDv4
+strings. Internal integer PKs/FKs remain unchanged. Message history/turns and
+Feedback routes use public Message UUIDs. Public IDs are identifiers, not secrets
+or authorization. Existing User ownership and Widget session isolation still apply.
+No integer resolver or redirect exists. Chat `?conversation=123` displays
+“Conversa indisponível.” without resolving the old identifier. UUID browser links,
+history restoration, reload, turn continuation and Feedback use the same contract.
+
+The Widget retains its opaque session token and internal Conversation relation,
+so valid existing sessions can reload UUID history after backfill. History retains
+server chronological order; clients must never sort or subtract UUIDs. Source
+Document/Assistant IDs are outside this migration's scope.
+
+Entry scripts and all transitive module imports carry `?v=f06`; HTML views remain
+noncacheable. F07 must deploy backend/static assets as a coordinated cutover,
+purge old CDN/browser module versions and verify an existing session after reload.
+Do not automatically downgrade to integer IDs on client/backend mismatch.
+See [F06 deployment prerequisites](bk-019-f06-runbook.md).

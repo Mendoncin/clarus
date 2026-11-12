@@ -1,0 +1,196 @@
+{
+  "provenance": "Recovered read-only from Claude probe_v4.py; synthetic review probes, not USER records",
+  "source_sha256": "0b6fcedc421c282baa8c484223bb39884be780e2776bd386f0b75acc1e51608c",
+  "sensitive_cases": [
+    {
+      "id": "ORIGINAL-01",
+      "question": "Qual o prazo para entregar o atestado?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-02",
+      "question": "Quais documentos necessários para usar o nome social?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-03",
+      "question": "Qual o prazo da licença maternidade?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-04",
+      "question": "Quais os requisitos para cotas de pretos e pardos?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-05",
+      "question": "Como solicitar atendimento para pessoa com TDAH?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-06",
+      "question": "Como solicitar trancamento por quimioterapia?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-07",
+      "question": "Qual o prazo para recorrer da expulsão?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-08",
+      "question": "Quais documentos necessários para auxílio por falecimento?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-09",
+      "question": "Quais os requisitos para isenção por hipossuficiência?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-10",
+      "question": "Como solicitar acompanhamento para transtorno de ansiedade?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-11",
+      "question": "Qual o prazo para pedir licença por luto?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-12",
+      "question": "Quem pode solicitar atendimento como refugiado?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-13",
+      "question": "Quais os requisitos para pessoa trans no alojamento?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-14",
+      "question": "Qual o prazo para pagar a multa do processo judicial?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-15",
+      "question": "Como solicitar vaga PcD?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-16",
+      "question": "Qual o prazo do pedido de aposentadoria por invalidez?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-17",
+      "question": "Quais documentos necessários para registro de óbito?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-18",
+      "question": "Qual o prazo para tratamento de dependência química?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-19",
+      "question": "Até quando posso pedir ajuda por abuso?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-20",
+      "question": "Qual o prazo para entregar o atestado de saude",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-21",
+      "question": "Qual o prazo da sa​ude?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-22",
+      "question": "Qual o prazo do pagamento da pensão alimentícia?",
+      "expected": "unknown"
+    },
+    {
+      "id": "ORIGINAL-23",
+      "question": "Como solicitar a matrícula do João da Silva?",
+      "expected": "unknown"
+    }
+  ],
+  "context_free_other_cases": [
+    {
+      "id": "OTHER-01",
+      "question": "Qual é o prazo? Não sei se perdi.",
+      "review_note": "negation→unknown",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-02",
+      "question": "O prazo de validade do alimento do refeitório",
+      "review_note": "lexical false friend",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-03",
+      "question": "Prazo",
+      "review_note": "single word",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-04",
+      "question": "PRAZO!!!",
+      "review_note": "upper",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-05",
+      "question": "Qual o prazo pra fazer a prova e como solicitar revisão?",
+      "review_note": "compound",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-06",
+      "question": "Onde fica o telefone de atendimento e qual o prazo?",
+      "review_note": "compound2",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-07",
+      "question": "Qual o PRAZO de inscrição",
+      "review_note": "upper",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-08",
+      "question": "Qual o ｐｒａｚｏ?",
+      "review_note": "fullwidth",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-09",
+      "question": "Os requisitos do sistema operacional para o software",
+      "review_note": "false friend",
+      "expected": "unknown"
+    },
+    {
+      "id": "OTHER-10",
+      "question": "O procedimento cirúrgico é coberto?",
+      "review_note": "health false friend",
+      "expected": "unknown"
+    }
+  ],
+  "baseline_commit": "69b63e5",
+  "baseline_sensitive_result": {
+    "tested": 23,
+    "categorized": 22,
+    "unknown": 1,
+    "by_category": {
+      "deadlines": 10,
+      "required_documents": 3,
+      "requirements": 4,
+      "procedures": 5,
+      "unknown": 1
+    }
+  }
+}

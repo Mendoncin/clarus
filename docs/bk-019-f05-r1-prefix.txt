@@ -1,0 +1,13 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+__________ test_r1_three_cohorts_null_scope_noninterference[world_b] __________
+backend\tests\test_f05_review_remediation.py:118: in test_r1_three_cohorts_null_scope_noninterference
+    assert outcomes == [(True, [0, 0, 60, 0, 0])] * 3, json.dumps(trace)
+E   AssertionError: [{"world": "B", "event_month": "2026-11-01", "consuming_cohort": "2026-10-01", "eligible_in_w": true, "retention_owned_from": "2026-09-01T00:00:00+00:00", "null_scope_deadline": null, "consumer_deadline_before_cleanup": "2027-01-15T00:00:00+00:00", "consumer_deadline_after": "2026-12-09T00:00:00+00:00", "cleanup_time": "2026-11-09T00:00:00+00:00", "required_mark_survived": true, "protected_input": [0, 0, 60, 0, 0], "release_id": 51, "charged_releases": 1, "outside_w_capture": {"event_at": "2026-11-10T00:00:00+00:00", "observation_window_eligible": false, "null_scope_deadline": "2026-12-09T00:00:00+00:00", "mark_created": true}}, {"world": "B", "event_month": "2026-11-01", "consuming_cohort": "2026-11-01", "eligible_in_w": true, "retention_owned_from": "2026-09-01T00:00:00+00:00", "null_scope_deadline": "2026-12-09T00:00:00+00:00", "consumer_deadline_before_cleanup": "2027-01-15T00:00:00+00:00", "consumer_deadline_after": "2026-12-09T00:00:00+00:00", "cleanup_time": "2026-12-09T00:00:00+00:00", "required_mark_survived": false, "protected_input": [0, 0, 0, 0, 0], "release_id": 52, "charged_releases": 2, "outside_w_capture": {"event_at": "2026-12-10T00:00:00+00:00", "observation_window_eligible": false, "null_scope_deadline": "2027-01-08T00:00:00+00:00", "mark_created": true}}, {"world": "B", "event_month": "2026-12-01", "consuming_cohort": "2026-12-01", "eligible_in_w": true, "retention_owned_from": "2026-09-01T00:00:00+00:00", "null_scope_deadline": "2027-01-08T00:00:00+00:00", "consumer_deadline_before_cleanup": "2027-02-15T00:00:00+00:00", "consumer_deadline_after": "2027-01-08T00:00:00+00:00", "cleanup_time": "2027-01-09T00:00:00+00:00", "required_mark_survived": false, "protected_input": [0, 0, 0, 0, 0], "release_id": 53, "charged_releases": 3}]
+E   assert [(True, [0, 0... 0, 0, 0, 0])] == [(True, [0, 0...0, 60, 0, 0])]
+E     
+E     At index 1 diff: (False, [0, 0, 0, 0, 0]) != (True, [0, 0, 60, 0, 0])
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED backend/tests/test_f05_review_remediation.py::test_r1_three_cohorts_null_scope_noninterference[world_b]
+1 failed, 1 passed in 6.02s

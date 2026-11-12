@@ -15,6 +15,7 @@ os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
 
 def main():
     import tempfile
+    from datetime import timedelta
     from threading import Thread
     from wsgiref.simple_server import WSGIRequestHandler, make_server
 
@@ -26,8 +27,10 @@ def main():
     from apps.accounts.invitation_logging import INVITATION_PATH
     from apps.accounts.models import User
     from apps.assistants.models import Assistant
+    from apps.conversations import turns
     from apps.conversations.models import Conversation, Feedback, Message
     from apps.documents.models import Document, DocumentFile
+    from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER, RAGResult
     from apps.documents.tasks import process_document
     from apps.institutions.models import Institution
     from django.conf import settings
@@ -40,6 +43,7 @@ def main():
     from django.http import JsonResponse
     from django.test.utils import setup_databases, teardown_databases
     from django.urls import path
+    from django.utils import timezone
     from django.views.decorators.csrf import csrf_exempt
 
     def forbidden(*args, **kwargs):
@@ -48,6 +52,9 @@ def main():
     openai.OpenAI.__init__ = forbidden
     openai.AsyncOpenAI.__init__ = forbidden
     process_document.delay = lambda *args, **kwargs: None
+    turns.answer_question = lambda **kwargs: RAGResult(
+        "insufficient_context", INSUFFICIENT_CONTEXT_ANSWER, (), None, None
+    )
     settings.OPENAI_API_KEY = ""
     settings.DEBUG = True
     settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
@@ -97,7 +104,30 @@ def main():
                     rating="positive",
                     comment="<script>literal feedback</script>",
                 )
+                turns.ask(
+                    user=member,
+                    conversation_id=conversation.pk,
+                    question="CPF 123... PRIVATE QUESTION",
+                )
                 if slug == "panel-a":
+                    empty_assistant = Assistant.objects.create(
+                        institution=institution, name="Sem avaliações <img src=x>"
+                    )
+                    for rating, age in (("negative", 0), ("positive", 20)):
+                        extra = Message.objects.create(
+                            conversation=conversation,
+                            role="assistant",
+                            content="PRIVATE ANALYTICS ANSWER",
+                        )
+                        evaluation = Feedback.objects.create(
+                            institution=institution,
+                            message=extra,
+                            rating=rating,
+                            comment="Analytics fixture",
+                        )
+                        Feedback.objects.filter(pk=evaluation.pk).update(
+                            created_at=timezone.now() - timedelta(days=age)
+                        )
                     ready = Document.objects.create(
                         institution=institution,
                         assistant=assistant,
@@ -116,8 +146,15 @@ def main():
                         "admin": admin.pk,
                         "member": member.pk,
                         "assistant": assistant.pk,
+                        "empty_assistant": empty_assistant.pk,
                         "document": ready.pk,
                     }
+
+            closed_month = (
+                timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                - timedelta(days=1)
+            ).replace(day=15)
+            Feedback.objects.update(created_at=closed_month)
 
             def fixture(request):
                 # Test-only mailbox observation, not an application/admin API.

@@ -1,3 +1,11 @@
+> **F08 / D-N1(a):** o painel Analytics utiliza exclusivamente a API v5
+> `/api/institution/analytics/cohorts/`, com H mensal, F trimestral e T bloqueada
+> sem certificação humana/aprovação de domínio. Feedback aparece em card separado,
+> exato, com seus filtros e permissões preservados. A unidade DP é Conversation,
+> não pessoa; intervalos/estados não concedem dados brutos. v4 só tem leitura
+> histórica e seus writers estão permanentemente retirados. Nenhuma divulgação
+> real está autorizada. Ver [governança F08](bk-019-f08-acceptance.md).
+
 # Administração e operação institucional — BK-018
 
 `/admin/` continua sendo a ferramenta global dos operadores internos Clarus.
@@ -9,7 +17,7 @@ O link **Painel** no Chat é uma conveniência; a autorização é feita no serv
 ## Utilização do painel
 
 Entre pelo login habitual, abra **Painel** e use Visão geral, Documentos,
-Assistentes, Usuários ou Feedbacks. Os controles funcionam com sessão Django,
+Assistentes, Usuários, Feedbacks ou Analytics. Os controles funcionam com sessão Django,
 CSRF, Templates, ES Modules e CSS próprio, sem build ou serviços de frontend.
 Use os botões **Atualizar** para consultar o estado confirmado no servidor.
 Não há polling, tentativas automáticas de escrita ou monitoramento da infraestrutura.
@@ -23,15 +31,18 @@ persistidos. Documentos, Assistentes e Integrações usam o estado atual.
 Feedback positivo/negativo/total usa `Feedback.created_at` nos últimos 30 dias
 móveis. Mudanças posteriores de avaliação afetam o resultado atual desse grupo.
 
-Por privacidade, o painel não disponibiliza estatísticas de conversas individuais
-ou de atividade dos usuários. O resumo não consulta Conversas nem Messages e não
+O resumo operacional não disponibiliza estatísticas de conversas individuais
+ou de atividade dos usuários. Esse endpoint não consulta Conversas nem Messages e não
 retorna contagens, períodos, recortes por Assistente/canal, usuários ativos,
 última atividade ou proxies derivados dessas atividades. O campo `conversations`
 (incluindo `policy`, `window_start`, `window_end`, `chat`, `widget`, `integration`,
 `count` e `disclosure`) foi removido da API. Não há limiar de divulgação substituto.
 A contagem mensal anteriormente divulgada permitia subtração da atividade conhecida
 de quatro contas para inferir a de uma quinta; ela deixou de estar disponível.
-Clientes devem remover a dependência desse campo.
+Clientes devem remover a dependência desse campo no resumo. A política vigente
+permite a implementação v4 com divulgação sensível bloqueada: volumes exatos de
+Conversation/Message/fallback continuam não aprovados. A afirmação anterior de
+risco aceito não é aprovação formal.
 
 Indicadores operacionais atuais:
 
@@ -267,35 +278,95 @@ eliminá-la exigiria outro desenho de identidade.
 
 ## Conversas e Feedback
 
-Administradores veem indicadores operacionais e Feedback autorizado. Não há
-estatísticas de atividade nem conteúdos privados de Conversas de outros usuários,
-Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
+Administradores veem indicadores operacionais e Feedback autorizado. Não recebem conteúdo privado de Conversas
+de outros usuários, Widget ou Integrações. Nenhum queryset pessoal foi ampliado e não há
 endpoints/links de revisão, exportação, impersonação ou override administrativo.
 Ler conteúdo privado exigiria política aprovada separada: canais, aviso aos
 usuários, base LGPD/legal, retenção, auditabilidade e papéis autorizados.
 
 Feedback reutiliza **exatamente** o relatório BK-017 `/api/feedback/`, com filtros
 rating/assistant e paginação. Mostra data, canal, Assistente, avaliação e comentário.
-O ID de Message existente nesse contrato não é exibido nem usado para navegação.
+O campo `message` foi removido do contrato BK-017 pela F06; o relatório não retorna um localizador de Message.
 Não há pergunta, resposta, identidade externa ou metadata de sessão. Comentários
 ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensíveis;
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
 automático a partir deles.
 
-## Verificação
+## Analytics de Produto — BK-019 v5
 
-Os novos testes cobrem PostgreSQL/pgvector real, isolamento adversarial, locks
-observados via pg_stat_activity/pg_blocking_pids, concorrência de papéis,
-duplicidade de e-mail e resgate de convites. Node testa os módulos reais sem npm.
-O smoke opcional usa Chrome via CDP e servidor/DB descartáveis:
+D-N1(a) torna v5 canônica: painel consulta `/api/institution/analytics/cohorts/`,
+sem fallback v4. O filtro é mês UTC completo. H mostra volume protegido e
+intensidade de perguntas da coorte mensal. F mostra intervalo protegido da
+proporção de Conversations respondidas com ao menos um fallback no trimestre.
+T permanece indisponível até certificação humana e aprovação de domínio.
+Feedback aparece em card separado, exato: contagens e proporções calculadas
+sobre as avaliações recebidas no mês de Feedback.created_at. Alterações posteriores
+podem mudar esse mês original. O relatório BK-017 mantém comentários, filtros e
+permissões; não fornece transcript ou Message ID correlacionável.
 
-```bash
-# Somente no PostgreSQL isolado; nunca no banco nativo/de produção.
-python backend/tests/panel_browser_server.py
-# Em outro terminal, Node 24 + Chrome:
-node backend/tests/js/panel-browser-smoke.mjs
-```
+A primeira USER de todo o histórico define a coorte; W=7 dias decorridos, fim
+exclusivo, mais um dia de consolidação. H/F são derivados de vetores protegidos;
+o intervalo de F pode ser amplo. A cobertura é qualificada conforme o contrato,
+não uma promessa de precisão máxima. Valores indisponíveis, retidos, não publicados,
+não consolidados ou com evidência protegida insuficiente nunca significam zero.
+GET/HEAD não publicam, recuperam nem recontabilizam. Não há drilldown bruto.
 
-O servidor de smoke usa e-mails de teste locmem e processamento/RAG simulados,
-sem chamadas reais a provedores. Seu endpoint de fixture permite consultar o
-convite apenas no processo de teste, nunca é carregado pelo aplicativo.
+A garantia DP cobre uma Conversation e seus registros elegíveis derivados, não
+uma pessoa. Uma pessoa pode gerar múltiplas Conversations. Feedback, last_login e
+IDs de entidades secundárias permanecem fora dessa garantia. Não há anonimato
+universal ou person-level bounding.
+
+v4 é exclusivamente histórica, preservando compatibilidade e gates de leitura.
+`monthly.publish_month` e `privacy_accounting.reserve_release` retornam sem
+publicar/reservar, de forma incondicional. Nenhuma flag reativa v4. Histórico v4
+incompatível continua bloqueando v5 sem reset, refund ou conversão.
+
+P2, contabilidade racional, ledger append-only e protocolo externo v2 são
+preservados. Gates reais continuam fechados, perfis de produção ausentes,
+`DOMAIN_POLICIES=()`. Preparação e retenção seguem o runbook F07: usar
+`analytics_monthly --cleanup-only`; o modo antigo em lote também não publica v4.
+Nenhum scheduler, staging ou produção foi instalado. Certificação humana,
+utilidade, infraestrutura, aceite de riscos e autorização operacional são pendentes.
+
+Consulte [contrato API](architecture/api.md#bk-019-analytics-v4),
+[política e requisitos de liberação](analytics-disclosure-decision.md),
+[taxonomia](architecture/knowledge-gap-categories-proposal.md),
+[IDs opacos](architecture/public-identifiers-proposal.md) e
+[relatório verificável](bk-019-v4-implementation-report.md).
+
+### N2 — classificação não validada e divulgação retida
+
+Temas permanecem retidos até validação independente e aprovação explícita de
+produto/privacidade, mesmo que uma flag ordinária esteja ligada. Não há perfil de
+domínio habilitado em produção. Administradores institucionais não configuram
+categorias, palavras-chave, aprovações ou domínios. Perguntas genéricas, ambíguas
+ou com contexto pessoal não suportado retornam unknown. O painel explica que
+withheld não significa zero lacunas. Marcas e snapshots temáticos v1 não são
+recuperados por essa seção; Feedback e utilização protegida mantêm seus contratos.
+Consulte o [relatório da remediação N2](bk-019-n2-remediation-report.md).
+
+
+## F06 integrated privacy clarification (D04/D06/D08)
+
+Differential privacy applies only to the specified protected H/F/T outputs of the
+mechanism, using add/remove adjacency of one complete Conversation and its eligible
+derived records. A Conversation is not necessarily one person. Under the applicable
+composed mechanism, a person contributing k Conversations has a group-privacy bound
+that degrades with k (for pure DP, the likelihood-ratio bound becomes exp(kε), using
+the composed Conversation-level ε). This is not a person-level guarantee or a
+platform-wide anonymity claim. Sessions, login, IP limits and Widget throttles are
+not reliable person-level contribution bounding. F06 adds no fingerprinting,
+identity matching, cross-session tracking or per-person cap. F08 assessment is pending.
+
+Feedback (ratings, comments, timestamps, exact counts/pagination and updates) remains
+exact and institution-scoped, outside DP. It may change independently of immutable
+protected snapshots, without resampling H/F/T or altering ledger/budget. Removing
+the BK-017 `message` locator reduces direct correlation; timestamps/comments still
+permit participation inference. D04 does not constitute final production acceptance.
+`last_login` is retained at existing precision and visible to authorized institution
+administrators; private Conversation histories remain owner-only. Secondary
+sequential IDs (User/Institution/Assistant/Document/Integration/Feedback) remain in
+F06 scope D09; their lower-risk residual inference exposure is not zero.
+
+Chat/Widget and BK-016 v2 use UUIDs; legacy BK-016 remains an open D10 dependency.
+See [F06 report](bk-019-f06-implementation-report.md). No publication gate is enabled.

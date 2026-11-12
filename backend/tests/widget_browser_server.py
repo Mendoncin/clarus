@@ -151,7 +151,10 @@ def main():
                             ],
                         )
                         chat.append(
-                            {"conversation": conversation.pk, "message": message.pk}
+                            {
+                                "conversation": str(conversation.public_id),
+                                "message": str(message.public_id),
+                            }
                         )
                     feedback_fixture = {
                         "email": user.email,

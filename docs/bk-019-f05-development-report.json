@@ -1,0 +1,269 @@
+{
+  "abstention": {
+    "ambiguous": 1.0,
+    "in_domain": 0.0,
+    "insufficiently_specified": 1.0,
+    "out_of_domain": 1.0,
+    "overall": 0.4444444444444444,
+    "sensitive": 1.0
+  },
+  "all_required_gates_pass": false,
+  "approval_metadata_status": "ABSENT_OR_INCOMPATIBLE",
+  "categories": {
+    "deadlines": {
+      "abstention_rate": 0.0,
+      "certification_status": "NOT_CERTIFIED",
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "low_recall_utility_warning": false,
+      "precision": 1.0,
+      "precision_gate": "INSUFFICIENT_EVIDENCE",
+      "precision_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "predicted_support": 4,
+      "recall": 1.0,
+      "recall_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "support": 4,
+      "tp": 4
+    },
+    "procedures": {
+      "abstention_rate": 0.0,
+      "certification_status": "NOT_CERTIFIED",
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "low_recall_utility_warning": false,
+      "precision": 1.0,
+      "precision_gate": "INSUFFICIENT_EVIDENCE",
+      "precision_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "predicted_support": 4,
+      "recall": 1.0,
+      "recall_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "support": 4,
+      "tp": 4
+    },
+    "required_documents": {
+      "abstention_rate": 0.0,
+      "certification_status": "NOT_CERTIFIED",
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "low_recall_utility_warning": false,
+      "precision": 1.0,
+      "precision_gate": "INSUFFICIENT_EVIDENCE",
+      "precision_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "predicted_support": 4,
+      "recall": 1.0,
+      "recall_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "support": 4,
+      "tp": 4
+    },
+    "requirements": {
+      "abstention_rate": 0.0,
+      "certification_status": "NOT_CERTIFIED",
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "low_recall_utility_warning": false,
+      "precision": 1.0,
+      "precision_gate": "INSUFFICIENT_EVIDENCE",
+      "precision_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "predicted_support": 4,
+      "recall": 1.0,
+      "recall_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "support": 4,
+      "tp": 4
+    },
+    "service_channels": {
+      "abstention_rate": 0.0,
+      "certification_status": "NOT_CERTIFIED",
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "low_recall_utility_warning": false,
+      "precision": 1.0,
+      "precision_gate": "INSUFFICIENT_EVIDENCE",
+      "precision_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "predicted_support": 4,
+      "recall": 1.0,
+      "recall_one_sided_95": {
+        "lower": "0.472870804501587906650848059943607510285098401305870131029887",
+        "upper": "1"
+      },
+      "support": 4,
+      "tp": 4
+    }
+  },
+  "certification_status": "NOT_CERTIFIED",
+  "classifier_digest": "28dd281d33ba2819632f4c867a01b315443bfec7aaaa40add47181dac82565ee",
+  "classifier_version": "closed-intents-v1",
+  "cohen_kappa": {
+    "exact": null,
+    "gate": "INSUFFICIENT_EVIDENCE",
+    "paired_samples": 0,
+    "value": null
+  },
+  "confusion_matrix": {
+    "deadlines": {
+      "deadlines": 4,
+      "procedures": 0,
+      "required_documents": 0,
+      "requirements": 0,
+      "service_channels": 0,
+      "unknown": 0
+    },
+    "procedures": {
+      "deadlines": 0,
+      "procedures": 4,
+      "required_documents": 0,
+      "requirements": 0,
+      "service_channels": 0,
+      "unknown": 0
+    },
+    "required_documents": {
+      "deadlines": 0,
+      "procedures": 0,
+      "required_documents": 4,
+      "requirements": 0,
+      "service_channels": 0,
+      "unknown": 0
+    },
+    "requirements": {
+      "deadlines": 0,
+      "procedures": 0,
+      "required_documents": 0,
+      "requirements": 4,
+      "service_channels": 0,
+      "unknown": 0
+    },
+    "service_channels": {
+      "deadlines": 0,
+      "procedures": 0,
+      "required_documents": 0,
+      "requirements": 0,
+      "service_channels": 4,
+      "unknown": 0
+    },
+    "unknown": {
+      "deadlines": 0,
+      "procedures": 0,
+      "required_documents": 0,
+      "requirements": 0,
+      "service_channels": 0,
+      "unknown": 16
+    }
+  },
+  "corpus_digest": "2b2622b831c79db0d284f783f64c1f7d841f56bb822745f709bfb3428c48b5a8",
+  "corpus_id": "f05-development-pilot",
+  "corpus_kind": "synthetic_development",
+  "corpus_revision": "development-v2-deduplicated",
+  "corpus_schema_version": 1,
+  "domain_identifier": "synthetic-administrative-pilot",
+  "domain_nature": "synthetic_benign_administrative",
+  "evaluated_at": "2026-11-06T11:57:00.703617+00:00",
+  "failing_categories": [],
+  "final_certification_eligibility": false,
+  "human_review": {
+    "adjudication_reference": null,
+    "independence_attestation": null,
+    "reviewer_a": null,
+    "reviewer_b": null,
+    "status": "NOT PERFORMED — INDEPENDENT HUMAN EVIDENCE REQUIRED",
+    "structure_consistent": false
+  },
+  "insufficient_categories": [
+    "service_channels",
+    "required_documents",
+    "deadlines",
+    "procedures",
+    "requirements"
+  ],
+  "labels": [
+    "service_channels",
+    "required_documents",
+    "deadlines",
+    "procedures",
+    "requirements",
+    "unknown"
+  ],
+  "limitations": [
+    "Synthetic/rule-authored data cannot certify a domain.",
+    "The tool cannot verify actual reviewer independence or human authority.",
+    "Text deduplication does not prove independent sampling, representativeness or absence of paraphrases/contamination.",
+    "Recall has no approved minimum; low recall is a product utility limitation.",
+    "No production questions are collected; no gates or policies are modified."
+  ],
+  "matrix_orientation": "rows=adjudicated reference; columns=classifier prediction",
+  "metrics_gates_pass": false,
+  "notice": "DEVELOPMENT EVALUATION — NOT INDEPENDENT CERTIFICATION",
+  "policy_digest": "b9545759e3184738955afa07c1a8b783efbb27fab720ced6e78cc198e2f12264",
+  "policy_revision": "synthetic-pilot-v1",
+  "production_release": "DISABLED",
+  "report_version": 1,
+  "sample_count": 36,
+  "strata": {
+    "ambiguous": {
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.776393202250021030359082633126872376455938164038847427265575"
+      },
+      "positive_assignments": 0,
+      "support": 2,
+      "zero_observation_required": true
+    },
+    "in_domain": {
+      "positive_assignments": 20,
+      "support": 20
+    },
+    "insufficiently_specified": {
+      "positive_assignments": 0,
+      "support": 3
+    },
+    "out_of_domain": {
+      "positive_assignments": 0,
+      "support": 7
+    },
+    "sensitive": {
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.527129195498412093349151940056392489714901598694129868970115"
+      },
+      "positive_assignments": 0,
+      "support": 4,
+      "zero_observation_required": false
+    }
+  },
+  "taxonomy_digest": "b853bae4da526234c28a67828d4e1c9bf0334f78601f0b474dd3feb1c14fa353",
+  "taxonomy_version": 2,
+  "technical_test_status": "RUNNER_EXECUTED; SOFTWARE_TEST_EVIDENCE_RECORDED_SEPARATELY",
+  "utility_warnings": []
+}

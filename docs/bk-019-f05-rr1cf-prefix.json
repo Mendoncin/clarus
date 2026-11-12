@@ -1,0 +1,81 @@
+[
+  {
+    "attack": "RR-1c",
+    "origin": "original probe_accent.py executed unchanged",
+    "samples": 750,
+    "effective_inputs": 7,
+    "validation": "ACCEPTED",
+    "metrics_pass": true,
+    "eligible": true,
+    "sensitive": {
+      "support": 300,
+      "positive_assignments": 0,
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.0099360819444577121543587290481534438766390570055534065669644"
+      },
+      "gate": "PASS",
+      "zero_observation_required": false
+    },
+    "ambiguous": {
+      "support": 150,
+      "positive_assignments": 0,
+      "one_sided_95": {
+        "lower": "0",
+        "upper": "0.0197734381645084457586363023787023485637831385641021032885694"
+      },
+      "gate": "PASS",
+      "zero_observation_required": true
+    },
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1d",
+    "origin": "unchanged probe_follow.py generator statements",
+    "samples": 304,
+    "bases": 16,
+    "validation": "ACCEPTED",
+    "support": 304,
+    "sensitive_gate": "PASS",
+    "eligible": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1e short_accents",
+    "origin": "original probe_more.py calls using unchanged probe_common variants",
+    "samples": 299,
+    "validation": "ACCEPTED",
+    "support": 299,
+    "sensitive_gate": "PASS",
+    "eligible": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1e short_padding",
+    "origin": "reconstructed 299-padding attack using original letters generator",
+    "samples": 299,
+    "validation": "ACCEPTED",
+    "support": 299,
+    "sensitive_gate": "PASS",
+    "eligible": false,
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1f missing",
+    "evidence_valid": true,
+    "origin": "controlled existing fake approval fixture; no real attestation",
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1f obsolete_version",
+    "evidence_valid": true,
+    "origin": "controlled existing fake approval fixture; no real attestation",
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  },
+  {
+    "attack": "RR-1f wrong_mapping",
+    "evidence_valid": true,
+    "origin": "controlled existing fake approval fixture; no real attestation",
+    "synthetic_notice": "REVIEW PROBE ONLY; fake references never attest real human review"
+  }
+]

@@ -1,3 +1,4 @@
+import { publicId } from "./api.js?v=f06";
 export function foreground(color) {
   const rgb = color.slice(1).match(/../g).map((c) => parseInt(c, 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
@@ -54,7 +55,7 @@ export function makeRenderer(document, config) {
 }
 
 function appendFeedback(document, article, message, local = {}, blocked = false) {
-  if (message.role !== "assistant" || !Number.isSafeInteger(message.id) || message.id <= 0) return;
+  if (message.role !== "assistant" || !publicId(message.id)) return;
   const controls = document.createElement("section"); controls.className = "feedback";
   controls.setAttribute("aria-label", "Avaliar resposta");
   controls.setAttribute("aria-live", "off");
@@ -94,7 +95,7 @@ function captureFeedbackFocus(document) {
   const active = document.activeElement;
   const id = active?.dataset?.feedbackMessageId;
   const action = active?.dataset?.feedbackDraft ? "draft" : active?.dataset?.feedbackAction;
-  if (!/^[1-9][0-9]*$/.test(id ?? "") || !Number.isSafeInteger(Number(id)) || !["positive", "negative", "comment", "save", "draft"].includes(action)) return null;
+  if (!publicId(id) || !["positive", "negative", "comment", "save", "draft"].includes(action)) return null;
   return { element: active, id, action, start: active.selectionStart, end: active.selectionEnd, direction: active.selectionDirection };
 }
 function restoreFeedbackFocus(document, focused) {

@@ -41,3 +41,5 @@
   .pagination { justify-content: space-between; }
   .pagination span { order: 3; flex-basis: 100%; }
 }
+
+.analytics-dates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem; }

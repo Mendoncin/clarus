@@ -1,0 +1,3296 @@
+{
+  "schema": "clarus.f07-r01-r02-verification.v1",
+  "date": "2026-11-11",
+  "scope": "Isolated code remediation only; no production or gate authorization",
+  "evidence_distinction": {
+    "code": "Checked in current working tree",
+    "local_documents": "Historical F05/F06/F07, not current validation",
+    "briefing_only": [
+      "Independent APPROVED WITH DOCUMENTED OPERATIONAL DEPENDENCIES verdict",
+      "PR-02 finding",
+      "Historical 2815 backend/224 Node/25 probes"
+    ],
+    "not_available": "Full independent review/pre-analysis; no individual D-01–D-17 association invented"
+  },
+  "git": {
+    "cwd": "/mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus",
+    "branch": "feat/bk-019-product-analytcs",
+    "baseline_head": "aaea74410dd7f640d89ce5803bf4fc58872e1a69",
+    "final_head": "aaea74410dd7f640d89ce5803bf4fc58872e1a69",
+    "baseline_status": " M backend/apps/web/static/web/js/activation.js",
+    "baseline_staged": [],
+    "baseline_untracked": [],
+    "final_status": " M backend/apps/institutions/cohort_reporting.py\n M backend/apps/institutions/ledger_integrity.py\n M backend/apps/institutions/management/commands/audit_analytics_ledger.py\n M backend/apps/institutions/monthly.py\n M backend/apps/institutions/operational_events.py\n M backend/apps/institutions/publication_journal.py\n M backend/apps/web/static/web/js/activation.js\n M backend/config/settings/base.py\n M backend/tests/conftest.py\n M backend/tests/test_f07_ledger.py\n M docs/bk-019-f07-decisions.md\n M docs/bk-019-f07-implementation-report.md\n M docs/bk-019-f07-operations-runbook.md\n?? backend/apps/institutions/external_evidence.py\n?? backend/tests/f07_evidence_fixtures.py\n?? backend/tests/f07_remediation_worker.py\n?? backend/tests/test_f07_remediation.py\n?? docs/bk-019-f07-r01-r02-adversarial-matrix.md\n?? docs/bk-019-f07-r01-r02-remediation-report.md\n?? docs/bk-019-f07-r01-r02-verification.json\n",
+    "final_staged": [],
+    "task_files": [
+      "backend/apps/institutions/cohort_reporting.py",
+      "backend/apps/institutions/external_evidence.py",
+      "backend/apps/institutions/ledger_integrity.py",
+      "backend/apps/institutions/management/commands/audit_analytics_ledger.py",
+      "backend/apps/institutions/monthly.py",
+      "backend/apps/institutions/operational_events.py",
+      "backend/apps/institutions/publication_journal.py",
+      "backend/config/settings/base.py",
+      "backend/tests/conftest.py",
+      "backend/tests/f07_evidence_fixtures.py",
+      "backend/tests/f07_remediation_worker.py",
+      "backend/tests/test_f07_ledger.py",
+      "backend/tests/test_f07_remediation.py",
+      "docs/bk-019-f07-decisions.md",
+      "docs/bk-019-f07-implementation-report.md",
+      "docs/bk-019-f07-operations-runbook.md",
+      "docs/bk-019-f07-r01-r02-adversarial-matrix.md",
+      "docs/bk-019-f07-r01-r02-remediation-report.md",
+      "docs/bk-019-f07-r01-r02-verification.json"
+    ],
+    "source_sha256": {
+      "backend/apps/institutions/cohort_reporting.py": "5d065d765b24826a40a3cde64365ed53ce8023c08283a222ccf0f50277fcd3c5",
+      "backend/apps/institutions/external_evidence.py": "9b437e87137c1090c6e2e6e0f7c88230027c5f5b69810df041bffba853fbf5a3",
+      "backend/apps/institutions/ledger_integrity.py": "f50aa06bbbcd2663a8254782bd6088d73b9db89a364094936a2fdd61afd1f625",
+      "backend/apps/institutions/management/commands/audit_analytics_ledger.py": "655e30fa1f16963d423e32b8b9eb3e51cd5162236f730fa8cd79582ce902a804",
+      "backend/apps/institutions/monthly.py": "87a4fa6159213d6c22b7b8b1a832bccc269e263b5735b2ae76972ac42eba2d07",
+      "backend/apps/institutions/operational_events.py": "e10c46ee7f44a7fbec97679370a59e9da383af07f6df5e93a7136fcdd22c1daf",
+      "backend/apps/institutions/publication_journal.py": "450024cff1296ffd94368d5dd764eb81492fe6eeda281bbe574626a66e2841be",
+      "backend/config/settings/base.py": "10612f401da6176846f93c3d15c6aca2649e075d40754ecb79077e6944559090",
+      "backend/tests/conftest.py": "0ec12acbedca4ec8f38494b7941058828f14139425afa0f582e2ca2988d288d9",
+      "backend/tests/f07_evidence_fixtures.py": "94eaa01c58c656d027a2969f952e7f2aafd8ed26de25a0bd8c3b00074560b94c",
+      "backend/tests/f07_remediation_worker.py": "f3ee945c3e7ff7c092bf3dd0a3900708c9a631505156669dff2e43580a589f19",
+      "backend/tests/test_f07_ledger.py": "dbe401b4ebf5c1bfba993ac52bf3a718c2c6749d7f1805fe90355089af88461c",
+      "backend/tests/test_f07_remediation.py": "7a8fcaddf72b2f529a4581ca4b22a0957895529b60b8557f4907435b2a8ef272",
+      "docs/bk-019-f07-decisions.md": "95e1ebef403cb257f1cb78f3caec0220717ddde475981bbf2ac0874c1af5ed13",
+      "docs/bk-019-f07-implementation-report.md": "26a69406d91aed5b0b3cbd82579f89a198a97d44b23ef95f39c0af8a1bcf5cbd",
+      "docs/bk-019-f07-operations-runbook.md": "612941b25e5e33d38a722b6044a258436bd48b102f48a5038b055c6369c81878",
+      "docs/bk-019-f07-r01-r02-adversarial-matrix.md": "55295a4b92b4fdcc2662f71bdfea91ffeb9a787b533af11c7d79610120f127c6",
+      "docs/bk-019-f07-r01-r02-remediation-report.md": "419cffacdd74cfea6c48cef9f3e5d341e1e68e6f8c3f3a39af74524f7642eba2"
+    },
+    "protected": {
+      "backend/apps/web/static/web/js/activation.js": {
+        "sha256": "281df6eb9682afca373fe879f5e39297ac3efcdb8c5e17948372031f4a66a123",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/conversations/migrations/0015_public_uuid_expand.py": {
+        "sha256": "6b7fe7cd9121228bafe9805976fc3a92c1b846c89e84d61f915168d993c894e3",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/conversations/migrations/0016_public_uuid_backfill.py": {
+        "sha256": "d08126aa6678a1b2b665fd77102664e989212d6fdeb6d78e29f780118468a370",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/conversations/migrations/0017_public_uuid_contract.py": {
+        "sha256": "3349db4f52be287b1d22782bafcc81249697c000a1d09e54000b1a0d9203aed9",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/cohort_privacy.py": {
+        "sha256": "b89476579b09d93952ddbd76558cc3bd941225e6cd8904e4162b3c9f2d2d0194",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/privacy.py": {
+        "sha256": "46a40df6b3e941478627c30e4a042427c4d752b04aabb5f43fc098464077cd2f",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/cohort_accounting.py": {
+        "sha256": "bd4767d91ca5af1254dc7c94059bd101cb72e554fd1325210362c5fcda8d79de",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/privacy_accounting.py": {
+        "sha256": "16c146850dfba35cb4b9c5d82d5aece3d1728671a864ef278b62eda45d05bc50",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/cohort_contributions.py": {
+        "sha256": "605ef4ce5849dd7f00c8f6bafc9d05e996647f01713b3910b1c5d2b85bbb8b6e",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/models.py": {
+        "sha256": "671d377e3175888916c61723c05d0d8c0db0f92896bb5223ec5c1776d877a330",
+        "same_normalized_content_as_head": true
+      },
+      "backend/apps/institutions/migrations/0005_release_append_only.py": {
+        "sha256": "60037a646a984043f724eded9319917a0ca4cfe9fca2926af280c04c46559a30",
+        "same_normalized_content_as_head": true
+      },
+      "activation_baseline_bytes_preserved": true
+    },
+    "commits_push_merge_pr_rebase_amend": false
+  },
+  "architecture": {
+    "base": "clarus.ledger-anchor.v1",
+    "journal": "clarus.release-journal.v2",
+    "position": "clarus.release-position.v1",
+    "result": "prepared before commit, NOT proof of PostgreSQL commit",
+    "privacy_accounting": "Original exact rational composition unchanged; potential spend conserves entire institutional domain",
+    "migration": "No automatic converter/bootstrap. Drain, independently verify/accept base, preserve original claims/digest, provision identities/current position",
+    "post_commit_external_callback": false
+  },
+  "environment": {
+    "python": "3.13.15 (venv/Scripts/python.exe)",
+    "node": "v24.14.0 (node.exe)",
+    "postgres": "18.6",
+    "pgvector": "0.8.7",
+    "container": "clarus-bk012-postgres (preexisting, initially stopped)",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "namespaces": [
+      "clarus_f07_remediation",
+      "test_clarus_f07_remediation",
+      "clarus_f07_remediation_full",
+      "test_clarus_f07_remediation_full"
+    ],
+    "ai_provider_calls": false,
+    "startup_failures": "Two setup attempts while PostgreSQL was starting/recovering; no tests claimed passed until pg_isready accepted"
+  },
+  "baseline_reproductions": {
+    "command": [
+      "venv/Scripts/python.exe",
+      "backend/tests/f07_verify.py",
+      "--database",
+      "clarus_f07_remediation",
+      "-m",
+      "pytest",
+      "backend/tests/test_f07_ledger.py",
+      "-k",
+      "single_head or burns_external_intent or restore_before_checkpoint",
+      "-q",
+      "--tb=short"
+    ],
+    "exit_code": 0,
+    "passed": 3,
+    "deselected": 15,
+    "pytest_seconds": 7.96,
+    "evidence": "Conversation tool result captured before any edit"
+  },
+  "initial_protocol_run": {
+    "command": [
+      "venv/Scripts/python.exe",
+      "backend/tests/f07_verify.py",
+      "--database",
+      "clarus_f07_remediation",
+      "-m",
+      "pytest",
+      "backend/tests/test_f07_remediation.py",
+      "-q",
+      "--tb=short"
+    ],
+    "exit_code": 0,
+    "passed": 50,
+    "pytest_seconds": 109.95,
+    "evidence": "Conversation tool result before expanding suite"
+  },
+  "checks": [
+    {
+      "name": "focused",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py",
+        "backend/tests/test_f07_ledger.py",
+        "backend/tests/test_f07_operations.py",
+        "-q",
+        "--tb=short",
+        "--junitxml=.pytest_cache/f07-remediation/focused.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 402.781,
+      "log": ".pytest_cache/f07-remediation/focused.log",
+      "sha256": "adcf34eff8b2bc824fe57bd65fbebfed4c466e3ea0ec00a6f8664dc0430c64a7",
+      "summary": "........................................................................ [ 67%]\r\n...................................                                      [100%]\r\n107 passed in 361.50s (0:06:01)\r\n"
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py",
+        "-k",
+        "input or commit_boundary or thematic_revalidation or validation_repeated or wait_observed",
+        "-q",
+        "--tb=short",
+        "--junitxml=.pytest_cache/f07-remediation/boundaries.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 29.615,
+      "log": ".pytest_cache/f07-remediation/boundaries.log",
+      "sha256": "3dc0d73f0f6f481718dd5265e4f0541998848a2b6b42bf1e3030422ba1fc9261",
+      "summary": "........                                                                 [100%]\r\n8 passed, 73 deselected in 19.56s\r\n"
+    },
+    {
+      "name": "post_mutation_clean",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_missing_anchor_is_before_any_rng",
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[joint_journal_db]",
+        "backend/tests/test_f07_remediation.py::test_D07_legacy_unknown_cost_is_carried_without_invention",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[missing]",
+        "backend/tests/test_f07_remediation.py::test_C01_D04_D15_lost_release_quarantines_tenant_not_installation",
+        "backend/tests/test_f07_remediation.py::test_C14_same_key_changed_content_is_not_original",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[suffix]",
+        "-q",
+        "--tb=short",
+        "--junitxml=.pytest_cache/f07-remediation/post_mutation_clean.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 20.263,
+      "log": ".pytest_cache/f07-remediation/post_mutation_clean.log",
+      "sha256": "7c94e1cd486055fc37399e974796ea74d5c06136f0471ec439b26e7331a8cd28",
+      "summary": "........                                                                 [100%]\r\n8 passed in 13.84s\r\n"
+    },
+    {
+      "name": "process_crash",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py",
+        "-k",
+        "process_death or independent_processes or restart_preserves or wait_observed",
+        "-q",
+        "--tb=short",
+        "--junitxml=.pytest_cache/f07-remediation/process_crash.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 37.354,
+      "log": ".pytest_cache/f07-remediation/process_crash.log",
+      "sha256": "ce4640a1d418aa1f196d4a2d5d99f8eff48b42653bc91998d102517f6d6556f6",
+      "summary": ".........                                                                [100%]\r\n9 passed, 74 deselected in 32.78s\r\n"
+    },
+    {
+      "name": "backend_full",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "-m",
+        "pytest",
+        "backend/tests",
+        "-q",
+        "--tb=short",
+        "--junitxml=.pytest_cache/f07-remediation/backend_full.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 822.244,
+      "log": ".pytest_cache/f07-remediation/backend_full.log",
+      "sha256": "87256cf626d4a9e0a70a75a25a28a46ba234a9d70403961a29d6d66b76dbcecd",
+      "summary": "....... [ 91%]\r\n........................................................................ [ 94%]\r\n........................................................................ [ 96%]\r\n........................................................................ [ 99%]\r\n................                                                         [100%]\r\n============================== warnings summary ===============================\r\nbackend/tests/test_integration_resource_limits.py::test_nonexistent_ids_cannot_exhaust_assistant_three_per_hour_reproduction\r\n  backend\\tests\\test_integration_resource_limits.py:171: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')\r\n    def test_nonexistent_ids_cannot_exhaust_assistant_three_per_hour_reproduction(\r\n\r\nbackend/tests/test_f05_retention.py::test_three_consecutive_consuming_cohorts\r\n  backend\\tests\\test_f05_retention.py:95: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')\r\n    def test_three_consecutive_consuming_cohorts(pilot, record_property):\r\n\r\nbackend/tests/test_f05_review_remediation.py::test_r1_three_cohorts_null_scope_noninterference[world_a]\r\nbackend/tests/test_f05_review_remediation.py::test_r1_three_cohorts_null_scope_noninterference[world_b]\r\n  backend\\tests\\test_f05_review_remediation.py:27: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')\r\n    @pytest.mark.parametrize(\"extra_outside_w\", [False, True], ids=[\"world_a\", \"world_b\"])\r\n\r\nbackend/tests/test_indexing_concurrency.py::test_two_workers_serialize_complete_swaps\r\n  backend\\tests\\test_indexing_concurrency.py:69: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')\r\n    def test_two_workers_serialize_complete_swaps(tenants, record_property):\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n2896 passed, 1 deselected, 5 warnings in 814.36s (0:13:34)\r\n"
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.809,
+      "log": ".pytest_cache/f07-remediation/ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "summary": "All checks passed!\n"
+    },
+    {
+      "name": "format",
+      "command": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.507,
+      "log": ".pytest_cache/f07-remediation/format.log",
+      "sha256": "bcf0868cec586995c360e1f0abfe7e3ad59699dd3334888fe1eba1c8ad937b6a",
+      "summary": "364 files already formatted\n"
+    },
+    {
+      "name": "node",
+      "command": [
+        "node.exe",
+        "--test",
+        "backend/tests/js/api.test.mjs",
+        "backend/tests/js/controller.test.mjs",
+        "backend/tests/js/f06-public-identifiers.test.mjs",
+        "backend/tests/js/feedback.test.mjs",
+        "backend/tests/js/panel-activation.test.mjs",
+        "backend/tests/js/panel-analytics.test.mjs",
+        "backend/tests/js/panel-api.test.mjs",
+        "backend/tests/js/panel-cohort-analytics.test.mjs",
+        "backend/tests/js/panel-controller.test.mjs",
+        "backend/tests/js/panel-render.test.mjs",
+        "backend/tests/js/state.test.mjs",
+        "backend/tests/js/widget-api.test.mjs",
+        "backend/tests/js/widget-controller.test.mjs",
+        "backend/tests/js/widget-loader.test.mjs",
+        "backend/tests/js/widget-render.test.mjs",
+        "backend/tests/js/widget-state.test.mjs"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 2.779,
+      "log": ".pytest_cache/f07-remediation/node.log",
+      "sha256": "a5c685b998aba48eb5f3ce23f088e8eca829b5688d48dd5ae82b178567992b9a",
+      "summary": "ion creation unexpected/201 never repeats or sends (0.1703ms)\n✔ uncertain message unexpected/201 refreshes history and never resends (0.2118ms)\n✔ 429 shows Retry-After without retry and 404 becomes unavailable (0.5581ms)\n✔ insufficient context renders as a normal persisted answer (0.3976ms)\n✔ absolute expiration during a visit blocks send without new session or replay (1.2774ms)\n✔ history pagination uses trusted numbered pages and merges older persisted messages (0.8552ms)\n✔ valid send renders exactly one local USER immediately and reconciles persisted IDs (1.3127ms)\n✔ known 400 removes optimistic message and preserves draft without retry (0.5671ms)\n✔ known 401 removes optimistic message and preserves draft without retry (0.2542ms)\n✔ known 429 removes optimistic message and preserves draft without retry (0.1931ms)\n✔ optimistic state disappears before uncertain history refresh finishes (0.9602ms)\n✔ loader derives origin, builds only the approved frame URL and mounts once (5.8405ms)\n✔ async/defer DOM loading is deferred and duplicate initialization is suppressed before readiness (2.0033ms)\n✔ invalid assistant null fails safely (1.7175ms)\n✔ invalid assistant  fails safely (1.4843ms)\n✔ invalid assistant 1 fails safely (1.8725ms)\n✔ invalid assistant ../escape fails safely (2.0124ms)\n✔ invalid assistant https://evil.example fails safely (3.0166ms)\n✔ invalid assistant 12345678-1234-1234-1234-123456789abc/ fails safely (1.7949ms)\n✔ unsupported script source or absent currentScript fail safely (2.7524ms)\n✔ postMessage validates origin, source and complete bounded schema (1.8268ms)\n✔ greeting, answer, question and source HTML-like strings remain text with correct roles (3.8887ms)\n✔ optimistic question uses text DOM, shows pending status, then disappears on reconciliation or rejection (3.27ms)\n✔ pending identity stays separate from persisted Message IDs and sources (2.6845ms)\nℹ tests 224\nℹ suites 0\nℹ pass 224\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1978.0686\n"
+    },
+    {
+      "name": "migrate",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "migrate",
+        "--noinput"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 10.581,
+      "log": ".pytest_cache/f07-remediation/migrate.log",
+      "sha256": "59f61bed867aff570c4a19e442f4190e6ac91fa9941df3e7403e1c90c41eba4d",
+      "summary": "initial... OK\r\n  Applying authtoken.0002_auto_20160226_1747... OK\r\n  Applying authtoken.0003_tokenproxy... OK\r\n  Applying authtoken.0004_alter_tokenproxy_options... OK\r\n  Applying institutions.0002_analyticsmonthlypublication... OK\r\n  Applying institutions.0003_analytics_privacy_release... OK\r\n  Applying institutions.0004_analyticscohortrelease_analyticscohortsnapshot_and_more... OK\r\n  Applying institutions.0005_release_append_only... OK\r\n  Applying integrations.0001_initial... OK\r\n  Applying conversations.0001_initial... OK\r\n  Applying conversations.0002_alter_conversation_user_widgetsession_and_more... OK\r\n  Applying conversations.0003_remove_conversation_conversations_single_owner_and_more... OK\r\n  Applying conversations.0004_feedback... OK\r\n  Applying conversations.0005_knowledgegapcaptureepoch_knowledgegapcoveragefailure_and_more... OK\r\n  Applying conversations.0006_knowledge_gap_policy_v2_epoch... OK\r\n  Applying conversations.0007_knowledge_gap_retention_scope... OK\r\n  Applying conversations.0008_knowledge_gap_capture_interval... OK\r\n  Applying conversations.0009_knowledgegapmark_cohort_month_and_more... OK\r\n  Applying conversations.0010_cohort_retention_ownership... OK\r\n  Applying conversations.0011_capture_configuration_digest... OK\r\n  Applying conversations.0012_thematic_integrity_preparation... OK\r\n  Applying conversations.0013_thematic_integrity_guards... OK\r\n  Applying conversations.0014_immutable_mark_category... OK\r\n  Applying conversations.0015_public_uuid_expand... OK\r\n  Applying conversations.0016_public_uuid_backfill... OK\r\n  Applying conversations.0017_public_uuid_contract... OK\r\n  Applying documents.0001_initial... OK\r\n  Applying documents.0002_documentfile... OK\r\n  Applying documents.0003_document_processed_at_document_processed_text_and_more... OK\r\n  Applying documents.0004_document_processing_attempt_and_more... OK\r\n  Applying documents.0005_vector_extension... OK\r\n  Applying documents.0006_chunk... OK\r\n  Applying sessions.0001_initial... OK\r\n"
+    },
+    {
+      "name": "django_check",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 5.825,
+      "log": ".pytest_cache/f07-remediation/django_check.log",
+      "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63",
+      "summary": "System check identified no issues (0 silenced).\r\n"
+    },
+    {
+      "name": "makemigrations",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.246,
+      "log": ".pytest_cache/f07-remediation/makemigrations.log",
+      "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a",
+      "summary": "No changes detected\r\n"
+    },
+    {
+      "name": "showmigrations",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "showmigrations"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.271,
+      "log": ".pytest_cache/f07-remediation/showmigrations.log",
+      "sha256": "8483278074863e4da279b6391eb5019b87315c6a1fae875affeb19e6c5543269",
+      "summary": "\n [X] 0003_logentry_add_action_flag_choices\r\nassistants\r\n [X] 0001_initial\r\n [X] 0002_assistant_public_id_assistant_widget_allowed_origins_and_more\r\nauth\r\n [X] 0001_initial\r\n [X] 0002_alter_permission_name_max_length\r\n [X] 0003_alter_user_email_max_length\r\n [X] 0004_alter_user_username_opts\r\n [X] 0005_alter_user_last_login_null\r\n [X] 0006_require_contenttypes_0002\r\n [X] 0007_alter_validators_add_error_messages\r\n [X] 0008_alter_user_username_max_length\r\n [X] 0009_alter_user_last_name_max_length\r\n [X] 0010_alter_group_name_max_length\r\n [X] 0011_update_proxy_permissions\r\n [X] 0012_alter_user_first_name_max_length\r\nauthtoken\r\n [X] 0001_initial\r\n [X] 0002_auto_20160226_1747\r\n [X] 0003_tokenproxy\r\n [X] 0004_alter_tokenproxy_options\r\ncontenttypes\r\n [X] 0001_initial\r\n [X] 0002_remove_content_type_name\r\nconversations\r\n [X] 0001_initial\r\n [X] 0002_alter_conversation_user_widgetsession_and_more\r\n [X] 0003_remove_conversation_conversations_single_owner_and_more\r\n [X] 0004_feedback\r\n [X] 0005_knowledgegapcaptureepoch_knowledgegapcoveragefailure_and_more\r\n [X] 0006_knowledge_gap_policy_v2_epoch\r\n [X] 0007_knowledge_gap_retention_scope\r\n [X] 0008_knowledge_gap_capture_interval\r\n [X] 0009_knowledgegapmark_cohort_month_and_more\r\n [X] 0010_cohort_retention_ownership\r\n [X] 0011_capture_configuration_digest\r\n [X] 0012_thematic_integrity_preparation\r\n [X] 0013_thematic_integrity_guards\r\n [X] 0014_immutable_mark_category\r\n [X] 0015_public_uuid_expand\r\n [X] 0016_public_uuid_backfill\r\n [X] 0017_public_uuid_contract\r\ndocuments\r\n [X] 0001_initial\r\n [X] 0002_documentfile\r\n [X] 0003_document_processed_at_document_processed_text_and_more\r\n [X] 0004_document_processing_attempt_and_more\r\n [X] 0005_vector_extension\r\n [X] 0006_chunk\r\ninstitutions\r\n [X] 0001_initial\r\n [X] 0002_analyticsmonthlypublication\r\n [X] 0003_analytics_privacy_release\r\n [X] 0004_analyticscohortrelease_analyticscohortsnapshot_and_more\r\n [X] 0005_release_append_only\r\nintegrations\r\n [X] 0001_initial\r\nsessions\r\n [X] 0001_initial\r\n"
+    },
+    {
+      "name": "migrate_plan",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "migrate",
+        "--plan"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.329,
+      "log": ".pytest_cache/f07-remediation/migrate_plan.log",
+      "sha256": "8e6363ba7e63c8c8fae0b2a6a2761d3e21d68d9e2d092abfbeca5c952c887ac9",
+      "summary": "Planned operations:\r\n  No planned migration operations.\r\n"
+    },
+    {
+      "name": "openapi",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "backend/manage.py",
+        "spectacular",
+        "--validate",
+        "--fail-on-warn",
+        "--file",
+        ".pytest_cache/f07-remediation/openapi.yaml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 6.426,
+      "log": ".pytest_cache/f07-remediation/openapi.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": ""
+    },
+    {
+      "name": "gates",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation_full",
+        "--inspect"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.46,
+      "log": ".pytest_cache/f07-remediation/gates.log",
+      "sha256": "b3396b9cb6950dea617a240610c274572e8bd072561466343198c8cd7111f8fa",
+      "summary": "{\r\n  \"database\": \"clarus_f07_remediation_full\",\r\n  \"server\": \"PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit\",\r\n  \"timezone\": \"UTC\",\r\n  \"vector\": \"0.8.7\",\r\n  \"pending_migrations\": 0,\r\n  \"uuid_counts\": {\r\n    \"conversations_conversation\": [\r\n      0,\r\n      0,\r\n      0\r\n    ],\r\n    \"conversations_message\": [\r\n      0,\r\n      0,\r\n      0\r\n    ]\r\n  },\r\n  \"ledger_rows\": 0,\r\n  \"settings_gates\": {\r\n    \"CLARUS_ANALYTICS_ACTIVITY_ENABLED\": false,\r\n    \"CLARUS_ANALYTICS_THEMES_ENABLED\": false,\r\n    \"CLARUS_ANALYTICS_COHORT_ENABLED\": false,\r\n    \"CLARUS_ANALYTICS_ISOLATED_TEST_MODE\": false,\r\n    \"CLARUS_KNOWLEDGE_CAPTURE_ENABLED\": false\r\n  },\r\n  \"code_gates\": {\r\n    \"ACTIVITY_RELEASE_APPROVED\": false,\r\n    \"THEMES_RELEASE_APPROVED\": false,\r\n    \"THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED\": false,\r\n    \"THEMES_PRODUCT_PRIVACY_APPROVED\": false\r\n  },\r\n  \"cohort_gates\": {\r\n    \"COHORT_RELEASE_APPROVED\": false,\r\n    \"THEMATIC_COHORT_COVERAGE_APPROVED\": false\r\n  },\r\n  \"production_profiles_absent\": true,\r\n  \"external_anchor_configured\": false,\r\n  \"external_journal_configured\": false\r\n}\r\n"
+    },
+    {
+      "name": "diff_check",
+      "command": [
+        "git",
+        "-c",
+        "core.safecrlf=false",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 2.188,
+      "log": ".pytest_cache/f07-remediation/diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": ""
+    }
+  ],
+  "junit_artifacts": {
+    "focused": {
+      "path": ".pytest_cache/f07-remediation/focused.xml",
+      "sha256": "d5f116c1dbdd10290e8a31d7d2be651b78d8c6ae130602c779c543c977b1fc5b"
+    },
+    "boundaries": {
+      "path": ".pytest_cache/f07-remediation/boundaries.xml",
+      "sha256": "3c6c89bc853dc0f2bf47b7640ff7be3b01c919c9a6607c35c45070e62e4c3c05"
+    },
+    "post_mutation_clean": {
+      "path": ".pytest_cache/f07-remediation/post_mutation_clean.xml",
+      "sha256": "7918b9f3fcb3852a354e99583e2ead7b0b1c65b7331d4b01f51da150d1fb7057"
+    },
+    "process_crash": {
+      "path": ".pytest_cache/f07-remediation/process_crash.xml",
+      "sha256": "b0fb2af00c84d45b34b95609ca028aabaa860f7281ed7cf4bf55b048d271a8c1"
+    },
+    "backend_full": {
+      "path": ".pytest_cache/f07-remediation/backend_full.xml",
+      "sha256": "464c01e669bc3c3a7c9a1462afe57aa00dd4a57c78bd6b056ed639c289302817"
+    }
+  },
+  "backend_counts": {
+    "tests": 2896,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2896,
+    "deselected_from_summary": [
+      "1 deselected"
+    ]
+  },
+  "protocol_test_cases": 83,
+  "protocol_cases_in_full_run": 81,
+  "additional_unique_backend_cases": 2,
+  "all_backend_cases_exercised": 2898,
+  "additional_test_note": "Full backend ran 2896 cases before adding two process-death tests; the 9-case supplement executed both new cases and all affected process regression modes. Application behavior unchanged.",
+  "node_tests": 224,
+  "mutations": [
+    {
+      "id": "M01",
+      "meaning": "Remover guarda antes do mecanismo",
+      "file": "backend/apps/institutions/cohort_reporting.py",
+      "before": "        attempt = require_publication_integrity(\n            institution_id=institution_id,\n            month=month,\n            family=family,\n            kind=\"cohort\",\n            profile=profile,\n        )",
+      "after": "        attempt = None",
+      "test": "test_missing_anchor_is_before_any_rng",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_missing_anchor_is_before_any_rng",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 12.672,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M01.log",
+      "sha256": "2806ffcf1283bbbcd5ac91e2410313997d6313193850d8970e4ac54fe87a9e7b",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert 3 == 0"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M02",
+      "meaning": "Liberar domínio de intent v2 pendente",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "    quarantined = {key[1] for key in pending}",
+      "after": "    quarantined = set()",
+      "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 10.805,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M02.log",
+      "sha256": "055ab9697f348f8fd6e5939ebcc2ef311436a46a66c66d3c81adc37e27f8307f",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   Failed: DID NOT RAISE ValueError"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M03",
+      "meaning": "Aceitar evidência antiga sem sufixo obrigatório quando DB também retrocede",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "            if len(events) != len(receipts):\n                raise ValueError(\"External position incomplete or rolled back\")",
+      "after": "            # MUTANT: ignore retained latest position length",
+      "test": "test_C03_C17_global_corruption_never_localized[joint_journal_db]",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[joint_journal_db]",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 8.544,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M03.log",
+      "sha256": "80e5c5e5bbf69fcb512c411aa9aacd34382d39cdf19702b6036ef379c97d5d7f",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert 'external_evidence_invalid' in {}"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M04",
+      "meaning": "Ignorar gasto potencial legado (hold institucional é a contabilidade conservadora escolhida)",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "        if key not in expected:\n            quarantined.add(key[1])",
+      "after": "        if key not in expected:\n            pass  # MUTANT: forget potential legacy spend",
+      "test": "test_D07_legacy_unknown_cost_is_carried_without_invention",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_D07_legacy_unknown_cost_is_carried_without_invention",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 6.641,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M04.log",
+      "sha256": "042e0829350f1024523f8b95073c363475c1817f9c9c8d979769f216cb19fc2e",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert {} == {'external_in...arantined': 1}"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M05",
+      "meaning": "Substituir verificação externa por autoatestação local",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "def inspect_evidence(manifest, anchor):",
+      "after": "def inspect_evidence(manifest, anchor):\n    return evidence.entries(manifest[\"entries\"]), set(), {}, \"v2_position_compared\"",
+      "test": "test_C03_C17_global_corruption_never_localized[missing]",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[missing]",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 7.595,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M05.log",
+      "sha256": "01c760f2fe281192a9027001357f34f58d04f46bac4d256e3f25aaf0007480f4",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert 'external_evidence_invalid' in {}"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M06",
+      "meaning": "Reutilizar permit de resultado perdido após restore do DB e repetir RNG",
+      "file": "backend/apps/institutions/ledger_integrity.py",
+      "before": "    result = audit_ledger(\n        check_external=True, anchor=anchor, institution_id=institution_id\n    )",
+      "after": "    from .publication_journal import locked_evidence\n    requested_key = (kind, institution_id, month.isoformat(), family)\n    with locked_evidence(anchor) as existing_evidence:\n        if kind == \"cohort\" and requested_key in existing_evidence.results and not AnalyticsCohortRelease.objects.filter(institution_id=institution_id, month=month, family=family).exists():\n            return existing_evidence.intents[requested_key][\"attempt\"]\n    result = audit_ledger(\n        check_external=True, anchor=anchor, institution_id=institution_id\n    )",
+      "test": "test_C01_D04_D15_lost_release_quarantines_tenant_not_installation",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_C01_D04_D15_lost_release_quarantines_tenant_not_installation",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 9.401,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M06.log",
+      "sha256": "070619b34c3623e45a4f9a729bfbf820383b5c8bcc9d99f7d0ecb35e525809cb",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert 6 == 3"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M07",
+      "meaning": "Aceitar release pós-base somente pela chave",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "        elif row[\"release_sha256\"] != original[\"release_sha256\"]:\n            raise ValueError(\"External release content mismatch\")",
+      "after": "        elif row[\"release_sha256\"] != original[\"release_sha256\"]:\n            pass  # MUTANT: accept only matching disclosure key",
+      "test": "test_C14_same_key_changed_content_is_not_original",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_C14_same_key_changed_content_is_not_original",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 8.106,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M07.log",
+      "sha256": "109dfbc0b8c77eb8024db39cf8c6725debe35869b9a9d6766d4898feb9536bb3",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   Failed: DID NOT RAISE ValueError"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    },
+    {
+      "id": "M08",
+      "meaning": "Aceitar sufixo completo truncado apesar de posição confiável posterior",
+      "file": "backend/apps/institutions/publication_journal.py",
+      "before": "            if len(events) != len(receipts):\n                raise ValueError(\"External position incomplete or rolled back\")",
+      "after": "            # MUTANT: accept valid truncated suffix",
+      "test": "test_C03_C17_global_corruption_never_localized[suffix]",
+      "command": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f07_verify.py",
+        "--database",
+        "clarus_f07_remediation",
+        "-m",
+        "pytest",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[suffix]",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "duration_seconds": 8.266,
+      "detected_by_property": true,
+      "log": ".pytest_cache/f07-remediation/M08.log",
+      "sha256": "602262afbda3a707227f3d1f50adba556ae5aa06bf74808513d1e9de64fed9f1",
+      "implementation_restored": true,
+      "failure_signature": [
+        "E   AssertionError: assert 'external_evidence_invalid' in {'external_institution_quarantined': 1}"
+      ],
+      "status": "RESOLVED",
+      "final_clean_test": "post_mutation_clean"
+    }
+  ],
+  "mutation_overlap": "M03 and M08 remove the same tail-length completeness guard; separate executions/threat scenarios, not eight independent guard mechanisms",
+  "restore": {
+    "row_loss_probe": "Privileged DELETE with test-only trigger maintenance, never described as full restore",
+    "actual_process_death": "Two real worker process-tree terminations after durable intent and after prepared result before commit, with PostgreSQL rollback, no retry RNG and independent tenant progress",
+    "real_backup_restore": "pg_dump -Fc before release; pg_restore --exit-on-error in a distinct disposable clone, switch connection, preserve latest external files, deny RNG, drop only clone in finally",
+    "joint_all_sources": "C18 models loss of relevant rows + replay of BOTH files. Not physical rollback of real trusted storage; demonstrates limit honestly"
+  },
+  "scenarios": [
+    {
+      "id": "A01",
+      "scenario": "H consecutivo entre instituições",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "H consecutivo entre instituições",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Avanços válidos sem repin, composição exata",
+      "observed_draws": "4 mecanismos / 11 chamadas de sampler no teste agregado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A01_A02_A04_A05_C04_sequential_fixed_base"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 87,
+          "test": "test_A01_A02_A04_A05_C04_sequential_fixed_base"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "scenario": "H e F na mesma coorte",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "H e F na mesma coorte",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Avanços válidos sem repin, composição exata",
+      "observed_draws": "4 mecanismos / 11 chamadas de sampler no teste agregado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A01_A02_A04_A05_C04_sequential_fixed_base"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 87,
+          "test": "test_A01_A02_A04_A05_C04_sequential_fixed_base"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "scenario": "H/F/T no teto exato, T com contexto F05 isolado",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "H/F/T no teto exato, T com contexto F05 isolado",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Produto H*F*T igual ao teto P2; 3 releases",
+      "observed_draws": "3 mecanismos / 10 chamadas",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 112,
+          "test": "test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "scenario": "Períodos cohort distintos elegíveis",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Períodos cohort distintos elegíveis",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Avanços válidos sem repin, composição exata",
+      "observed_draws": "4 mecanismos / 11 chamadas de sampler no teste agregado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A01_A02_A04_A05_C04_sequential_fixed_base"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 87,
+          "test": "test_A01_A02_A04_A05_C04_sequential_fixed_base"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "scenario": "Repetição de publicação existente",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Repetição de publicação existente",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Mesmo snapshot, nenhum novo evento",
+      "observed_draws": "1 mecanismo / 3 chamadas iniciais; retry 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B10_commit_response_loss_is_idempotent"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 289,
+          "test": "test_B10_commit_response_loss_is_idempotent"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "scenario": "Mesma chave em processos independentes",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Mesma chave em processos independentes",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Uma execução por chave; espera PostgreSQL observada até commit",
+      "observed_draws": "3 chamadas; retry/espera sem draw",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+        "backend/tests/test_f07_remediation.py::test_process_wait_observed_until_first_transaction_commits"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 655,
+          "test": "test_A06_A07_D01_D13_independent_processes[same]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1064,
+          "test": "test_process_wait_observed_until_first_transaction_commits"
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "scenario": "Instituições distintas em processos independentes",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Instituições distintas em processos independentes",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Uma execução por chave; espera PostgreSQL observada até commit",
+      "observed_draws": "6 chamadas; retry/espera sem draw",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+        "backend/tests/test_f07_remediation.py::test_process_wait_observed_until_first_transaction_commits"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 655,
+          "test": "test_A06_A07_D01_D13_independent_processes[different]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1064,
+          "test": "test_process_wait_observed_until_first_transaction_commits"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "scenario": "Lote analytics_cohorts",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Lote analytics_cohorts",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Duas instituições confirmadas sem repin",
+      "observed_draws": "2 mecanismos / 6 chamadas",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A08_batch_command_without_repin"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 694,
+          "test": "test_A08_batch_command_without_repin"
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "scenario": "Continuação após reinício de processo",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Continuação após reinício de processo",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Segundo processo valida histórico atual e publica outra instituição",
+      "observed_draws": "3 chamadas por processo; total 6",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A09_restart_preserves_external_continuity"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 701,
+          "test": "test_A09_restart_preserves_external_continuity"
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "scenario": "Recuperação após avanços pós-base",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Recuperação após avanços pós-base",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Payload/timestamp/release originais, sem inputs privados",
+      "observed_draws": "6 chamadas iniciais; recuperação 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum após recuperação",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 528,
+          "test": "test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "scenario": "Falha antes da intent",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha antes da intent",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Sem evento, retry posterior pode publicar",
+      "observed_draws": "0 antes da falha; 3 no retry autorizado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[before]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[before]"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "scenario": "Append parcial",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Append parcial",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Sem RNG; arquivos preservados inválidos bloqueiam todos",
+      "observed_draws": "0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[partial]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[partial]"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "scenario": "Fsync/receipt de resultado incerto",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Fsync/receipt de resultado incerto",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Sem RNG; tails inconsistentes globais; intent completa nunca libera chave",
+      "observed_draws": "0 na tentativa; outra instituição só após evidência completa",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global ou instituição, conforme tails",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B03_uncertain_fsync_blocks_before_sampler"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 260,
+          "test": "test_B03_uncertain_fsync_blocks_before_sampler"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "scenario": "Abort após intent antes do RNG",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Abort após intent antes do RNG",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Rollback local não libera chave; outra instituição íntegra continua",
+      "observed_draws": "0 chamadas na tentativa; 0 em retries bloqueados; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]",
+        "backend/tests/test_f07_remediation.py::test_actual_process_death_keeps_key_and_budget_consumed[intent]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Inclui morte real da árvore do processo no adaptador local; crash/failover físico do armazenamento real continua pendente",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1163,
+          "test": "test_actual_process_death_keeps_key_and_budget_consumed[intent]"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "scenario": "Falha durante vetor",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha durante vetor",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Rollback local não libera chave; outra instituição íntegra continua",
+      "observed_draws": "2 chamadas na tentativa; 0 em retries bloqueados; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[cell]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[cell]"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "scenario": "Falha após RNG antes da release",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha após RNG antes da release",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Rollback local não libera chave; outra instituição íntegra continua",
+      "observed_draws": "3 chamadas na tentativa; 0 em retries bloqueados; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[after]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[after]"
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "scenario": "Falha de snapshot",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha de snapshot",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Rollback local não libera chave; outra instituição íntegra continua",
+      "observed_draws": "3 chamadas na tentativa; 0 em retries bloqueados; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[snapshot]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[snapshot]"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "scenario": "Rollback por revalidação de gate/perfil/contexto T",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Rollback por revalidação de gate/perfil/contexto T",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Intent preservada, release/snapshot ausentes, domínio bloqueado",
+      "observed_draws": "H: 3; T: 5; retry bloqueado 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[gate]",
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[profile]",
+        "backend/tests/test_f07_remediation.py::test_B08_thematic_revalidation_rollback_consumes_key"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[gate]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[profile]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 999,
+          "test": "test_B08_thematic_revalidation_rollback_consumes_key"
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "scenario": "Falha temporária PostgreSQL/commit",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha temporária PostgreSQL/commit",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Rollback real mantém prepared/intent e quarentena",
+      "observed_draws": "3 iniciais; retry 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[database]",
+        "backend/tests/test_f07_remediation.py::test_B09_B10_commit_boundary_uncertain_result[False]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[database]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 973,
+          "test": "test_B09_B10_commit_boundary_uncertain_result[False]"
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "scenario": "Commit efetivo com confirmação perdida",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Commit efetivo com confirmação perdida",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "DB confirmado, retry idempotente apesar de exceção ao chamador",
+      "observed_draws": "3 iniciais, retry 0, outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B09_B10_commit_boundary_uncertain_result[True]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 973,
+          "test": "test_B09_B10_commit_boundary_uncertain_result[True]"
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "scenario": "Fronteira de resultado preparado e commit",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Fronteira de resultado preparado e commit",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Prepared não significa commit; ausência posterior bloqueia instituição",
+      "observed_draws": "3 antes do rollback; retry 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B11_prepared_result_survives_rollback_before_commit",
+        "backend/tests/test_f07_remediation.py::test_actual_process_death_keeps_key_and_budget_consumed[prepared]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Inclui morte real da árvore do processo no adaptador local; crash/failover físico do armazenamento real continua pendente",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 296,
+          "test": "test_B11_prepared_result_survives_rollback_before_commit"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1163,
+          "test": "test_actual_process_death_keeps_key_and_budget_consumed[prepared]"
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "scenario": "Retentativas nos estados relevantes",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Retentativas nos estados relevantes",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Nenhum novo RNG para ambiguidade; bloqueio global se tails inválidos",
+      "observed_draws": "Conforme fase; retries bloqueados 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição ou global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 11,
+      "passed_case_count": 11,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds"
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "scenario": "Outra instituição após intent ambígua",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Outra instituição após intent ambígua",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Independência institucional permite continuação com protocolo íntegro",
+      "observed_draws": "0 na tentativa abortada; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "somente instituição afetada",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "scenario": "Outra família com orçamento compartilhado",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Outra família com orçamento compartilhado",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Outra família bloqueada integralmente, sem supor saldo",
+      "observed_draws": "0 em todas as tentativas bloqueadas",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "scenario": "Outro período da instituição ambígua",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Outro período da instituição ambígua",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Bloqueio conservador também em outro mês; v4 não é esquecido",
+      "observed_draws": "0 no outro período",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "scenario": "Reconciliação/validação repetida",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Reconciliação/validação repetida",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Mesmos achados, nenhum write externo/DB ou liberação",
+      "observed_draws": "0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B16_validation_repeated_is_readonly_and_does_not_clear"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1036,
+          "test": "test_B16_validation_repeated_is_readonly_and_does_not_clear"
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "scenario": "Validação concorrente com publicação",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Validação concorrente com publicação",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Auditorias read-only veem intent pendente enquanto writer pausa; não liberam chave",
+      "observed_draws": "Auditorias 0; publicações finais 3 ou 6",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição enquanto pendente",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_process_wait_observed_until_first_transaction_commits"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Não há comando mutável de reconciliação; testada a validação concorrente implementada",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 1064,
+          "test": "test_process_wait_observed_until_first_transaction_commits"
+        }
+      ]
+    },
+    {
+      "id": "B18",
+      "scenario": "v4 não obtém reserva",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "v4 não obtém reserva",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Nenhuma intent nem ruído",
+      "observed_draws": "0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B18_v4_no_reservation_no_intent"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 314,
+          "test": "test_B18_v4_no_reservation_no_intent"
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "scenario": "Banco anterior à release, evidência atual",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Banco anterior à release, evidência atual",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Nenhum redraw após perda; probe DELETE e clone pg_restore distinguidos",
+      "observed_draws": "3 iniciais; retry 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C01_D04_D15_lost_release_quarantines_tenant_not_installation",
+        "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current"
+      ],
+      "status": "RESOLVED",
+      "limitation": "pg_dump/pg_restore real em clone descartável; DELETE privilegiado é apenas probe distinto",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 431,
+          "test": "test_C01_D04_D15_lost_release_quarantines_tenant_not_installation"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 719,
+          "test": "test_C01_real_pg_dump_restore_keeps_authority_current"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "scenario": "Banco anterior ao checkpoint-base",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Banco anterior ao checkpoint-base",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Ausência de release da base bloqueia a instituição",
+      "observed_draws": "0 no probe; base sintética pré-provisionada",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_ledger.py::test_restore_old_database_detected_and_publication_blocked"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 147,
+          "test": "test_restore_old_database_detected_and_publication_blocked"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "scenario": "Base antiga sem sufixo obrigatório",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Base antiga sem sufixo obrigatório",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[joint_journal_db]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[joint_journal_db]"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "scenario": "Base antiga com cadeia completa",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Base antiga com cadeia completa",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Base continua válida; sufixo completo obrigatório",
+      "observed_draws": "4 mecanismos / 11 chamadas no teste agregado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A01_A02_A04_A05_C04_sequential_fixed_base"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 87,
+          "test": "test_A01_A02_A04_A05_C04_sequential_fixed_base"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "scenario": "Journal removido",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Journal removido",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[missing]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[missing]"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "scenario": "Linha truncada",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Linha truncada",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[partial]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[partial]"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "scenario": "Sufixo de linhas completas removido",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Sufixo de linhas completas removido",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[suffix]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[suffix]"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "scenario": "Journal reduzido ao cabeçalho",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Journal reduzido ao cabeçalho",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[header_only]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[header_only]"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "scenario": "Evento intermediário removido",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Evento intermediário removido",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[middle]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[middle]"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "scenario": "Eventos reordenados",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Eventos reordenados",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[reorder]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[reorder]"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "scenario": "Evento/sequência duplicados",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Evento/sequência duplicados",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[duplicate]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[duplicate]"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "scenario": "Journal/instalação de outra identidade",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Journal/instalação de outra identidade",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[identity]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[installation]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[identity]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[installation]"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "scenario": "Digest/base/sequência divergentes",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Digest/base/sequência divergentes",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[digest]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[base]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[sequence]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[digest]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[base]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[sequence]"
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "scenario": "Release alterada sob mesma chave",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Release alterada sob mesma chave",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Fingerprint divergente bloqueia globalmente, mesmo outra instituição",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C14_same_key_changed_content_is_not_original"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 449,
+          "test": "test_C14_same_key_changed_content_is_not_original"
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "scenario": "Release pós-base sem resultado verificável",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Release pós-base sem resultado verificável",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Com intent conhecida: quarentena institucional; sem origem: global",
+      "observed_draws": "Primeiro caso 3; nova família 0; extra sem origem 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição se alcance conhecido; global sem origem",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C15_release_with_only_intent_never_authorizes_same_tenant",
+        "backend/tests/test_f07_remediation.py::test_unproven_extra_release_blocks_globally"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 465,
+          "test": "test_C15_release_with_only_intent_never_authorizes_same_tenant"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 884,
+          "test": "test_unproven_extra_release_blocks_globally"
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "scenario": "Armazenamento indisponível/incompleto",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Armazenamento indisponível/incompleto",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[position_missing]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[position_partial]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[position_old]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[position_missing]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[position_partial]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[position_old]"
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "scenario": "DB+journal antigos, posição atual preservada",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "DB+journal antigos, posição atual preservada",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Protocolo inválido não pode ser convertido em quarentena localizada",
+      "observed_draws": "3 iniciais; tentativa subsequente 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[joint_journal_db]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[joint_journal_db]"
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "scenario": "Rollback de todas as fontes sem testemunho",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Rollback de todas as fontes sem testemunho",
+      "preserved_evidence": "Nenhuma fonte independente posterior preservada; premissa deliberadamente violada",
+      "expected_result": "Demonstrar honestamente a não detecção",
+      "observed_draws": "6 chamadas: segundo mecanismo POSSÍVEL",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "não detectável",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C18_all_sources_rollback_is_undetectable_external_dependency"
+      ],
+      "status": "EXTERNAL OPERATIONAL DEPENDENCY",
+      "limitation": "EXTERNAL OPERATIONAL DEPENDENCY; perda privilegiada de rows + replay de arquivos modelam o limite, sem restore físico conjunto real; teste não aprova proteção",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 480,
+          "test": "test_C18_all_sources_rollback_is_undetectable_external_dependency"
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "scenario": "Instituições simultâneas",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Instituições simultâneas",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Duas chaves, dois commits e cadeia válida",
+      "observed_draws": "6 chamadas",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 655,
+          "test": "test_A06_A07_D01_D13_independent_processes[different]"
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "scenario": "H/F/T compartilhando coorte",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "H/F/T compartilhando coorte",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Composição racional exata, não soma/float",
+      "observed_draws": "10 chamadas",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 112,
+          "test": "test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "scenario": "Cobertura conservadora v4",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Cobertura conservadora v4",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Histórico v4 universal/unknown bloqueante, não some por mês",
+      "observed_draws": "0; teste contábil",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_cohort_accounting.py::test_v1_known_universal_coverage_unknown_is_blocker"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_accounting.py",
+          "line": 58,
+          "test": "test_v1_known_universal_coverage_unknown_is_blocker"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "scenario": "Release antes contabilizada desaparece",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Release antes contabilizada desaparece",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Hold institucional conserva gasto perdido",
+      "observed_draws": "3 antes da perda; retry 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C01_D04_D15_lost_release_quarantines_tenant_not_installation"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 431,
+          "test": "test_C01_D04_D15_lost_release_quarantines_tenant_not_installation"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "scenario": "Gasto potencial preservado sem release",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Gasto potencial preservado sem release",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Sem entidade sintética: domínio inteiro bloqueado",
+      "observed_draws": "0; outra instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "scenario": "Intent e release reconciliadas uma única cobrança",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Intent e release reconciliadas uma única cobrança",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Uma release por chave; intent/resultado não multiplicam custo local",
+      "observed_draws": "4 mecanismos / 11 chamadas no teste agregado",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A01_A02_A04_A05_C04_sequential_fixed_base"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 87,
+          "test": "test_A01_A02_A04_A05_C04_sequential_fixed_base"
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "scenario": "Intent v1 sem perfil/custo",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Intent v1 sem perfil/custo",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Claims originais copiadas sem perfil atual retrospectivo; instituição bloqueada",
+      "observed_draws": "0 na instituição; outra 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_D07_legacy_unknown_cost_is_carried_without_invention"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 495,
+          "test": "test_D07_legacy_unknown_cost_is_carried_without_invention"
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "scenario": "Cohort sobre histórico v4 incompatível",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Cohort sobre histórico v4 incompatível",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Nenhum draw cohort",
+      "observed_draws": "v4: 8 chamadas; cohort: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_v4_sequential_and_both_history_barriers"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 329,
+          "test": "test_v4_sequential_and_both_history_barriers"
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "scenario": "v4 sobre histórico cohort",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "v4 sobre histórico cohort",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Nenhuma reserva/intent/draw v4",
+      "observed_draws": "cohort: 3; v4: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_D09_cohort_history_blocks_v4_without_consuming_intent"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 928,
+          "test": "test_D09_cohort_history_blocks_v4_without_consuming_intent"
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "scenario": "Perfil/versão não reinicia chave ou orçamento",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Perfil/versão não reinicia chave ou orçamento",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Mesma coorte/perfil histórico conservados; sem namespace novo",
+      "observed_draws": "0; contabilidade, mais regressões de retry",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_cohort_accounting.py::test_duplicate_profile_change_and_unchanged_ceiling"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_accounting.py",
+          "line": 116,
+          "test": "test_duplicate_profile_change_and_unchanged_ceiling"
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "scenario": "Snapshot perdido, release/proveniência preservadas",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Snapshot perdido, release/proveniência preservadas",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Payload, versão, timestamp e release originais",
+      "observed_draws": "0 na recuperação",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum após recuperação",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 528,
+          "test": "test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "scenario": "Recuperação determinística sem inputs/RNG",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Recuperação determinística sem inputs/RNG",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Payload, versão, timestamp e release originais",
+      "observed_draws": "0 na recuperação",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum após recuperação",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 528,
+          "test": "test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "scenario": "Recuperação repetida e concorrente",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Recuperação repetida e concorrente",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Mesmo snapshot, uma reconstrução, ledger preservado",
+      "observed_draws": "0 na recuperação",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "nenhum após recuperação",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+        "backend/tests/test_f07_ledger.py::test_concurrent_recovery_and_publication_never_redraw"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 655,
+          "test": "test_A06_A07_D01_D13_independent_processes[recover]"
+        },
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 199,
+          "test": "test_concurrent_recovery_and_publication_never_redraw"
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "scenario": "Snapshot v4 perdido sem material",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Snapshot v4 perdido sem material",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Recusa explícita; release e gasto permanecem",
+      "observed_draws": "4 iniciais; recuperação 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_D14_v4_missing_snapshot_unrecoverable"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 944,
+          "test": "test_D14_v4_missing_snapshot_unrecoverable"
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "scenario": "Falha localizada não bloqueia outra instituição",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Falha localizada não bloqueia outra instituição",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Outra instituição pode avançar; auditoria global ainda reporta pendência",
+      "observed_draws": "3 iniciais; nova instituição 3",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "somente instituição afetada",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C01_D04_D15_lost_release_quarantines_tenant_not_installation"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 431,
+          "test": "test_C01_D04_D15_lost_release_quarantines_tenant_not_installation"
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "scenario": "Corrupção global permanece global",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Corrupção global permanece global",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Sem localização baseada em evidência incompleta",
+      "observed_draws": "3 iniciais; após corrupção 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[header_only]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[header_only]"
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "scenario": "Remoção de intent/fabricação de nova base",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Remoção de intent/fabricação de nova base",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Cadeia/base/posição divergentes recusadas; candidato não altera autoridade",
+      "observed_draws": "0 depois da adulteração",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "global",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[middle]",
+        "backend/tests/test_f07_remediation.py::test_C03_C17_global_corruption_never_localized[base]",
+        "backend/tests/test_f07_remediation.py::test_E09_E10_audit_readonly_export_never_repins"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Troca de TODAS as autoridades/pins com rollback completo é o limite C18",
+      "executed_case_count": 3,
+      "passed_case_count": 3,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[middle]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 368,
+          "test": "test_C03_C17_global_corruption_never_localized[base]"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 561,
+          "test": "test_E09_E10_audit_readonly_export_never_repins"
+        }
+      ]
+    },
+    {
+      "id": "D18",
+      "scenario": "Teto exato e gasto potencial",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Teto exato e gasto potencial",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Exatidão racional; ambiguidade bloqueia domínio sem estimar saldo",
+      "observed_draws": "H/F/T 10; domínio ambíguo 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "instituição",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context",
+        "backend/tests/test_f07_remediation.py::test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Armazenamento confiável simulado; não certifica infraestrutura real",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 112,
+          "test": "test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+        },
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 156,
+          "test": "test_B01_B09_B12_B14_B15_ambiguity_never_refunds[input]"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "scenario": "Gates/perfis continuam fechados",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Gates/perfis continuam fechados",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_cohort_publication.py::test_production_gate_cannot_be_overridden_by_profile_alone"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_publication.py",
+          "line": 196,
+          "test": "test_production_gate_cannot_be_overridden_by_profile_alone"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "scenario": "W=7 e elegibilidade temporal",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "W=7 e elegibilidade temporal",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_cohort_inputs.py::test_elapsed_window_utc_year_and_offset_boundaries"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_inputs.py",
+          "line": 265,
+          "test": "test_elapsed_window_utc_year_and_offset_boundaries"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "scenario": "P2 e L1=60 intactos",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "P2 e L1=60 intactos",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 112,
+          "test": "test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context"
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "scenario": "Certificação F05 intacta",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Certificação F05 intacta",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f05_contract_alignment.py"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 36,
+      "passed_case_count": 36,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f05_contract_alignment.py",
+          "line": 1,
+          "test": "suite"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "scenario": "Retenção/coverage/ownership intactos",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Retenção/coverage/ownership intactos",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f05_retention.py"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 13,
+      "passed_case_count": 13,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f05_retention.py",
+          "line": 1,
+          "test": "suite"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "scenario": "UUIDs/migrations F06 intactos",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "UUIDs/migrations F06 intactos",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f06_public_identifiers.py"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 23,
+      "passed_case_count": 23,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f06_public_identifiers.py",
+          "line": 1,
+          "test": "suite"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "scenario": "Nenhum writer alternativo sem guarda",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Nenhum writer alternativo sem guarda",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_missing_anchor_is_before_any_rng"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 963,
+          "test": "test_missing_anchor_is_before_any_rng"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "scenario": "GET/HEAD sem escrita/recovery",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "GET/HEAD sem escrita/recovery",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_cohort_publication.py::test_v5_reader_no_business_writes_and_cross_tenant"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_cohort_publication.py",
+          "line": 214,
+          "test": "test_v5_reader_no_business_writes_and_cross_tenant"
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "scenario": "Auditoria read-only",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Auditoria read-only",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_E09_E10_audit_readonly_export_never_repins"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 561,
+          "test": "test_E09_E10_audit_readonly_export_never_repins"
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "scenario": "Candidato não sobrescreve autoridade",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Candidato não sobrescreve autoridade",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_E09_E10_audit_readonly_export_never_repins"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 561,
+          "test": "test_E09_E10_audit_readonly_export_never_repins"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "scenario": "Recuperação não cria release nem consulta inputs",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Recuperação não cria release nem consulta inputs",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 528,
+          "test": "test_A10_D11_D12_recovery_uses_postbase_result_no_inputs_or_rng"
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "scenario": "BK-016 v1 continua retirado",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "BK-016 v1 continua retirado",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_operations.py::test_retired_namespace_methods_aliases_schema_and_no_queries"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 46,
+          "test": "test_retired_namespace_methods_aliases_schema_and_no_queries"
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "scenario": "Comandos/exit codes/eventos coerentes",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Comandos/exit codes/eventos coerentes",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_operations.py"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 15,
+      "passed_case_count": 15,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_operations.py",
+          "line": 1,
+          "test": "suite"
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "scenario": "Logs sem vetores/conteúdo/segredos",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Logs sem vetores/conteúdo/segredos",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_ledger.py::test_audit_command_no_external_anchor_nonzero_sanitized"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 234,
+          "test": "test_audit_command_no_external_anchor_nonzero_sanitized"
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "scenario": "Ordem de locks F05/v4/T/cleanup/recovery",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Ordem de locks F05/v4/T/cleanup/recovery",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_ledger.py::test_publication_fence_respects_retention_lock_order"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 1,
+      "passed_case_count": 1,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_ledger.py",
+          "line": 398,
+          "test": "test_publication_fence_respects_retention_lock_order"
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "scenario": "Compatibilidade e formatos antigos seguros",
+      "initial_state": "Base fixa íntegra e evidência atual preservada",
+      "external_premises": "Identidade/base legítimas, retenção independente de posição e um conjunto exclusivo de writers, salvo violação explicitamente injetada",
+      "operation_or_failure": "Compatibilidade e formatos antigos seguros",
+      "preserved_evidence": "Base, journal e posição fora do banco descartável",
+      "expected_result": "Contrato preservado, conforme asserções do teste e revisão do diff",
+      "observed_draws": "Conforme fixture; leitores/auditoria/recovery/recusa: 0",
+      "release_snapshot_state": "Conforme asserções do teste referido; falhas transacionais não persistem novas releases/snapshots",
+      "budget_or_hold": "Gasto real por chave uma vez; potencial sem prova conserva hold institucional integral",
+      "block_scope": "conforme contrato original",
+      "tests": [
+        "backend/tests/test_f07_remediation.py::test_E16_legacy_diagnostics_no_new_publication"
+      ],
+      "status": "RESOLVED",
+      "limitation": "Regressão local; suites downstream podem isolar I/O externo e não são prova TRUST",
+      "executed_case_count": 2,
+      "passed_case_count": 2,
+      "execution_result": "Asserções aprovadas nesta rodada; contagens são sobrepostas entre cenários",
+      "test_sources": [
+        {
+          "file": "backend/tests/test_f07_remediation.py",
+          "line": 896,
+          "test": "test_E16_legacy_diagnostics_no_new_publication"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-R01-01",
+      "status": "RESOLVED",
+      "evidence": "A01–A04/A08/A09: base fixa e avanços sem repin",
+      "premises_or_limit": "Código isolado sob base/cadeia/posição confiáveis e escritores exclusivos; infraestrutura futura não aprovada"
+    },
+    {
+      "id": "AC-R01-02",
+      "status": "RESOLVED",
+      "evidence": "C01–C17: continuidade, conteúdo e posição",
+      "premises_or_limit": "Código isolado sob base/cadeia/posição confiáveis e escritores exclusivos; infraestrutura futura não aprovada"
+    },
+    {
+      "id": "AC-R01-03",
+      "status": "RESOLVED",
+      "evidence": "A05–A07/B10/D01/D13: retry, processos independentes, espera de lock e commits",
+      "premises_or_limit": "Código isolado sob base/cadeia/posição confiáveis e escritores exclusivos; infraestrutura futura não aprovada"
+    },
+    {
+      "id": "AC-R02-01",
+      "status": "RESOLVED",
+      "evidence": "B02–B12/D04/D07: nenhuma liberação por ausência/rollback",
+      "premises_or_limit": "Chave/domínio permanecem bloqueados enquanto faltar evidência"
+    },
+    {
+      "id": "AC-R02-02",
+      "status": "RESOLVED",
+      "evidence": "B04–B17/D05–D07/D18 e M02/M04: hold conservador sem refund/duplicação",
+      "premises_or_limit": "Não há reserva fina numérica; o domínio inteiro é bloqueado"
+    },
+    {
+      "id": "AC-R02-03",
+      "status": "RESOLVED",
+      "evidence": "B13/D15, intent v1 e v2: outra instituição íntegra continua",
+      "premises_or_limit": "Independência pelos inputs/atribuição/histórico institucionais; nunca inferida só por IDs"
+    },
+    {
+      "id": "AC-R02-04",
+      "status": "RESOLVED",
+      "evidence": "B14/B15/D03/D07/D16: outros períodos/famílias bloqueados sem prova suficiente",
+      "premises_or_limit": "R-02 permanece PARTIALLY RESOLVED: não há liberação dentro da instituição ambígua"
+    },
+    {
+      "id": "AC-TRUST-01",
+      "status": "RESOLVED",
+      "evidence": "C01: DELETE privilegiado separado de pg_dump/pg_restore real; M06 e contraprova limpa",
+      "premises_or_limit": "Evidência externa atual preservada fora do DB descartável"
+    },
+    {
+      "id": "AC-TRUST-02",
+      "status": "RESOLVED",
+      "evidence": "C05–C17: ausências, identidades, truncamento válido, posição preservada; M03/M05/M07/M08",
+      "premises_or_limit": "Garantia de protocolo local; a posição mais recente precisa de autoridade/retenção externa real ainda pendente"
+    },
+    {
+      "id": "AC-TRUST-03",
+      "status": "EXTERNAL OPERATIONAL DEPENDENCY",
+      "evidence": "C18 demonstra segundo mecanismo se todas as testemunhas retrocedem",
+      "premises_or_limit": "Não detectável sem evidência independente posterior; proteção operacional não aprovada por teste local"
+    },
+    {
+      "id": "AC-REG-01",
+      "status": "RESOLVED",
+      "evidence": "backend_full + process_crash supplement, Node, checks Django/Ruff/migrations/OpenAPI; seleção padrão documentada",
+      "premises_or_limit": "Redis integration excluído e não aprovado; nenhuma alteração de interface requer browser"
+    },
+    {
+      "id": "AC-GATE-01",
+      "status": "RESOLVED",
+      "evidence": "gates: todos os settings/code gates falsos, perfis None; diff final",
+      "premises_or_limit": "Sem publicação, configuração externa real ou habilitação"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R-01 code",
+      "status": "RESOLVED",
+      "conditions": "V2 base + complete events + independently retained current position; sequential/batch draws without repin verified locally"
+    },
+    {
+      "id": "R-02",
+      "status": "PARTIALLY RESOLVED",
+      "conditions": "Localized ambiguity now holds the whole institution; independent institutions proceed. Fine per-family/per-period release deliberately not implemented without further accounting proof"
+    },
+    {
+      "id": "TRUST protocol validation",
+      "status": "RESOLVED",
+      "conditions": "Strict grammar, identity/base/content binding, complete sequence and witness comparison verified under declared trust assumptions"
+    },
+    {
+      "id": "PR-02 / trusted storage",
+      "status": "EXTERNAL OPERATIONAL DEPENDENCY",
+      "conditions": "Physical rollback resistance, authentic current position, ACL, retention, failover, writer exclusivity and operational trials still pending; C18 not detectable without independent witness"
+    }
+  ],
+  "not_executed": [
+    {
+      "item": "Redis integration marker",
+      "reason": "Default pytest excludes integration; no dedicated authorized Redis broker exercised",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "item": "Real trusted storage/WORM/permissions/crash/failover/multihost concurrency",
+      "reason": "No infrastructure provisioned; future storage/topology not selected",
+      "status": "EXTERNAL OPERATIONAL DEPENDENCY"
+    },
+    {
+      "item": "Browser",
+      "reason": "No UI/frontend contract change; not required"
+    },
+    {
+      "item": "Independent Claude review",
+      "reason": "Explicitly reserved to subsequent chat 03; not executed"
+    }
+  ],
+  "cleanup": {
+    "container_initially_stopped": true,
+    "active_other_connections_after_tests": 0,
+    "test_clone_removed_by_test_finally": true,
+    "disposable_base_databases_retained": [
+      "clarus_f07_remediation",
+      "clarus_f07_remediation_full"
+    ],
+    "container_final_state": "stopped",
+    "initial_container_running_state_restored": true
+  },
+  "remaining_decisions": "No unapproved structural product/trust change was silently introduced. Storage/provider/governance and any finer intra-institution availability remain future F08 work; no approval requested for routine implementation.",
+  "final_consolidation": {
+    "verified_at_utc": "2026-11-11T16:48:30.392641Z",
+    "purpose": "Close existing implementation for final independent technical review; not production authorization",
+    "implementation_or_test_changes": false,
+    "tests_rerun": false,
+    "reason_no_rerun": "Both real process-termination cases were already conclusively passed; all source, log and JUnit hashes matched",
+    "check_logs_verified": 16,
+    "mutation_logs_verified": 8,
+    "junit_artifacts_verified": 5,
+    "process_death_cases": [
+      {
+        "test": "test_actual_process_death_keeps_key_and_budget_consumed[intent]",
+        "phase": "intent",
+        "result": "passed",
+        "seconds": 3.053,
+        "sampler_calls_before_termination": 0,
+        "retry_sampler_calls": 0,
+        "postgresql_release_rows_after_termination": 0,
+        "ambiguous_institution_blocked": true,
+        "independent_institution_can_publish": true
+      },
+      {
+        "test": "test_actual_process_death_keeps_key_and_budget_consumed[prepared]",
+        "phase": "prepared",
+        "result": "passed",
+        "seconds": 3.107,
+        "sampler_calls_before_termination": 3,
+        "retry_sampler_calls": 0,
+        "postgresql_release_rows_after_termination": 0,
+        "ambiguous_institution_blocked": true,
+        "independent_institution_can_publish": true
+      }
+    ],
+    "matrix_scenarios": 80,
+    "matrix_referred_cases_all_pass": true,
+    "acceptance_scope": "11 criteria met under documented local trust assumptions; AC-TRUST-03 remains external operational dependency; R-02 partially resolved",
+    "gates_closed_verified_by": "Unchanged hashed source compared with original gates inspection log plus direct static confirmation",
+    "documents_updated_only": [
+      "docs/bk-019-f07-r01-r02-remediation-report.md",
+      "docs/bk-019-f07-r01-r02-adversarial-matrix.md",
+      "docs/bk-019-f07-r01-r02-verification.json"
+    ],
+    "independent_review_executed": false,
+    "production_readiness_attested": false
+  }
+}

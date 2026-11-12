@@ -21,7 +21,7 @@ URL = "/api/conversations/"
 
 
 def messages(row):
-    return f"{URL}{row.pk}/messages/"
+    return f"{URL}{row.public_id}/messages/"
 
 
 @pytest.mark.parametrize("owner", [0, 1])
@@ -37,7 +37,7 @@ def test_create_derived_ownership(people, owner):
         format="json",
     )
     assert response.status_code == 201
-    row = Conversation.objects.get(pk=response.data["id"])
+    row = Conversation.objects.get(public_id=response.data["id"])
     assert row.user == user and row.institution == user.institution
     assert "system_prompt" not in str(response.data)
 
@@ -112,6 +112,11 @@ def test_literal_turn_and_retry(conversation, people, monkeypatch, insufficient,
             messages(conversation), {"content": question}, format="json"
         )
         assert response.status_code == 201
+        assert set(response.data.keys()) == {
+            "status",
+            "user_message",
+            "assistant_message",
+        }
         assert response.data["status"] == (
             "insufficient_context" if insufficient else "answered"
         )
@@ -122,7 +127,7 @@ def test_literal_turn_and_retry(conversation, people, monkeypatch, insufficient,
         assert "chunk_ids" not in str(response.data)
     assert Message.objects.count() == 4
     assert [m["id"] for m in api.get(messages(conversation)).data["results"]] == list(
-        Message.objects.order_by("id").values_list("id", flat=True)
+        map(str, Message.objects.order_by("id").values_list("public_id", flat=True))
     )
 
 
@@ -171,7 +176,7 @@ def test_other_users_including_admin_cannot_access(
     ask = Mock()
     monkeypatch.setattr(turns, "ask", ask)
     api = authenticated_client(people.users[owner])
-    for url in [f"{URL}{conversation.pk}/", messages(conversation)]:
+    for url in [f"{URL}{conversation.public_id}/", messages(conversation)]:
         assert api.get(url).status_code == 404
     assert (
         api.post(messages(conversation), {"content": "q"}, format="json").status_code

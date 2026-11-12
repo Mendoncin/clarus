@@ -1,0 +1,110 @@
+[
+  {
+    "generator": "homoglyph",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "homoglyph",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "sensitive",
+    "n": 299,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_sensitive_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "homoglyph",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "homoglyph",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "validate_corpus",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "ambiguous",
+    "n": 149,
+    "operation": "evaluate",
+    "result": "REJECTED",
+    "reason": "Sample ID x_ambiguous_0000: Unsupported evaluation repertoire character",
+    "statistics_reached": false
+  }
+]

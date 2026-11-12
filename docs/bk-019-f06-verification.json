@@ -1,0 +1,1565 @@
+{
+  "recorded_at": "2026-11-09T23:19:35.772909+00:00",
+  "final_status": "F06 PARTIAL — BK-016 COMPATIBILITY OR D10 EXPOSURE UNRESOLVED",
+  "production_disclosure_authorized": false,
+  "baseline": {
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "1698940",
+    "worktree": "clean",
+    "staged_changes": [],
+    "untracked": [],
+    "conversation_migration_leaf": "0014_immutable_mark_category",
+    "integration_migration_leaf": "0001_initial",
+    "existing_migrations": [
+      "backend/apps/accounts/migrations/0001_initial.py",
+      "backend/apps/accounts/migrations/0002_user_session_revocation_id.py",
+      "backend/apps/assistants/migrations/0001_initial.py",
+      "backend/apps/assistants/migrations/0002_assistant_public_id_assistant_widget_allowed_origins_and_more.py",
+      "backend/apps/conversations/migrations/0001_initial.py",
+      "backend/apps/conversations/migrations/0002_alter_conversation_user_widgetsession_and_more.py",
+      "backend/apps/conversations/migrations/0003_remove_conversation_conversations_single_owner_and_more.py",
+      "backend/apps/conversations/migrations/0004_feedback.py",
+      "backend/apps/conversations/migrations/0005_knowledgegapcaptureepoch_knowledgegapcoveragefailure_and_more.py",
+      "backend/apps/conversations/migrations/0006_knowledge_gap_policy_v2_epoch.py",
+      "backend/apps/conversations/migrations/0007_knowledge_gap_retention_scope.py",
+      "backend/apps/conversations/migrations/0008_knowledge_gap_capture_interval.py",
+      "backend/apps/conversations/migrations/0009_knowledgegapmark_cohort_month_and_more.py",
+      "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+      "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+      "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+      "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+      "backend/apps/conversations/migrations/0014_immutable_mark_category.py",
+      "backend/apps/documents/migrations/0001_initial.py",
+      "backend/apps/documents/migrations/0002_documentfile.py",
+      "backend/apps/documents/migrations/0003_document_processed_at_document_processed_text_and_more.py",
+      "backend/apps/documents/migrations/0004_document_processing_attempt_and_more.py",
+      "backend/apps/documents/migrations/0005_vector_extension.py",
+      "backend/apps/documents/migrations/0006_chunk.py",
+      "backend/apps/institutions/migrations/0001_initial.py",
+      "backend/apps/institutions/migrations/0002_analyticsmonthlypublication.py",
+      "backend/apps/institutions/migrations/0003_analytics_privacy_release.py",
+      "backend/apps/institutions/migrations/0004_analyticscohortrelease_analyticscohortsnapshot_and_more.py",
+      "backend/apps/institutions/migrations/0005_release_append_only.py",
+      "backend/apps/integrations/migrations/0001_initial.py"
+    ]
+  },
+  "consumer_audit": {
+    "classification": "EXTERNAL_CONSUMER_STATUS_UNKNOWN",
+    "access": "local_loopback_development_DB_read_only_transaction",
+    "counts": {
+      "Integration": 0,
+      "IntegrationCredential": 0,
+      "IntegrationSession": 0
+    },
+    "issued_credentials_locally": 0,
+    "actual_external_traffic": "not_confirmed",
+    "active_dependency": "not_confirmed",
+    "production_inventory": "inaccessible_without_further_operational_authorization",
+    "production_connection_attempted": false,
+    "secrets_or_private_content_extracted": false,
+    "evidence_limit": "Empty development tables are not evidence that production has no external consumers.",
+    "operator_checklist": "docs/bk-019-f06-runbook.md"
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-ruff.log",
+      "output": "All checks passed!\n",
+      "path": "/tmp/clarus-f06-check-ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "name": "format",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-format.log",
+      "output": "344 files already formatted\n",
+      "path": "/tmp/clarus-f06-check-format.log",
+      "sha256": "2d25360cde16c9e8140ec30f59d268bea88961abf62056e8e6ef3db876e60b6a",
+      "bytes": 28
+    },
+    {
+      "name": "django_check",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-django_check.log",
+      "output": "System check identified no issues (0 silenced).\r\n",
+      "path": "/tmp/clarus-f06-check-django_check.log",
+      "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63",
+      "bytes": 49
+    },
+    {
+      "name": "model_drift",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-model_drift.log",
+      "output": "No changes detected\r\n",
+      "path": "/tmp/clarus-f06-check-model_drift.log",
+      "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a",
+      "bytes": 21
+    },
+    {
+      "name": "openapi",
+      "argv": [
+        "venv/Scripts/python.exe",
+        "backend/tests/f06_verify.py",
+        "backend/manage.py",
+        "spectacular",
+        "--file",
+        "<temporary OpenAPI schema YAML; not versioned>",
+        "--validate",
+        "--fail-on-warn"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-openapi.log",
+      "output": "",
+      "path": "/tmp/clarus-f06-check-openapi.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "name": "diff_check",
+      "argv": [
+        "git",
+        "-c",
+        "core.safecrlf=false",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log": "/tmp/clarus-f06-check-diff_check.log",
+      "output": "",
+      "path": "/tmp/clarus-f06-check-diff_check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "name": "pre_fix_reproduction",
+      "command": "S -m pytest backend/tests/test_f06_public_identifiers.py backend/tests/test_conversations_api.py backend/tests/test_widget.py backend/tests/test_integrations.py backend/tests/test_feedback.py -q --tb=short --create-db --reuse-db",
+      "state": "expected_security_failure",
+      "path": "/tmp/clarus-f06-baseline.log",
+      "sha256": "b869983a8f4da73aef2aecccd225e63cc2c17263151e05869d71c7fbb35a357b",
+      "bytes": 3051,
+      "output": "FFFF.................................................................... [ 19%]\r\n........................................................................ [ 39%]\r\n........................................................................ [ 58%]\r\n........................................................................ [ 78%]\r\n........................................................................ [ 98%]\r\n.......                                                                  [100%]\r\n================================== FAILURES ===================================\r\n________________________ test_A01_D02_conversation_gap ________________________\r\nbackend\\tests\\test_f06_public_identifiers.py:32: in test_A01_D02_conversation_gap\r\n    str(first.public_id), str(second.public_id)\r\n        ^^^^^^^^^^^^^^^\r\nE   AttributeError: 'Conversation' object has no attribute 'public_id'\r\n________________ test_A02_A03_intra_turn_interleaving[widget] _________________\r\nbackend\\tests\\test_f06_public_identifiers.py:59: in test_A02_A03_intra_turn_interleaving\r\n    assert_public_message(response.json()[\"user_message\"], user)\r\nbackend\\tests\\test_f06_public_identifiers.py:14: in assert_public_message\r\n    assert UUID(data[\"id\"]).version == 4\r\n           ^^^^^^^^^^^^^^^^\r\n..\\..\\..\\..\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\uuid.py:178: in __init__\r\n    hex = hex.replace('urn:', '').replace('uuid:', '')\r\n          ^^^^^^^^^^^\r\nE   AttributeError: 'int' object has no attribute 'replace'\r\n______________ test_A02_A03_intra_turn_interleaving[integration] ______________\r\nbackend\\tests\\test_f06_public_identifiers.py:59: in test_A02_A03_intra_turn_interleaving\r\n    assert_public_message(response.json()[\"user_message\"], user)\r\nbackend\\tests\\test_f06_public_identifiers.py:14: in assert_public_message\r\n    assert UUID(data[\"id\"]).version == 4\r\n           ^^^^^^^^^^^^^^^^\r\n..\\..\\..\\..\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\uuid.py:178: in __init__\r\n    hex = hex.replace('urn:', '').replace('uuid:', '')\r\n          ^^^^^^^^^^^\r\nE   AttributeError: 'int' object has no attribute 'replace'\r\n_________________ test_B07_C06_report_has_no_message_locator __________________\r\nbackend\\tests\\test_f06_public_identifiers.py:67: in test_B07_C06_report_has_no_message_locator\r\n    assert set(data) == {\"id\", \"rating\", \"comment\", \"created_at\", \"updated_at\", \"assistant\", \"channel\"}\r\nE   AssertionError: assert {'assistant',...message', ...} == {'assistant',...'rating', ...}\r\nE     \r\nE     Extra items in the left set:\r\nE     'message'\r\nE     Use -v to get more diff\r\n=========================== short test summary info ===========================\r\nFAILED backend/tests/test_f06_public_identifiers.py::test_A01_D02_conversation_gap\r\nFAILED backend/tests/test_f06_public_identifiers.py::test_A02_A03_intra_turn_interleaving[widget]\r\nFAILED backend/tests/test_f06_public_identifiers.py::test_A02_A03_intra_turn_interleaving[integration]\r\nFAILED backend/tests/test_f06_public_identifiers.py::test_B07_C06_report_has_no_message_locator\r\n4 failed, 363 passed in 42.30s\r\n",
+      "passed": 363,
+      "failed": 4
+    },
+    {
+      "name": "focused_intermediate",
+      "command": "S -m pytest backend/tests/test_web.py backend/tests/test_knowledge_gap_retention_migrations.py backend/tests/test_f06_public_identifiers.py backend/tests/test_f06_privacy_boundaries.py backend/tests/test_f06_uuid_migrations.py -q --tb=short --reuse-db",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-focused-final.log",
+      "sha256": "0de7ef3869bf035a074e59d78778c4a3c4c51ac8ffd82147ee42b98cb06eee1e",
+      "bytes": 102,
+      "output": "....................................................................     [100%]\r\n68 passed in 27.87s\r\n",
+      "passed": 68
+    },
+    {
+      "name": "final_contracts",
+      "command": "S --database clarus_f06_contracts -m pytest backend/tests/test_f06_public_identifiers.py backend/tests/test_admin_panel_web.py backend/tests/test_conversation_turns.py -x -q --tb=short --reuse-db",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-contracts-final.log",
+      "sha256": "0336e8bcd5eb11e5dea236a4ee9e7d175a33e409392715549ed3b117d47cf891",
+      "bytes": 102,
+      "output": "............................................................             [100%]\r\n60 passed in 23.69s\r\n",
+      "passed": 60
+    },
+    {
+      "name": "migration_final",
+      "command": "S -m pytest backend/tests/test_f06_uuid_migrations.py -q --tb=short --reuse-db",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-migration-final.log",
+      "sha256": "d26843d38696d0df7029531e404c4027ba496f147fa73916c09afec3a9e12dae",
+      "bytes": 100,
+      "output": "......                                                                   [100%]\r\n6 passed in 9.04s\r\n",
+      "passed": 6
+    },
+    {
+      "name": "privacy_boundaries",
+      "command": "S -m pytest backend/tests/test_f06_privacy_boundaries.py -q --tb=short --reuse-db",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-boundaries.log",
+      "sha256": "510fad35bbe8d22294de8d525ca6e0d99d9fc7fcdecdd82540ee091ce65f8d89",
+      "bytes": 100,
+      "output": "....                                                                     [100%]\r\n4 passed in 3.65s\r\n",
+      "passed": 4
+    },
+    {
+      "name": "node",
+      "command": "node.exe --test --test-timeout=30000 backend/tests/js/*.test.mjs",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-node-verified.log",
+      "sha256": "7c89892fdd0e43824efd88b4f5cc635d45899d57376b60ad5e51436aaebc126c",
+      "bytes": 19111,
+      "output": "✔ all operations use known relative URLs, correct methods, same-origin credentials and CSRF only for unsafe calls (16.0286ms)\n✔ pagination never follows supplied next URLs and bounds untrusted inputs (2.8441ms)\n✔ 400 is normalized without raw error content (0.7729ms)\n✔ 401 is normalized without raw error content (0.9805ms)\n✔ 403 is normalized without raw error content (1.6007ms)\n✔ 404 is normalized without raw error content (0.372ms)\n✔ 409 is normalized without raw error content (0.4586ms)\n✔ 429 is normalized without raw error content (0.3252ms)\n✔ 500 is normalized without raw error content (0.4316ms)\n✔ 502 is normalized without raw error content (1.0596ms)\n✔ 503 is normalized without raw error content (12.9067ms)\n✔ stable domain code survives but arbitrary details do not (6.0598ms)\n✔ Retry-After accepts seconds and HTTP dates (1.2255ms)\n✔ network failures are uncertain and never retried (0.4877ms)\n✔ timeout aborts and clears timer without retry (0.5109ms)\n✔ malformed success JSON and unexpected shapes become uncertain failures (0.4078ms)\n✔ insufficient context is a normal successful turn (0.2834ms)\n✔ uncertain send network/0 never repeats POST and reloads authoritative history (J7) (17.5591ms)\n✔ uncertain send timeout/0 never repeats POST and reloads authoritative history (J7) (0.7992ms)\n✔ uncertain send technical/500 never repeats POST and reloads authoritative history (J7) (0.9553ms)\n✔ uncertain send technical/502 never repeats POST and reloads authoritative history (J7) (0.9643ms)\n✔ uncertain send technical/503 never repeats POST and reloads authoritative history (J7) (12.7207ms)\n✔ uncertain send unexpected/201 never repeats POST and reloads authoritative history (J7) (0.6938ms)\n✔ failed uncertainty recovery exposes reload state without replaying a POST (2.3951ms)\n✔ initial history 20 loads newest page and bounded recent context (J8) (83.5902ms)\n✔ initial history 100 loads newest page and bounded recent context (J8) (0.9935ms)\n✔ initial history 101 loads newest page and bounded recent context (J8) (1.0085ms)\n✔ initial history 200 loads newest page and bounded recent context (J8) (26ms)\n✔ initial history 201 loads newest page and bounded recent context (J8) (1.4438ms)\n✔ initial history 250 loads newest page and bounded recent context (J8) (2.6442ms)\n✔ overlapping recent pages deduplicate IDs without skipping older history (2.4023ms)\n✔ controller pagination uses known relative routes despite hostile next URLs (J4) (10.1872ms)\n✔ first send continues exactly once to its created ID after conversation navigation (2.1233ms)\n✔ first send continues exactly once to its created ID after new draft navigation (0.7402ms)\n✔ first send continues exactly once to its created ID after assistant navigation (0.7334ms)\n✔ first send continues exactly once to its created ID after popstate navigation (0.5859ms)\n✔ failure after confirmed creation preserves its ID/question and a deliberate retry reuses it (0.6352ms)\n✔ detached failure after create recovers original question and persisted history without another creation (11.5005ms)\n✔ uncertain creation timeout/0 retains context and never guesses a Conversation (1.0332ms)\n✔ uncertain creation network/0 retains context and never guesses a Conversation (0.7796ms)\n✔ uncertain creation technical/500 retains context and never guesses a Conversation (0.2209ms)\n✔ uncertain creation technical/502 retains context and never guesses a Conversation (0.1966ms)\n✔ uncertain creation technical/503 retains context and never guesses a Conversation (0.2032ms)\n✔ uncertain creation unexpected/201 retains context and never guesses a Conversation (0.1656ms)\n✔ known creation rejection 400 does not imply persistence or retry (0.5347ms)\n✔ known creation rejection 409 does not imply persistence or retry (0.6004ms)\n✔ known creation rejection 429 does not imply persistence or retry (0.1888ms)\n✔ known creation rejection 403 does not imply persistence or retry (0.3235ms)\n✔ known creation rejection 401 does not imply persistence or retry (0.3057ms)\n✔ uncertain detached creation can recover its Assistant and question without attaching a guessed ID (10.0935ms)\n✔ shared controller guard blocks duplicate create/send and releases on completion (1.1952ms)\n✔ stale history never replaces the newly selected Conversation (0.4386ms)\n✔ ordinary resource 403, unsafe 403, institutional 403 and 401 stay distinct with no replay (2.0838ms)\n✔ F06 A04/A07 canonical UUIDv4 only; integers cannot reach secure HTTP lookups (4.4167ms)\n✔ F06 A08 Chat: chronological server pages survive nonordered UUIDs and tied timestamps (4.1312ms)\n✔ F06 A08 Widget: chronological server pages survive nonordered UUIDs and tied timestamps (0.5755ms)\n✔ F06 A04: restoring an integer browser URL shows unavailable without any resolver (2.068ms)\n✔ F06 coordinated cache version covers entries and every transitive module import (163.6118ms)\n✔ Chat saves confirmed feedback only, blocks duplicate submissions, preserves all message fields and drafts (23.514ms)\n✔ Chat Feedback 400/validation stays local without resetting navigation or generation state (0.9872ms)\n✔ Chat Feedback 403/forbidden stays local without resetting navigation or generation state (0.4181ms)\n✔ Chat Feedback 404/unavailable stays local without resetting navigation or generation state (0.3243ms)\n✔ Chat Feedback 409/inactive stays local without resetting navigation or generation state (0.5549ms)\n✔ Chat Feedback 429/throttled stays local without resetting navigation or generation state (0.72ms)\n✔ Chat Feedback 500/technical stays local without resetting navigation or generation state (2.1263ms)\n✔ Chat Feedback 0/network stays local without resetting navigation or generation state (0.7092ms)\n✔ Chat Feedback 0/timeout stays local without resetting navigation or generation state (0.4839ms)\n✔ Chat Feedback 401 follows login and never invokes send recovery (1.3228ms)\n✔ late Chat Feedback success cannot modify another view even with reused Message ID (0.5332ms)\n✔ late Chat Feedback failure cannot modify another view even with reused Message ID (0.3415ms)\n✔ reload restores authoritative Feedback and rating changes preserve existing comments (1.4803ms)\n✔ chat controller rejects USER and invalid or temporary Feedback targets (0.3741ms)\n✔ widget controller rejects USER and invalid or temporary Feedback targets (26.6206ms)\n✔ Widget Feedback 404/unavailable preserves session, sources, composer and availability (1.6472ms)\n✔ Widget Feedback 429/throttled preserves session, sources, composer and availability (3.5686ms)\n✔ Widget Feedback 400/validation preserves session, sources, composer and availability (0.7926ms)\n✔ Widget Feedback 500/technical preserves session, sources, composer and availability (0.375ms)\n✔ Widget Feedback 0/network preserves session, sources, composer and availability (0.3657ms)\n✔ Widget Feedback 0/timeout preserves session, sources, composer and availability (0.4058ms)\n✔ Widget duplicate guard, confirmed update and independent composer work during Feedback save (1.877ms)\n✔ Widget Feedback authentication clears session and keeps history without recreation or retry (1.2187ms)\n✔ expired Widget credential blocks Feedback without HTTP or implicit recreation (0.5032ms)\n✔ late Widget Feedback cannot affect a deliberately started new session (0.5682ms)\n✔ both API clients use PUT and their exact credential/CSRF contracts (4.0129ms)\n✔ chat full renderer shows only persisted ASSISTANT controls, selected buttons, safe drafts and preserved caret across unrelated renders (7.7578ms)\n✔ widget full renderer shows only persisted ASSISTANT controls, selected buttons, safe drafts and preserved caret across unrelated renders (5.389ms)\n✔ chat busy buttons retain focus, editor closure falls back locally, and unrelated focus is respected (3.4413ms)\n✔ chat Feedback announcements keep one persistent node through success, failure and navigation (0.8846ms)\n✔ widget busy buttons retain focus, editor closure falls back locally, and unrelated focus is respected (5.8554ms)\n✔ widget Feedback announcements keep one persistent node through success, failure and navigation (0.4269ms)\n✔ activation keeps strict Origin/CSRF behavior, posts locally and navigates only to fixed login (69.5202ms)\n✔ activation validation messages remain text and an existing focused form stays present (0.7334ms)\n✔ activation rejects duplicate submit while pending and never repeats an uncertain operation (1.2962ms)\n✔ activation network failures do not expose exceptions or retry passwords (0.7948ms)\n✔ API sends only month, relative URL and session credentials (6.035ms)\n✔ month filtering and navigation preserve one result scope (2.0426ms)\n✔ newer month wins over stale results/errors (0.7451ms)\n✔ newer month wins over stale results/errors (0.4955ms)\n✔ month drafts clear displayed values and invalidate pending responses (10.7115ms)\n✔ identical in-flight month queries share a request without polling (49.7311ms)\n✔ leave and return invalidate the previous visit (1.1764ms)\n✔ safe 400 errors clear old values (1.4225ms)\n✔ safe 401 errors clear old values (0.8068ms)\n✔ safe 403 errors clear old values (3.028ms)\n✔ safe 404 errors clear old values (0.5237ms)\n✔ safe 429 errors clear old values (0.34ms)\n✔ safe 500 errors clear old values (0.2542ms)\n✔ safe 503 errors clear old values (0.3595ms)\n✔ network and timeout failures remain safe and have no retries (6.1247ms)\n✔ three groups preserve feedback and explicit protected states without drilldown (237.6843ms)\n✔ insufficient_data never renders as zero (0.6206ms)\n✔ not_consolidated never renders as zero (0.3101ms)\n✔ not_classified never renders as zero (0.2881ms)\n✔ withheld_by_policy never renders as zero (0.878ms)\n✔ approximate bands, mathematically explicit interval and controlled themes (3.4476ms)\n✔ raw legacy metrics cannot enter cards, attributes or hidden state in rendering (1.0831ms)\n✔ rendering retains month/form focus and uses safe text (0.8642ms)\n✔ template contains only a month selector and documents semantics and partial coverage (188.1626ms)\n✔ rejected stale request cannot overwrite newer month with a network error (0.6478ms)\n✔ zero positive votes is 0%, no evaluations is undefined (1.3902ms)\n✔ N1 methodology is fixed across classified, insufficient and unavailable reports (8.9584ms)\n✔ unpublished month retains live Feedback and hides even stale protected values (1.0955ms)\n✔ pending publication is a consultation result with no retry or publish action (1.9715ms)\n✔ panel operations use approved relative endpoints, session credentials, JSON and CSRF (29.5163ms)\n✔ multipart uploads retain browser boundaries and downloads use authorized file endpoint (74.2219ms)\n✔ panel safely normalizes 400, never reflecting provider details (1.0481ms)\n✔ panel safely normalizes 401, never reflecting provider details (0.724ms)\n✔ panel safely normalizes 403, never reflecting provider details (1.6496ms)\n✔ panel safely normalizes 404, never reflecting provider details (1.1083ms)\n✔ panel safely normalizes 409, never reflecting provider details (0.4467ms)\n✔ panel safely normalizes 429, never reflecting provider details (0.3889ms)\n✔ panel safely normalizes 500, never reflecting provider details (0.2799ms)\n✔ panel safely normalizes 502, never reflecting provider details (0.4183ms)\n✔ panel safely normalizes 503, never reflecting provider details (0.573ms)\n✔ HTML errors, network failure and timeout never retry mutations (1.91ms)\n✔ pagination is bounded, IDs validated and foreign next URLs are not followed (10.633ms)\n✔ v5 labels different periods and estimands explicitly (14.4219ms)\n✔ v5 not_published stays unavailable (1.2577ms)\n✔ v5 not_consolidated stays unavailable (0.7282ms)\n✔ v5 withheld_by_policy stays unavailable (0.382ms)\n✔ v5 insufficient_protected_evidence stays unavailable (0.4127ms)\n✔ v5 classification_unavailable stays unavailable (0.4114ms)\n✔ legacy fields and unsafe injected fields are ignored (0.5734ms)\n✔ wide F interval is displayed with real width and qualified target (3.8838ms)\n✔ T01 valid but broad interval explains limited managerial utility (27.8449ms)\n✔ F05 uses fixed intent-type label without service subjects or assignments (1.6715ms)\n✔ startup authenticates, loads Assistant pages, selects section and handles empty results (6.2392ms)\n✔ member startup never requests administrative data (0.5617ms)\n✔ filters and pages survive refresh and latest response wins across leave-and-return (1.7953ms)\n✔ create metadata then upload, preserve Document on upload failure without duplicates (36.135ms)\n✔ uncertain creation, processing and user creation are never automatically repeated (2.5552ms)\n✔ busy action guards duplicate activations and READY processing warns about retrieval and indexing (10.1321ms)\n✔ upload retry, download, deletion confirmation and explicit refresh use existing operations (1.6839ms)\n✔ Assistant publication needs confirmation and prompt whitespace remains unchanged (30.6115ms)\n✔ late Assistant save cannot overwrite a newer selection or draft (24.3157ms)\n✔ user creation distinguishes email handoff failure and resend never returns a token (14.691ms)\n✔ role change confirmation, feedback filters and conflict errors are localized (1.3138ms)\n✔ malicious names and comments are text, and Feedback cards never render private identifiers (69.9494ms)\n✔ safe processing states and known errors are Portuguese with no diagnostic interpolation (0.4645ms)\n✔ local errors update the persistent region without replacing forms or focus (0.4102ms)\n✔ identical Feedback cards are reused on refresh instead of losing their DOM identity (0.4553ms)\n✔ summary renders operational counters without private activity figures (1.1037ms)\n✔ Assistant form displays neutral Widget publication state and independent activity (0.537ms)\n✔ selecting Assistant and preparing a draft creates no Conversation (3.8547ms)\n✔ shared guard covers create and send, and creation retains URL-associated identity (0.8264ms)\n✔ send validation rejects blank, oversized, inactive, unready and loading states (0.6904ms)\n✔ success replaces optimistic message, deduplicates persisted IDs and preserves server order (1.5112ms)\n✔ switching Conversation clears messages, sources and pending state; late success cannot contaminate it (0.789ms)\n✔ switching away and back to the same ID still rejects old generations (1.0446ms)\n✔ uncertain failure removes optimistic state and history restores only persisted records (0.7946ms)\n✔ insufficient context is normal and historical content never reconstructs status (0.4562ms)\n✔ history pages deduplicate and prepend in server chronological order (0.8582ms)\n✔ page bounds cover empty, first and final history pages (0.5311ms)\n✔ only uncertain outcomes request reconciliation and errors remain safe Portuguese text (0.4812ms)\n✔ client creates session publicly and uses Widget header with credentials omitted (7.5201ms)\n✔ validates UUID, token, expiration and constructs pagination locally (1.0275ms)\n✔ Widget maps 400 safely with no retry (0.6691ms)\n✔ Widget maps 401 safely with no retry (0.546ms)\n✔ Widget maps 404 safely with no retry (0.3045ms)\n✔ Widget maps 429 safely with no retry (0.2411ms)\n✔ Widget maps 500 safely with no retry (0.4355ms)\n✔ Widget maps 502 safely with no retry (0.2612ms)\n✔ Widget maps 503 safely with no retry (0.4022ms)\n✔ network, timeout and unreadable success are uncertain without retries (1.4217ms)\n✔ internal source metadata is rejected at the browser boundary (0.662ms)\n✔ render/open/greeting creates no session; first valid send creates exactly once (5.1481ms)\n✔ one pending first send blocks duplicate creation and submission (0.6144ms)\n✔ storage persists when available and falls back to memory when denied (0.7723ms)\n✔ restored history uses retained token and reconciles IDs (1.4433ms)\n✔ expired or invalid session is cleared; new conversation requires deliberate action (3.2645ms)\n✔ uncertain session creation network/0 never repeats or sends (0.8594ms)\n✔ uncertain message network/0 refreshes history and never resends (0.7721ms)\n✔ uncertain session creation timeout/0 never repeats or sends (0.393ms)\n✔ uncertain message timeout/0 refreshes history and never resends (0.4007ms)\n✔ uncertain session creation technical/500 never repeats or sends (0.4805ms)\n✔ uncertain message technical/500 refreshes history and never resends (0.3774ms)\n✔ uncertain session creation technical/502 never repeats or sends (0.1907ms)\n✔ uncertain message technical/502 refreshes history and never resends (3.9412ms)\n✔ uncertain session creation technical/503 never repeats or sends (0.3803ms)\n✔ uncertain message technical/503 refreshes history and never resends (0.2951ms)\n✔ uncertain session creation unexpected/201 never repeats or sends (6.2503ms)\n✔ uncertain message unexpected/201 refreshes history and never resends (1.9551ms)\n✔ 429 shows Retry-After without retry and 404 becomes unavailable (0.6919ms)\n✔ insufficient context renders as a normal persisted answer (0.7866ms)\n✔ absolute expiration during a visit blocks send without new session or replay (0.4514ms)\n✔ history pagination uses trusted numbered pages and merges older persisted messages (0.8775ms)\n✔ valid send renders exactly one local USER immediately and reconciles persisted IDs (1.0341ms)\n✔ known 400 removes optimistic message and preserves draft without retry (3.0433ms)\n✔ known 401 removes optimistic message and preserves draft without retry (0.3392ms)\n✔ known 429 removes optimistic message and preserves draft without retry (0.2569ms)\n✔ optimistic state disappears before uncertain history refresh finishes (0.8295ms)\n✔ loader derives origin, builds only the approved frame URL and mounts once (19.9723ms)\n✔ async/defer DOM loading is deferred and duplicate initialization is suppressed before readiness (2.0101ms)\n✔ invalid assistant null fails safely (1.8754ms)\n✔ invalid assistant  fails safely (1.5253ms)\n✔ invalid assistant 1 fails safely (1.6107ms)\n✔ invalid assistant ../escape fails safely (2.3509ms)\n✔ invalid assistant https://evil.example fails safely (1.5414ms)\n✔ invalid assistant 12345678-1234-1234-1234-123456789abc/ fails safely (1.5179ms)\n✔ unsupported script source or absent currentScript fail safely (2.9935ms)\n✔ postMessage validates origin, source and complete bounded schema (2.0584ms)\n✔ greeting, answer, question and source HTML-like strings remain text with correct roles (7.6192ms)\n✔ optimistic question uses text DOM, shows pending status, then disappears on reconciliation or rejection (1.1956ms)\n✔ pending identity stays separate from persisted Message IDs and sources (5.613ms)\nℹ tests 224\nℹ suites 0\nℹ pass 224\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1420.1274\n",
+      "passed": 224,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "chrome",
+      "command": "venv/Scripts/python.exe backend/tests/f06_browsers.py",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-browsers-verified.log",
+      "sha256": "a540bf42da98d4279990150c08ec289b315e63b537ee5eab4a0339f22cacc7f6",
+      "bytes": 7134,
+      "output": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit\r\nIsolated verification database ready; pgvector=0.8.7\r\npanel: isolated fixture ready\r\nPASS Chat exposes Painel link only to admin\nPASS dashboard explains privacy and unpublished Widget creates no warning\nPASS admin dashboard and ready-without-chunks warning\nPASS 1366px visao-geral: no horizontal overflow\nPASS 1366px documentos: no horizontal overflow\nPASS 1366px assistentes: no horizontal overflow\nPASS 1366px usuarios: no horizontal overflow\nPASS 1366px feedbacks: no horizontal overflow\nPASS 1366px analytics: no horizontal overflow\nPASS 390px visao-geral: no horizontal overflow\nPASS 390px documentos: no horizontal overflow\nPASS 390px assistentes: no horizontal overflow\nPASS 390px usuarios: no horizontal overflow\nPASS 390px feedbacks: no horizontal overflow\nPASS 390px analytics: no horizontal overflow\nPASS 375px visao-geral: no horizontal overflow\nPASS 375px documentos: no horizontal overflow\nPASS 375px assistentes: no horizontal overflow\nPASS 375px usuarios: no horizontal overflow\nPASS 375px feedbacks: no horizontal overflow\nPASS 375px analytics: no horizontal overflow\nPASS 320px visao-geral: no horizontal overflow\nPASS 320px documentos: no horizontal overflow\nPASS 320px assistentes: no horizontal overflow\nPASS 320px usuarios: no horizontal overflow\nPASS 320px feedbacks: no horizontal overflow\nPASS 320px analytics: no horizontal overflow\nPASS v4 shows utilization, quality, knowledge with policy states\nPASS v4 API keeps all sensitive metrics withheld and feedback live\nPASS v5 contract keeps cohort families withheld and separately labels Feedback\nPASS v5 renderer distinguishes cohort, quarter and Feedback without exposing values\nPASS v5 renderer displays broad F intervals and T01 utility limits\nPASS month-only filters, partial coverage notice and no drilldown\nPASS old Analytics filters are rejected and error has no private values\nPASS month control retains focus after rendering\nPASS Analytics refresh preserves keyboard focus and section\nPASS Document names remain plain text\nPASS authorized file download returns stored bytes\nPASS authorized reprocessing accepted with confirmation\nPASS Assistant greeting persisted and activation does not publish\nPASS Assistant form uses neutral unpublished status\nPASS admin UI never displays invitation bearer URL\nPASS 320px activation: no horizontal overflow\nPASS activation headers protect bearer link\nPASS member Chat keeps Assistant selection and no administrative configuration\nPASS administrator deactivates employee\nPASS old browser loses session-authenticated DRF access\nPASS administrator reactivates employee\nPASS both old browser sessions remain invalid after reactivation\nPASS fresh password login works after reactivation\nPASS member cannot use administrative summary\nPASS member cannot use Feedback Analytics\nPASS second Institution cannot inspect first Institution users or Documents\nPASS second Institution Analytics is exactly its own Feedback\nPASS existing Feedback comments visible as text without transcripts or links\nPASS summary contains only operational fields and authorized Feedback\nPASS keyboard focus stays on the same logical user save action\nPASS strict CSP causes no browser violations\nPanel browser checks: 58 passed, 0 failed. Chrome + Django sessions + isolated PostgreSQL; test mail backend and mocked processing. No screen reader or external SMTP was tested.\npanel: clean teardown exit=0\r\nwidget: isolated fixture ready\r\nPASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.\nwidget: clean teardown exit=0\r\nfeedback: isolated fixture ready\r\nPASS F06 A04: old integer link has no private history or integer resolver\nPASS F06 A07: Chat DOM and URL carry public UUIDs\nPASS chat: positive Enter keeps focus while saving\nPASS chat: persistent saving announcement\nPASS chat: busy keyboard activation does not duplicate PUT\nPASS chat: positive Enter keeps focus after success\nPASS chat: positive server-confirmed selection\nPASS chat: persistent success announcement\nPASS chat: negative Enter keeps focus while saving\nPASS chat: persistent saving announcement\nPASS chat: busy keyboard activation does not duplicate PUT\nPASS chat: negative Enter keeps focus after success\nPASS chat: negative server-confirmed selection\nPASS chat: persistent success announcement\nPASS chat: Comentar Enter keeps focus within same Message\nPASS chat: unrelated rerender preserves draft and selection\nPASS chat: unrelated render does not repeat announcements\nPASS chat: Salvar Enter keeps focus during save\nPASS chat: Salvar Enter keeps focus after save\nPASS chat: comment remains literal text\nPASS chat: closing editor falls back within same Message\nPASS chat: error preserves Feedback button focus\nPASS chat: error announced through persistent region\nPASS chat: local 404 preserves chat and sources\nPASS chat: async completion respects manually moved focus\nPASS chat: reload restores persisted comment\nPASS chat: stale completion cannot steal focus\nPASS chat: stale success is not announced in another view\nPASS chat: CSP remains intact\nPASS Chat: Feedback never invokes RAG\nPASS F06 A08: Chat creation uses UUID URL\nPASS F06 A08: reloaded Chat continues with two USER/ASSISTANT pairs\nPASS widget: positive Enter keeps focus while saving\nPASS widget: persistent saving announcement\nPASS widget: busy keyboard activation does not duplicate PUT\nPASS widget: positive Enter keeps focus after success\nPASS widget: positive server-confirmed selection\nPASS widget: persistent success announcement\nPASS widget: negative Enter keeps focus while saving\nPASS widget: persistent saving announcement\nPASS widget: busy keyboard activation does not duplicate PUT\nPASS widget: negative Enter keeps focus after success\nPASS widget: negative server-confirmed selection\nPASS widget: persistent success announcement\nPASS widget: Comentar Enter keeps focus within same Message\nPASS widget: unrelated rerender preserves draft and selection\nPASS widget: unrelated render does not repeat announcements\nPASS widget: Salvar Enter keeps focus during save\nPASS widget: Salvar Enter keeps focus after save\nPASS widget: comment remains literal text\nPASS widget: closing editor falls back within same Message\nPASS widget: error preserves Feedback button focus\nPASS widget: error announced through persistent region\nPASS widget: local 404 preserves chat and sources\nPASS widget: async completion respects manually moved focus\nPASS widget: reload restores persisted comment\nPASS widget: stale completion cannot steal focus\nPASS widget: stale success is not announced in another view\nPASS widget: CSP remains intact\nPASS Widget: controls run inside iframe\nFeedback browser checks: 60 passed, 0 failed. Real Chrome/Django/PostgreSQL; mocked RAG. No screen reader was tested.\nfeedback: clean teardown exit=0\r\n",
+      "panel_passed": 58,
+      "feedback_chat_passed": 60,
+      "widget": "PASS",
+      "failed": 0,
+      "all_fixture_teardown_exit_codes": 0,
+      "manual_screen_reader": "not_executed",
+      "external_smtp": "not_executed"
+    },
+    {
+      "name": "full_backend",
+      "command": "S --database clarus_f06_final -m pytest -m '' --create-db --reuse-db -q --tb=short -rs",
+      "state": "passed",
+      "path": "/tmp/clarus-f06-full-verified.log",
+      "sha256": "2aa7d4900e1cf83c60c071f15d6e2ef1c249e2f72f4832963b535f03094a8b60",
+      "bytes": 3389,
+      "output": "........................................................................ [  2%]\r\n........................................................................ [  5%]\r\n........................................................................ [  7%]\r\n........................................................................ [ 10%]\r\n........................................................................ [ 12%]\r\n........................................................................ [ 15%]\r\n........................................................................ [ 18%]\r\n........................................................................ [ 20%]\r\n........................................................................ [ 23%]\r\n........................................................................ [ 25%]\r\n........................................................................ [ 28%]\r\n........................................................................ [ 31%]\r\n........................................................................ [ 33%]\r\n........................................................................ [ 36%]\r\n........................................................................ [ 38%]\r\n........................................................................ [ 41%]\r\n........................................................................ [ 44%]\r\n........................................................................ [ 46%]\r\n........................................................................ [ 49%]\r\n........................................................................ [ 51%]\r\n........................................................................ [ 54%]\r\n........................................................................ [ 56%]\r\n........................................................................ [ 59%]\r\n........................................................................ [ 62%]\r\n........................................................................ [ 64%]\r\n........................................................................ [ 67%]\r\n........................................................................ [ 69%]\r\n........................................................................ [ 72%]\r\n........................................................................ [ 75%]\r\n........................................................................ [ 77%]\r\n........................................................................ [ 80%]\r\n........................................................................ [ 82%]\r\n........................................................................ [ 85%]\r\n........................................................................ [ 88%]\r\n...........................................................s............ [ 90%]\r\n........................................................................ [ 93%]\r\n........................................................................ [ 95%]\r\n........................................................................ [ 98%]\r\n.............................................                            [100%]\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] backend\\tests\\test_jobs_integration.py:89: CLARUS_INTEGRATION_BROKER_URL is not configured\r\n2780 passed, 1 skipped in 718.10s (0:11:58)\r\n",
+      "passed": 2780,
+      "skipped": 1,
+      "exit_code": 0,
+      "duration": "718.10s (0:11:58)",
+      "failed": 0,
+      "skip_reason": "CLARUS_INTEGRATION_BROKER_URL not configured"
+    }
+  ],
+  "resumption_audit": {
+    "tested_runtime_source_hashes_matching": 68,
+    "runtime_source_mismatches": [],
+    "secure_uuid_schemas_verified": [
+      "Conversation",
+      "Message",
+      "WidgetMessage",
+      "UUIDIntegrationConversation",
+      "UUIDIntegrationMessage"
+    ],
+    "secure_path_parameters_verified": [
+      [
+        "/api/conversations/{id}/",
+        "get",
+        "id"
+      ],
+      [
+        "/api/conversations/{id}/messages/",
+        "get",
+        "id"
+      ],
+      [
+        "/api/conversations/{id}/messages/",
+        "post",
+        "id"
+      ],
+      [
+        "/api/conversations/{id}/messages/{message_id}/feedback/",
+        "put",
+        "id"
+      ],
+      [
+        "/api/conversations/{id}/messages/{message_id}/feedback/",
+        "put",
+        "message_id"
+      ],
+      [
+        "/api/v2/integration/conversations/{id}/",
+        "get",
+        "id"
+      ],
+      [
+        "/api/v2/integration/conversations/{id}/messages/",
+        "get",
+        "id"
+      ],
+      [
+        "/api/v2/integration/conversations/{id}/messages/",
+        "post",
+        "id"
+      ],
+      [
+        "/api/v2/integration/conversations/{id}/messages/{message_id}/feedback/",
+        "put",
+        "id"
+      ],
+      [
+        "/api/v2/integration/conversations/{id}/messages/{message_id}/feedback/",
+        "put",
+        "message_id"
+      ],
+      [
+        "/api/widget/{public_id}/messages/",
+        "get",
+        "public_id"
+      ],
+      [
+        "/api/widget/{public_id}/messages/",
+        "post",
+        "public_id"
+      ],
+      [
+        "/api/widget/{public_id}/messages/{message_id}/feedback/",
+        "put",
+        "message_id"
+      ],
+      [
+        "/api/widget/{public_id}/messages/{message_id}/feedback/",
+        "put",
+        "public_id"
+      ],
+      [
+        "/api/widget/{public_id}/sessions/",
+        "post",
+        "public_id"
+      ]
+    ],
+    "administrative_feedback_fields": [
+      "assistant",
+      "channel",
+      "comment",
+      "created_at",
+      "id",
+      "rating",
+      "updated_at"
+    ],
+    "legacy_integer_contract": "CONFIRMED_OPEN_D10",
+    "git_staged_diff_empty": true,
+    "HEAD": "1698940"
+  },
+  "resumption_validation": {
+    "existing_full_suite_finished": true,
+    "new_full_suite_started_after_resumption": false,
+    "implementation_changed_after_tested_snapshot": false
+  },
+  "launchers": {
+    "S": "venv/Scripts/python.exe backend/tests/f06_verify.py",
+    "browser": "venv/Scripts/python.exe backend/tests/f06_browsers.py"
+  },
+  "environment": {
+    "container": "clarus-bk012-postgres",
+    "postgresql": "18.6",
+    "pgvector": "0.8.7",
+    "python": "3.13.15",
+    "node": "24.14.0",
+    "real_openai_calls": false,
+    "production_changes": false
+  },
+  "intermediate_results": {
+    "first_full_backend": {
+      "passed": 2756,
+      "failed": 18,
+      "skipped": 1,
+      "log": "/tmp/clarus-f06-full.log",
+      "status": "superseded_by_corrected_final_run"
+    },
+    "superseded_second_full_run": "interrupted for known contract/test-fixture corrections; not counted as final acceptance",
+    "other_intermediate_failures": "UUID fixture/schema/browser readiness/selector expectations corrected; final checks replace them"
+  },
+  "matrix": {
+    "A-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-07": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-08": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-09": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "A-10": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "production_recovery_review": "manual_pending_F07",
+      "production_rollback": "not_executed"
+    },
+    "B-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-07": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "B-08": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "C-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "D-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "D-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "D-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "E-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "F-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "G-06": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "legacy_integers": "confirmed_by_executed_regression",
+      "D10": "OPEN",
+      "sunset_date": "pending_approved_operational_decision",
+      "operator": "pending_F07",
+      "production_cutover": "operationally_blocked"
+    },
+    "H-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "formal_privacy_acceptance": "pending_F08"
+    },
+    "H-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "formal_privacy_acceptance": "pending_F08"
+    },
+    "H-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "formal_privacy_acceptance": "pending_F08"
+    },
+    "H-04": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "formal_privacy_acceptance": "pending_F08"
+    },
+    "H-05": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18",
+      "formal_privacy_acceptance": "pending_F08"
+    },
+    "I-01": {
+      "coverage": "reused_existing_N1_and_public_state_regressions",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "I-02": {
+      "coverage": "reused_existing_N1_and_public_state_regressions",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "I-03": {
+      "coverage": "reused_existing_N1_and_public_state_regressions",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "I-04": {
+      "coverage": "reused_existing_N1_and_public_state_regressions",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "J-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "J-02": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "J-03": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "K-01": {
+      "coverage": "implemented_or_reused",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "K-02": {
+      "coverage": "reused_existing_complete_F01_F05_HFT_ledger_isolation_suite",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "K-03": {
+      "coverage": "reused_existing_complete_F01_F05_HFT_ledger_isolation_suite",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "K-04": {
+      "coverage": "reused_existing_complete_F01_F05_HFT_ledger_isolation_suite",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    },
+    "K-05": {
+      "coverage": "reused_existing_complete_F01_F05_HFT_ledger_isolation_suite",
+      "secure_surface_automation": "passed",
+      "verification_granularity": "Grouped according to the A-K matrix supplied in the task; independent full-source artifact comparison pending",
+      "detail_reference": "docs/bk-019-f06-implementation-report.md section 18"
+    }
+  },
+  "requirements": {
+    "R01": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R02": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R03": {
+      "status": "operational_dependency_open",
+      "reference": "report section 19"
+    },
+    "R04": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R05": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R06": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R07": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R08": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R09": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R10": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R11": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R12": {
+      "status": "operational_dependency_open",
+      "reference": "report section 19"
+    },
+    "R13": {
+      "status": "operational_dependency_open",
+      "reference": "report section 19"
+    },
+    "R14": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R15": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    },
+    "R16": {
+      "status": "implemented_or_preserved",
+      "reference": "report section 19"
+    }
+  },
+  "acceptance": {
+    "AC-01": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-02": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-03": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-04": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-05": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-06": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-07": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-08": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-09": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-10": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-11": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-12": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-13": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-14": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-15": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-16": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-17": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    },
+    "AC-18": {
+      "status": "not_independently_mapped",
+      "reason": "Complete authoritative numbered Claude artifact was not supplied/found; task principal conditions covered by tests, exact AC mapping pending reviewer artifact comparison."
+    }
+  },
+  "gate_snapshot": {
+    "gates": {
+      "CLARUS_ANALYTICS_ACTIVITY_ENABLED": false,
+      "CLARUS_ANALYTICS_COHORT_ENABLED": false,
+      "CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS": 7,
+      "CLARUS_ANALYTICS_COHORT_PROFILE": null,
+      "CLARUS_ANALYTICS_ISOLATED_TEST_MODE": false,
+      "CLARUS_ANALYTICS_KEY_ID": "",
+      "CLARUS_ANALYTICS_PRIVACY_PROFILE": null,
+      "CLARUS_ANALYTICS_THEMES_ENABLED": false,
+      "CLARUS_KNOWLEDGE_CAPTURE_ENABLED": false,
+      "CLARUS_KNOWLEDGE_CAPTURE_REVISION": ""
+    },
+    "migration_leaves": [
+      [
+        "accounts",
+        "0002_user_session_revocation_id"
+      ],
+      [
+        "admin",
+        "0003_logentry_add_action_flag_choices"
+      ],
+      [
+        "assistants",
+        "0002_assistant_public_id_assistant_widget_allowed_origins_and_more"
+      ],
+      [
+        "auth",
+        "0012_alter_user_first_name_max_length"
+      ],
+      [
+        "authtoken",
+        "0004_alter_tokenproxy_options"
+      ],
+      [
+        "contenttypes",
+        "0002_remove_content_type_name"
+      ],
+      [
+        "conversations",
+        "0017_public_uuid_contract"
+      ],
+      [
+        "documents",
+        "0006_chunk"
+      ],
+      [
+        "institutions",
+        "0005_release_append_only"
+      ],
+      [
+        "integrations",
+        "0001_initial"
+      ],
+      [
+        "sessions",
+        "0001_initial"
+      ]
+    ]
+  },
+  "F01_F05_preservation": {
+    "protected_paths_unchanged": [
+      "backend/apps/conversations/knowledge_gap_census.py",
+      "backend/apps/conversations/knowledge_gap_configuration.py",
+      "backend/apps/conversations/knowledge_gap_coverage.py",
+      "backend/apps/conversations/knowledge_gap_domains.py",
+      "backend/apps/conversations/knowledge_gap_evaluation.py",
+      "backend/apps/conversations/knowledge_gap_evaluation_text.py",
+      "backend/apps/conversations/knowledge_gap_retention.py",
+      "backend/apps/conversations/knowledge_gap_statistics.py",
+      "backend/apps/conversations/knowledge_gap_utility.py",
+      "backend/apps/conversations/knowledge_gaps.py",
+      "backend/apps/conversations/migrations/0001_initial.py",
+      "backend/apps/conversations/migrations/0002_alter_conversation_user_widgetsession_and_more.py",
+      "backend/apps/conversations/migrations/0003_remove_conversation_conversations_single_owner_and_more.py",
+      "backend/apps/conversations/migrations/0004_feedback.py",
+      "backend/apps/conversations/migrations/0005_knowledgegapcaptureepoch_knowledgegapcoveragefailure_and_more.py",
+      "backend/apps/conversations/migrations/0006_knowledge_gap_policy_v2_epoch.py",
+      "backend/apps/conversations/migrations/0007_knowledge_gap_retention_scope.py",
+      "backend/apps/conversations/migrations/0008_knowledge_gap_capture_interval.py",
+      "backend/apps/conversations/migrations/0009_knowledgegapmark_cohort_month_and_more.py",
+      "backend/apps/conversations/migrations/0010_cohort_retention_ownership.py",
+      "backend/apps/conversations/migrations/0011_capture_configuration_digest.py",
+      "backend/apps/conversations/migrations/0012_thematic_integrity_preparation.py",
+      "backend/apps/conversations/migrations/0013_thematic_integrity_guards.py",
+      "backend/apps/conversations/migrations/0014_immutable_mark_category.py",
+      "backend/apps/conversations/migrations/__init__.py",
+      "backend/apps/institutions/__init__.py",
+      "backend/apps/institutions/admin.py",
+      "backend/apps/institutions/analytics_contributions.py",
+      "backend/apps/institutions/apps.py",
+      "backend/apps/institutions/cohort_accounting.py",
+      "backend/apps/institutions/cohort_contributions.py",
+      "backend/apps/institutions/cohort_legacy.py",
+      "backend/apps/institutions/cohort_privacy.py",
+      "backend/apps/institutions/cohort_reporting.py",
+      "backend/apps/institutions/disclosure.py",
+      "backend/apps/institutions/legacy_thematic_policy.py",
+      "backend/apps/institutions/management/__init__.py",
+      "backend/apps/institutions/management/commands/__init__.py",
+      "backend/apps/institutions/management/commands/analytics_cohorts.py",
+      "backend/apps/institutions/management/commands/analytics_monthly.py",
+      "backend/apps/institutions/migrations/0001_initial.py",
+      "backend/apps/institutions/migrations/0002_analyticsmonthlypublication.py",
+      "backend/apps/institutions/migrations/0003_analytics_privacy_release.py",
+      "backend/apps/institutions/migrations/0004_analyticscohortrelease_analyticscohortsnapshot_and_more.py",
+      "backend/apps/institutions/migrations/0005_release_append_only.py",
+      "backend/apps/institutions/migrations/__init__.py",
+      "backend/apps/institutions/models.py",
+      "backend/apps/institutions/monthly.py",
+      "backend/apps/institutions/privacy.py",
+      "backend/apps/institutions/privacy_accounting.py",
+      "backend/apps/institutions/summary.py",
+      "backend/apps/institutions/urls.py",
+      "backend/config/settings/__init__.py",
+      "backend/config/settings/base.py",
+      "backend/config/settings/development.py",
+      "backend/config/settings/production.py",
+      "backend/config/settings/test.py"
+    ],
+    "derived_models_from_KnowledgeGapMark_unchanged": true,
+    "existing_migrations_changed": false,
+    "HFT_P2_W7_L1_60_ledger_retention_certification_v4_retirement_N1_R1_R2": "preserved; no algorithm/accounting changes"
+  },
+  "public_sequence_exceptions": [
+    {
+      "path": "/api/integration/conversations/…",
+      "contract": "legacy_unversioned_BK016",
+      "surfaces": [
+        "Conversation list/create IDs",
+        "Message history/turn IDs",
+        "integer Conversation and Message feedback paths"
+      ],
+      "risk": "HIGH D10 OPEN",
+      "consumer_strategy": "UNKNOWN; no rollout/cutover presumed"
+    }
+  ],
+  "not_executed": [
+    "production inventory/monitoring and stored client ID investigation",
+    "production backfill/rollout/lock-capacity testing",
+    "approved legacy sunset/cutover",
+    "manual screen reader or external SMTP acceptance",
+    "formal F08 residual-risk/release acceptance"
+  ],
+  "git": {
+    "branch": "feat/bk-019-product-analytcs",
+    "head": "169894076c40e4cb88299fec23f5b3955ac2401d",
+    "status": "M README.md\n M backend/apps/conversations/feedback.py\n M backend/apps/conversations/feedback_views.py\n M backend/apps/conversations/models.py\n M backend/apps/conversations/serializers.py\n M backend/apps/conversations/views.py\n M backend/apps/institutions/analytics.py\n M backend/apps/institutions/cohort_api.py\n M backend/apps/integrations/serializers.py\n M backend/apps/integrations/urls.py\n M backend/apps/integrations/views.py\n M backend/apps/web/static/web/js/activation.js\n M backend/apps/web/static/web/js/api.js\n M backend/apps/web/static/web/js/controller.js\n M backend/apps/web/static/web/js/main.js\n M backend/apps/web/static/web/js/render.js\n M backend/apps/web/static/web/js/state.js\n M backend/apps/web/templates/web/chat.html\n M backend/apps/web/templates/web/panel.html\n M backend/apps/widget/serializers.py\n M backend/apps/widget/static/widget/js/api.js\n M backend/apps/widget/static/widget/js/controller.js\n M backend/apps/widget/static/widget/js/main.js\n M backend/apps/widget/static/widget/js/render.js\n M backend/apps/widget/static/widget/js/state.js\n M backend/apps/widget/templates/widget/frame.html\n M backend/apps/widget/urls.py\n M backend/apps/widget/views.py\n M backend/tests/conftest.py\n M backend/tests/js/api.test.mjs\n M backend/tests/js/controller.test.mjs\n M backend/tests/js/feedback-browser-smoke.mjs\n M backend/tests/js/feedback.test.mjs\n M backend/tests/js/panel-browser-smoke.mjs\n M backend/tests/js/state.test.mjs\n M backend/tests/js/widget-api.test.mjs\n M backend/tests/js/widget-browser-smoke.mjs\n M backend/tests/js/widget-controller.test.mjs\n M backend/tests/js/widget-state.test.mjs\n M backend/tests/test_admin_panel_web.py\n M backend/tests/test_analytics_v4.py\n M backend/tests/test_conversation_turns.py\n M backend/tests/test_conversations_api.py\n M backend/tests/test_conversations_flow_api.py\n M backend/tests/test_feedback.py\n M backend/tests/test_feedback_openapi.py\n M backend/tests/test_feedback_throttling.py\n M backend/tests/test_feedback_transactions.py\n M backend/tests/test_institution_activity_analytics.py\n M backend/tests/test_institution_admin_isolation.py\n M backend/tests/test_institution_revocation.py\n M backend/tests/test_institution_summary.py\n M backend/tests/test_knowledge_gap_retention_migrations.py\n M backend/tests/test_n2_migrations.py\n M backend/tests/test_pagination.py\n M backend/tests/test_web.py\n M backend/tests/test_widget.py\n M backend/tests/widget_browser_server.py\n M docs/architecture/api.md\n M docs/architecture/conversations.md\n M docs/architecture/public-identifiers-proposal.md\n M docs/architecture/web-chat.md\n M docs/bk-019-f04-implementation-report.md\n M docs/bk-019-f04-statistical-notes.md\n M docs/bk-019-f05-implementation-report.md\n M docs/bk-019-v4-implementation-report.md\n M docs/institutional-administration.md\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/conversations/migrations/0015_public_uuid_expand.py\n?? backend/apps/conversations/migrations/0016_public_uuid_backfill.py\n?? backend/apps/conversations/migrations/0017_public_uuid_contract.py\n?? backend/apps/conversations/public_identifiers.py\n?? backend/tests/f06_browsers.py\n?? backend/tests/f06_migration_fixtures.py\n?? backend/tests/f06_verify.py\n?? backend/tests/js/f06-public-identifiers.test.mjs\n?? backend/tests/js/public-id-fixtures.mjs\n?? backend/tests/test_f06_privacy_boundaries.py\n?? backend/tests/test_f06_public_identifiers.py\n?? backend/tests/test_f06_uuid_migrations.py\n?? docs/bk-019-f06-implementation-report.md\n?? docs/bk-019-f06-runbook.md\n?? docs/bk-019-f06-verification.json",
+    "staged_diff": "",
+    "changed_tracked_paths": [
+      "README.md",
+      "backend/apps/conversations/feedback.py",
+      "backend/apps/conversations/feedback_views.py",
+      "backend/apps/conversations/models.py",
+      "backend/apps/conversations/serializers.py",
+      "backend/apps/conversations/views.py",
+      "backend/apps/institutions/analytics.py",
+      "backend/apps/institutions/cohort_api.py",
+      "backend/apps/integrations/serializers.py",
+      "backend/apps/integrations/urls.py",
+      "backend/apps/integrations/views.py",
+      "backend/apps/web/static/web/js/api.js",
+      "backend/apps/web/static/web/js/controller.js",
+      "backend/apps/web/static/web/js/main.js",
+      "backend/apps/web/static/web/js/render.js",
+      "backend/apps/web/static/web/js/state.js",
+      "backend/apps/web/templates/web/chat.html",
+      "backend/apps/web/templates/web/panel.html",
+      "backend/apps/widget/serializers.py",
+      "backend/apps/widget/static/widget/js/api.js",
+      "backend/apps/widget/static/widget/js/controller.js",
+      "backend/apps/widget/static/widget/js/main.js",
+      "backend/apps/widget/static/widget/js/render.js",
+      "backend/apps/widget/static/widget/js/state.js",
+      "backend/apps/widget/templates/widget/frame.html",
+      "backend/apps/widget/urls.py",
+      "backend/apps/widget/views.py",
+      "backend/tests/conftest.py",
+      "backend/tests/js/api.test.mjs",
+      "backend/tests/js/controller.test.mjs",
+      "backend/tests/js/feedback-browser-smoke.mjs",
+      "backend/tests/js/feedback.test.mjs",
+      "backend/tests/js/panel-browser-smoke.mjs",
+      "backend/tests/js/state.test.mjs",
+      "backend/tests/js/widget-api.test.mjs",
+      "backend/tests/js/widget-browser-smoke.mjs",
+      "backend/tests/js/widget-controller.test.mjs",
+      "backend/tests/js/widget-state.test.mjs",
+      "backend/tests/test_admin_panel_web.py",
+      "backend/tests/test_analytics_v4.py",
+      "backend/tests/test_conversation_turns.py",
+      "backend/tests/test_conversations_api.py",
+      "backend/tests/test_conversations_flow_api.py",
+      "backend/tests/test_feedback.py",
+      "backend/tests/test_feedback_openapi.py",
+      "backend/tests/test_feedback_throttling.py",
+      "backend/tests/test_feedback_transactions.py",
+      "backend/tests/test_institution_activity_analytics.py",
+      "backend/tests/test_institution_admin_isolation.py",
+      "backend/tests/test_institution_revocation.py",
+      "backend/tests/test_institution_summary.py",
+      "backend/tests/test_knowledge_gap_retention_migrations.py",
+      "backend/tests/test_n2_migrations.py",
+      "backend/tests/test_pagination.py",
+      "backend/tests/test_web.py",
+      "backend/tests/test_widget.py",
+      "backend/tests/widget_browser_server.py",
+      "docs/architecture/api.md",
+      "docs/architecture/conversations.md",
+      "docs/architecture/public-identifiers-proposal.md",
+      "docs/architecture/web-chat.md",
+      "docs/bk-019-f04-implementation-report.md",
+      "docs/bk-019-f04-statistical-notes.md",
+      "docs/bk-019-f05-implementation-report.md",
+      "docs/bk-019-v4-implementation-report.md",
+      "docs/institutional-administration.md",
+      "docs/integrations.md",
+      "docs/widget.md"
+    ],
+    "untracked_paths": [
+      "backend/apps/conversations/migrations/0015_public_uuid_expand.py",
+      "backend/apps/conversations/migrations/0016_public_uuid_backfill.py",
+      "backend/apps/conversations/migrations/0017_public_uuid_contract.py",
+      "backend/apps/conversations/public_identifiers.py",
+      "backend/tests/f06_browsers.py",
+      "backend/tests/f06_migration_fixtures.py",
+      "backend/tests/f06_verify.py",
+      "backend/tests/js/f06-public-identifiers.test.mjs",
+      "backend/tests/js/public-id-fixtures.mjs",
+      "backend/tests/test_f06_privacy_boundaries.py",
+      "backend/tests/test_f06_public_identifiers.py",
+      "backend/tests/test_f06_uuid_migrations.py",
+      "docs/bk-019-f06-implementation-report.md",
+      "docs/bk-019-f06-runbook.md",
+      "docs/bk-019-f06-verification.json"
+    ],
+    "commits_created": false,
+    "staged": false
+  },
+  "source_hashes": [
+    {
+      "path": "README.md",
+      "sha256": "c1ac7e4bef1e8425c942ae04a764075c920310dbca94f0d463630dffa551a772",
+      "bytes": 7391
+    },
+    {
+      "path": "backend/apps/conversations/feedback.py",
+      "sha256": "3604bc20ce2b1430b8d069fbce540f48d7fe520146a35e3beb389e595fed4925",
+      "bytes": 876
+    },
+    {
+      "path": "backend/apps/conversations/feedback_views.py",
+      "sha256": "d5c5b27d5a721714095ad4240e5e3da05fbc354b522ef83e78dd712a654b1fd8",
+      "bytes": 1553
+    },
+    {
+      "path": "backend/apps/conversations/migrations/0015_public_uuid_expand.py",
+      "sha256": "6b7fe7cd9121228bafe9805976fc3a92c1b846c89e84d61f915168d993c894e3",
+      "bytes": 930
+    },
+    {
+      "path": "backend/apps/conversations/migrations/0016_public_uuid_backfill.py",
+      "sha256": "d08126aa6678a1b2b665fd77102664e989212d6fdeb6d78e29f780118468a370",
+      "bytes": 1192
+    },
+    {
+      "path": "backend/apps/conversations/migrations/0017_public_uuid_contract.py",
+      "sha256": "3349db4f52be287b1d22782bafcc81249697c000a1d09e54000b1a0d9203aed9",
+      "bytes": 4060
+    },
+    {
+      "path": "backend/apps/conversations/models.py",
+      "sha256": "52e0d9f9994e81b2f4844206d1831085f56473d58b089316619a45668c6ba065",
+      "bytes": 16178
+    },
+    {
+      "path": "backend/apps/conversations/public_identifiers.py",
+      "sha256": "2a20530ac0aef19b4b9c853a79b04f1c88d7ea6d92c70585fb375c696f73ae8f",
+      "bytes": 1124
+    },
+    {
+      "path": "backend/apps/conversations/serializers.py",
+      "sha256": "43d907a779bb6d897ad91b82097f454b629c78a0e93110ce7300af9f2d7d7a18",
+      "bytes": 5608
+    },
+    {
+      "path": "backend/apps/conversations/views.py",
+      "sha256": "4976ce0c17d637549fbd3a4b30d449fe9894c8266474da29995b9537340a4aff",
+      "bytes": 12930
+    },
+    {
+      "path": "backend/apps/institutions/analytics.py",
+      "sha256": "316fc4ceb243c534e8852e29ae8ae8528fb7f55abde464e8297d23bebee13650",
+      "bytes": 13212
+    },
+    {
+      "path": "backend/apps/institutions/cohort_api.py",
+      "sha256": "d0eebaf7c38e95f436ec6679433b4f0888bcac04a18770b279943f5197927941",
+      "bytes": 9316
+    },
+    {
+      "path": "backend/apps/integrations/serializers.py",
+      "sha256": "772903887e035ef0c8dc3be49cd04ef31065c7be54bb841bf0ab0e57ddd2a952",
+      "bytes": 8920
+    },
+    {
+      "path": "backend/apps/integrations/urls.py",
+      "sha256": "fd99525d01fbe71a8d99f4ddcabf75e610d51db91b6e5d00467437cb7ac4bd6c",
+      "bytes": 922
+    },
+    {
+      "path": "backend/apps/integrations/views.py",
+      "sha256": "83d8196350e6782aac60a0c41ddb85295e47d768948f0eb1dd975365d262098d",
+      "bytes": 19871
+    },
+    {
+      "path": "backend/apps/web/static/web/js/api.js",
+      "sha256": "b18791d74b9a909a977087b14b02541bcba5b17fde0c005f101b11e215d4bfa2",
+      "bytes": 5433
+    },
+    {
+      "path": "backend/apps/web/static/web/js/controller.js",
+      "sha256": "3f68885eb7a775112cebf1ae81c855aa60fd85c2abc544cd3c46faa358c3f42a",
+      "bytes": 15258
+    },
+    {
+      "path": "backend/apps/web/static/web/js/main.js",
+      "sha256": "7b6f084bcadd2220e439612aaa757358ce93ed8375f23a9c4aee3469bee6a2b5",
+      "bytes": 3209
+    },
+    {
+      "path": "backend/apps/web/static/web/js/render.js",
+      "sha256": "01b05e5f963978bb463ad11feae6cb50b3760df1f73eac82d058d13680a5f47e",
+      "bytes": 9814
+    },
+    {
+      "path": "backend/apps/web/static/web/js/state.js",
+      "sha256": "c79b28422685d9abb89260370cc55b7c4fde59007360579b1b9cefd36768fd92",
+      "bytes": 4956
+    },
+    {
+      "path": "backend/apps/web/templates/web/chat.html",
+      "sha256": "4bb7b4ca05dc20bb246bf2b8e7f7e5be3489ffba47477526a30f9b354ff78cb6",
+      "bytes": 3284
+    },
+    {
+      "path": "backend/apps/web/templates/web/panel.html",
+      "sha256": "de34eec6db646fb9f72cb128f54e37d2ee90e9b54aff314cfb92034ac7a32810",
+      "bytes": 14209
+    },
+    {
+      "path": "backend/apps/widget/serializers.py",
+      "sha256": "1e4739fb0ef9fdb235b51c49b26919c4c4e39ae5684fc21b92cf256e18d1a6aa",
+      "bytes": 1394
+    },
+    {
+      "path": "backend/apps/widget/static/widget/js/api.js",
+      "sha256": "13bfb6d652715963831e41709b8688f960ac97458e411f187f2091fb88a70224",
+      "bytes": 4021
+    },
+    {
+      "path": "backend/apps/widget/static/widget/js/controller.js",
+      "sha256": "bd390d24aba23d58d69d4efc32a1af68233f178532dcb94e0d3aae12b26c6e51",
+      "bytes": 7480
+    },
+    {
+      "path": "backend/apps/widget/static/widget/js/main.js",
+      "sha256": "d82d2aa8821396873002e81c9706f6810c77358032210dbbcd2706108fff9974",
+      "bytes": 2298
+    },
+    {
+      "path": "backend/apps/widget/static/widget/js/render.js",
+      "sha256": "cf479d0d6c11d3ed57954f443c02d218564726f8cbe108066d56e8c6aa19eda9",
+      "bytes": 7266
+    },
+    {
+      "path": "backend/apps/widget/static/widget/js/state.js",
+      "sha256": "9265f0e6358b315d10715bfb1a18d7f24e5a933397a8d408cfa04d96db50ac86",
+      "bytes": 1259
+    },
+    {
+      "path": "backend/apps/widget/templates/widget/frame.html",
+      "sha256": "c33df7973e6ee03cf9809cebc98f0e727fbce06ddc9d16be2ed467f20b4aee77",
+      "bytes": 1403
+    },
+    {
+      "path": "backend/apps/widget/urls.py",
+      "sha256": "4eea2d5bd7d3b124d850c2999a2b3176d93d31bc841517f74d00b8c018a477d3",
+      "bytes": 624
+    },
+    {
+      "path": "backend/apps/widget/views.py",
+      "sha256": "05f173b486c6b213be4e1482896eee00fb8cc15c87767c48fea1b2e3f4491527",
+      "bytes": 8796
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "sha256": "9dda1afd81a35b1efba188758255453808b7e585a81a386377790ccfb8954947",
+      "bytes": 4001
+    },
+    {
+      "path": "backend/tests/f06_browsers.py",
+      "sha256": "79573c82aa08b79af674e5254408bb317bfcf8bfaf5dcf4eb84cd039d98f808e",
+      "bytes": 4452
+    },
+    {
+      "path": "backend/tests/f06_migration_fixtures.py",
+      "sha256": "53fb8f7df14a9fe149d9af529fe83d0dd211ef254f472c83150cfe734d1ff0e0",
+      "bytes": 515
+    },
+    {
+      "path": "backend/tests/f06_verify.py",
+      "sha256": "f9dbf59aa1728361efdd1e53bac6d31f45fd25ae0fb9d9aadc85747bd6cea18f",
+      "bytes": 2859
+    },
+    {
+      "path": "backend/tests/js/api.test.mjs",
+      "sha256": "7f8602faa01cef36a4eea20402cd202d78c0cbf41dec8bd77d165cd8edd512b9",
+      "bytes": 5713
+    },
+    {
+      "path": "backend/tests/js/controller.test.mjs",
+      "sha256": "ce346d2959bf881d55776d7f85bf584b9b14467f1cc3360b5fd9c450763c7dc3",
+      "bytes": 16779
+    },
+    {
+      "path": "backend/tests/js/f06-public-identifiers.test.mjs",
+      "sha256": "c653b52112542dc44fcf5cdb2ee83d310406ac5385de3f77b88994b81267ed7a",
+      "bytes": 2933
+    },
+    {
+      "path": "backend/tests/js/feedback-browser-smoke.mjs",
+      "sha256": "e1f42a56b979d9762c0cc55d1e5df3c77032de35c4ff57189e12e6ac2d09129f",
+      "bytes": 20329
+    },
+    {
+      "path": "backend/tests/js/feedback.test.mjs",
+      "sha256": "cf6e83e5eea22076d35b579c0fbf861468af343e089bdc22fdf4f069c4a84b7e",
+      "bytes": 18053
+    },
+    {
+      "path": "backend/tests/js/panel-browser-smoke.mjs",
+      "sha256": "7982f36d710cd842f16c2d31862095b4e0ce2d741aecbcc3fd316ba18a288b5f",
+      "bytes": 22544
+    },
+    {
+      "path": "backend/tests/js/public-id-fixtures.mjs",
+      "sha256": "8cbb36fa4a87e7b26ee0f56d03fb8821efb24121f2e61fb9bea106ad02cc9586",
+      "bytes": 192
+    },
+    {
+      "path": "backend/tests/js/state.test.mjs",
+      "sha256": "f0aa2b42a834ffec10b0ee82e8298eaa2cd43399f050cefaaa73433b1ec24408",
+      "bytes": 6774
+    },
+    {
+      "path": "backend/tests/js/widget-api.test.mjs",
+      "sha256": "c9ad6510447633e6fea7720971615cc439ab157dd4e85ff859b8f1031f64cbcb",
+      "bytes": 3948
+    },
+    {
+      "path": "backend/tests/js/widget-browser-smoke.mjs",
+      "sha256": "cafaf1d4bef3fa53e70845ea668310cd5492894d3d9f475b24aaed52fa746efc",
+      "bytes": 12832
+    },
+    {
+      "path": "backend/tests/js/widget-controller.test.mjs",
+      "sha256": "74cb3bfac134acd9f52fd32d2fd4ccf61a015484c4395eb290bf7721ff2cde4f",
+      "bytes": 10934
+    },
+    {
+      "path": "backend/tests/js/widget-state.test.mjs",
+      "sha256": "24985cebf782533bf1a53df53f1f5cd5e52a263513de3e2f020a786f82ae0494",
+      "bytes": 761
+    },
+    {
+      "path": "backend/tests/test_admin_panel_web.py",
+      "sha256": "a6a7d691e517530889f14a249847dd85023664a263f3f1ea12321fa670fb8927",
+      "bytes": 2187
+    },
+    {
+      "path": "backend/tests/test_analytics_v4.py",
+      "sha256": "2df94f32b1ea9b0692cb01f39a1cc89a814edd72d8338a6ceed21c4654802594",
+      "bytes": 17680
+    },
+    {
+      "path": "backend/tests/test_conversation_turns.py",
+      "sha256": "12ab22d3b50d90ffe49cb5fe248b126ea4596e29d0f08ef2f694514aea183abf",
+      "bytes": 11272
+    },
+    {
+      "path": "backend/tests/test_conversations_api.py",
+      "sha256": "9a11b9f533847906a3d13af2a232868e433a1920bc17c968a73e7397b0da65dd",
+      "bytes": 6810
+    },
+    {
+      "path": "backend/tests/test_conversations_flow_api.py",
+      "sha256": "d11657e5b82e14bfef2c903e84dc19e1dbefdc07fc3bec5f3cb83013869573c0",
+      "bytes": 9416
+    },
+    {
+      "path": "backend/tests/test_f06_privacy_boundaries.py",
+      "sha256": "39ed10b6a76aa41e57239a6986f854de13f33e0a0418edc2b0fc4e26303901e6",
+      "bytes": 4719
+    },
+    {
+      "path": "backend/tests/test_f06_public_identifiers.py",
+      "sha256": "f6c66653f3d2dc085ff4e8318878b474ea0967e3671a30cac8cfc688e387e172",
+      "bytes": 10828
+    },
+    {
+      "path": "backend/tests/test_f06_uuid_migrations.py",
+      "sha256": "27ce873393ec9de1cec975a24adf9d3108c2220f5a18b719264a5eae60a31b38",
+      "bytes": 16497
+    },
+    {
+      "path": "backend/tests/test_feedback.py",
+      "sha256": "a3314f1aca0c77387fbe0c981cfcd7d77846dcc29fe289566ebf1f60b8e0a851",
+      "bytes": 22984
+    },
+    {
+      "path": "backend/tests/test_feedback_openapi.py",
+      "sha256": "40d359bafdb3d9a86e9538422b242bb8c0a699fb1cc484ec66ba413ed1e8cb1f",
+      "bytes": 3662
+    },
+    {
+      "path": "backend/tests/test_feedback_throttling.py",
+      "sha256": "92d16dd991c67d752b8ac4078c8529521fefa532f0aad037f3bcb43cf7dffd29",
+      "bytes": 10857
+    },
+    {
+      "path": "backend/tests/test_feedback_transactions.py",
+      "sha256": "d25cefbf15dab5635f66b8b5eadb3e66d4deb410e8f75825406cf4e338ec3fee",
+      "bytes": 3220
+    },
+    {
+      "path": "backend/tests/test_institution_activity_analytics.py",
+      "sha256": "ae4543cfd547b122c0985e4e109ffd08923b47c07cb8ebc65c4ae9b063788a88",
+      "bytes": 9886
+    },
+    {
+      "path": "backend/tests/test_institution_admin_isolation.py",
+      "sha256": "5040f7bdf890106e9e9cfb8dd679fb912e7aa4b99ca881f0daa1ac0704f576f6",
+      "bytes": 6653
+    },
+    {
+      "path": "backend/tests/test_institution_revocation.py",
+      "sha256": "1ee59f76797111090946ea92cb3fc8d2714cb65c17ececd728bce64bb5f1c160",
+      "bytes": 8370
+    },
+    {
+      "path": "backend/tests/test_institution_summary.py",
+      "sha256": "2955a593c7bc827b8ed0f9966fa3d747c0f934684ba63b4129575e79dff5aea1",
+      "bytes": 10721
+    },
+    {
+      "path": "backend/tests/test_knowledge_gap_retention_migrations.py",
+      "sha256": "7765ab94f6b89ff41a58dc88fb1c99d0510c72c97695b13173a703e3c8abc015",
+      "bytes": 5309
+    },
+    {
+      "path": "backend/tests/test_n2_migrations.py",
+      "sha256": "fa6246f02e796526e4b916c57febd62c3dec787dc4157e9f45e50628021114c8",
+      "bytes": 4363
+    },
+    {
+      "path": "backend/tests/test_pagination.py",
+      "sha256": "503b05370216b5ac8dbff60f196119a494d2c5a832246107849e738a977753b0",
+      "bytes": 5056
+    },
+    {
+      "path": "backend/tests/test_web.py",
+      "sha256": "5e7e73c3029919a1c777bf0c97218b15762ac6881f6c0b95676369b2e5b79aed",
+      "bytes": 14320
+    },
+    {
+      "path": "backend/tests/test_widget.py",
+      "sha256": "55ceaa521d94e662c15de656eba7c1ae7c55053e623209013d2f76297eb7e01d",
+      "bytes": 24935
+    },
+    {
+      "path": "backend/tests/widget_browser_server.py",
+      "sha256": "123cca64b58bbca6a7061ce0bfd7b774ab7c1cd043903e827fd4f8c187451c01",
+      "bytes": 8609
+    },
+    {
+      "path": "docs/architecture/api.md",
+      "sha256": "d3235c5bcb44d835ef787d163d0d5197a79585143128f6d80a6419bbae95e83d",
+      "bytes": 40197
+    },
+    {
+      "path": "docs/architecture/conversations.md",
+      "sha256": "42a55c12f2ffcb4213d733a7d78d5e76182e9da106a7c25d74da1890f9c46e58",
+      "bytes": 23419
+    },
+    {
+      "path": "docs/architecture/public-identifiers-proposal.md",
+      "sha256": "15ffaa2c678e558639b42b17bbf66749d31ff55e6a3f538fcf33d8f6808d3399",
+      "bytes": 5263
+    },
+    {
+      "path": "docs/architecture/web-chat.md",
+      "sha256": "3515bca93c807cbc5b48f7d88aacf2ef6f987d970272e9f3af50b9545cfadd5c",
+      "bytes": 15723
+    },
+    {
+      "path": "docs/bk-019-f04-implementation-report.md",
+      "sha256": "1f5811918c5641873142ea9a51256b616be64e5dc70c81b6b7c53a342a8b5f13",
+      "bytes": 26567
+    },
+    {
+      "path": "docs/bk-019-f04-statistical-notes.md",
+      "sha256": "345ccceec99e6aeeefed84250934683da2cab6439eed04a8f742a232eeb3f8d0",
+      "bytes": 12289
+    },
+    {
+      "path": "docs/bk-019-f05-implementation-report.md",
+      "sha256": "0bcebb70538edc7d26fdb93f492039d23c2ca91af8a1a5d3460bbc7ebb88324d",
+      "bytes": 26791
+    },
+    {
+      "path": "docs/bk-019-f06-implementation-report.md",
+      "sha256": "4c0ae2b5ef73bd80b60c4e1c5807d8a25c576b2d65c303310ca9ef5a4c0b8773",
+      "bytes": 28920
+    },
+    {
+      "path": "docs/bk-019-f06-runbook.md",
+      "sha256": "0eab358a802919932b6fe44d48c226d61aa6af8fa1ee13e6745d909f9e98221f",
+      "bytes": 8645
+    },
+    {
+      "path": "docs/bk-019-v4-implementation-report.md",
+      "sha256": "7d515f98da2863e121cf8f34e97545f061fd849e6d12070c82448bbde994fc03",
+      "bytes": 23086
+    },
+    {
+      "path": "docs/institutional-administration.md",
+      "sha256": "aed86b76358a8568db47e9aef7907b12657b8b5afe2efc4505acbb892f11e68f",
+      "bytes": 24037
+    },
+    {
+      "path": "docs/integrations.md",
+      "sha256": "6aa44d4fad242b4470ff680b9d94a1baadaf8aee021c15ff3b11bbf6c1fd6c23",
+      "bytes": 27691
+    },
+    {
+      "path": "docs/widget.md",
+      "sha256": "cfcb2aa7bb1af34199ca315fd18ef386825ca11c174e05fae48eaef16b978169",
+      "bytes": 23044
+    }
+  ]
+}

@@ -19,7 +19,7 @@ URL = "/api/conversations/"
 
 
 def detail(row):
-    return f"{URL}{row.pk}/"
+    return f"{URL}{row.public_id}/"
 
 
 @pytest.mark.parametrize("owner", [0, 1, 2])
@@ -29,7 +29,9 @@ def test_own_list_and_scoped_reads(people, owner):
         for index, user in enumerate(people.users)
     ]
     api = authenticated_client(people.users[owner])
-    assert [row["id"] for row in api.get(URL).json()["results"]] == [rows[owner].pk]
+    assert [row["id"] for row in api.get(URL).json()["results"]] == [
+        str(rows[owner].public_id)
+    ]
     for index, row in enumerate(rows):
         expected = 200 if index == owner else 404
         assert api.get(detail(row)).status_code == expected
@@ -42,7 +44,7 @@ def test_own_list_and_scoped_reads(people, owner):
             {"user": people.users[2].pk, "institution": people.institutions[1].pk},
             HTTP_X_INSTITUTION_ID=str(people.institutions[1].pk),
         ).json()["results"]
-    ] == [rows[owner].pk]
+    ] == [str(rows[owner].public_id)]
 
 
 def test_representation_and_id_order(conversation):
@@ -69,7 +71,10 @@ def test_representation_and_id_order(conversation):
     }
     data = api.get(detail(conversation)).json()
     assert set(data) == set(listing) | {"messages"}
-    assert [row["id"] for row in data["messages"]] == [first.pk, second.pk]
+    assert [row["id"] for row in data["messages"]] == [
+        str(first.public_id),
+        str(second.public_id),
+    ]
     assert set(data["messages"][0]) == {
         "id",
         "role",
@@ -97,15 +102,15 @@ def test_activity_ordering(conversation):
     Conversation.objects.all().update(updated_at=timezone.now())
     api = authenticated_client(conversation.user)
     assert [row["id"] for row in api.get(URL).json()["results"]] == [
-        row.pk for row in reversed(rows)
+        str(row.public_id) for row in reversed(rows)
     ]
     Conversation.objects.filter(pk=conversation.pk).update(
         updated_at=timezone.now() + timedelta(days=1)
     )
     assert [row["id"] for row in api.get(URL).json()["results"]] == [
-        rows[0].pk,
-        rows[2].pk,
-        rows[1].pk,
+        str(rows[0].public_id),
+        str(rows[2].public_id),
+        str(rows[1].public_id),
     ]
 
 

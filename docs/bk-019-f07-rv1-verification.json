@@ -1,0 +1,442 @@
+{
+  "schema": "clarus.f07-rv1-verification.v1",
+  "verified_at_utc": "2026-11-12T02:30:56.318807+00:00",
+  "scope": "BK-019-F07 RV1/F-01 only; independent technical review pending; no production authorization",
+  "final_status": "F07 RV1 REMEDIATED — READY FOR FOCUSED INDEPENDENT REVIEW",
+  "git_baseline": {
+    "git status --short": " M backend/apps/web/static/web/js/activation.js\n",
+    "git branch --show-current": "feat/bk-019-product-analytcs\n",
+    "git log -5 --oneline": "5cafbf9 docs(privacy): document external ledger protocol and trust boundaries\n81fe4db test(privacy): cover external ledger recovery and intent failures\n9608924 feat(privacy): chain external release evidence with position witness\naaea744 docs(operations): document F07 runbook, decisions and verification evidence\n52fcec7 feat(privacy): fence publication on external ledger checkpoint and journal\n",
+    "git diff --stat": "",
+    "git diff --name-status": "",
+    "git diff --cached --name-status": "",
+    "activation_sha256": "281df6eb9682afca373fe879f5e39297ac3efcdb8c5e17948372031f4a66a123"
+  },
+  "environment": {
+    "postgresql": "18.6",
+    "pgvector": "0.8.7",
+    "python": "3.13.15",
+    "django": "6.1.2",
+    "test_host": "Windows Python processes; Linux PostgreSQL container",
+    "container": "clarus-bk012-postgres",
+    "port": "127.0.0.1:55432",
+    "database": "clarus_f07_rv1",
+    "pytest_database": "test_clarus_f07_rv1",
+    "evidence": "real temporary files and fsync; simulated provisioning authority and RNG; no real OpenAI calls"
+  },
+  "architecture": {
+    "global_lock": 1900701,
+    "writer": "Institution -> coverage (190019,1) -> transaction advisory 1900701 -> journal -> position; advisory retained through outer commit/rollback",
+    "audit_before": "REPEATABLE READ READ ONLY -> snapshot/ledger -> files; no PostgreSQL serialization",
+    "audit_after": "READ ONLY acquisition transaction + session advisory 1900701 -> commit acquisition -> new REPEATABLE READ READ ONLY -> snapshot/ledger -> journal -> position -> commit/rollback -> finally unlock same session",
+    "default_lock_timeout_ms": 5000,
+    "allowed_lock_timeout_ms": [
+      1,
+      60000
+    ],
+    "read_statement_timeout_seconds": 60,
+    "total_audit_duration_limit": null,
+    "pool_requirement": "direct or session pooling; transaction/statement pooling unsupported",
+    "failure_cleanup": "close connection if acquisition/cancellation/commit uncertain or unlock fails; finally unlock after read transaction",
+    "file_lock": "unchanged nonblocking fail-closed; no new timeout/retry"
+  },
+  "pre_fix": {
+    "executed_before_production_edit": true,
+    "original_reviewer_script_available": false,
+    "equivalent_probes": "two independent processes/connections, pipe barriers, isolated journals and real PostgreSQL",
+    "result": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "seconds": 14.326
+    },
+    "before_result": {
+      "samplers": 3,
+      "writer_error": "ExternalEvidenceError",
+      "committed_releases": 0,
+      "journal": "intent without result",
+      "audit_findings": {
+        "external_institution_quarantined": 1
+      }
+    },
+    "partial_intent": {
+      "audit_findings": {
+        "external_evidence_invalid": 1
+      },
+      "writer_after_resume": "commit, one release, three samplers, final findings empty"
+    }
+  },
+  "initial_test_setup_errors": {
+    "count": 2,
+    "reason": "missing fixture imports removed by lint autofix; fixed explicit fixture aliases and enabled import",
+    "is_rv1_reproduction": false,
+    "artifact": "transcript only; initial prefix log/XML overwritten by successful reproduction"
+  },
+  "first_post_fix_run": {
+    "result": {
+      "tests": 15,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 14,
+      "seconds": 80.709
+    },
+    "reason_for_failure": "Windows byte-range lock rejects read_bytes during hold; compare persistent state before/after release instead",
+    "product_failure": false
+  },
+  "focused": {
+    "command": "venv/Scripts/python.exe <temporary run.py> pytest backend/tests/test_f07_rv1.py -q --junitxml=<rv1.xml>",
+    "equivalent_repository_launcher": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_rv1 -m pytest backend/tests/test_f07_rv1.py -q",
+    "result": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 20,
+      "seconds": 88.444
+    },
+    "real_independent_processes": true,
+    "independent_process_cases": 16,
+    "coordinator_transaction_cases": 4,
+    "read_only_enforced_sqlstate": "25006",
+    "precommit_release_count": 0,
+    "postcommit_audited_release_count": 1,
+    "postcommit_findings": {},
+    "expected_h_sampler_calls": 3,
+    "additional_draw_or_refund": false,
+    "session_locks_remaining": 0
+  },
+  "backend_full": {
+    "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_rv1 -m pytest backend/tests -q --tb=short --junitxml=<backend-full.xml>",
+    "result": {
+      "tests": 2918,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2918,
+      "seconds": 893.338
+    },
+    "modules": {
+      "backend.tests.test_accounts": 25,
+      "backend.tests.test_accounts_admin": 5,
+      "backend.tests.test_accounts_api": 24,
+      "backend.tests.test_admin_panel_web": 3,
+      "backend.tests.test_analytics_f01": 44,
+      "backend.tests.test_analytics_f01_concurrency": 11,
+      "backend.tests.test_analytics_f01_fallback": 9,
+      "backend.tests.test_analytics_privacy": 44,
+      "backend.tests.test_analytics_privacy_concurrency": 2,
+      "backend.tests.test_analytics_privacy_mechanism": 31,
+      "backend.tests.test_analytics_privacy_migrations": 2,
+      "backend.tests.test_analytics_v4": 67,
+      "backend.tests.test_analytics_v4_concurrency": 4,
+      "backend.tests.test_api_contracts": 28,
+      "backend.tests.test_api_settings": 10,
+      "backend.tests.test_assistants": 8,
+      "backend.tests.test_assistants_admin": 3,
+      "backend.tests.test_assistants_api": 41,
+      "backend.tests.test_chunking": 13,
+      "backend.tests.test_cohort_accounting": 13,
+      "backend.tests.test_cohort_api": 11,
+      "backend.tests.test_cohort_closure": 44,
+      "backend.tests.test_cohort_closure_utility": 3,
+      "backend.tests.test_cohort_inputs": 18,
+      "backend.tests.test_cohort_legacy_state": 16,
+      "backend.tests.test_cohort_mechanism": 31,
+      "backend.tests.test_cohort_migrations": 2,
+      "backend.tests.test_cohort_publication": 24,
+      "backend.tests.test_conversation_sources": 1,
+      "backend.tests.test_conversation_turns": 34,
+      "backend.tests.test_conversations": 11,
+      "backend.tests.test_conversations_api": 24,
+      "backend.tests.test_conversations_flow_api": 38,
+      "backend.tests.test_document_files": 76,
+      "backend.tests.test_document_processing": 61,
+      "backend.tests.test_document_processing_api": 30,
+      "backend.tests.test_document_processing_concurrency": 2,
+      "backend.tests.test_documents": 17,
+      "backend.tests.test_documents_admin": 7,
+      "backend.tests.test_documents_api": 32,
+      "backend.tests.test_embeddings": 32,
+      "backend.tests.test_f05_classifier_configuration": 54,
+      "backend.tests.test_f05_contract_alignment": 36,
+      "backend.tests.test_f05_contributions": 7,
+      "backend.tests.test_f05_evaluation": 27,
+      "backend.tests.test_f05_legacy_readonly": 3,
+      "backend.tests.test_f05_migrations": 3,
+      "backend.tests.test_f05_retention": 13,
+      "backend.tests.test_f05_review_database": 7,
+      "backend.tests.test_f05_review_evaluation": 11,
+      "backend.tests.test_f05_review_migrations": 2,
+      "backend.tests.test_f05_review_remediation": 17,
+      "backend.tests.test_f05_rr1b_integrity": 77,
+      "backend.tests.test_f05_rr1cf_evidence": 28,
+      "backend.tests.test_f05_rr1cf_integrity": 93,
+      "backend.tests.test_f05_rr_corpus": 56,
+      "backend.tests.test_f05_rr_legacy": 25,
+      "backend.tests.test_f05_rr_preparation": 4,
+      "backend.tests.test_f05_structural_contract": 58,
+      "backend.tests.test_f06_legacy_retirement_plan": 2,
+      "backend.tests.test_f06_privacy_boundaries": 4,
+      "backend.tests.test_f06_public_identifiers": 23,
+      "backend.tests.test_f06_uuid_migrations": 6,
+      "backend.tests.test_f07_ledger": 18,
+      "backend.tests.test_f07_operations": 15,
+      "backend.tests.test_f07_remediation": 83,
+      "backend.tests.test_f07_rv1": 20,
+      "backend.tests.test_feedback": 126,
+      "backend.tests.test_feedback_openapi": 2,
+      "backend.tests.test_feedback_throttling": 13,
+      "backend.tests.test_feedback_transactions": 3,
+      "backend.tests.test_generation": 176,
+      "backend.tests.test_health": 1,
+      "backend.tests.test_indexing": 35,
+      "backend.tests.test_indexing_concurrency": 1,
+      "backend.tests.test_indexing_unit": 13,
+      "backend.tests.test_institution_activity_analytics": 27,
+      "backend.tests.test_institution_admin_isolation": 15,
+      "backend.tests.test_institution_analytics": 25,
+      "backend.tests.test_institution_analytics_openapi": 1,
+      "backend.tests.test_institution_concurrency": 12,
+      "backend.tests.test_institution_openapi": 1,
+      "backend.tests.test_institution_revocation": 5,
+      "backend.tests.test_institution_summary": 5,
+      "backend.tests.test_institution_users_api": 44,
+      "backend.tests.test_institutions": 10,
+      "backend.tests.test_institutions_admin": 5,
+      "backend.tests.test_integration_concurrency": 4,
+      "backend.tests.test_integration_migrations": 1,
+      "backend.tests.test_integration_openapi": 1,
+      "backend.tests.test_integration_resource_limits": 24,
+      "backend.tests.test_integration_throttling": 12,
+      "backend.tests.test_integrations": 138,
+      "backend.tests.test_jobs": 18,
+      "backend.tests.test_jobs_integration": 1,
+      "backend.tests.test_knowledge_gap_coverage": 29,
+      "backend.tests.test_knowledge_gap_coverage_concurrency": 3,
+      "backend.tests.test_knowledge_gap_coverage_lifecycle": 36,
+      "backend.tests.test_knowledge_gap_coverage_migrations": 2,
+      "backend.tests.test_knowledge_gap_retention": 43,
+      "backend.tests.test_knowledge_gap_retention_concurrency": 7,
+      "backend.tests.test_knowledge_gap_retention_migrations": 2,
+      "backend.tests.test_knowledge_gaps": 56,
+      "backend.tests.test_n2_classifier_acceptance": 172,
+      "backend.tests.test_n2_migrations": 1,
+      "backend.tests.test_n2_publication_security": 19,
+      "backend.tests.test_openapi": 2,
+      "backend.tests.test_pagination": 5,
+      "backend.tests.test_rag": 91,
+      "backend.tests.test_session_revocation_migration": 1,
+      "backend.tests.test_setup": 2,
+      "backend.tests.test_throttling": 6,
+      "backend.tests.test_web": 35,
+      "backend.tests.test_widget": 72,
+      "backend.tests.test_widget_migrations": 1,
+      "backend.tests.test_widget_throttling": 21
+    },
+    "integration_marker": "excluded by repository defaults; one deselected, not counted as passed",
+    "previous_round_results_reused": false
+  },
+  "checks": {
+    "ruff_check": {
+      "command": "venv/Scripts/python.exe -m ruff check .",
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "command": "venv/Scripts/python.exe -m ruff format --check .",
+      "exit_code": 0,
+      "files": 366
+    },
+    "django_check": {
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_rv1 backend/manage.py check",
+      "exit_code": 0
+    },
+    "makemigrations": {
+      "command": "venv/Scripts/python.exe backend/tests/f07_verify.py --database clarus_f07_rv1 backend/manage.py makemigrations --check --dry-run",
+      "exit_code": 0
+    },
+    "git_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  },
+  "real_cli_timeout": {
+    "exit_code": 1,
+    "stdout_events": [
+      {
+        "duration_ms": 0,
+        "operation": "ledger_audit",
+        "period": null,
+        "run_id": "51d46c40-101d-4eea-a4c7-3809ec4b90ec",
+        "schema": "clarus.operations.v1",
+        "state": "started",
+        "timestamp": "2026-11-12T02:20:25.214273Z"
+      },
+      {
+        "code": "concurrency",
+        "duration_ms": 251,
+        "failures": 1,
+        "operation": "ledger_audit",
+        "period": null,
+        "run_id": "51d46c40-101d-4eea-a4c7-3809ec4b90ec",
+        "schema": "clarus.operations.v1",
+        "state": "failed",
+        "timestamp": "2026-11-12T02:20:25.465121Z"
+      }
+    ],
+    "stderr": "CommandError: Ledger audit failed; no database repair performed.",
+    "child_locks_remaining": 0,
+    "database": "clarus_f07_rv1"
+  },
+  "gates": {
+    "settings": {
+      "CLARUS_ANALYTICS_ACTIVITY_ENABLED": false,
+      "CLARUS_ANALYTICS_THEMES_ENABLED": false,
+      "CLARUS_ANALYTICS_COHORT_ENABLED": false,
+      "CLARUS_ANALYTICS_ISOLATED_TEST_MODE": false,
+      "CLARUS_KNOWLEDGE_CAPTURE_ENABLED": false
+    },
+    "disclosure": {
+      "ACTIVITY_RELEASE_APPROVED": false,
+      "THEMES_RELEASE_APPROVED": false,
+      "THEMES_CLASSIFIER_INDEPENDENTLY_VALIDATED": false,
+      "THEMES_PRODUCT_PRIVACY_APPROVED": false
+    },
+    "cohort": {
+      "COHORT_RELEASE_APPROVED": false,
+      "THEMATIC_COHORT_COVERAGE_APPROVED": false
+    },
+    "profiles_absent": true,
+    "django_pool": false
+  },
+  "negative_controls": [
+    {
+      "mutation": "legacy",
+      "method": "child-local context replacement; production sources never mutated",
+      "detected": "audit file hold aborts legitimate post-draw writer; intermediate intent causes false global finding"
+    },
+    {
+      "mutation": "stale",
+      "method": "child-local RR transaction with SELECT pg_advisory_xact_lock before wait",
+      "detected": "auditor count=0 after writer committed; false institutional quarantine; fixed sequence count=1"
+    }
+  ],
+  "not_executed": [
+    "separate explicit lock-order inversion mutant",
+    "separate timeout-to-integrity mutant",
+    "Redis integration test",
+    "real WORM/ACL/rollback-independent retention and authentic current position",
+    "external pool/proxy, network loss and multihost failover",
+    "representative capacity/SLO validation",
+    "independent review of this correction"
+  ],
+  "operational_limits": [
+    "no total audit duration limit; SQL limits per statement/acquisition",
+    "fixed session required across transactions",
+    "database advisory does not serialize separate PostgreSQL installations",
+    "process death tested; network-loss release depends on server detection",
+    "storage trust assumptions and F08 approval remain external dependencies"
+  ],
+  "changed_files": [
+    "backend/apps/institutions/management/commands/audit_analytics_ledger.py",
+    "backend/tests/f07_rv1_worker.py",
+    "backend/tests/test_f07_rv1.py",
+    "docs/bk-019-f07-r01-r02-adversarial-matrix.md",
+    "docs/bk-019-f07-operations-runbook.md",
+    "docs/bk-019-f07-rv1-remediation-report.md",
+    "docs/bk-019-f07-rv1-verification.json"
+  ],
+  "source_sha256": {
+    "backend/apps/institutions/management/commands/audit_analytics_ledger.py": "5f82021da40e2a51d9c19ea622ba29706e7328c930bf877e38fdb99a86a766bd",
+    "backend/tests/f07_rv1_worker.py": "9abfc957507b2a3f9057d82e99a03dc51f44ca90d3b54647ddf43bf73c72d082",
+    "backend/tests/test_f07_rv1.py": "a81dc06b100a87881b66ce49b8a755e76a074838d77836da0acf11f4c6f9a8e5",
+    "docs/bk-019-f07-r01-r02-adversarial-matrix.md": "dcba81761d9365703c5b8ce20a09790a692e4007ea800d684d5adfba7e4fcb2c",
+    "docs/bk-019-f07-operations-runbook.md": "e83f8115d92d316b41ec3b5a5bd4751434272549d07a6292df7093542e88d9e3",
+    "docs/bk-019-f07-rv1-remediation-report.md": "203e22d7d75b251547b6d787ea58c119168a3e2b430d5d9078531360f22b796e"
+  },
+  "artifacts": [
+    {
+      "path": ".pytest_cache/f07-rv1/backend-full.log",
+      "sha256": "4255fcc2af2bd6fb520bfca5c3e82477397836676b807e5ed81d2846ab3ba085"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/backend-full.xml",
+      "sha256": "b7e9f5c3b6a3a114963bf028e7d69443346e423bc56ae11e8f04ecc039359730"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/baseline.json",
+      "sha256": "8be96c0728888a358cec8076fe29f6886e0b28bc72e8bffe9c0bdc8e56aa1719"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/cli-timeout.json",
+      "sha256": "499d4ffc6cfc68f85481de6dd496b99a6fbb869d70f6baa3a442218d5bd209c2"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/django-check.log",
+      "sha256": "f87ceb15410bde28ff826ce26228e0576558258fa64d145847921a593a61ee63"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/format.log",
+      "sha256": "19e3d64a25913a6750e3b91e4cc09429150ce7e7e7650f1d4d77d553e4dc8c8d"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/gates.json",
+      "sha256": "dc4f9cf6f096342bbf79133494daa6a00053c5494a01e69420c6c87989fc922d"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/makemigrations.log",
+      "sha256": "93e6e2d5be3c054add80c0f19101608803f7ca8a7df1fa41f76bbb9a1f570f4a"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/prefix.log",
+      "sha256": "6fffc06998e73fc5821e5443cf6b8165d5ab1026519113993faea9c0ee7b2532"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/prefix.xml",
+      "sha256": "24c6c75c41d920710a5402e40b8f942eac8a984ac6b021d45e43b0de7bed02da"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/rv1-first.log",
+      "sha256": "355d7e3b7567828d29d073143f9cfe43b029cad2fff3dc865c1c51ade0ca8336"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/rv1-first.xml",
+      "sha256": "595fbba31e78ee96f7204b2814104a0c50405fc83eeff4d6931c9803485289df"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/rv1.log",
+      "sha256": "6860e6484487f6881a94a2ccf24092f7ea28aa999378a12ed66d83395184ce71"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/rv1.xml",
+      "sha256": "a06bd6ef3ac3d7b9abada4a0077e607998038af013d7dd7ded60c28b8284d3b2"
+    },
+    {
+      "path": ".pytest_cache/f07-rv1/setup.log",
+      "sha256": "2677da99d7ac30a8c20ce09bf7f44a6f0e0bbc3caa1bee321838a153afe5fd13"
+    }
+  ],
+  "git_final": {
+    "git status --short": " M backend/apps/institutions/management/commands/audit_analytics_ledger.py\n M backend/apps/web/static/web/js/activation.js\n M docs/bk-019-f07-operations-runbook.md\n M docs/bk-019-f07-r01-r02-adversarial-matrix.md\n?? backend/tests/f07_rv1_worker.py\n?? backend/tests/test_f07_rv1.py\n?? docs/bk-019-f07-rv1-remediation-report.md\n?? docs/bk-019-f07-rv1-verification.json\n",
+    "git branch --show-current": "feat/bk-019-product-analytcs\n",
+    "git log -5 --oneline": "5cafbf9 docs(privacy): document external ledger protocol and trust boundaries\n81fe4db test(privacy): cover external ledger recovery and intent failures\n9608924 feat(privacy): chain external release evidence with position witness\naaea744 docs(operations): document F07 runbook, decisions and verification evidence\n52fcec7 feat(privacy): fence publication on external ledger checkpoint and journal\n",
+    "git diff --stat": " .../management/commands/audit_analytics_ledger.py  | 71 +++++++++++++++++++---\n docs/bk-019-f07-operations-runbook.md              | 70 ++++++++++++++++++++-\n docs/bk-019-f07-r01-r02-adversarial-matrix.md      | 63 ++++++++++++++++++-\n 3 files changed, 195 insertions(+), 9 deletions(-)\n",
+    "git diff --name-status": "M\tbackend/apps/institutions/management/commands/audit_analytics_ledger.py\nM\tdocs/bk-019-f07-operations-runbook.md\nM\tdocs/bk-019-f07-r01-r02-adversarial-matrix.md\n",
+    "git diff --cached --name-status": ""
+  },
+  "activation_sha256_preserved": "281df6eb9682afca373fe879f5e39297ac3efcdb8c5e17948372031f4a66a123",
+  "cleanup": {
+    "active_other_client_connections": 0,
+    "remaining_test_databases": [],
+    "base_database_retained": "clarus_f07_rv1",
+    "persistent_development_databases_modified": false,
+    "container_initial_state": "stopped",
+    "container_final_state": "stopped"
+  }
+}

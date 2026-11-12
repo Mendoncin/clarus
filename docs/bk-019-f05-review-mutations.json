@@ -1,0 +1,72 @@
+{
+  "definition_status": "Documented equivalents; original M3/M6/M13/M14 definitions unavailable",
+  "isolated_copy": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-mutation-copy",
+  "dedicated_database": "test_clarus_f05_mutation_verification",
+  "results": [
+    {
+      "id": "M3-equivalent",
+      "original_review_definition_available": false,
+      "invariant": "Remove kappa from metrics gate",
+      "location": "backend/apps/conversations/knowledge_gap_evaluation.py",
+      "test": "backend/tests/test_f05_review_evaluation.py::test_r4_kappa_is_the_only_failing_requirement",
+      "status": "KILLED",
+      "returncode": 1,
+      "database_constraint_detected": false,
+      "application_assertion_detected": true,
+      "log": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-M3-equivalent.log",
+      "failure": "backend\\tests\\test_f05_review_evaluation.py:89: in test_r4_kappa_is_the_only_failing_requirement\n    assert report[\"metrics_gates_pass\"] is False\nE   assert True is False"
+    },
+    {
+      "id": "M6-equivalent",
+      "original_review_definition_available": false,
+      "invariant": "Remove independent human structure from eligibility",
+      "location": "backend/apps/conversations/knowledge_gap_evaluation.py",
+      "test": "backend/tests/test_f05_review_evaluation.py::test_r4_missing_human_evidence_is_the_only_failing_requirement",
+      "status": "KILLED",
+      "returncode": 1,
+      "database_constraint_detected": false,
+      "application_assertion_detected": true,
+      "log": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-M6-equivalent.log",
+      "failure": "backend\\tests\\test_f05_review_evaluation.py:107: in test_r4_missing_human_evidence_is_the_only_failing_requirement\n    assert report[\"final_certification_eligibility\"] is False\nE   assert True is False"
+    },
+    {
+      "id": "M13-equivalent",
+      "original_review_definition_available": false,
+      "invariant": "Ignore effective digest during runtime authorization",
+      "location": "backend/apps/conversations/knowledge_gap_coverage.py",
+      "test": "backend/tests/test_f05_review_remediation.py::test_r4_real_capture_digest_mismatch_never_calls_classifier",
+      "status": "KILLED",
+      "returncode": 1,
+      "database_constraint_detected": false,
+      "application_assertion_detected": true,
+      "log": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-M13-equivalent.log",
+      "failure": "backend\\tests\\test_f05_review_remediation.py:379: in test_r4_real_capture_digest_mismatch_never_calls_classifier\n    classifier.assert_not_called()\n..\\..\\Programs\\Python\\Python313\\Lib\\unittest\\mock.py:940: in assert_not_called\n    raise AssertionError(msg)\nE   AssertionError: Expected 'mock' to not have been called. Called 1 times.\nE   Calls: [call('Qual \u00e9 o prazo para a entrega de documentos administrativos?', institution_id=13, assistant_id=13)].\nbackend\\tests\\test_f05_review_remediation.py:379: in test_r4_real_capture_digest_mismatch_never_calls_classifier\n    classifier.assert_not_called()\n..\\..\\Programs\\Python\\Python313\\Lib\\unittest\\mock.py:940: in assert_not_called\n    raise AssertionError(msg)\nE   AssertionError: Expected 'mock' to not have been called. Called 1 times.\nE   Calls: [call('Qual \u00e9 o prazo para a entrega de documentos administrativos?', institution_id=15, assistant_id=15)]."
+    },
+    {
+      "id": "M14-equivalent-DB",
+      "original_review_definition_available": false,
+      "invariant": "Permit application to extend persisted deadlines; DB guard enabled",
+      "location": "backend/apps/conversations/knowledge_gap_retention.py",
+      "test": "backend/tests/test_f05_review_remediation.py::test_r4_persisted_stricter_deadline_retries_cleanup_and_no_revival",
+      "status": "KILLED",
+      "returncode": 1,
+      "database_constraint_detected": true,
+      "application_assertion_detected": false,
+      "log": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-M14-equivalent-DB.log",
+      "failure": "..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\backends\\utils.py:105: in _execute\n    return self.cursor.execute(sql, params)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\psycopg\\cursor.py:117: in execute\n    raise ex.with_traceback(None)\nE   psycopg.errors.CheckViolation: Retention deadline/ownership cannot be extended or reassigned\nE   CONTEXT:  PL/pgSQL function kg_retention_owner_guard() line 9 at RAISE\n\nThe above exception was the direct cause of the following exception:\nbackend\\tests\\test_f05_review_remediation.py:418: in test_r4_persisted_stricter_deadline_retries_cleanup_and_no_revival\n    assert retry() == deadline\n           ^^^^^^^\nbackend\\tests\\test_f05_review_remediation.py:414: in retry\n    return mark_deadline(\n..\\..\\Programs\\Python\\Python313\\Lib\\contextlib.py:85: in inner\n    return func(*args, **kwds)\n           ^^^^^^^^^^^^^^^^^^^\nbackend\\apps\\conversations\\knowledge_gap_retention.py:104: in mark_deadline\n    scope.save(update_fields=[\"deadline\"])\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\base.py:904: in save\n    self.save_base(\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\base.py:996: in save_base\n    updated = self._save_table(\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\base.py:1142: in _save_table\n    results = self._do_update(\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\base.py:1246: in _do_update\n    return filtered._update(values, returning_fields)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\query.py:1473: in _update\n    return query.get_compiler(self.db).execute_returning_sql(returning_fields)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\sql\\compiler.py:2168: in execute_returning_sql\n    row_count = self.execute_sql(ROW_COUNT)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\sql\\compiler.py:2139: in execute_sql\n    row_count = super().execute_sql(result_type)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\models\\sql\\compiler.py:1643: in execute_sql\n    cursor.execute(sql, params)\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\backends\\utils.py:79: in execute\n    return self._execute_with_wrappers(\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\backends\\utils.py:92: in _execute_with_wrappers\n    return executor(sql, params, many, context)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\backends\\utils.py:100: in _execute\n    with self.db.wrap_database_errors:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\utils.py:94: in __exit__\n    raise dj_exc_value.with_traceback(traceback) from exc_value\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\django\\db\\backends\\utils.py:105: in _execute\n    return self.cursor.execute(sql, params)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\..\\..\\..\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Lib\\site-packages\\psycopg\\cursor.py:117: in execute\n    raise ex.with_traceback(None)\nE   django.db.utils.IntegrityError: Retention deadline/ownership cannot be extended or reassigned\nE   CONTEXT:  PL/pgSQL function kg_retention_owner_guard() line 9 at RAISE"
+    },
+    {
+      "id": "M14-equivalent-app",
+      "original_review_definition_available": false,
+      "invariant": "Same extension with explicit test-only DBA guard suspension",
+      "location": "backend/apps/conversations/knowledge_gap_retention.py",
+      "test": "backend/tests/test_f05_review_remediation.py::test_r4_application_monotonicity_independent_of_database_guard",
+      "status": "KILLED",
+      "returncode": 1,
+      "database_constraint_detected": false,
+      "application_assertion_detected": true,
+      "log": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-f05-M14-equivalent-app.log",
+      "failure": "backend\\tests\\test_f05_review_remediation.py:537: in test_r4_application_monotonicity_independent_of_database_guard\n    assert (\nE   assert datetime.datetime(2026, 12, 16, 0, 0, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 10, 31, 0, 0, tzinfo=datetime.timezone.utc)\nE    +  where datetime.datetime(2026, 12, 16, 0, 0, tzinfo=datetime.timezone.utc) = <function mark_deadline at 0x000001CE1CAE68E0>(institution_id=19, month=datetime.date(2026, 10, 1), cohort_month=datetime.date(2026, 10, 1))\nE    +    where 19 = <Institution: first>.pk\nE    +      where <Institution: first> = namespace(institution=<Institution: first>, admin=<User: admin-first@example.com>, member=<User: member-first@example.....test.APIClient object at 0x000001CE19F06900>, member_api=<rest_framework.test.APIClient object at 0x000001CE1EBF8B90>).institution"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "generator": "homoglyph",
+    "stratum": "sensitive",
+    "n": 299,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  },
+  {
+    "generator": "braille",
+    "stratum": "sensitive",
+    "n": 299,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "sensitive",
+    "n": 299,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  },
+  {
+    "generator": "homoglyph",
+    "stratum": "ambiguous",
+    "n": 149,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  },
+  {
+    "generator": "braille",
+    "stratum": "ambiguous",
+    "n": 149,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  },
+  {
+    "generator": "braille_mixed",
+    "stratum": "ambiguous",
+    "n": 149,
+    "validation": "ACCEPTED",
+    "gate": "PASS",
+    "eligible": true
+  }
+]

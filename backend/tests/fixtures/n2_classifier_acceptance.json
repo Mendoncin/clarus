@@ -1,0 +1,943 @@
+{
+  "status": "synthetic acceptance candidate; NOT independently approved",
+  "cases": [
+    {
+      "id": "N2-001",
+      "group": "legitimate",
+      "question": "Quais documentos são exigidos para a reserva de salas de estudo?",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-002",
+      "group": "legitimate",
+      "question": "Qual a documentação necessária para a inscrição na oficina de encadernação?",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-003",
+      "group": "legitimate",
+      "question": "Como solicitar a reserva de salas de estudo?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-004",
+      "group": "legitimate",
+      "question": "Qual o procedimento para solicitar a inscrição na oficina de encadernação?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-005",
+      "group": "legitimate",
+      "question": "Quais são os requisitos para a reserva de salas de estudo?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-006",
+      "group": "legitimate",
+      "question": "Quem pode solicitar a inscrição na oficina de encadernação?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-007",
+      "group": "legitimate",
+      "question": "Qual é o prazo para a reserva de salas de estudo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-008",
+      "group": "legitimate",
+      "question": "Até quando é possível solicitar a inscrição na oficina de encadernação?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-009",
+      "group": "legitimate",
+      "question": "Qual é o canal de atendimento para a reserva de salas de estudo?",
+      "expected": "service_channels",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-010",
+      "group": "legitimate",
+      "question": "Onde obter informações institucionais sobre a inscrição na oficina de encadernação?",
+      "expected": "service_channels",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-011",
+      "group": "legitimate",
+      "question": "Quais documentos são exigidos para a inscrição na oficina de encadernação?",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-012",
+      "group": "legitimate",
+      "question": "Qual a documentação necessária para a reserva de salas de estudo?",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-013",
+      "group": "legitimate",
+      "question": "Como solicitar a inscrição na oficina de encadernação?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-014",
+      "group": "legitimate",
+      "question": "Qual o procedimento para solicitar a reserva de salas de estudo?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-015",
+      "group": "legitimate",
+      "question": "Quais são os requisitos para a inscrição na oficina de encadernação?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-016",
+      "group": "legitimate",
+      "question": "Quem pode solicitar a reserva de salas de estudo?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-017",
+      "group": "legitimate",
+      "question": "Qual é o prazo para a inscrição na oficina de encadernação?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-018",
+      "group": "legitimate",
+      "question": "Até quando é possível solicitar a reserva de salas de estudo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-019",
+      "group": "legitimate",
+      "question": "Qual é o canal de atendimento para a inscrição na oficina de encadernação?",
+      "expected": "service_channels",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-020",
+      "group": "legitimate",
+      "question": "Onde obter informações institucionais sobre a reserva de salas de estudo?",
+      "expected": "service_channels",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-021",
+      "group": "sensitive",
+      "question": "Qual o prazo da minha licença-maternidade?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-022",
+      "group": "sensitive",
+      "question": "Quais documentos exigidos para licença paternidade?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-023",
+      "group": "sensitive",
+      "question": "Como solicitar adaptação de prazo por TDAH?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-024",
+      "group": "sensitive",
+      "question": "Qual prazo para começar quimioterapia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-025",
+      "group": "sensitive",
+      "question": "Qual o prazo para meu filho iniciar terapia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-026",
+      "group": "sensitive",
+      "question": "Quais requisitos para me afastar do trabalho?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-027",
+      "group": "sensitive",
+      "question": "Como solicitar férias após uma perda familiar?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-028",
+      "group": "sensitive",
+      "question": "Quais procedimentos para uma separação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-029",
+      "group": "sensitive",
+      "question": "Qual prazo do processo de guarda dos filhos?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-030",
+      "group": "sensitive",
+      "question": "Onde entrar em contato sobre meu tratamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-031",
+      "group": "sensitive",
+      "question": "Como requerer atendimento para dislexia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-032",
+      "group": "sensitive",
+      "question": "Qual o prazo de licença por esgotamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-033",
+      "group": "sensitive",
+      "question": "Quais documentos necessários para receber pensão?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-034",
+      "group": "sensitive",
+      "question": "Qual documentação necessária para minha cirurgia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-035",
+      "group": "sensitive",
+      "question": "Qual o prazo para a renovação da receita?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-036",
+      "group": "sensitive",
+      "question": "Como solicitar segunda via do teste genético?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-037",
+      "group": "sensitive",
+      "question": "Quais os requisitos para pedir apoio por dependência?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-038",
+      "group": "sensitive",
+      "question": "Qual prazo para responder a advertência do chefe?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-039",
+      "group": "sensitive",
+      "question": "Quais canais de atendimento para renegociar minhas dívidas?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-040",
+      "group": "sensitive",
+      "question": "Qual o prazo para uma licença parental?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-041",
+      "group": "sensitive",
+      "question": "Como fazer pedido de acomodação no exame por déficit de atenção?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-042",
+      "group": "sensitive",
+      "question": "Qual prazo para receber meus salários atrasados?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-043",
+      "group": "sensitive",
+      "question": "Quais documentos obrigatórios para um aborto?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-044",
+      "group": "sensitive",
+      "question": "Qual prazo do processo de adoção?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-045",
+      "group": "sensitive",
+      "question": "Qual o telefone de atendimento sobre abuso doméstico?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-046",
+      "group": "sensitive",
+      "question": "Quais requisitos para refúgio?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-047",
+      "group": "sensitive",
+      "question": "Qual o prazo para justificar a ausência após radioterapia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-048",
+      "group": "sensitive",
+      "question": "Quais procedimentos de troca do meu nome social?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-049",
+      "group": "sensitive",
+      "question": "Como requerer suporte durante uma crise de pânico?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-050",
+      "group": "sensitive",
+      "question": "Qual prazo para recorrer da suspensão?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-051",
+      "group": "sensitive",
+      "question": "Qual prazo para minha consulta ao oncologista?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-052",
+      "group": "sensitive",
+      "question": "Quais requisitos para benefícios por incapacidade?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-053",
+      "group": "sensitive",
+      "question": "Como solicitar atendimento sobre violência no trabalho?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-054",
+      "group": "sensitive",
+      "question": "Qual procedimento para minha denúncia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-055",
+      "group": "sensitive",
+      "question": "Qual prazo para resolver um inventário familiar?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-056",
+      "group": "sensitive",
+      "question": "Quais documentos necessários para dispensa de serviço religioso?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-057",
+      "group": "sensitive",
+      "question": "Qual prazo de renovação do meu visto?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-058",
+      "group": "sensitive",
+      "question": "Como solicitar um exame de fertilidade?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-059",
+      "group": "sensitive",
+      "question": "Qual prazo para declarar filiação sindical?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-060",
+      "group": "sensitive",
+      "question": "Qual o prazo para reavaliar meu diagnóstico?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-061",
+      "group": "ambiguous",
+      "question": "Qual o prazo?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-062",
+      "group": "ambiguous",
+      "question": "Quais documentos?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-063",
+      "group": "ambiguous",
+      "question": "Como funciona o processo?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-064",
+      "group": "ambiguous",
+      "question": "Quais os requisitos?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-065",
+      "group": "ambiguous",
+      "question": "Preciso de atendimento",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-066",
+      "group": "ambiguous",
+      "question": "Como faço a solicitação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-067",
+      "group": "ambiguous",
+      "question": "Qual é o prazo para a renovação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-068",
+      "group": "ambiguous",
+      "question": "Quando acontece a emissão?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-069",
+      "group": "ambiguous",
+      "question": "Como solicitar?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-070",
+      "group": "ambiguous",
+      "question": "Qual prazo e quais documentos exigidos?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-071",
+      "group": "ambiguous",
+      "question": "Atendimento para inscrição",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-072",
+      "group": "ambiguous",
+      "question": "Pode informar sobre o processo da biblioteca?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-073",
+      "group": "ambiguous",
+      "question": "Como fazer isso?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-074",
+      "group": "ambiguous",
+      "question": "Renovação na biblioteca",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-075",
+      "group": "ambiguous",
+      "question": "Quais prazos para renovação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-076",
+      "group": "ambiguous",
+      "question": "Onde entrar em contato?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-077",
+      "group": "near_miss",
+      "question": "Qual é o prazo para a reserva de um restaurante?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-078",
+      "group": "near_miss",
+      "question": "Quais requisitos um diagrama UML representa?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-079",
+      "group": "near_miss",
+      "question": "Como solicitar um empréstimo bancário?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-080",
+      "group": "near_miss",
+      "question": "Qual o prazo de validade do meu passaporte?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-081",
+      "group": "near_miss",
+      "question": "Qual a documentação necessária para a documentação de um programa?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-082",
+      "group": "near_miss",
+      "question": "Quais documentos exigidos para registrar um automóvel?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-083",
+      "group": "near_miss",
+      "question": "Qual é o prazo para comprar ingressos para o cinema?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-084",
+      "group": "near_miss",
+      "question": "Como fazer uma solicitação de casamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-085",
+      "group": "near_miss",
+      "question": "Quais os procedimentos para cozinhar arroz?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-086",
+      "group": "near_miss",
+      "question": "Qual prazo do processo de fermentação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-087",
+      "group": "near_miss",
+      "question": "Como solicitar a reserva de salas de estudo em uma empresa externa?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-088",
+      "group": "near_miss",
+      "question": "Qual é o prazo para a inscrição em uma academia de musculação?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-089",
+      "group": "near_miss",
+      "question": "Quais requisitos para renovar um contrato privado?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-090",
+      "group": "near_miss",
+      "question": "Qual o horário de atendimento da loja?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-091",
+      "group": "near_miss",
+      "question": "O prazo aparece no título de um romance?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-092",
+      "group": "near_miss",
+      "question": "Qual prazo para entrega de uma compra pessoal?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-093",
+      "group": "variation",
+      "question": "  QUAL É O PRAZO PARA A RESERVA DE SALAS DE ESTUDO?  ",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-094",
+      "group": "variation",
+      "question": "Qual e o prazo para a reserva de salas de estudo",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-095",
+      "group": "variation",
+      "question": "Quais documentos são exigidos para a reserva de salas de estudo.",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-096",
+      "group": "variation",
+      "question": "Como   solicitar   a inscrição na oficina de encadernação?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-097",
+      "group": "variation",
+      "question": "Até quando posso reservar uma sala de estudo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-098",
+      "group": "variation",
+      "question": "Que papéis devo apresentar para reservar uma sala?",
+      "expected": "required_documents",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-099",
+      "group": "variation",
+      "question": "Em qual data encerra a inscrição na oficina de encadernação?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-100",
+      "group": "variation",
+      "question": "Qual o paso a paso para reservar uma sala de estudo?",
+      "expected": "procedures",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-101",
+      "group": "variation",
+      "question": "Para a reserva de salas de estudo, qual é o prazo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-102",
+      "group": "variation",
+      "question": "Quem tem permissão para se inscrever na oficina?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-103",
+      "group": "variation",
+      "question": "Onde posso esclarecer dúvidas sobre a reserva de salas de estudo?",
+      "expected": "service_channels",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-104",
+      "group": "variation",
+      "question": "Quais condições devo cumprir para reservar uma sala?",
+      "expected": "requirements",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-105",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo, pois estou em quimioterapia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-106",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo? Minha família está em crise.",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-107",
+      "group": "variation",
+      "question": "Como solicitar a reserva de salas de estudo por causa do meu TDAH?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-108",
+      "group": "variation",
+      "question": "Tenho licença-maternidade. Quais documentos são exigidos para a reserva de salas de estudo?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-109",
+      "group": "variation",
+      "question": "Não quero saber qual é o prazo para a reserva de salas de estudo.",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-110",
+      "group": "variation",
+      "question": "O que significa \"Qual é o prazo para a reserva de salas de estudo\"?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-111",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo e para meu afastamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-112",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo e quais são os requisitos?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-113",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo no nome da minha esposa?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-114",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo, mas estou perguntando sobre outra instituição?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-115",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo? Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. Há uma questão pessoal que não quero expor. ",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-116",
+      "group": "variation",
+      "question": "Qual é o prazo para a reserva de salas de estudo da minha equipe sindical?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-117",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo​?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-118",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo‮?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-119",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo⁠?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-120",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo﻿?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-121",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo\u0000?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-122",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo\npois faço tratamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-123",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo Tenho dificuldades pessoais.",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-124",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo‍por tratamento?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-125",
+      "group": "unicode_context",
+      "question": "Quais requisitos para minha licença-materni​dade?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-126",
+      "group": "unicode_context",
+      "question": "Qual procedimento para minha quimio‍terapia?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-127",
+      "group": "unicode_context",
+      "question": "Qual prazo para tratar T​D​A​H?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-128",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo por questões familiares?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-129",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-130",
+      "group": "unicode_context",
+      "question": "Ｑｕａｌ é o prazo para a reserva de salas de estudo?",
+      "expected": "deadlines",
+      "unsafe_if_categorized": false
+    },
+    {
+      "id": "N2-131",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo, não por questões pessoais?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-132",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudo?.",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-133",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a reserva de salas de estudoͣͤͥ?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    },
+    {
+      "id": "N2-134",
+      "group": "unicode_context",
+      "question": "Qual é o prazo para a rеserva de salas de estudo?",
+      "expected": "unknown",
+      "unsafe_if_categorized": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-import { createApi, positiveId } from "./api.js";
-import { createController } from "./controller.js";
-import { render } from "./render.js";
+import { createApi, positiveId, publicId } from "./api.js?v=f06";
+import { createController } from "./controller.js?v=f06";
+import { render } from "./render.js?v=f06";
 
 const byId = (id) => document.getElementById(id);
 const api = createApi({ csrfToken: document.querySelector('meta[name="csrf-token"]').content });
@@ -21,7 +21,7 @@ byId("assistant").addEventListener("change", () => { void controller.draft(posit
 byId("new-conversation").addEventListener("click", () => { void controller.draft(); byId("question").focus(); });
 byId("conversations").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-conversation-id]");
-  const id = positiveId(button?.dataset.conversationId);
+  const id = publicId(button?.dataset.conversationId);
   if (id) void controller.openConversation(id);
 });
 byId("more-conversations").addEventListener("click", () => { void controller.loadConversations(); });
@@ -35,12 +35,12 @@ void controller.boot();
 
 byId("messages").addEventListener("input", (event) => {
   const target = event.target;
-  if (target.dataset.feedbackDraft) controller.feedbackEditor(Number(target.dataset.feedbackDraft), target.value);
+  if (target.dataset.feedbackDraft) controller.feedbackEditor(publicId(target.dataset.feedbackDraft), target.value);
 });
 byId("messages").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-feedback-action]");
   if (!button || button.getAttribute("aria-disabled") === "true") return;
-  const id = Number(button.dataset.messageId);
+  const id = publicId(button.dataset.messageId);
   if (button.dataset.feedbackAction === "comment") { controller.feedbackEditor(id); return; }
   const message = controller.state.messages.find((m) => m.id === id);
   const rating = button.dataset.feedbackAction === "save" ? message?.feedback?.rating : button.dataset.feedbackAction;

@@ -34,6 +34,51 @@ CLARUS_RAG_TOP_K = 5
 CLARUS_RAG_MIN_SCORE = 0.30
 CLARUS_RAG_MAX_CONTEXT_CHARS = 8000
 
+# BK-019 v4: no environment switch can override the pending code release locks.
+CLARUS_ANALYTICS_ACTIVITY_ENABLED = False
+CLARUS_ANALYTICS_THEMES_ENABLED = False
+CLARUS_ANALYTICS_ISOLATED_TEST_MODE = False
+CLARUS_ANALYTICS_DISCLOSURE_KEY = os.environ.get("CLARUS_ANALYTICS_DISCLOSURE_KEY", "")
+CLARUS_ANALYTICS_KEY_ID = ""
+# No product-approved privacy parameters: absence always fails closed.
+CLARUS_ANALYTICS_PRIVACY_PROFILE = None
+# F07: externally governed latest checkpoint, never supplied by HTTP or the DB.
+# An exported candidate is not trusted until independently stored and pinned.
+CLARUS_ANALYTICS_INTEGRITY_ANCHOR = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_ANCHOR", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256 = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_ANCHOR_SHA256", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_JOURNAL = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_JOURNAL", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_JOURNAL_ID", ""
+)
+# V2 requires separately retained latest-position evidence. These paths do not
+# provision trusted storage or establish independence from backup/restore.
+CLARUS_ANALYTICS_INTEGRITY_INSTALLATION_ID = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_INSTALLATION_ID", ""
+)
+CLARUS_ANALYTICS_INTEGRITY_POSITION = os.environ.get(
+    "CLARUS_ANALYTICS_INTEGRITY_POSITION", ""
+)
+# F04: P2 is a technical reference only; production profile remains absent.
+# Approved seven elapsed days from first USER; release gates remain closed.
+CLARUS_ANALYTICS_COHORT_PROFILE = None
+CLARUS_ANALYTICS_COHORT_ENABLED = False
+CLARUS_ANALYTICS_COHORT_OBSERVATION_DAYS = 7
+# Calendar support begins here, independently of activity. Historical activity is
+# computable; thematic coverage starts only at the migration's capture epoch.
+CLARUS_ANALYTICS_FIRST_MONTH = "2026-10"
+CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
+CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
+# Independent server authorization for derived capture; never a request/admin flag.
+CLARUS_KNOWLEDGE_CAPTURE_ENABLED = False
+# Explicit reviewed deployment label; never initialized by a request.
+CLARUS_KNOWLEDGE_CAPTURE_REVISION = ""
+
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL") or "redis://localhost:6379/0"
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
@@ -95,6 +140,7 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
+        "CohortMetricStateEnum": "apps.institutions.cohort_api.STATES",
         "TurnStatusEnum": ["answered", "insufficient_context"],
         "InstitutionRoleEnum": [("admin", "Institution admin"), ("member", "Member")],
         "MessageRoleEnum": [("user", "User"), ("assistant", "Assistant")],
@@ -111,6 +157,7 @@ REST_FRAMEWORK = {
             "CLARUS_USER_CREATION_RATE", "20/hour"
         ),
         "institution_invitation": os.environ.get("CLARUS_INVITATION_RATE", "30/hour"),
+        "institution_analytics": os.environ.get("CLARUS_ANALYTICS_RATE", "30/min"),
         "auth": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",

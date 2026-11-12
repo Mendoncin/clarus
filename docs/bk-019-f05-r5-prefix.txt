@@ -1,0 +1,46 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+____ test_r5_direct_truncate_cascade_rejected[knowledgegapretentionscope] _____
+backend\tests\test_f05_review_database.py:29: in test_r5_direct_truncate_cascade_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+_____ test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureepoch] ______
+backend\tests\test_f05_review_database.py:29: in test_r5_direct_truncate_cascade_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+____ test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureinterval] ____
+backend\tests\test_f05_review_database.py:29: in test_r5_direct_truncate_cascade_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+_________ test_r5_direct_truncate_cascade_rejected[knowledgegapmark] __________
+backend\tests\test_f05_review_database.py:29: in test_r5_direct_truncate_cascade_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+_____________ test_r5_unauthorized_category_bulk_insert_rejected ______________
+backend\tests\test_f05_review_database.py:37: in test_r5_unauthorized_category_bulk_insert_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+__________ test_r5_prospective_mark_requires_prepared_matching_scope __________
+backend\tests\test_f05_review_database.py:55: in test_r5_prospective_mark_requires_prepared_matching_scope
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+______ test_r5_wrong_owner_tenant_taxonomy_and_unprepared_scope_rejected ______
+backend\tests\test_f05_review_database.py:119: in test_r5_wrong_owner_tenant_taxonomy_and_unprepared_scope_rejected
+    with pytest.raises(IntegrityError), transaction.atomic():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE IntegrityError
+=========================== short test summary info ===========================
+FAILED backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapretentionscope]
+FAILED backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureepoch]
+FAILED backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureinterval]
+FAILED backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapmark]
+FAILED backend/tests/test_f05_review_database.py::test_r5_unauthorized_category_bulk_insert_rejected
+FAILED backend/tests/test_f05_review_database.py::test_r5_prospective_mark_requires_prepared_matching_scope
+FAILED backend/tests/test_f05_review_database.py::test_r5_wrong_owner_tenant_taxonomy_and_unprepared_scope_rejected
+7 failed in 18.01s

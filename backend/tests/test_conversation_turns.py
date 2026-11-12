@@ -126,6 +126,7 @@ def test_ask_literal_commit_and_snapshot(conversation, rag):
     assert set(Message.objects.values().get(pk=assistant_message.pk)) == {
         "id",
         "conversation_id",
+        "public_id",
         "role",
         "content",
         "sources",
@@ -182,8 +183,8 @@ def test_failed_rag_moves_conversation_to_top(conversation, rag):
     )
     api = authenticated_client(conversation.user)
     assert [row["id"] for row in api.get("/api/conversations/").json()["results"]] == [
-        newer.pk,
-        conversation.pk,
+        str(newer.public_id),
+        str(conversation.public_id),
     ]
     rag.side_effect = GenerationError("failure")
     with pytest.raises(GenerationError):
@@ -192,8 +193,8 @@ def test_failed_rag_moves_conversation_to_top(conversation, rag):
     response = api.get("/api/conversations/")
     assert response.status_code == 200
     assert [row["id"] for row in response.json()["results"]] == [
-        conversation.pk,
-        newer.pk,
+        str(conversation.public_id),
+        str(newer.public_id),
     ]
 
 

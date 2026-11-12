@@ -1,10 +1,11 @@
+import { u } from './public-id-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApi, validCredential, parseRetryAfter } from '../../apps/widget/static/widget/js/api.js';
 const publicId='12345678-1234-1234-1234-123456789abc';
 const token='a'.repeat(43);
 const credential={token, expires_at:'2099-01-01T00:00:00Z'};
-const message=(id,role)=>({id,role,content:'text',created_at:'2026-01-01T00:00:00Z',sources:[]});
+const message=(id,role)=>({ id: u(id), role,content:'text',created_at:'2026-01-01T00:00:00Z',sources:[]});
 const reply=(data,status=200,retry=null)=>({ok:status<400,status,json:async()=>data,headers:{get:()=>retry}});
 test('client creates session publicly and uses Widget header with credentials omitted', async()=>{
   const calls=[];

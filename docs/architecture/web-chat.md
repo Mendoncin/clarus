@@ -218,9 +218,31 @@ No raw comments are logged or sent to the model or RAG.
 BK-017 review remediation extends focus identity to positive/negative, Comentar,
 Salvar and textarea controls. Busy buttons stay focusable with aria-disabled;
 delegated handlers and controller guards reject activation. Synchronous restoration
-uses safe internal IDs, preserves caret/selection and falls back to Comentar when
+uses safe public UUIDs, preserves caret/selection and falls back to Comentar when
 an editor control disappears. Conversation/view identity prevents old controls
 from receiving focus after navigation, and manually moved focus is respected.
 A stable Feedback live region outside the replaced Message subtree announces
 saving, success and local errors without repeated updates on unrelated renders.
 See the reproducible zero-dependency real-Chrome regression in the Widget guide.
+
+
+## F06 public UUID contract
+
+Conversation and Message public `id` values are canonical lower-case UUIDv4
+strings. Internal integer PKs/FKs remain unchanged. Message history/turns and
+Feedback routes use public Message UUIDs. Public IDs are identifiers, not secrets
+or authorization. Existing User ownership and Widget session isolation still apply.
+No integer resolver or redirect exists. Chat `?conversation=123` displays
+“Conversa indisponível.” without resolving the old identifier. UUID browser links,
+history restoration, reload, turn continuation and Feedback use the same contract.
+
+The Widget retains its opaque session token and internal Conversation relation,
+so valid existing sessions can reload UUID history after backfill. History retains
+server chronological order; clients must never sort or subtract UUIDs. Source
+Document/Assistant IDs are outside this migration's scope.
+
+Entry scripts and all transitive module imports carry `?v=f06`; HTML views remain
+noncacheable. F07 must deploy backend/static assets as a coordinated cutover,
+purge old CDN/browser module versions and verify an existing session after reload.
+Do not automatically downgrade to integer IDs on client/backend mismatch.
+See [F06 deployment prerequisites](../bk-019-f06-runbook.md).

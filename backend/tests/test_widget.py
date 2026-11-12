@@ -85,7 +85,7 @@ def test_creation_hash_scope_ttl_and_one_time_response(setup_widget, caplog):
     ]
     history = env.client.get(url(env.assistant))
     assert [m["id"] for m in history.data["results"]] == list(
-        Message.objects.order_by("id").values_list("id", flat=True)
+        map(str, Message.objects.order_by("id").values_list("public_id", flat=True))
     )
     assert token not in caplog.text
 
@@ -231,7 +231,9 @@ def test_cross_session_and_internal_api_isolation(setup_widget):
     assert list(b_conversation.messages.values_list("content", flat=True)) == ["B only"]
     assert env.client.get("/api/conversations/").status_code == 401
     assert (
-        env.client.get(f"/api/conversations/{a_conversation.pk}/messages/").status_code
+        env.client.get(
+            f"/api/conversations/{a_conversation.public_id}/messages/"
+        ).status_code
         == 401
     )
     authorize(env, b)
@@ -244,7 +246,9 @@ def test_cross_session_and_internal_api_isolation(setup_widget):
     assert env.client.get(url(env.assistant)).status_code == 401
     assert env.client.get("/api/conversations/").data["results"] == []
     assert (
-        env.client.get(f"/api/conversations/{a_conversation.pk}/messages/").status_code
+        env.client.get(
+            f"/api/conversations/{a_conversation.public_id}/messages/"
+        ).status_code
         == 404
     )
     env.client.credentials()

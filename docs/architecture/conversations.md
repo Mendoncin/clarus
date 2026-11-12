@@ -281,3 +281,100 @@ Private-content reporting requires separately approved channel scope, user notic
 LGPD/legal basis, retention, auditability and authorized roles. BK-018 adds none of
 those mechanisms. Existing BK-017 admin Feedback comments remain intentionally
 visible; the panel never links them to private Messages or Conversations.
+
+
+## BK-019 v4: monthly Analytics and derived knowledge gaps
+
+Activity is calculated only with backend release authorization. First persisted
+USER across the entire conversation history determines the started month; empty
+and ASSISTANT-only conversations do not count. Messages use contribution-bounded persisted USER and
+ASSISTANT by created_at. Provider errors leave the committed USER without inventing
+an ASSISTANT. Tenant scope is applied to Conversation and Assistant ownership.
+
+The shared Python/SQL formal fallback rule is ASSISTANT + sources exactly [] +
+content exactly INSUFFICIENT_CONTEXT_ANSWER. No heuristic paraphrase or LLM
+uncertainty is counted. Analytics bounds Messages and selects its ASSISTANT
+subset before counting fallback; the denominator is that bounded ASSISTANT
+subset in the UTC month, never USER messages. All three channel consumers retain
+this classifier.
+
+On RAG INSUFFICIENT_CONTEXT, `_run_turn` passes its own in-memory question and
+persisted response to `knowledge_gaps.capture` within the response transaction.
+A savepoint contains classification/storage errors while parent locks remain
+held. Recovery records an internal diagnostic when possible; that diagnostic
+never controls public thematic availability. No provider call runs under these locks. Concurrent turns cannot
+pair questions by proximity or message ordering: they carry their own question.
+
+KnowledgeGapMark stores only Institution, Conversation, UTC month of the response,
+category and taxonomy version (unique by conversation/month/category/version).
+It does not duplicate question/answer, user/session/external identity, sources
+or Feedback. It is potentially personal derived data because of the internal FK.
+No Admin or individual endpoint is introduced. Unknown handles ambiguity and
+excluded/unmatched text. Taxonomy v1 is controlled exclusively by reviewed code;
+no extra OpenAI calls, embeddings or queues. No historical topic reconstruction.
+
+Migration seeds the classifier epoch. N1 additionally requires independently
+recorded, certified operational intervals; unknown/partial operational months are
+not_classified. Individual capture failures are internal and do not change public
+availability. N2/D8 adds independent capture authorization (off by
+default) and derivative expiry at the earlier of publication + 30 days or UTC
+month closure + 45 days, including unpublished months. Coverage invalidation and
+purge commit together; expired marks cannot be recaptured or newly consolidated.
+Conversation/Message/Feedback and existing snapshots are preserved. Atomic response/mark persistence minimizes
+crash gaps, but failed best-effort coverage markers still require operational
+review before release. The public coverage warning always remains partial.
+
+Publication exposes approximate bands/rate intervals/controlled recurrence only;
+Feedback retains current-state creation-month semantics outside snapshots.
+Flags and code release locks remain closed in production. See
+[policy](../analytics-disclosure-decision.md), [taxonomy and evaluation](knowledge-gap-categories-proposal.md),
+[API v4](api.md#bk-019-analytics-v4) and
+[preexisting sequential ID finding](public-identifiers-proposal.md).
+
+### N2: domain-scoped classification policy v2
+
+The original keyword classifier is no longer trusted. Capture passes the trusted
+Conversation institution and Assistant IDs into a closed positive matcher. Without
+a reviewed domain policy the category is unknown; personal/ambiguous clauses and
+generic terms alone do not match. There is no asynchronous question transport or
+external classifier. Existing taxonomy_version stores the complete policy version
+2; its epoch is recorded by a data-only deployment migration, independently of
+private activity. V1 data is excluded without
+Message ordering/proximity reconstruction. Category assignment remains separate
+from independently validated, explicitly approved, date-scoped aggregate release.
+All production theme locks are closed. See the [domain policy](knowledge-gap-categories-proposal.md).
+
+D8 capture-control details and the proposed external cleanup schedule are documented
+in the [retention report](../bk-019-d8-retention-remediation.md). Capture blocked by
+server configuration records only coarse coverage-failure metadata, never a
+KnowledgeGapMark or copied question. No change to the N1 classification algorithm.
+
+
+R1/R2 numeric disclosure update: publication now bounds a Conversation/month to
+C_MESSAGES selected by `(created_at, pk)`, then to C_ASSISTANT answers within that
+selection. Fallback uses only those selected answers. Inputs across these metrics
+and the one-category histogram share one PostgreSQL statement snapshot. Private
+counts are never used as disclosure gates after the noise mechanism. See the
+[conditional proof, accounting and exclusions](../bk-019-r1-r2-remediation.md).
+This changes Analytics contribution semantics; it does not alter turn persistence,
+the formal fallback classifier, authorized Feedback, or the N2 theme gate.
+
+
+N1 adds `KnowledgeGapCaptureInterval` and the internal `knowledge_gap_capture`
+CLI. No private turn creates/closes/certifies an interval. Production defaults stay
+off; a revision matching the recorded global deployment is necessary for capture.
+Closed intervals are immutable, no enabled history is backfilled, and certification
+concerns configuration stability, not individual processing completeness. See the
+[operational protocol and tests](../bk-019-n1-coverage-remediation.md).
+
+
+## F06 additive public identifiers
+
+Conversation and Message retain integer PK/FK relationships for internal services,
+ordering, joins, locking and Analytics. Their additional `public_id` fields are
+random UUIDv4, unique/non-null/immutable after migration. Secure Chat/Widget/BK-016
+v2 serializers expose those UUIDs under `id`; secure public lookups use authorized
+querysets and `public_id`. No integer alias/resolver exists on secure contracts.
+Unversioned BK-016 remains a legacy integer D10 exposure pending D03/F07. Feedback
+keeps its internal Message FK and secondary PK, while BK-017 removes the public
+Message locator. See [F06 report](../bk-019-f06-implementation-report.md).

@@ -7,7 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.csp import csp_override
 from django.views.decorators.http import require_safe
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.widget_config import normalize_origins
 from apps.conversations import turns
+from apps.conversations.classification import is_insufficient_context
 from apps.conversations.feedback_views import feedback_response
 from apps.conversations.serializers import (
     FEEDBACK_REQUEST,
@@ -28,7 +29,6 @@ from apps.conversations.widget_sessions import (
     published_assistant,
 )
 from apps.documents.embeddings import EmbeddingError
-from apps.documents.rag import INSUFFICIENT_CONTEXT_ANSWER
 
 from .authentication import (
     HasWidgetSession,
@@ -195,8 +195,7 @@ class WidgetMessagesView(generics.GenericAPIView):
             )
         status = (
             "insufficient_context"
-            if not assistant_message.sources
-            and assistant_message.content == INSUFFICIENT_CONTEXT_ANSWER
+            if is_insufficient_context(assistant_message)
             else "answered"
         )
         return Response(
@@ -216,6 +215,7 @@ class WidgetMessagesView(generics.GenericAPIView):
 
 @method_decorator(never_cache, name="dispatch")
 class WidgetFeedbackView(generics.GenericAPIView):
+    public_message_ids = True
     authentication_classes = [WidgetSessionAuthentication]
     permission_classes = [HasWidgetSession]
     throttle_classes = [WidgetFeedbackAttemptThrottle]
@@ -223,6 +223,13 @@ class WidgetFeedbackView(generics.GenericAPIView):
     http_method_names = ["put", "options"]
 
     @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "message_id",
+                {"type": "string", "format": "uuid"},
+                location=OpenApiParameter.PATH,
+            )
+        ],
         description="Evaluate a persisted Assistant response owned by this WidgetSession. Publication and session availability gates apply. Attempt guards run before Message lookup: 60/min per session and 120/min per trusted IP, with two-phase accounting. Independent admitted Feedback quotas: 30/min per session and 60/min per trusted client IP.",
         request={"application/json": FEEDBACK_REQUEST},
         responses={200: FeedbackSerializer, 201: FeedbackSerializer, **ERRORS},

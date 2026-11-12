@@ -78,7 +78,7 @@ try {
     };
   ` });
   await allowed.call('Page.navigate', { url: 'http://localhost:8081' });
-  await until(() => allowed.child('Boolean(document.getElementById("launcher"))'), 'allowed iframe loaded');
+  await until(() => allowed.child('Boolean(document.getElementById("launcher")) && document.getElementById("greeting")?.textContent.length>0'), 'allowed iframe modules initialized');
   assert.equal(await allowed.evaluate('document.querySelectorAll("iframe").length'), 1, 'duplicate loaders mount once');
   assert.notEqual(await allowed.child('getComputedStyle(document.getElementById("launcher")).display'), 'none');
   assert.equal(await allowed.child('document.getElementById("greeting").textContent'), 'Olá! <script>literal</script>');

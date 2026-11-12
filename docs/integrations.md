@@ -1,5 +1,21 @@
 # Institutional systems integration (BK-016)
 
+F06 secure consumption contract: **v2**, canonical UUIDv4 strings for Conversation
+and Message `id` and path parameters. All UUIDs in examples are fictional.
+Institution/Assistant/Integration administrative IDs retain their existing types.
+
+**F07: the unversioned consumption contract `/api/integration/…` is retired.**
+Its session, conversation, message and Feedback routes are absent, including from
+OpenAPI. Only v2 accepts consumption requests. No public integer resolver, redirect,
+reactivation flag or data deletion was introduced. Existing credentials/sessions and
+histories keep their semantics and authorized UUID access.
+
+No real external consumer dependency was confirmed in available repository/local
+artifacts. There is no production environment. This source cutover is authorized by
+the F07 briefing; it does not attest traffic blocking in inaccessible environments.
+A confirmed active external dependency must stop the affected future rollout.
+See the [F07 operational runbook](bk-019-f07-operations-runbook.md).
+
 Clarus accepts employees authenticated by a trusted institutional backend without
 creating Clarus accounts for them. This is a server-to-server protocol:
 
@@ -112,7 +128,7 @@ Only this endpoint accepts the permanent credential. It accepts no DRF User toke
 Django cookie, Widget token or IntegrationSession token as a fallback.
 
 ```http
-POST /api/integration/sessions/
+POST /api/v2/integration/sessions/
 Authorization: Integration abc123def456.<fictional-secret>
 Content-Type: application/json
 
@@ -171,23 +187,23 @@ activity and internal scope consistency against the database on every request.
 `request.user` remains anonymous; the trusted session is `request.auth`.
 
 ```http
-GET /api/integration/conversations/
+GET /api/v2/integration/conversations/
 Authorization: IntegrationSession <fictional-opaque-session-token>
 ```
 
 200 uses standard pagination:
 
 ```json
-{"count":1,"next":null,"previous":null,"results":[{"id":31,"created_at":"2026-10-30T12:01:00Z","updated_at":"2026-10-30T12:01:00Z"}]}
+{"count":1,"next":null,"previous":null,"results":[{"id":"20f1f3ce-5649-4a54-a3d5-33c4282f2cb4","created_at":"2026-10-30T12:01:00Z","updated_at":"2026-10-30T12:01:00Z"}]}
 ```
 
-Conversations sort by `-updated_at, -id`. All history queries filter Integration,
+Conversations sort internally by `-updated_at, -id`; public UUIDs have no ordering meaning. All history queries filter Integration,
 external identity, Assistant and Institution **before** object lookup. Internal
 User and anonymous Widget histories are excluded. Unsupported scope query
 parameters cannot expand access.
 
 ```http
-POST /api/integration/conversations/
+POST /api/v2/integration/conversations/
 Authorization: IntegrationSession <fictional-opaque-session-token>
 Content-Type: application/json
 
@@ -201,19 +217,19 @@ A new session does not reset the identity's daily budget. Distinct identities an
 Integrations have independent identity counters. A quota rejection returns 429
 with Retry-After when available and creates no Conversation or Message, invoking
 no RAG/OpenAI. Creation does not consume Assistant message quotas.
-No detail CRUD or ownership edits exist.
+v2 also supports GET `/api/v2/integration/conversations/{id}/` for its authorized summary. No ownership edits exist.
 
 ```http
-GET /api/integration/conversations/31/messages/
+GET /api/v2/integration/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/messages/
 Authorization: IntegrationSession <fictional-opaque-session-token>
 ```
 
-200 returns paginated Messages in ascending ID order. Both list endpoints accept
+200 returns paginated Messages in persisted chronological order (internal PK order), not UUID order. Both list endpoints accept
 `page` (starting at 1) and `page_size` (default 20, maximum 100) and return
 `count`, `next`, `previous`, `results`. Invalid pages return 404.
 
 ```http
-POST /api/integration/conversations/31/messages/
+POST /api/v2/integration/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/messages/
 Authorization: IntegrationSession <fictional-opaque-session-token>
 Content-Type: application/json
 
@@ -223,8 +239,8 @@ Content-Type: application/json
 ```json
 {
   "status":"answered",
-  "user_message":{"id":21,"role":"user","content":"Quais documentos preciso apresentar?","created_at":"2026-10-30T12:02:00Z","sources":[]},
-  "assistant_message":{"id":22,"role":"assistant","content":"Apresente os documentos indicados no manual.","created_at":"2026-10-30T12:02:01Z","sources":[{"document_name":"Manual de atendimento"}]}
+  "user_message":{"id":"4f890169-b2ec-43df-80f7-3a3f674c2c8b","role":"user","content":"Quais documentos preciso apresentar?","created_at":"2026-10-30T12:02:00Z","sources":[]},
+  "assistant_message":{"id":"7fb0a58a-f1b5-473c-b025-a029ad8e2d92","role":"assistant","content":"Apresente os documentos indicados no manual.","created_at":"2026-10-30T12:02:01Z","sources":[{"document_name":"Manual de atendimento"}]}
 }
 ```
 
@@ -366,8 +382,8 @@ sanitize forwarding headers at the edge. Never trust arbitrary forwarded headers
 DRF authenticates requests before running standard application throttle checks.
 Invalid, malformed, unknown, incorrect, expired or revoked credentials can therefore
 return 401 without consuming application quotas. This applies both to permanent
-Integration credentials on `POST /api/integration/sessions/` and IntegrationSession
-credentials on protected `/api/integration/...` routes. Message attempt guards also
+Integration credentials on `POST /api/v2/integration/sessions/` and IntegrationSession
+credentials on protected `/api/v2/integration/...` routes. Message attempt guards also
 require successful authentication; they do not limit invalid bearer credentials.
 Clarus does not add application-layer failed-authentication throttling here.
 
@@ -442,7 +458,7 @@ only for session exchange and cannot submit Feedback. No separate Integration ch
 frontend is supplied.
 
 ```http
-PUT /api/integration/conversations/42/messages/84/feedback/
+PUT /api/v2/integration/conversations/20f1f3ce-5649-4a54-a3d5-33c4282f2cb4/messages/7fb0a58a-f1b5-473c-b025-a029ad8e2d92/feedback/
 Authorization: IntegrationSession <token>
 Content-Type: application/json
 
@@ -470,7 +486,7 @@ identity-owned Conversation, so a renewed valid session for the same
 identity, another Integration with the same identity string, and another Institution
 have no access. No session ID or owner claim is accepted in the body.
 
-`GET /api/integration/conversations/{id}/messages/` now includes read-only
+`GET /api/v2/integration/conversations/{id}/messages/` now includes read-only
 `feedback: null` or `feedback: {rating, comment, updated_at}` per Message. Fresh turn
 responses return `feedback: null`. Source fields and pagination remain unchanged.
 Feedback has a pre-lookup `integration_feedback_attempts_session` guard of
@@ -490,3 +506,21 @@ private Conversation access. Raw comments are never logged or sent to an LLM,
 embeddings, prompts or analytics. Retention remains a future product/operations
 decision. Reversing `conversations.0004_feedback` drops stored Feedback data while
 preserving Conversation/Message history.
+
+
+## F06 identifier and privacy boundary
+
+`Conversation.id` and `Message.id` remain internal integer database PKs. Public
+v2 `id` sources `public_id`, random UUIDv4, unique/non-null/immutable. Integer,
+malformed, noncanonical and non-v4 object identifiers return uniform 404 after
+normal authentication/availability gates. A UUID confers no authorization.
+The same Institution, Integration, Assistant and external identity scope applies;
+renewed sessions retain authorized history and existing token/revocation semantics.
+No public integer-to-UUID resolver is supplied. Session tokens remain opaque.
+
+Feedback stays exact, authorized by its channel/Institution and outside H/F/T DP.
+BK-017 administrative reporting removes the Message locator; exact comments and
+timestamps still permit participation inference. H/F/T adjacency protects one
+complete Conversation, not a person; k Conversations can degrade the person-level
+group bound with k. No person-level contribution bounding is claimed. F08 must
+assess these residual risks before release. Publication gates stay disabled.
