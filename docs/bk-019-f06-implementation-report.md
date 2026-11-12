@@ -1,3 +1,12 @@
+> **Supersessão F08 — estado atual:** a F07 (`bb50979`) retirou do código todas as rotas
+> BK-016 v1 (`/api/integration/`), mantendo somente v2 com UUIDv4 público.
+> Afirmações abaixo sobre IDs sequenciais expostos por v1, D10 aberto no código
+> ou cutover ainda proposto registram o estado observado na F06; não descrevem
+> o código atual. A remoção está coberta por `test_f07_operations.py` e pelas
+> regressões F06. Não há produção nem ingresso real onde comprovar o cutover.
+> A aprovação operacional continua pendente. Ver [F08](bk-019-f08-acceptance.md)
+> e [runbook vigente F07](bk-019-f07-operations-runbook.md).
+
 # BK-019-F06 — Integrated Privacy / D10 implementation report
 
 ## 1. Executive Summary

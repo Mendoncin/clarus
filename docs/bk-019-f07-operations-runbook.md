@@ -1,3 +1,10 @@
+> **Atualização vinculante F08 / D-N1(a):** v5 é canônica; v4 é somente leitura
+> histórica. `monthly.publish_month` e `privacy_accounting.reserve_release`
+> foram retirados incondicionalmente. Nenhum gate, perfil, tarefa ou CLI reabre v4.
+> Os trechos de protocolo v4 descrevem evidências históricas, sem autorização para
+> produzir novas releases. Cleanup permanece independente. Nenhuma produção
+> existe; este runbook prepara operação futura. Ver [aceitação F08](bk-019-f08-acceptance.md).
+
 # BK-019-F07 — preparação operacional
 
 **Não existe produção do Clarus.** Este documento prepara procedimentos para
@@ -35,9 +42,9 @@ Este runbook F07 substitui as instruções operacionais que ainda diziam manter 
   transações. Não envolver cleanup em uma transação externa.
 - Publicação H/F/T permanece manual via `analytics_cohorts`, restrita ao processo
   de servidor. Gates existentes, perfis e aprovações permanecem fechados.
-- Writers v4 e H/F/T consultam checkpoint e journal externos antes de novo sorteio.
-  Depois da trava Institution, adquirem a trava global de cobertura F05 e então
-  a trava global de publicação `1900701`, evitando inversão entre v4 e T.
+- O writer v5 H/F/T consulta checkpoint, journal e posição externos antes de novo sorteio. O writer v4 está retirado pela F08; sua evidência histórica continua auditável.
+  Depois da trava Institution, o writer v5 adquire a trava global de cobertura F05
+  e então a trava global de publicação `1900701`, preservando a ordem histórica.
   A leitura HTTP não publica, prepara, limpa, reconcilia nem cobra.
 - `audit_analytics_ledger` adquire o advisory de sessão `1900701` antes de abrir
   sua transação PostgreSQL REPEATABLE READ / READ ONLY (RV1/F-01, abaixo).
@@ -109,8 +116,7 @@ preparo perdido em válido. `--verify` de preparação válida continua sendo le
 python backend/manage.py analytics_monthly --cleanup-only
 ```
 
-Não agendar `analytics_monthly` sem essa opção: seu modo histórico inclui tentativa
-de publicação v4. `--cleanup-only --month` e combinações com `--check-retention` são
+Não agendar `analytics_monthly` sem essa opção: seu modo histórico percorre tentativas recusadas pelo writer v4 retirado, sem reserva ou publicação. `--cleanup-only --month` e combinações com `--check-retention` são
 recusadas. Não usar `analytics_cohorts` em scheduler. Não há novo agendamento instalado.
 
 A configuração é validada antes da limpeza; divergência no histórico operacional
@@ -267,8 +273,9 @@ inclusive journal reduzido ao cabeçalho, SOMENTE quando preservada como testemu
 posterior. Não é um número mínimo livremente redefinível pela aplicação.
 
 Sequência operacional: Institution → cobertura → publicação → lock de arquivo;
-validar base/cadeia/posição e contabilidade local; v4 obtém reserva válida antes
-da intent; append+fsync da intent e receipt antes de qualquer ruído; criar release
+validar base/cadeia/posição e contabilidade local; no protocolo v4 histórico havia
+reserva válida antes da intent (retirada incondicionalmente na F08); para v5,
+append+fsync da intent e receipt antes de qualquer ruído; criar release
 e snapshot; append+fsync do resultado preparado e receipt antes de retornar;
 commit PostgreSQL externo; resposta. Não existe confirmação externa pós-commit.
 O resultado preparado fixa conteúdo e não afirma commit. Duas escritas externas

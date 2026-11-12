@@ -1,3 +1,9 @@
+> **D-N1(a), aprovada pelo proprietário no briefing F08:** v5 é o contrato
+> canônico; painel usa `/api/institution/analytics/cohorts/`. v4 permanece
+> exclusivamente histórica, sem novas publicações ou reservas. As decisões
+> históricas abaixo não reabrem o writer v4. Esta decisão de contrato não libera
+> H/F/T, certificação, perfil ou gates de produção. Ver [F08](bk-019-f08-acceptance.md).
+
 # BK-019 v4 — implementação e decisão de divulgação
 
 Atualizado para R1/R2 em 2026-11-03; baseline histórico reconciliado em 2026-11-02 a partir de `feat/bk-019-product-analytcs`,

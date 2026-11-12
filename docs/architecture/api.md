@@ -360,11 +360,13 @@ Full fields, privacy policy and operational setup:
 
 ## BK-019 Analytics v4
 
+**F08 / D-N1(a): historical read-only. New v4 publications and reservations are permanently retired.**
+
 `GET /api/institution/analytics/?month=YYYY-MM` accepts one complete UTC month.
 No month selects the latest calendar-eligible month (or the last closed month
 while the first publication is not consolidated). Only `month` is accepted.
 `period/start/end/assistant` and unknown/repeated parameters now return 400.
-This is a deliberate breaking v3→v4 change; the panel consumer is migrated.
+The historical v3→v4 filter contract remains readable. F08 moves the panel consumer to canonical v5.
 BK-017 `/api/feedback/` and BK-018 `/api/institution/summary/` are unchanged.
 
 Token/session authentication, active institutional admin RBAC, user and scoped
@@ -426,7 +428,7 @@ individual classification failures never select this public state. No publicatio
 seven full UTC consolidation days: `not_consolidated`. Current/future months are
 invalid, not an unfinished rolling window.
 
-F01 decisions adopted for this consolidation: (D1) an institutionally eligible
+Historical F01 decisions (new v4 publication is now retired): (D1) an institutionally eligible
 month without snapshot or release returns 200 with `publication.state=not_published`,
 unavailable protected metrics and authorized live Feedback; (D2) publication is an
 internal Clarus command, with no institutional write endpoint/button; (D3) the
@@ -441,9 +443,11 @@ or publication existence. No cumulative/overlapping/arbitrary
 windows or Assistant activity filters are supported. Feedback is outside the
 snapshot and may change after rating edits; its own total is its only denominator.
 
-Publications are unique by institution/month/definitions version. Only the internal
-publisher uses the backend gate, Institution row lock and accounting transaction;
-the command establishes a durable outer transaction for each publication. GET/HEAD
+Historical publications are unique by institution/month/definitions version. The
+retired internal publisher used backend gates, Institution locks and accounting
+transactions. F08 removes both its snapshot writer and lower budget reservation
+writer, regardless of profile or approvals. The old CLI retains cleanup only in
+effect; no invocation can produce a new v4 publication. GET/HEAD
 never call a writer, reconcile a ledger, mutate retention or advance operational
 history. Payload allowlist validation rejects raw/unknown fields before persistence
 and response. Policy mismatch with an existing definition is withheld, never
@@ -463,7 +467,7 @@ retention, release requirements and residual inference, and
 
 ### N2 thematic publication boundary
 
-Theme publication now additionally requires independent validation and explicit
+The historical thematic authorization required independent validation and explicit
 product/privacy approval in server code, plus dated approvals for every configured
 Institution/Assistant domain. All production locks remain False; the domain
 registry is empty. Ordinary isolated test mode is insufficient to enable themes.
@@ -491,16 +495,18 @@ remain unchanged; no repeat draw is permitted for a spent month. See the
 [N1 operational protocol](../bk-019-n1-coverage-remediation.md). No new endpoint,
 Assistant filter or institutional permission was introduced.
 
-## Proposed cohort Analytics v5 (F04; release disabled)
+## Canonical cohort Analytics v5 (D-N1(a); release disabled)
+
+**D-N1(a), approved in F08:** v5 is canonical and consumed by the institutional panel, with no v4 fallback. The v4 snapshot and budget writers are permanently retired; historical read permissions, releases and composition restrictions remain unchanged. Contract approval does not authorize operational release.
 
 `GET|HEAD /api/institution/analytics/cohorts/?month=YYYY-MM` uses the existing
 active Institution/admin permissions, throttles and `private, no-store` policy.
 Only a single `month` parameter is accepted. It performs no business writes.
-The existing `/api/institution/analytics/` and default panel remain v4.
+The existing `/api/institution/analytics/` remains historical v4 read-only. The default panel consumes canonical v5 and does not fall back to v4.
 
 The new explicit schema has `definitions_version=5` and separates these periods:
 
-| Field | Period | Proposed estimand |
+| Field | Period | Canonical estimand |
 |---|---|---|
 | `utilization.conversations_started` | `cohort_month` | Protected Conversation-volume coverage interval (`lower`, `upper`) |
 | `utilization.question_intensity` | `cohort_month` | Protected proportions in `one_question_bp`, `two_to_four_bp`, `five_plus_bp` |
@@ -560,8 +566,9 @@ P2 is the technical reference, with no production profile installed. All product
 flags and code approvals remain closed. T's technical writer checks authorized
 domains, certified cross-month capture coverage and monotonic event-month retention;
 the API continues returning `withheld_by_policy`, `themes=[]` until F05 and a
-separate code review authorize publication. The default endpoint/panel remains v4;
-its prepared v5 renderer displays broad F intervals and T01 utility warnings.
+separate code review authorize publication. D-N1(a) makes the endpoint/panel v5 canonical; its renderer displays broad F
+intervals and T01 utility warnings, and distinguishes exact Feedback. v4 is historical
+read-only with no new publications, even when isolated v5 gates are enabled.
 
 See [the closure report](../bk-019-f04-closure-report.md),
 [current statistical notes and formulas](../bk-019-f04-statistical-notes.md),

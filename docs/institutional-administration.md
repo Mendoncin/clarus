@@ -1,3 +1,11 @@
+> **F08 / D-N1(a):** o painel Analytics utiliza exclusivamente a API v5
+> `/api/institution/analytics/cohorts/`, com H mensal, F trimestral e T bloqueada
+> sem certificação humana/aprovação de domínio. Feedback aparece em card separado,
+> exato, com seus filtros e permissões preservados. A unidade DP é Conversation,
+> não pessoa; intervalos/estados não concedem dados brutos. v4 só tem leitura
+> histórica e seus writers estão permanentemente retirados. Nenhuma divulgação
+> real está autorizada. Ver [governança F08](bk-019-f08-acceptance.md).
+
 # Administração e operação institucional — BK-018
 
 `/admin/` continua sendo a ferramenta global dos operadores internos Clarus.
@@ -284,53 +292,41 @@ ficam intencionalmente visíveis aos admins e podem conter dados pessoais/sensí
 use-os apenas para análise autorizada. Não há análise externa, OpenAI ou aprendizado
 automático a partir deles.
 
-## Analytics de Produto — BK-019 v4
+## Analytics de Produto — BK-019 v5
 
-A seção utiliza Django Templates e JavaScript puro, com seletor de mês UTC completo,
-atualização explícita e três grupos: **Utilização**, **Qualidade** e **Conhecimento**.
-O relatório de Feedback BK-017 mantém seus filtros e comentários autorizados.
-Analytics não inclui comentários, textos privados, identidades ou drilldown.
+D-N1(a) torna v5 canônica: painel consulta `/api/institution/analytics/cohorts/`,
+sem fallback v4. O filtro é mês UTC completo. H mostra volume protegido e
+intensidade de perguntas da coorte mensal. F mostra intervalo protegido da
+proporção de Conversations respondidas com ao menos um fallback no trimestre.
+T permanece indisponível até certificação humana e aprovação de domínio.
+Feedback aparece em card separado, exato: contagens e proporções calculadas
+sobre as avaliações recebidas no mês de Feedback.created_at. Alterações posteriores
+podem mudar esse mês original. O relatório BK-017 mantém comentários, filtros e
+permissões; não fornece transcript ou Message ID correlacionável.
 
-Utilização apresenta faixas aproximadas de conversas iniciadas e mensagens totais
-dos dois papéis, com contribuição limitada por Conversation/mês antes do ruído. Qualidade mantém Feedback positivo/negativo/total e
-proporções sobre avaliações recebidas, além do intervalo protegido de fallback.
-Conhecimento apresenta categorias controladas recorrentes, sem volumes exatos,
-ranking ou soma residual. A interface diferencia dados insuficientes, mês não
-consolidado, não classificado, divulgação bloqueada e erro operacional. Supressão
-nunca aparece como zero. Estados de carregamento, foco, respostas atrasadas e
-renderização por texto são preservados.
+A primeira USER de todo o histórico define a coorte; W=7 dias decorridos, fim
+exclusivo, mais um dia de consolidação. H/F são derivados de vetores protegidos;
+o intervalo de F pode ser amplo. A cobertura é qualificada conforme o contrato,
+não uma promessa de precisão máxima. Valores indisponíveis, retidos, não publicados,
+não consolidados ou com evidência protegida insuficiente nunca significam zero.
+GET/HEAD não publicam, recuperam nem recontabilizam. Não há drilldown bruto.
 
-Feedback é estado atual atribuído por `Feedback.created_at`; votos posteriores
-podem alterar o mês original. Atividade é consolidada, imutável por definição.
-Primeira USER considera todo o histórico da conversa. Fallback significa apenas
-a resposta formal de contexto insuficiente, não toda resposta insatisfatória.
-Temas têm cobertura parcial e não são reconstruídos historicamente.
+A garantia DP cobre uma Conversation e seus registros elegíveis derivados, não
+uma pessoa. Uma pessoa pode gerar múltiplas Conversations. Feedback, last_login e
+IDs de entidades secundárias permanecem fora dessa garantia. Não há anonimato
+universal ou person-level bounding.
 
-**APPROVED:** direção funcional com privacidade. **PROPOSED:** parâmetros de faixas,
-limiares, orçamento/clipping do ruído geométrico, taxonomia e retenção. **VERIFIED:** somente evidências registradas
-no relatório. **PENDING:** riscos de fronteiras, qualidade temática em conjunto
-aprovado, retenção definitiva, Feedback exato e IDs sequenciais. Não há autorização
-de produção. O [relatório R1/R2](bk-019-r1-r2-remediation.md) limita a garantia ao
-mecanismo numérico; não inclui Feedback, IDs nem estados operacionais. Nenhum
-perfil vinculante de produção está configurado. Uma reserva mensal durável e o
-orçamento cumulativo impedem novas amostragens/reset por troca de versão/política.
+v4 é exclusivamente histórica, preservando compatibilidade e gates de leitura.
+`monthly.publish_month` e `privacy_accounting.reserve_release` retornam sem
+publicar/reservar, de forma incondicional. Nenhuma flag reativa v4. Histórico v4
+incompatível continua bloqueando v5 sem reset, refund ou conversão.
 
-Flags backend começam desligadas e têm bloqueios adicionais no código. Um admin
-institucional não pode ativá-las. Com a política fechada, aparecem estados
-`withheld_by_policy`; Feedback segue disponível, sem erro operacional fictício.
-Não existem métricas exatas escondidas em HTML, atributos, JSON de atividade ou
-JavaScript. O endpoint usa mês, sem filtros de usuário, sessão ou Assistant.
-
-Operação: migrations normais; `python backend/manage.py analytics_monthly` publica
-somente meses elegíveis autorizados e limpa marcas vencidas; `--cleanup-only`
-limpa sem publicar. Não há scheduler adicional. Publicação só a partir do oitavo
-dia do mês seguinte. Captura começa desligada em configuração independente do
-servidor. Marcas expiram no menor prazo entre publicação + 30 dias e fechamento
-UTC do mês + 45 dias, mesmo sem publicação. Não há `--force`. `--check-retention`
-verifica parâmetros; um agendamento externo ainda precisa ser instalado e
-verificado. O [procedimento N2/D8](bk-019-d8-retention-remediation.md) não declara
-expurgo automático sem essa configuração.
-Não executar configurações isoladas de teste em produção.
+P2, contabilidade racional, ledger append-only e protocolo externo v2 são
+preservados. Gates reais continuam fechados, perfis de produção ausentes,
+`DOMAIN_POLICIES=()`. Preparação e retenção seguem o runbook F07: usar
+`analytics_monthly --cleanup-only`; o modo antigo em lote também não publica v4.
+Nenhum scheduler, staging ou produção foi instalado. Certificação humana,
+utilidade, infraestrutura, aceite de riscos e autorização operacional são pendentes.
 
 Consulte [contrato API](architecture/api.md#bk-019-analytics-v4),
 [política e requisitos de liberação](analytics-disclosure-decision.md),
