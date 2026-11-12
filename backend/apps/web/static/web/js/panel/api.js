@@ -55,10 +55,12 @@ export function createPanelApi({fetchImpl = globalThis.fetch, csrfToken = '', ti
   return {
     me: () => request('/api/me/'),
     summary: () => request('/api/institution/summary/'),
-    analytics: ({month} = {}) => {
+    analytics: async ({month} = {}) => {
       const params = new URLSearchParams();
       if (month) params.set('month', month);
-      return request(`/api/institution/analytics/?${params}`);
+      const result = await request(`/api/institution/analytics/cohorts/?${params}`);
+      if (result.ok && result.data?.definitions_version !== 5) return {ok: false, status: 502};
+      return result;
     },
     documents: filters => request(`/api/documents/?${query(filters)}`),
     createDocument: body => request('/api/documents/', {method: 'POST', body}),

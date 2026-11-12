@@ -1,4 +1,4 @@
-// Proposed v5 presentation. The default panel continues requesting v4 until approval.
+// D-N1(a): canonical v5 presentation. Unavailable protected values stay unavailable.
 export function renderCohortReport(doc, data) {
   const root = doc.getElementById('analytics-metrics');
   root.replaceChildren();
@@ -19,8 +19,12 @@ export function renderCohortReport(doc, data) {
   if (fallback?.state==='interval' && fallback.lower_bp===0 && fallback.upper_bp===10000) rate += ' Intervalo não informativo. A cobertura se refere a uma taxa definida; sem conversas respondidas a taxa é indefinida, e o intervalo não comprova a existência de respostas.';
   group(`Fallback · ${data.quarter}`, [['Conversas respondidas com ao menos um fallback',rate]]);
   group(`Conhecimento · ${data.quarter}`, [['Tipos de lacunas recorrentes',state(data.knowledge_gaps)]]);
+  const month = doc.getElementById('analytics-month');
+  if (month && /^\d{4}-\d{2}$/.test(data.cohort_month)) month.value = data.cohort_month;
   const feedback = data.feedback;
-  if (feedback) group(`Feedback · ${data.feedback_month}`, [['Avaliações recebidas',feedback.total],['Avaliações positivas',feedback.positive],['Avaliações negativas',feedback.negative]]);
+  const percent = rate => rate === null || !Number.isFinite(rate) ? '—' : `${new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 2}).format(rate)} de ${feedback.total} avaliações`;
+  if (feedback) group(`Feedback exato · ${data.feedback_month}`, [['Avaliações recebidas',feedback.total],['Avaliações positivas',feedback.positive],['Avaliações negativas',feedback.negative],['Proporção positiva',percent(feedback.positive_rate)],['Proporção negativa',percent(feedback.negative_rate)]]);
+  doc.getElementById('analytics-empty').textContent = feedback?.total === 0 ? 'Sem avaliações no mês' : '';
   doc.getElementById('analytics-window').textContent=`Coorte UTC ${data.cohort_month}; fallback e temas: ${data.quarter}. Feedback: estado atual no mês ${data.feedback_month}.`;
-  doc.getElementById('analytics-publication').textContent='Contrato v5; produção bloqueada. F: cobertura de pelo menos 95% condicional à publicação por H independente, para taxa definida entre conversas respondidas nos 7 dias decorridos a partir da primeira pergunta, com fim exclusivo. Intervalos amplos indicam utilidade limitada; não garantem precisão máxima de 15 pp. Temas dependem da F05.';
+  doc.getElementById('analytics-publication').textContent='Contrato v5; produção bloqueada. F: cobertura de pelo menos 95% condicional à publicação por H independente, para taxa definida entre conversas respondidas nos 7 dias decorridos a partir da primeira pergunta, com fim exclusivo. Intervalos amplos indicam utilidade limitada; não garantem precisão máxima de 15 pp. T permanece bloqueada sem certificação humana e aprovação de domínio. Intervalos e estados não dão acesso a dados brutos. Feedback exato fica fora da garantia DP.';
 }

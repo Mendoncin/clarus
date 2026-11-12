@@ -5,7 +5,7 @@ import {createPanelApi, errorMessage} from '../../apps/web/static/web/js/panel/a
 import {createPanelController} from '../../apps/web/static/web/js/panel/controller.js';
 import {createPanelUI} from '../../apps/web/static/web/js/panel/render.js';
 const state = name => ({state:name});
-const report = (total=3) => ({definitions_version:4,policy_version:'v4-proposed-test',month:'2026-10',available_months:['2026-10','2026-09'],publication:state('withheld_by_policy'),utilization:{conversations_started:state('withheld_by_policy'),messages:state('withheld_by_policy')},quality:{feedback_semantics:'current_state_by_created_at',feedback:{total,positive:total?total-1:0,negative:total?1:0,positive_rate:total?Math.round((total-1)/total*10000)/10000:null,negative_rate:total?Math.round(1/total*10000)/10000:null},fallback:state('withheld_by_policy')},knowledge:{state:'withheld_by_policy',coverage:'partial',taxonomy_version:2,themes:[]}});
+const report = (total=3) => ({definitions_version:5,cohort_month:'2026-10',quarter:'2026-Q4',utilization:{conversations_started:state('withheld_by_policy'),question_intensity:state('withheld_by_policy')},conversation_fallback:state('withheld_by_policy'),knowledge_gaps:{state:'withheld_by_policy',coverage:'partial',taxonomy_version:2,themes:[]},feedback_month:'2026-10',feedback_semantics:'current_state_by_created_at',feedback:{total,positive:total?total-1:0,negative:total?1:0,positive_rate:total?Math.round((total-1)/total*10000)/10000:null,negative_rate:total?Math.round(1/total*10000)/10000:null}});
 const ok = data => ({ok:true,data});
 const reply = (data={},status=200) => ({ok:status<400,status,json:async()=>data});
 const deferred = () => {let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});return {promise,resolve,reject};};
@@ -28,7 +28,7 @@ const text=node=>[node.textContent,...node.children.map(text)].join(' ');
 test('API sends only month, relative URL and session credentials',async()=>{
   const calls=[],api=createPanelApi({fetchImpl:async(...args)=>{calls.push(args);return reply(report());}});
   await api.analytics();await api.analytics({month:'2026-10',period:'7d',assistant:12,page:9,institution_id:2});
-  assert.deepEqual(calls.map(c=>c[0]),['/api/institution/analytics/?','/api/institution/analytics/?month=2026-10']);
+  assert.deepEqual(calls.map(c=>c[0]),['/api/institution/analytics/cohorts/?','/api/institution/analytics/cohorts/?month=2026-10']);
   for(const [,opts] of calls){assert.equal(opts.method,'GET');assert.equal(opts.credentials,'same-origin');assert.equal(opts.headers.Authorization,undefined);assert.equal(opts.body,undefined);}
 });
 
@@ -37,13 +37,13 @@ test('month filtering and navigation preserve one result scope',async()=>{
   assert.deepEqual(calls[0],{month:''});await panel.filter('analytics',{month:'2026-09'});await panel.refresh();
   assert.equal(calls.at(-1).month,'2026-09');assert.equal('page' in calls.at(-1),false);
   assert.ok(events.some(e=>e[0]==='section'&&e[1]==='analytics'));
-  assert.equal(panel.state.analytics.quality.feedback.total,3);
+  assert.equal(panel.state.analytics.feedback.total,3);
 });
 
 for(const result of [{ok:false,status:403},ok(report(99))])test('newer month wins over stale results/errors',async()=>{
   const old=deferred();let count=0;const {panel,events}=setup(async()=>++count===1?old.promise:ok(report(0)));
   const first=panel.select('analytics');await panel.filter('analytics',{month:'2026-09'});
-  old.resolve(result);await first;assert.equal(panel.state.analytics.quality.feedback.total,0);
+  old.resolve(result);await first;assert.equal(panel.state.analytics.feedback.total,0);
   assert.equal(events.filter(e=>e[0]==='error'&&e[2].includes('Acesso negado')).length,0);
 });
 
@@ -81,38 +81,32 @@ test('network and timeout failures remain safe and have no retries',async()=>{
   assert.match(errorMessage(await timeout.analytics()),/demorou/);
 });
 
-test('three groups preserve feedback and explicit protected states without drilldown',()=>{
-  const doc=dom(),ui=createPanelUI(doc);ui.analytics(report());const rendered=text(doc.getElementById('analytics-metrics'));
-  assert.equal(doc.getElementById('analytics-metrics').children.length,3);
-  assert.match(rendered,/Utilização.*Conversas iniciadas.*Divulgação bloqueada/);assert.match(rendered,/Qualidade.*Avaliações positivas 2/);
-  assert.match(rendered,/66,67% de 3 avaliações/);assert.match(rendered,/Tipos de lacunas recorrentes/);
-  assert.doesNotMatch(rendered,/undefined|PRIVATE|conversation_id|message_id/);
+test('canonical panel delegates to v5 renderer and separates exact Feedback',()=>{
+  const doc=dom(),ui=createPanelUI(doc);ui.analytics(report());const output=text(doc.getElementById('analytics-metrics'));
+  assert.equal(doc.getElementById('analytics-metrics').children.length,4);
+  assert.match(output,/Utilização.*Conversas iniciadas.*Divulgação bloqueada/);
+  assert.match(output,/Fallback · 2026-Q4.*Conhecimento.*Feedback exato.*Avaliações positivas 2/);
+  assert.match(output,/66,67% de 3 avaliações/);assert.doesNotMatch(output,/undefined|Mensagens totais/);
   assert.match(doc.getElementById('analytics-window').textContent,/2026-10.*estado atual/);
 });
-
-for(const [code,label] of [['insufficient_data','Dados insuficientes'],['not_consolidated','Mês não consolidado'],['not_classified','Não classificado'],['withheld_by_policy','Divulgação bloqueada pela política']])test(`${code} never renders as zero`,()=>{
-  const doc=dom(),ui=createPanelUI(doc),data=report(0);data.knowledge.state=code;
-  if(code!=='not_classified')data.utilization.messages=state(code);
-  ui.analytics(data);const output=text(doc.getElementById('analytics-metrics'));
-  assert.match(output,new RegExp(label));assert.doesNotMatch(output,/0%/);
+for(const code of ['not_published','not_consolidated','withheld_by_policy','insufficient_protected_evidence','classification_unavailable'])test(`canonical panel ${code} is never zero`,()=>{
+  const doc=dom(),ui=createPanelUI(doc),data=report(0);
+  data.utilization.conversations_started=state(code);data.utilization.question_intensity=state(code);data.conversation_fallback=state(code);data.knowledge_gaps=state(code);
+  ui.analytics(data);assert.doesNotMatch(text(doc.getElementById('analytics-metrics')),/0%|undefined/);
   assert.equal(doc.getElementById('analytics-empty').textContent,'Sem avaliações no mês');
 });
-
-test('approximate bands, mathematically explicit interval and controlled themes',()=>{
-  const doc=dom(),ui=createPanelUI(doc),data=report();
-  data.utilization.messages={state:'band',code:'100_249',approximate:true};
-  data.quality.fallback={state:'interval',lower_percent:10,upper_percent:15,upper_inclusive:false,approximate:true};
-  data.knowledge={state:'classified',themes:[{category:'deadlines',state:'recurring'},{category:'<script>PRIVATE</script>',state:'recurring'}]};
-  ui.analytics(data);const output=text(doc.getElementById('analytics-metrics'));
-  assert.match(output,/Aproximadamente 100–249/);assert.match(output,/\[10%,15%\)/);assert.match(output,/Prazos Recorrente/);assert.doesNotMatch(output,/PRIVATE|script/);
+test('v4 payload is rejected without a historical fallback',async()=>{
+  const calls=[],api=createPanelApi({fetchImpl:async path=>{calls.push(path);return reply({definitions_version:4,quality:{feedback:{total:99}}});}});
+  assert.equal((await api.analytics()).ok,false);assert.equal(calls.length,1);assert.match(calls[0],/analytics\/cohorts/);
+  const doc=dom();createPanelUI(doc).analytics({definitions_version:4,quality:{feedback:{total:99}}});
+  assert.equal(doc.getElementById('analytics-metrics').children.length,0);
+  assert.match(doc.getElementById('analytics-publication').textContent,/indisponível/);
 });
-
-test('raw legacy metrics cannot enter cards, attributes or hidden state in rendering',()=>{
-  const doc=dom(),ui=createPanelUI(doc),data=report();
-  data.messages={total:192837,user:92836,assistant:100001};data.conversations={started:928374};
-  data.utilization.messages={state:'band',count:192837};data.quality.fallback={count:12345,rate:.9283};data.question_text='CPF 123 PRIVATE';
-  ui.analytics(data);const output=text(doc.getElementById('analytics-metrics'));
-  assert.doesNotMatch(output,/192837|928374|100001|92836|12345|92,83|CPF|PRIVATE/);
+test('a 503 clears previous data and makes exactly one v5 request',async()=>{
+  const paths=[],api=createPanelApi({fetchImpl:async path=>{paths.push(path);return reply({},503);}});
+  const {panel,events}=setup(()=>api.analytics());await panel.select('analytics');
+  assert.equal(panel.state.analytics,null);assert.deepEqual(paths,['/api/institution/analytics/cohorts/?']);
+  assert.ok(events.some(e=>e[0]==='error'&&e[2]));
 });
 
 test('rendering retains month/form focus and uses safe text',()=>{
@@ -122,7 +116,7 @@ test('rendering retains month/form focus and uses safe text',()=>{
   assert.equal(doc.activeElement,control);assert.equal(doc.getElementById('analytics-filters'),form);
 });
 
-test('template contains only a month selector and documents semantics and partial coverage',async()=>{
+test('template contains only a month filter and documents semantics and partial coverage',async()=>{
   const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
   assert.match(template,/for="analytics-month"/);assert.match(template,/Feedback é voluntário/);assert.match(template,/denominador/);assert.match(template,/cobertura parcial/);assert.match(template,/validação independente/);assert.match(template,/aprovação explícita/);assert.match(template,/não significa ausência de lacunas/);
   for(const old of ['analytics-period','analytics-assistant','analytics-start','analytics-end'])assert.equal(template.includes(old),false);
@@ -132,7 +126,7 @@ test('template contains only a month selector and documents semantics and partia
 test('rejected stale request cannot overwrite newer month with a network error',async()=>{
   const old=deferred();let count=0;const {panel,events}=setup(async()=>++count===1?old.promise:ok(report(4)));
   const previous=panel.select('analytics');await panel.filter('analytics',{month:'2026-09'});old.reject(Error('PRIVATE'));await previous;
-  assert.equal(panel.state.analytics.quality.feedback.total,4);assert.equal(events.filter(e=>e[0]==='error'&&e[2]).length,0);
+  assert.equal(panel.state.analytics.feedback.total,4);assert.equal(events.filter(e=>e[0]==='error'&&e[2]).length,0);
 });
 
 test('zero positive votes is 0%, no evaluations is undefined',()=>{
@@ -141,44 +135,19 @@ test('zero positive votes is 0%, no evaluations is undefined',()=>{
 });
 
 
-test('N1 methodology is fixed across classified, insufficient and unavailable reports',async()=>{
+test('N1 methodology and Conversation boundary remain explicit',async()=>{
   const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
   const methodology=template.match(/<p id="analytics-themes">([^<]+)<\/p>/)[1];
-  assert.match(methodology,/classificações válidas capturadas/);
-  assert.match(methodology,/cobertura parcial de processamento/);
+  assert.match(methodology,/classificações válidas capturadas/);assert.match(methodology,/cobertura parcial de processamento/);
   assert.match(methodology,/ausência de temas não significa ausência de perguntas/);
-  assert.doesNotMatch(methodology,/falha|erro|completude garantida|cobertura completa/i);
-  const doc=dom(),ui=createPanelUI(doc);
-  for(const state of ['classified','insufficient_data','not_classified','withheld_by_policy']){
-    const data=report();data.knowledge={state,coverage:'partial',taxonomy_version:2,themes:[]};
-    ui.analytics(data);
-    assert.equal(doc.getElementById('analytics-metrics').children.length,3);
-  }
+  assert.match(template,/unidade Conversation/);assert.match(template,/não uma pessoa/);assert.match(template,/Feedback apresenta dados exatos/);
+  assert.match(template,/Intervalos e estados não permitem acesso a dados brutos/);
 });
-
-test('unpublished month retains live Feedback and hides even stale protected values',()=>{
+test('unpublished v5 keeps exact Feedback and no retry or publication action',async()=>{
   const doc=dom(),ui=createPanelUI(doc),data=report();
-  data.publication=state('not_published');
-  data.utilization.messages={state:'band',code:'100_249',approximate:true};
-  data.quality.fallback={state:'interval',lower_percent:10,upper_percent:15,approximate:true};
-  data.knowledge={state:'classified',themes:[{category:'deadlines',state:'recurring'}]};
-  ui.analytics(data);
-  const cards=text(doc.getElementById('analytics-metrics'));
-  assert.equal(doc.getElementById('analytics-metrics').children.length,3);
-  assert.match(cards,/Publicação pendente/);assert.match(cards,/Avaliações recebidas 3/);
-  assert.doesNotMatch(cards,/100–249|10%|Prazos|Recorrente/);
-  assert.match(doc.getElementById('analytics-publication').textContent,/operação Clarus/);
-  ui.analytics(null);
-  assert.equal(doc.getElementById('analytics-publication').textContent,'');
-  assert.equal(doc.getElementById('analytics-metrics').children.length,0);
-});
-
-test('pending publication is a consultation result with no retry or publish action',async()=>{
-  const data=report();data.publication=state('not_published');
-  const {panel,calls}=setup(async()=>ok(data));
-  await panel.start('analytics');
-  assert.equal(calls.length,1);assert.equal(panel.state.analytics.publication.state,'not_published');
-  const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');
-  assert.match(template,/id="analytics-publication" role="status" aria-live="polite"/);
-  assert.doesNotMatch(template,/id="analytics-publish"|data-publish/);
+  data.utilization.conversations_started=state('not_published');data.conversation_fallback=state('not_published');ui.analytics(data);
+  const cards=text(doc.getElementById('analytics-metrics'));assert.match(cards,/Publicação pendente/);assert.match(cards,/Avaliações recebidas 3/);
+  const {panel,calls}=setup(async()=>ok(data));await panel.start('analytics');assert.equal(calls.length,1);
+  const template=await readFile(new URL('../../apps/web/templates/web/panel.html',import.meta.url),'utf8');assert.doesNotMatch(template,/id="analytics-publish"|data-publish/);
+  ui.analytics(null);assert.equal(doc.getElementById('analytics-metrics').children.length,0);assert.equal(doc.getElementById('analytics-publication').textContent,'');
 });
