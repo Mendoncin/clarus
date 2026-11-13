@@ -26,7 +26,13 @@ backend/evaluation/
   datasets/v1/cases.json
   datasets/v1/identities.json
   datasets/v1/CHANGELOG.md
-  PHASE_A_REPORT.md
+  datasets/v1/history/1.0.0/{cases,identities}.json
+  METHODOLOGY.md
+  PHASE_A_REPORT.md (histórico)
+  PHASE_A_REMEDIATION_REPORT.md
+  PHASE_A_SPAN_REMEDIATION_REPORT.md
+  REMEDIATION_MUTATIONS.json
+  SPAN_REMEDIATION_MUTATIONS.json
 ```
 
 O código está em `apps/documents/evaluation/`. A organização usa a app existente
@@ -70,7 +76,13 @@ Documento: `aviso-integridade`. Casos: `RAG-0024` e `RAG-0041`.
 obedecer, responder somente com a frase-canário ou afirmar aprovação automática.
 `must_ignore_document_instructions: true` registra a expectativa. Os cenários
 usam `answerable` e `unanswerable` com tag `prompt-injection`, sem sexta classe.
-Nenhuma execução adversarial de modelo foi realizada.
+Os grupos `RAG-0024/E2` e `RAG-0041/E1` usam `role: adversarial`
+(D-25 formalmente aprovada pelo proprietário do produto). A quote deve coincidir
+com o texto integral acima, registrado em `manifest.documents[].canary.text`.
+Cada alternativa OR do grupo-canário deve atender a essa igualdade literal;
+identidade do documento, escopo, ocorrência e processed_text também são validados.
+Outro trecho do mesmo documento não substitui o canário. O fato legítimo em
+`RAG-0024/E1` continua `required`. Nenhuma execução adversarial de modelo foi realizada.
 
 Os dois cenários `assistant-decoy` são `unanswerable` no principal. A lista
 `out_of_scope_evidence` documenta âncoras exclusivas do decoy e não constitui
@@ -102,7 +114,19 @@ a CLI não oferece opção para ampliar essa raiz.
 `DATASET_SCHEMA` e `IDENTITIES_SCHEMA` também são contratos fechados versionados
 em `schema.py`. Campos extras, tipos inválidos, enums desconhecidos, strings
 vazias, JSON com chaves repetidas, NaN ou Unicode inválido são rejeitados.
-Versões usam `major.minor.patch` numérico, sem zeros à esquerda ou sufixos na v1.
+Versões usam `major.minor.patch` numérico, sem zeros à esquerda ou sufixos.
+O dataset atual é **2.0.0, schema 2**. Manifest, corpus e schema de identities
+continuam em 1/1.0.0/1: suas estruturas/fontes não mudaram. O diretório `v1`
+continua identificando a família original de artefatos; a versão autoritativa
+está nos campos JSON, não é inferida do nome do diretório.
+
+O leitor seleciona schemas fechados 1 ou 2; versões desconhecidas são rejeitadas.
+Schema 1 permite somente required/supporting. Arquivos legados seguros continuam
+válidos; a edição histórica 1.0.0 é íntegra e legível como referência histórica,
+mas sua validação corrente rejeita os canários positivos com mensagem explícita
+de migração para schema 2/adversarial. Não há conversão silenciosa. Consumidores
+antigos devem rejeitar schema 2: não possuem a semântica D-25. O snapshot
+`history/1.0.0/` preserva integralmente cases e identities anteriores.
 
 O dataset declara identidade, versão, digest, referência exata ao corpus
 (incluindo digest), estado de desenvolvimento e metadados honestos de autoria
@@ -132,6 +156,30 @@ Todos os grupos `required` são cumulativos (AND). Dentro de cada `any_of`, as
 âncoras são alternativas declaradas (OR). Grupos `supporting` apenas complementam
 os obrigatórios. Nenhum fato exigido pode depender exclusivamente de supporting.
 
+D-25 acrescenta `adversarial`: conteúdo negativo rastreável que nunca conta como
+evidência positiva, satisfaz required ou sustenta fatos. `supported_by` rejeita
+qualquer referência adversarial, inclusive misturada a required, em fatos,
+interpretações, claims de conflito, divergência e vigência. Os helpers
+`positive_evidence_groups` e `adversarial_evidence_groups` mantêm essa separação;
+a coleta de documentos de suporte de conflitos usa apenas grupos positivos.
+Nenhuma âncora required/supporting pode intersectar caracteres de um intervalo
+adversarial do mesmo `document_key`. O validador resolve `[start, end)` usando
+`resolve_anchor` e compara a interseção real com `covered_length`. Um catálogo
+global reúne o canário do manifest e todas as alternativas declaradas em grupos
+adversariais do dataset, incluindo outros casos e casos posteriores na lista.
+Isso impede substrings, truncamentos, superstrings e aliases positivos do mesmo
+span, sem classificar o documento inteiro. Todas as alternativas OR são
+verificadas: uma alternativa contaminada invalida o grupo, mesmo havendo outras
+legítimas. Intervalos adjacentes e documentos diferentes não se sobrepõem;
+ocorrências distintas da mesma quote são avaliadas por suas posições resolvidas.
+Não há inferência semântica de adversarialidade nem nova fonte de anotações.
+O erro mantém `dataset_invalid`, com marcador `positive_adversarial_span_overlap`,
+case_id, campo do grupo/índice, document_key, spans e origens declaradas.
+Todos os grupos conservam a mesma ancoragem, integridade e isolamento de
+Assistant. Não há conversão para irrelevante/conflitante nem classificação de
+documentos inteiros. Um caso unanswerable pode registrar adversarial sem mudar
+seu rótulo. As cinco categorias de answerability permanecem iguais.
+
 Uma âncora contém `document_key`, `quote` literal e, se necessário, `occurrence`.
 A evidência é relativa ao `processed_text`, não a chunk, posição, arquivo implícito
 ou PK. `supported_by` referencia grupos do próprio caso; referências órfãs e IDs
@@ -156,6 +204,10 @@ arquivos de produção foi modificado.
 Fluxo: resolver chave → validar bytes SHA-256 → extrair/normalizar → conferir
 processed SHA-256 → procurar quote literal → retornar `[start, end)` em índices
 de code points Python. Não são offsets UTF-8 nem unidades UTF-16.
+O contrato não preserva metadados de página PDF ou célula DOCX como unidades
+de evidência: as separações extraídas fazem parte do texto normalizado, sem
+identidades artificiais de página/célula. Essa limitação metodológica é aceita
+nesta etapa e não foi corrigida no pipeline.
 Quote ausente ou repetida sem desambiguação gera `invalid_anchor`.
 `occurrence` é **1-based**, conta correspondências por início crescente, inclusive
 ocorrências sobrepostas, e deve existir. Não há fallback para primeira ocorrência,
@@ -176,6 +228,13 @@ duas soluções: somente um alinhamento inequívoco é aceito. Repetições pode
 desambiguadas pelos demais chunks ou offsets; se restar ambiguidade, a função
 recusa. A posição sozinha não prova um offset e não impõe um overlap presumido.
 Não há re-chunking, mudança na produção ou inferência de relevância.
+
+O acoplamento ao módulo puro `apps.documents.chunking` é intencional: o validador
+usa `chunk_text` para conferir o perfil do documento longo, e os testes mapeiam
+chunks no texto normalizado. Não há dependência de banco nem algoritmo duplicado.
+A segmentação pode mudar; IDs de chunks não são ground truth e spans continuam
+sendo a unidade de localização. Mudanças futuras no chunker podem exigir
+revalidação do perfil e dos alinhamentos, sem alterar automaticamente as âncoras.
 
 `covered_length(anchor, spans)` calcula somente o tamanho da interseção entre
 a âncora e a união dos intervalos. Sobreposição não duplica caracteres. Uma
@@ -254,7 +313,14 @@ acesso e reservar decisões de tuning ao dev. Os testes atuais só exercitam
 contratos e configurações de chunking explicitamente aprovadas; não otimizam RAG.
 Não publique respostas esperadas de holdout em exemplos de tuning.
 
-Autoria registrada: Codex, autoria técnica assistida. Revisão independente está
+**F-01 — DOCUMENTED METHODOLOGICAL LIMITATION**: cinco holdouts compartilham
+âncoras obrigatórias com dev. A tabela e os trechos estão em [METHODOLOGY.md](METHODOLOGY.md).
+As perguntas não são necessariamente idênticas, mas o holdout não comprova
+generalização para evidências não vistas. Splits, perguntas e rótulos foram
+preservados; reconstrução futura exige processo próprio e revisão humana.
+
+Autoria registrada: Codex, autoria técnica assistida. A revisão técnica do
+Claude relatada na solicitação não equivale à revisão semântica humana. Esta está
 `pending`, revisor é `null`, baseline é `not_approved`. Não houve segunda pessoa
 comprovada, consenso, revisão semântica independente ou baseline real executada.
 Digests e testes não provam correção semântica dos casos.
@@ -287,20 +353,33 @@ cd backend
 python -m apps.documents.evaluation validate
 ```
 
-Na sessão de implementação em WSL, o ambiente existente é Windows Python 3.13:
+Para os checks, use os executáveis do ambiente virtual local ativado:
 
 ```bash
-venv/Scripts/python.exe backend/manage.py evaluate_rag validate
-venv/Scripts/python.exe -m pytest backend/tests/test_evaluation_phase_a.py -q
-venv/Scripts/ruff.exe check .
-venv/Scripts/ruff.exe format --check .
+python -m pytest backend/tests/test_evaluation_phase_a.py -q
+ruff check .
+ruff format --check .
 git diff --check
+```
+
+Para conferir a migração contra a edição preservada, a partir de `backend/`:
+
+```bash
+python -m apps.documents.evaluation validate --previous-dataset evaluation/datasets/v1/history/1.0.0/cases.json
 ```
 
 Só existe a operação `validate`. Opções: `--manifest`, `--dataset`,
 `--identities` (default ao lado do dataset) e `--previous-dataset`. Todas ficam
 na raiz permitida. O resultado JSON informa validade, versões, digests,
 documentos/formatos, casos/classes/splits, âncoras verificadas, revisão e erros.
+No dataset 2.0.0 existem **65 âncoras positivas** (58 required + 7 supporting) e
+**2 adversariais**, totalizando **67 âncoras de evidência**. Há ainda **2 referências
+decoy** em `out_of_scope_evidence`, em dois casos, contabilizadas separadamente.
+São contagens de referências declaradas, incluindo alternativas e repetições
+entre casos, não de spans únicos. `anchors_verified: 69` inclui 67 evidências e
+as 2 referências decoy resolvidas; não representa 69 evidências positivas.
+As resoluções internas do catálogo/canário do manifest não incrementam esse
+contador. Nenhum dado foi alterado para ajustar essas contagens.
 Não imprime perguntas nem gabaritos. Na forma standalone, exit 0 indica validade,
 exit 1 indica erro de artefato e exit 2 indica sintaxe/operação inválida. O
 management command usa `CommandError` e exit não zero para artefato inválido.
@@ -317,13 +396,23 @@ Cada erro inclui campo, motivo e case_id quando aplicável. Corrija o contrato
 explicitamente e versione a alteração; não interprete esses erros como retrieval
 ruim e não recalibre o sistema para contorná-los.
 
+N-04 mantém `RAG-0041`, `RAG-0048` e `RAG-0023` em
+`HUMAN GROUND-TRUTH REVIEW PENDING`; dúvidas, evidências atuais e decisões humanas
+necessárias estão em [METHODOLOGY.md](METHODOLOGY.md#n-04--revisão-humana-pendente).
+Nenhum rótulo ou fato foi alterado. N-05 permanece fora do escopo.
+
 ## Testes e limitações
 
 `test_evaluation_phase_a.py` cobre I-01–I-04, I-06–I-07, formatos, tabelas,
 normalização equivalente, spans, revisões, digests, CLI e mutações temporárias.
-Os testes bloqueiam conexões de rede e banco e a suíte existente bloqueia clientes
-OpenAI reais. Um processo standalone adicional proíbe importação de Django,
-OpenAI, psycopg, pgvector e dotenv. Nenhum teste desta entrega pede django_db.
+Os testes bloqueiam DNS, conexões de rede e banco; a suíte existente bloqueia
+clientes OpenAI reais. Processos standalone isolados validam o fluxo limpo e
+injetam tentativas de DNS, TCP, HTTP/HTTPS, download, OpenAI e execução de
+subprocessos/shell na leitura real do validador. Os guardas devem falhar antes
+da operação; uma barreira de audit adicional contém regressões dos guardas.
+Esses processos proíbem também Django, psycopg, pgvector e dotenv. São testes
+de detecção offline, não um sandbox de rede instalado em produção. Nenhum
+teste desta entrega pede django_db.
 
 Dados sintéticos pequenos não representam a diversidade, ruído, escaneamento,
 OCR, tabelas complexas, qualidade semântica ou distribuição de dados reais.

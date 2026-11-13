@@ -1,5 +1,10 @@
 # BK-020 — Fase A (T01–T03): relatório de entrega técnica
 
+> Registro histórico da entrega inicial 1.0.0, anterior aos commits da Fase A.
+> Baseline Git, inventário e resultados abaixo descrevem aquela sessão.
+> Estado atual e remediação: [PHASE_A_REMEDIATION_REPORT.md](PHASE_A_REMEDIATION_REPORT.md).
+> Limitações do holdout e revisão humana: [METHODOLOGY.md](METHODOLOGY.md).
+
 **DEVELOPMENT DATASET — SYNTHETIC — NOT INDEPENDENTLY APPROVED**
 
 ## 1. Executive Summary

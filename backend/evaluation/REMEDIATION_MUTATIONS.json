@@ -1,0 +1,162 @@
+{
+  "method": "One fresh Python process per in-memory module mutation; real pytest regression tests; tracked source never mutated. Not a claim of exhaustive mutation coverage or exact reproduction of unavailable Claude scripts.",
+  "baseline_commit": "55352e9",
+  "mutations": [
+    {
+      "mutation": "source-hash",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if sha256(data) != document[\"sha256\"]:",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_file_and_processed_hash_checks_are_independent[sha256]",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 1.34s"
+      ]
+    },
+    {
+      "mutation": "processed-hash",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if sha256(text.encode(\"utf-8\")) != document[\"processed_text_sha256\"]:",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_file_and_processed_hash_checks_are_independent[processed_text_sha256]",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 1.57s"
+      ]
+    },
+    {
+      "mutation": "manifest-digest",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if value[digest_field] != calculate(value):",
+      "with": "if digest_field != \"corpus_digest\" and value[digest_field] != calculate(value):",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_manifest_content_change_invalidates_its_digest",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 1.59s"
+      ]
+    },
+    {
+      "mutation": "dataset-digest",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if value[digest_field] != calculate(value):",
+      "with": "if digest_field != \"dataset_digest\" and value[digest_field] != calculate(value):",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_changed_case_with_refreshed_case_hash_still_needs_dataset_digest",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.58s"
+      ]
+    },
+    {
+      "mutation": "case-digest",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if case[\"case_digest\"] != case_digest(case):",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_stale_case_digest_rejected_after_outer_digest_and_lock_refresh",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "3 failed in 0.87s"
+      ]
+    },
+    {
+      "mutation": "corpus-compatibility",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if dataset[\"corpus_ref\"] != {\n        key: manifest[key] for key in (\"corpus_id\", \"corpus_version\", \"corpus_digest\")\n    }:",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_corpus_version_change_with_valid_manifest_digest_still_breaks_dataset",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.62s"
+      ]
+    },
+    {
+      "mutation": "label-scope",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if case[\"answerability_scope\"] != expected_scope:",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_answerability_scope_identity_is_checked[corpus_id-wrong-corpus]",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.63s"
+      ]
+    },
+    {
+      "mutation": "assistant-scope",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if same_scope == outside:",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_decoy_cannot_become_in_scope_group",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "3 failed in 1.05s"
+      ]
+    },
+    {
+      "mutation": "positive-partition",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "g[\"role\"] in {\"required\", \"supporting\"}",
+      "with": "g[\"role\"] in {\"required\", \"supporting\", \"adversarial\"}",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_d25_partitions_and_legitimate_same_document_evidence",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.46s"
+      ]
+    },
+    {
+      "mutation": "adversarial-reference",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "if any(\n                ref in by_group and by_group[ref][\"role\"] == \"adversarial\"\n                for ref in refs\n            ):",
+      "with": "if False:",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_required_fact_cannot_reference_adversarial_even_with_required",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "2 failed in 0.77s"
+      ]
+    },
+    {
+      "mutation": "exact-canary",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "a[\"quote\"] == canary_texts.get(a[\"document_key\"])",
+      "with": "a[\"document_key\"] in canary_texts",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_injection_rejects_generic_anchor_in_canary_document",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.65s"
+      ]
+    },
+    {
+      "mutation": "same-version-history",
+      "module": "apps.documents.evaluation.validation",
+      "replace": "current_version == previous_version\n            and previous[\"dataset_digest\"] != dataset[\"dataset_digest\"]",
+      "with": "False",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_legitimate_content_change_requires_trusted_history_for_version_check",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.69s"
+      ]
+    },
+    {
+      "mutation": "canonical-json",
+      "module": "apps.documents.evaluation.digests",
+      "replace": "sort_keys=True",
+      "with": "sort_keys=False",
+      "test": "backend/tests/test_evaluation_phase_a.py::test_independent_sha256_oracle_and_reordered_json_validate",
+      "exit_code": 1,
+      "detected": true,
+      "summary": [
+        "1 failed in 0.95s"
+      ]
+    }
+  ]
+}
