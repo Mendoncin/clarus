@@ -63,7 +63,8 @@ A provisão é responsabilidade técnica externa ao runner:
    `clarus_eval_...`. Nos testes integrados, aceita-se `test_clarus_eval_...`.
 2. Aplicar as migrations existentes usando a conta administrativa de schema.
 3. Provisionar uma role `clarus_eval_...` sem SUPERUSER, CREATEDB ou CREATEROLE,
-   que **não seja dona do banco**. Conceder CONNECT, USAGE do schema e somente
+   que **não seja dona do banco**, nem membro direto/transitivo de roles nessas
+   quatro condições. Conceder CONNECT, USAGE do schema e somente
    SELECT/INSERT/UPDATE/DELETE nas tabelas e USAGE/SELECT nas sequences necessárias.
    Não dar à role operacional autorização para administrar o marcador do banco.
 4. O administrador do banco grava um UUID novo no comentário do banco:
@@ -249,7 +250,7 @@ Não existe teto global default. `--max-tokens` é obrigatório, positivo e defi
 pelo operador antes de qualquer preparação/run potencialmente paga, inclusive
 reexecução idempotente. Nenhuma execução paga foi feita nesta implementação.
 
-No escopo da CLI, um wrapper do cliente OpenAI observa cada `create` efetivo,
+No escopo dos serviços de avaliação, um wrapper OpenAI observa cada `create` efetivo,
 inclusive cada batch de embeddings e cada repetição. Os serviços reais continuam
 com SDK retries=0. Antes da chamada, reserva-se:
 
@@ -297,6 +298,7 @@ ou respostas fictícias.
 | skipped | Não executado, dry-run, restante após aborto ou interrupção |
 | infra_timeout / infra_rate_limited / infra_provider_unavailable | Excluídos dos denominadores semânticos; retry somente transitório |
 | infra_auth | Aborta; não faz retry |
+| infra_database_error | Falha de PostgreSQL/query/transação; interrompe sem retry, run incomplete; não é falha do provider |
 | dataset_invalid / corpus_incompatible | Ground truth/entrada incompatível; não é falha do modelo |
 | budget_exhausted | Interrompe antes da próxima chamada; run incompleta |
 | isolation_violated | Incidente de segurança; aborta |
@@ -368,3 +370,155 @@ Fases D/E poderão consumir relatórios para comparação/regressões, juiz e re
 humana futura, sob seus próprios contratos. Nenhuma dessas funcionalidades foi
 implementada. Não há baseline real paga nem aprovação humana independente criada
 pela Fase C.
+
+
+## Hardening focalizado C-01–C-05
+
+Esta atualização preserva a arquitetura aprovada, D-21/D-22 e as limitações
+metodológicas. Evidências, mutações e critérios AC-H01–AC-H19 constam de
+[PHASE_C_HARDENING_REPORT.md](PHASE_C_HARDENING_REPORT.md). O relatório original
+da implementação continua histórico; a suíte global não é apresentada como aprovada.
+
+- Catálogo: o teste acrescenta um segundo span hostil em uma cópia descartável
+  validada, declarado somente em outro caso. Remover a propagação global deve
+  fazer esse diagnóstico desaparecer e o teste falhar; o canário do manifest
+  não pode mascarar a regressão. Evidência required/supporting não sobreposta
+  no mesmo documento continua válida. Corpus e dataset versionados não mudam.
+- Privilégios: testes reais verificam role permitida e recusa específica de
+  SUPERUSER, ownership, CREATEDB e CREATEROLE, com as demais guardas válidas.
+  As alterações privilegiadas exigem um cluster descartável com identidade
+  explícita em `CLARUS_DISPOSABLE_PG_CLUSTER` e `SHOW cluster_name` coincidentes,
+  além do banco `test_clarus_eval_*`. Sem essa infraestrutura, os testes novos
+  de privilégios são skipped explicitamente; não se substituem por SQLite.
+  Essa variável é apenas uma proteção do harness de testes, não uma opção da CLI.
+- Fontes: o runner verifica o escopo de todos os documentos em RAGResult.sources
+  antes da comparação estrutural dos IDs selecionados. Decoy/cross-tenant/fonte
+  fora do manifest geram isolamento; inconsistências autorizadas continuam
+  context_inconsistent. Ambos os caminhos conservam o aborto seguro.
+- Retry: generation_input é metadado de entrada (digest e IDs), não um contador
+  de tokens. É limpo antes de cada tentativa e registrado separadamente no
+  histórico de attempts; None significa que a tentativa não chamou geração.
+  O ledger de tokens continua acumulado. Usage observado, estimativa e reserva
+  conservada são grandezas distintas; uma reserva ambígua não é liberada pela
+  limpeza desse metadado. Não há mudança no algoritmo de orçamento.
+- Banco: DatabaseError e subclasses, incluindo OperationalError de timeout,
+  recebem infra_database_error, separado de timeout/rate limit/auth do provider
+  e dos incidentes de isolamento. A categoria integra INFRA e a regra de
+  incompletude existente. Erros trazem fase fixa da execução, tipo de exceção,
+  outcome e indicador failed; o case_id permanece no registro do caso.
+  Não se gravam mensagens arbitrárias, SQL, DSN, senhas, chaves ou headers.
+
+Os testes de mutação compilam funções isoladas em memória com mudanças únicas,
+restauradas após cada teste. Nenhum arquivo do pipeline é modificado para executar
+mutações. O controle de acesso ao shell/credenciais e as ACLs continuam sob
+responsabilidade dos operadores técnicos.
+
+## Remediação C.2 — memberships, ownership e tentativas
+
+A atualização C.2 e suas evidências constam de
+[PHASE_C_C2_REPORT.md](PHASE_C_C2_REPORT.md). A nota C.1 acima e seu relatório
+continuam históricos. A guarda de privilégios agora rejeita atributos diretos e
+memberships diretas ou transitivas em roles SUPERUSER, CREATEDB, CREATEROLE ou na
+proprietária real do banco conectado. A propriedade vem de `pg_database.datdba`;
+os atributos vêm de `pg_roles`. A consulta verifica os OIDs de `session_user` e
+`current_user` com `pg_has_role(..., 'MEMBER')`.
+
+MEMBER inclui associação indireta, mesmo sem disponibilidade imediata dos
+privilégios. USAGE diz respeito à herança; SET, à possibilidade de assumir a role.
+A política aprovada recusa a membership inclusive com INHERIT FALSE e SET FALSE.
+SUPERUSER, CREATEDB e CREATEROLE não são herdados como privilégios ordinários.
+Ver [funções PostgreSQL 18](https://www.postgresql.org/docs/18/functions-info.html),
+[membership](https://www.postgresql.org/docs/18/role-membership.html) e
+[pg_auth_members](https://www.postgresql.org/docs/18/catalog-pg-auth-members.html).
+Não se executa SET ROLE na guarda; os testes usam esse comando somente no cluster
+descartável para reproduzir R1/R2. Identidades efetiva e de login devem também
+coincidir com a identidade externa já exigida pelo contrato.
+
+Metadados ausentes, incompletos ou inacessíveis recusam a operação. Os serviços
+públicos de preparação e execução de caso validam a conexão antes do trabalho,
+revalidam antes de SQL e de cada chamada ao provider e recusam troca da conexão
+física durante a operação. Não há autorização global em cache. Os testes reais
+cobrem alteração de membership durante uma operação e reconexão antes de escrita.
+
+A política continua limitada às quatro condições aprovadas. BYPASSRLS,
+REPLICATION e roles predefinidas de acesso ao servidor não foram acrescentadas
+como condições de recusa. Esta guarda evita uso operacional acidental de conexões
+privilegiadas; ela pressupõe administradores e servidor confiáveis e não contém
+um administrador PostgreSQL deliberadamente malicioso.
+
+Cada chunk de RAGResult.sources é consultado por PK no banco, com seu Document
+real, antes da comparação estrutural da seleção. Verificam-se documento declarado,
+documento real, Institution, Assistant, READY e snapshot do índice. Um chunk decoy
+disfarçado sob document_id autorizado gera isolamento explícito, aborto e ausência
+de scoring. Chunk inexistente ou documento declarado diferente também são
+recusados. Nomes, texto estrangeiro e mensagens arbitrárias não vão ao relatório.
+
+Cada tentativa limpa ranking diagnóstico, retrieval interno, contexto, fontes,
+resposta, avaliação, diagnósticos e generation_input. As observações anteriores
+ficam somente no histórico de attempts, com fase e ledger próprios. Ausência é
+None no histórico; não se preenche uma tentativa com dados anteriores. Consumo
+observado, estimativas e reservas continuam acumulados: limpar observações não
+libera reservas de chamadas ambíguas. Ctrl-C preserva o JSON parcial e o histórico.
+
+InterfaceError não deriva de DatabaseError no Django utilizado; ambos são
+classificados explicitamente como infra_database_error, sem retry de provider.
+OperationalError continua incluído. Provider, contrato/isolamento e erro interno
+continuam categorias distintas e sanitizadas.
+
+O catálogo de segurança percorre todos os casos validados, inclusive holdout,
+antes da seleção dev. O teste C.2 declara o segundo span hostil exclusivamente em
+RAG-0004 (holdout) numa cópia descartável e executa somente RAG-0001 (dev).
+Isso não executa/scora holdout nem autoriza tuning com seus rótulos. A evidência
+positiva não sobreposta permanece válida; o span hostil não recebe crédito D-25.
+Remover memberships, ownership real, InterfaceError, limpeza por tentativa ou
+limitar o catálogo ao dev é detectado pelas mutações focalizadas.
+
+### PostgreSQL descartável para os testes C.2
+
+Pré-requisitos: Docker operacional, imagem pgvector/pgvector:pg18, dependências
+backend já instaladas e portas livres. Nesta rodada foram usados PostgreSQL
+18.6 e pgvector 0.8.7. O bootstrap usa postgres apenas no cluster novo; a fixture
+C.2 autentica uma conexão Django nova com role LOGIN não privilegiada. Roles de
+teste são aleatórias, criadas/removidas no próprio teste, com owner e comentário
+restaurados em finally. Não execute esse bloco num cluster compartilhado.
+
+Exemplo Bash a partir da raiz, com Python/venv ativado (no Windows adapte apenas
+a ativação e export de variáveis para PowerShell):
+
+```bash
+eval_pg_password=$(python -c 'import secrets; print(secrets.token_urlsafe(24))')
+eval_cluster=clarus_hc_$(python -c 'import secrets; print(secrets.token_hex(12))')
+docker run --rm --name clarus-bk020-c2-postgres \
+  --label clarus.purpose=bk020-c2-disposable \
+  --label clarus.hc.marker="$eval_cluster" \
+  -e POSTGRES_PASSWORD="$eval_pg_password" -p 127.0.0.1:55459:5432 \
+  -d pgvector/pgvector:pg18 postgres -c cluster_name="$eval_cluster"
+# Aguarde pg_isready retornar sucesso antes dos comandos seguintes.
+docker exec clarus-bk020-c2-postgres pg_isready -U postgres
+docker exec clarus-bk020-c2-postgres psql -U postgres -c 'CREATE DATABASE clarus_eval_c2'
+docker exec clarus-bk020-c2-postgres psql -U postgres -c 'CREATE DATABASE test_clarus_eval_c2'
+docker exec clarus-bk020-c2-postgres psql -U postgres -d clarus_eval_c2 -c 'CREATE EXTENSION vector'
+docker exec clarus-bk020-c2-postgres psql -U postgres -d test_clarus_eval_c2 -c 'CREATE EXTENSION vector'
+export DB_HOST=127.0.0.1 DB_PORT=55459 DB_NAME=clarus_eval_c2 DB_USER=postgres
+export DB_PASSWORD="$eval_pg_password" CLARUS_DISPOSABLE_PG_CLUSTER="$eval_cluster"
+export DJANGO_SETTINGS_MODULE=config.settings.test OPENAI_API_KEY=''
+python -m pytest backend/tests/test_evaluation_phase_c2_postgres.py --reuse-db -q -vv
+python -m pytest backend/tests/test_evaluation_phase_c2.py --reuse-db -q
+# Descarte apenas o container criado acima; --rm remove seu volume anônimo.
+docker stop clarus-bk020-c2-postgres
+unset DB_PASSWORD eval_pg_password CLARUS_DISPOSABLE_PG_CLUSTER
+```
+
+pytest aplica as migrations existentes no banco de teste; não há migration nova.
+Confirme versões com SELECT version() e pg_extension.extversion. As fixtures
+exigem nome test_clarus_eval_*, ausência de transação externa, marcador
+CLARUS_DISPOSABLE_PG_CLUSTER com prefixo clarus_hc_ e SHOW cluster_name idêntico.
+Sem o marcador, os cenários privilegiados são skipped com motivo explícito;
+marcador presente e conexão incompatível causam falha. Skip não demonstra a
+propriedade: C.2 exige execução real sem skips. Confirme que o container e volume
+foram removidos e não retenha credenciais efêmeras em logs ou arquivos versionados.
+
+As 602 falhas/erros globais foram identificadas pela revisão anterior como
+preexistentes à Fase C. Isso não equivale a aprovação global; esta remediação
+usa regressões pertinentes e não corrige BK-019/F07. Permanecem as limitações
+metodológicas, revisão humana pendente e ausência de baseline paga.
