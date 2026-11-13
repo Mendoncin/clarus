@@ -5,6 +5,7 @@ rules, file integrity and reference checks live in validation.py.
 """
 
 import re
+from copy import deepcopy
 from dataclasses import dataclass
 
 ANSWERABILITY = ("answerable", "partial", "unanswerable", "ambiguous", "false_premise")
@@ -137,7 +138,7 @@ CASE = obj(
             obj(
                 {
                     "group_id": GROUP_ID,
-                    "role": enum("required", "supporting"),
+                    "role": enum("required", "supporting", "adversarial"),
                     "any_of": array(ANCHOR, 1),
                 }
             )
@@ -159,7 +160,7 @@ CASE = obj(
 )
 DATASET_SCHEMA = obj(
     {
-        "schema_version": {"const": 1},
+        "schema_version": {"const": 2},
         "dataset_id": KEY,
         "dataset_version": VERSION,
         "dataset_digest": HASH,
@@ -230,6 +231,15 @@ IDENTITIES_SCHEMA = obj(
 )
 for contract in (DATASET_SCHEMA, MANIFEST_SCHEMA, IDENTITIES_SCHEMA):
     contract["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+
+# Old consumers cannot interpret D-25. Keep the old shape explicit, rather than
+# allowing the new role under schema 1. Historical snapshots remain readable.
+LEGACY_DATASET_SCHEMA = deepcopy(DATASET_SCHEMA)
+LEGACY_DATASET_SCHEMA["properties"]["schema_version"] = {"const": 1}
+LEGACY_DATASET_SCHEMA["properties"]["cases"]["items"]["properties"][
+    "evidence_requirements"
+]["items"]["properties"]["role"] = enum("required", "supporting")
+DATASET_SCHEMAS = {1: LEGACY_DATASET_SCHEMA, 2: DATASET_SCHEMA}
 
 
 @dataclass(frozen=True)

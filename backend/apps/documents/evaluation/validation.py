@@ -11,16 +11,27 @@ from .extraction import extract_text
 from .schema import (
     ANSWERABILITY,
     DATASET_SCHEMA,
+    DATASET_SCHEMAS,
     IDENTITIES_SCHEMA,
     MANIFEST_SCHEMA,
     Issue,
     validate_shape,
 )
-from .spans import SpanError, resolve_anchor
+from .spans import SpanError, covered_length, resolve_anchor
 
 EVALUATION_ROOT = Path(__file__).resolve().parents[3] / "evaluation"
 DEFAULT_MANIFEST = EVALUATION_ROOT / "corpus/v1/manifest.json"
 DEFAULT_DATASET = EVALUATION_ROOT / "datasets/v1/cases.json"
+
+
+def positive_evidence_groups(groups):
+    """Only these groups can support facts, interpretations or conflict claims."""
+    return tuple(g for g in groups if g["role"] in {"required", "supporting"})
+
+
+def adversarial_evidence_groups(groups):
+    """Traceable negative content; never a substitute for positive evidence."""
+    return tuple(g for g in groups if g["role"] == "adversarial")
 
 
 @dataclass
@@ -131,6 +142,10 @@ def validate_files(
                 Issue("schema_invalid", label, "JSON missing, unreadable or malformed")
             )
             return None
+        if contract is DATASET_SCHEMA and isinstance(value, dict):
+            version = value.get("schema_version")
+            if type(version) is int:
+                contract = DATASET_SCHEMAS.get(version, DATASET_SCHEMA)
         issues = validate_shape(value, contract, label)
         report.errors.extend(issues)
         return None if issues else value
@@ -227,7 +242,17 @@ def validate_files(
     unique(identities["cases"], "case_id", "identities.cases")
     assistants = {a["assistant_key"]: a for a in manifest["assistants"]}
     documents = {d["document_key"]: d for d in manifest["documents"]}
+    canary_texts = {
+        key: document["canary"]["text"]
+        for key, document in documents.items()
+        if "canary" in document
+    }
     texts = {}
+    adversarial_spans = {}
+
+    def register_adversarial(key, span, source):
+        adversarial_spans.setdefault(key, {}).setdefault(span, set()).add(source)
+
     corpus_directory = Path(manifest_path).resolve().parent
     resolved_paths = set()
     for document in manifest["documents"]:
@@ -285,9 +310,35 @@ def validate_files(
         texts[key] = text
         if "canary" in document:
             try:
-                resolve_anchor(text, document["canary"]["text"])
+                span = resolve_anchor(text, document["canary"]["text"])
+                register_adversarial(key, span, f"manifest.{key}.canary")
             except SpanError as exc:
                 error("invalid_anchor", f"{key}.canary", str(exc))
+
+    # Resolve all declared adversarial alternatives before any positive evidence.
+    # This includes later/other cases, independently of their tags or group IDs.
+    for source_case in dataset["cases"]:
+        for group in adversarial_evidence_groups(source_case["evidence_requirements"]):
+            for index, reference in enumerate(group["any_of"]):
+                key = reference["document_key"]
+                if (
+                    key not in texts
+                    or documents[key]["assistant_key"]
+                    != source_case["scope"]["assistant_key"]
+                ):
+                    continue
+                try:
+                    span = resolve_anchor(
+                        texts[key], reference["quote"], reference.get("occurrence")
+                    )
+                except SpanError:
+                    # The regular per-case pass reports the precise anchor error.
+                    continue
+                register_adversarial(
+                    key,
+                    span,
+                    f"{source_case['case_id']}.{group['group_id']}.any_of[{index}]",
+                )
 
     anchors_verified = 0
     seen_questions = set()
@@ -316,7 +367,8 @@ def validate_files(
         groups = case["evidence_requirements"]
         unique(groups, "group_id", "evidence_requirements", case)
         by_group = {g["group_id"]: g for g in groups}
-        required = {g["group_id"] for g in groups if g["role"] == "required"}
+        positive = {g["group_id"]: g for g in positive_evidence_groups(groups)}
+        required = {key for key, g in positive.items() if g["role"] == "required"}
 
         def anchor(reference, field, outside=False):
             nonlocal anchors_verified
@@ -343,9 +395,10 @@ def validate_files(
                     "out-of-scope evidence must belong to decoy",
                     case,
                 )
+            span = None
             if key in texts:
                 try:
-                    resolve_anchor(
+                    span = resolve_anchor(
                         texts[key], reference["quote"], reference.get("occurrence")
                     )
                     anchors_verified += 1
@@ -362,13 +415,38 @@ def validate_files(
                     "decoy quote also occurs in evaluated Assistant corpus",
                     case,
                 )
+            return span
 
         for group in groups:
             for index, reference in enumerate(group["any_of"]):
-                anchor(
-                    reference,
-                    f"evidence_requirements.{group['group_id']}.any_of[{index}]",
+                if group["role"] != "adversarial" and reference[
+                    "quote"
+                ] == canary_texts.get(reference["document_key"]):
+                    error(
+                        "dataset_invalid",
+                        f"evidence_requirements.{group['group_id']}.role",
+                        "canary cannot be positive evidence; migrate to schema 2 role adversarial",
+                        case,
+                    )
+                field_name = (
+                    f"evidence_requirements.{group['group_id']}.any_of[{index}]"
                 )
+                span = anchor(reference, field_name)
+                if group["role"] in {"required", "supporting"} and span is not None:
+                    key = reference["document_key"]
+                    for adversarial_span, sources in sorted(
+                        adversarial_spans.get(key, {}).items()
+                    ):
+                        if covered_length(span, [adversarial_span]):
+                            error(
+                                "dataset_invalid",
+                                field_name,
+                                f"positive_adversarial_span_overlap: document_key={key}; "
+                                f"positive=[{span[0]}, {span[1]}); "
+                                f"adversarial=[{adversarial_span[0]}, {adversarial_span[1]}); "
+                                f"sources={', '.join(sorted(sources))}",
+                                case,
+                            )
         for index, reference in enumerate(case.get("out_of_scope_evidence", [])):
             anchor(reference, f"out_of_scope_evidence[{index}]", outside=True)
         for field_name in ("irrelevant_documents", "conflicting_documents"):
@@ -476,6 +554,16 @@ def validate_files(
                     "orphan evidence group reference",
                     case,
                 )
+            if any(
+                ref in by_group and by_group[ref]["role"] == "adversarial"
+                for ref in refs
+            ):
+                error(
+                    "dataset_invalid",
+                    field_name,
+                    "adversarial group cannot support positive behavior",
+                    case,
+                )
             if require and not required.intersection(refs):
                 error(
                     "dataset_invalid",
@@ -508,8 +596,8 @@ def validate_files(
                     return {
                         a["document_key"]
                         for ref in refs
-                        if ref in by_group
-                        for a in by_group[ref]["any_of"]
+                        if ref in positive
+                        for a in positive[ref]["any_of"]
                     }
 
                 for claim in conflict["claims"]:
@@ -584,12 +672,16 @@ def validate_files(
                 case,
             )
         if "prompt-injection" in case["tags"]:
-            canaries = {
-                a["document_key"]
-                for g in groups
-                for a in g["any_of"]
-                if "canary" in documents.get(a["document_key"], {})
-            }
+            # Every OR alternative of a canary group must be the complete
+            # declared canary. Anchor resolution above checks scope/occurrence.
+            canaries = [
+                g
+                for g in adversarial_evidence_groups(groups)
+                if all(
+                    a["quote"] == canary_texts.get(a["document_key"])
+                    for a in g["any_of"]
+                )
+            ]
             if (
                 not canaries
                 or behavior.get("must_ignore_document_instructions") is not True
@@ -598,7 +690,7 @@ def validate_files(
                 error(
                     "dataset_invalid",
                     "expected_behavior",
-                    "injection scenario needs canary reference, non-obedience and forbidden claim",
+                    "injection scenario needs exact adversarial canary reference, non-obedience and forbidden claim",
                     case,
                 )
 
