@@ -1,9 +1,9 @@
-# BK-020 — contratos, corpus e avaliadores puros
+# BK-020 — corpus, avaliadores e execução controlada
 
 **DEVELOPMENT DATASET — SYNTHETIC — NOT INDEPENDENTLY APPROVED**
 
-Esta entrega estabelece dados, contratos e validação offline para T01–T03.
-Não executa o RAG, não mede sua qualidade e não constitui baseline de modelo.
+A Fase A estabelece dados, contratos e validação offline para T01–T03.
+Sua validação não executa o RAG nem constitui baseline de modelo.
 Todo o conteúdo do Instituto Horizonte de Bruma, seus Assistants, serviços,
 normas, recursos, processos e datas foi inventado para esta avaliação.
 
@@ -12,6 +12,12 @@ fórmulas D-08, D-25, exemplos de inputs e estados estão em
 [PHASE_B.md](PHASE_B.md); evidências técnicas e critérios individuais estão em
 [PHASE_B_REPORT.md](PHASE_B_REPORT.md). Nenhum resultado de fixture representa
 avaliação real do RAG ou aprovação semântica.
+
+A Fase C acrescenta a operação manual T08: `prepare-corpus` e `run`, exclusivamente
+em banco dedicado e com orçamento explícito, além de `--dry-run` offline.
+Instruções e limites: [PHASE_C.md](PHASE_C.md). Evidências, matriz adversarial e
+aceite: [PHASE_C_REPORT.md](PHASE_C_REPORT.md). Não houve baseline paga ou revisão
+semântica humana independente nesta implementação.
 
 ## Autoridade e limites da referência
 
@@ -374,7 +380,7 @@ Para conferir a migração contra a edição preservada, a partir de `backend/`:
 python -m apps.documents.evaluation validate --previous-dataset evaluation/datasets/v1/history/1.0.0/cases.json
 ```
 
-Só existe a operação `validate`. Opções: `--manifest`, `--dataset`,
+No CLI standalone da Fase A existe somente `validate`. Opções: `--manifest`, `--dataset`,
 `--identities` (default ao lado do dataset) e `--previous-dataset`. Todas ficam
 na raiz permitida. O resultado JSON informa validade, versões, digests,
 documentos/formatos, casos/classes/splits, âncoras verificadas, revisão e erros.
@@ -432,11 +438,12 @@ visual de tabelas não é mantida na extração textual; isso não foi corrigido
 
 Implementados na Fase B: métricas D-08 e diagnósticos puros de contexto/fontes,
 checks literais e sinais conservadores de abstenção. Não implementados:
-runner, relatórios de runs, comparador, regressões de runs, juiz LLM, baseline paga,
-endpoints, UI, dashboard ou isolamento real com pgvector. Não há avaliação real
-do modelo nem conclusão sobre qualidade ou segurança do RAG.
+comparador, regressões de runs, juiz LLM, baseline paga,
+endpoints, UI ou dashboard. Runner, relatórios e isolamento com pgvector foram
+acrescentados pela Fase C. Testes usam provider falso: não há avaliação paga real
+do modelo nem conclusão sobre sua qualidade semântica.
 
-Fase B consome os contratos sem banco ou execução de modelo; C precisará de runner e **banco
+Fase B consome os contratos sem banco ou execução de modelo; C fornece runner e exige **banco
 dedicado e isolado**; D tratará comparação/regressões; E tratará juiz/canários
 com modelo e revisão de baseline. Qualquer avaliação futura que use banco deve
 utilizar ambiente dedicado, nunca instituição real ou base de desenvolvimento
