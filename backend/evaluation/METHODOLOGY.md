@@ -114,8 +114,10 @@ Como checklist técnico para uma revisão humana futura, sem atribuição a F-06
 | Demais casos, inclusive ambiguidades/conflitos | Grupos e comportamentos registrados em cases.json | Rever rótulos, equivalência de alternativas e suficiência dos fatos |
 
 A revisão técnica do Claude relatada pelo proprietário e a aprovação formal
-D-25 não substituem a revisão humana do ground truth. Fases B–E seguem não
-implementadas; nenhuma métrica, runner, judge ou avaliação real foi executada.
+D-25 não substituem a revisão humana do ground truth. A Fase B agora implementa
+avaliadores puros, descritos em [PHASE_B.md](PHASE_B.md). Fases C–E seguem não
+implementadas; nenhuma run real, judge ou avaliação real foi executada. Os
+resultados de testes são exclusivamente exemplos sintéticos de contratos.
 
 ## N-03 — unidades de evidência e acoplamento técnico
 
@@ -155,3 +157,21 @@ desta rodada. Codex e Claude Code não são registrados como revisores humanos
 independentes. Revisão técnica não promove a baseline nem resolve essas decisões.
 
 N-05 permanece fora do escopo e não foi implementado.
+
+## Fase B — alcance das conclusões
+
+D-08 foi formalmente aprovada pelo proprietário do produto e aplicada às seis
+métricas autorizadas. Elas não constituem thresholds de aprovação nem score
+global. A Fase B preserva D-25, corpus, schema v2, dataset 2.0.0, splits, digests
+e as pendências N-04 acima. Não restaura independência do holdout e não o usa
+para tuning. Os únicos exemplos de integração novos usam dois casos dev
+explicitamente identificados; as demais fixtures são sintéticas independentes.
+
+Checks literais não resolvem groundedness, negação, paráfrase ou injection
+semântica. Fontes significam contexto disponibilizado, sem prova de uso pela
+resposta. Doc-precision é inconclusiva para o contexto completo quando existem
+documentos não julgados, mesmo que a precisão parcial seja calculável.
+`answered` não é rótulo de resposta substantiva. Observações semânticas opcionais
+são entradas com procedência declarada, sem certificação de independência.
+Métricas e sinais ainda não foram calibrados em runs reais. Revisão humana
+independente, comparação, orçamento e execução real continuam nas fases futuras.

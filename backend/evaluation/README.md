@@ -1,4 +1,4 @@
-# BK-020 — Fase A: contratos e corpus
+# BK-020 — contratos, corpus e avaliadores puros
 
 **DEVELOPMENT DATASET — SYNTHETIC — NOT INDEPENDENTLY APPROVED**
 
@@ -6,6 +6,12 @@ Esta entrega estabelece dados, contratos e validação offline para T01–T03.
 Não executa o RAG, não mede sua qualidade e não constitui baseline de modelo.
 Todo o conteúdo do Instituto Horizonte de Bruma, seus Assistants, serviços,
 normas, recursos, processos e datas foi inventado para esta avaliação.
+
+A Fase B acrescenta exclusivamente avaliadores puros T04–T07. Contratos,
+fórmulas D-08, D-25, exemplos de inputs e estados estão em
+[PHASE_B.md](PHASE_B.md); evidências técnicas e critérios individuais estão em
+[PHASE_B_REPORT.md](PHASE_B_REPORT.md). Nenhum resultado de fixture representa
+avaliação real do RAG ou aprovação semântica.
 
 ## Autoridade e limites da referência
 
@@ -245,8 +251,8 @@ cobertura agregada de requisitos nem qualquer métrica de retrieval.
 ## Comportamento esperado
 
 `required_facts` são fatos atômicos com `fact_id`, afirmação e `supported_by`;
-`must_contain_any` opcional guarda alternativas textuais para uso futuro, sem
-implementação de matching de respostas. Não há resposta perfeita universal.
+`must_contain_any` opcional guarda alternativas textuais. A Fase B observa sua
+ocorrência literal, sem inferir suporte semântico. Não há resposta perfeita universal.
 `forbidden_claims` contém `claim_id` e `statement`, com tipos e unicidade validados.
 A verdade dessas afirmações não é inferida automaticamente.
 
@@ -424,12 +430,13 @@ visual de tabelas não é mantida na extração textual; isso não foi corrigido
 
 ## Fases futuras e proibição de dados reais
 
-Não implementados: métricas de retrieval, scoring de respostas/fontes/abstenção,
-runner, relatórios de runs, comparador, regressões, juiz LLM, baseline paga,
+Implementados na Fase B: métricas D-08 e diagnósticos puros de contexto/fontes,
+checks literais e sinais conservadores de abstenção. Não implementados:
+runner, relatórios de runs, comparador, regressões de runs, juiz LLM, baseline paga,
 endpoints, UI, dashboard ou isolamento real com pgvector. Não há avaliação real
 do modelo nem conclusão sobre qualidade ou segurança do RAG.
 
-Fase B consumirá os contratos para métricas; C precisará de runner e **banco
+Fase B consome os contratos sem banco ou execução de modelo; C precisará de runner e **banco
 dedicado e isolado**; D tratará comparação/regressões; E tratará juiz/canários
 com modelo e revisão de baseline. Qualquer avaliação futura que use banco deve
 utilizar ambiente dedicado, nunca instituição real ou base de desenvolvimento
