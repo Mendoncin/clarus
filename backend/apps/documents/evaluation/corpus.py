@@ -21,6 +21,7 @@ from apps.documents.models import Chunk, Document, DocumentFile
 from apps.institutions.models import Institution
 
 from .adapters import ContractFailure
+from .budget import TokenBudget, provider_accounting
 from .contracts import Anchor, prepare_case
 from .digests import canonical_bytes, corpus_digest, dataset_digest, sha256
 from .extraction import extract_text
@@ -186,6 +187,41 @@ def evaluation_slug(corpus, supplied=None):
     return slug
 
 
+def _privileged_membership(cursor):
+    cursor.execute("""
+        WITH identities AS (
+            SELECT r.oid, r.rolsuper
+            FROM (VALUES (current_user), (session_user)) AS identities(name)
+            JOIN pg_catalog.pg_roles r ON r.rolname = identities.name
+        ), db AS (
+            SELECT datdba FROM pg_catalog.pg_database
+            WHERE datname = current_database()
+        )
+        SELECT (SELECT count(*) FROM identities), (SELECT count(*) FROM db),
+            EXISTS (
+                SELECT 1 FROM identities i CROSS JOIN db
+                JOIN pg_catalog.pg_roles p ON
+                    p.rolsuper OR p.rolcreatedb OR p.rolcreaterole OR p.oid = db.datdba
+                WHERE p.oid <> i.oid AND NOT i.rolsuper
+                    AND pg_catalog.pg_has_role(i.oid, p.oid, 'MEMBER')
+            )
+    """)
+    row = cursor.fetchone()
+    if (
+        row is None
+        or len(row) != 3
+        or any(type(value) is not int for value in row[:2])
+        or row[:2] != (2, 1)
+        or type(row[2]) is not bool
+    ):
+        raise ContractFailure(
+            "corpus_incompatible", "privilege_metadata_unavailable", "environment"
+        )
+    # Direct superusers were already refused by the attribute check. Excluding
+    # them here avoids treating their implicit access as an explicit membership.
+    return row[2]
+
+
 def guard_environment(identity_path):
     if (
         getattr(settings, "SETTINGS_MODULE", "") != "config.settings.evaluation"
@@ -259,7 +295,22 @@ def guard_environment(identity_path):
         cursor.execute(
             "SELECT rolsuper, rolcreatedb, rolcreaterole, EXISTS (SELECT 1 FROM pg_database WHERE datname=current_database() AND datdba=pg_roles.oid) FROM pg_roles WHERE rolname=current_user"
         )
-        if any(cursor.fetchone()):
+        attributes = cursor.fetchone()
+        if (
+            attributes is None
+            or len(attributes) != 4
+            or any(type(v) is not bool for v in attributes)
+        ):
+            raise ContractFailure(
+                "corpus_incompatible", "privilege_metadata_unavailable", "environment"
+            )
+        if any(attributes):
+            raise ContractFailure(
+                "corpus_incompatible",
+                "unprivileged_evaluation_role_required",
+                "environment",
+            )
+        if _privileged_membership(cursor):
             raise ContractFailure(
                 "corpus_incompatible",
                 "unprivileged_evaluation_role_required",
@@ -275,6 +326,44 @@ def guard_environment(identity_path):
             "corpus_incompatible", "private_evaluation_storage_required", "environment"
         )
     return {**pin, "pgvector": extension[0], "media_root": str(media)}
+
+
+@contextmanager
+def guarded_operation(identity_path, budget, *, validator=None):
+    """Validate this physical connection on SQL and SDK boundaries, without cache.
+
+    Public evaluation services use this boundary even outside the CLI. A
+    reconnection during an operation aborts before further application SQL/API.
+    """
+    validate = validator or guard_environment
+    validate(identity_path)
+    if not isinstance(budget, TokenBudget):
+        raise ValueError("An explicit TokenBudget is required")
+    physical = connection.connection
+    validating = False
+
+    def verify():
+        nonlocal validating
+        if connection.connection is not physical:
+            raise ContractFailure(
+                "corpus_incompatible", "database_connection_changed", "environment"
+            )
+        validating = True
+        try:
+            validate(identity_path)
+        finally:
+            validating = False
+
+    def execute(execute, sql, params, many, context):
+        if not validating:
+            verify()
+        return execute(sql, params, many, context)
+
+    with (
+        connection.execute_wrapper(execute),
+        provider_accounting(budget, before_call=verify),
+    ):
+        yield
 
 
 @contextmanager
@@ -458,7 +547,12 @@ def inspect_corpus(corpus, slug, *, require_ready=False, check_index=True):
     return institution, assistants, documents
 
 
-def prepare_corpus(corpus, slug, budget, checkpoint):
+def prepare_corpus(corpus, slug, budget, checkpoint, *, database_identity=None):
+    with guarded_operation(database_identity, budget):
+        return _prepare_corpus(corpus, slug, budget, checkpoint)
+
+
+def _prepare_corpus(corpus, slug, budget, checkpoint):
     institution, assistants, documents = inspect_corpus(corpus, slug)
     if institution is None:
         institution = Institution.objects.create(

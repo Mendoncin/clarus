@@ -12,6 +12,7 @@ from uuid import uuid4
 from django.conf import settings
 
 INFRA = {
+    "infra_database_error",
     "infra_timeout",
     "infra_provider_unavailable",
     "infra_auth",

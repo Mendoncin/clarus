@@ -8,6 +8,7 @@ from dataclasses import asdict
 from unittest.mock import patch
 
 from django.conf import settings
+from django.db import DatabaseError, InterfaceError
 
 from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.documents import rag
@@ -21,7 +22,6 @@ from .budget import (
     ProviderFailure,
     TokenBudget,
     estimate_request,
-    provider_accounting,
 )
 from .contracts import EvaluationInputError, Source, result
 from .corpus import (
@@ -29,6 +29,7 @@ from .corpus import (
     evaluation_slug,
     exclusive_database,
     guard_environment,
+    guarded_operation,
     inspect_corpus,
     load_corpus,
     prepare_corpus,
@@ -203,7 +204,33 @@ def evaluate_observation(corpus, case, adapter, diagnostic, rag_result, *, compa
     )
 
 
+def _authorize_sources(adapter, answered):
+    for source in answered.sources:
+        adapter.document(source.document_id, "rag_sources")
+    ids = {pk for source in answered.sources for pk in source.chunk_ids}
+    actual = Chunk.objects.select_related("document").in_bulk(ids)
+    adapter.context(answered, actual_chunks=actual)
+
+
 def execute_case(
+    corpus,
+    case,
+    institution,
+    assistants,
+    documents,
+    budget,
+    row,
+    checkpoint,
+    *,
+    database_identity=None,
+):
+    with guarded_operation(database_identity, budget, validator=guard_environment):
+        return _execute_case(
+            corpus, case, institution, assistants, documents, budget, row, checkpoint
+        )
+
+
+def _execute_case(
     corpus, case, institution, assistants, documents, budget, row, checkpoint
 ):
     assistant = assistants[case["scope"]["assistant_key"]]
@@ -224,6 +251,7 @@ def execute_case(
         chunks=chunks,
     )
     budget.category = "query_embeddings"
+    row["phase"] = "diagnostic_retrieval"
     diagnostic = rag.search_chunks(
         institution_id=institution.pk,
         assistant_id=assistant.pk,
@@ -237,6 +265,7 @@ def execute_case(
     trace = {"retrieval": None, "generation": None}
 
     def observed_search(**kwargs):
+        row["phase"] = "rag_retrieval"
         if kwargs != {
             "institution_id": institution.pk,
             "assistant_id": assistant.pk,
@@ -254,6 +283,7 @@ def execute_case(
         return found
 
     def observed_generate(**kwargs):
+        row["phase"] = "generation"
         # Candidate validation occurs before this production generation boundary.
         if trace["retrieval"] is None or kwargs["assistant"].pk != assistant.pk:
             raise ContractFailure(
@@ -274,6 +304,7 @@ def execute_case(
         checkpoint()
         return generate(**kwargs)
 
+    row["phase"] = "rag_pipeline"
     with (
         patch.object(rag, "search_chunks", observed_search),
         patch.object(rag, "generate_text", observed_generate),
@@ -292,6 +323,9 @@ def execute_case(
         min_score=settings.CLARUS_RAG_MIN_SCORE,
         max_context_chars=settings.CLARUS_RAG_MAX_CONTEXT_CHARS,
     )
+    row["phase"] = "rag_sources"
+    # Scope violations take priority over a simultaneous selection mismatch.
+    _authorize_sources(adapter, answered)
     ids = [pk for s in answered.sources for pk in s.chunk_ids]
     if len(ids) != len(set(ids)) or set(ids) != {c.pk for c in selected}:
         raise ContractFailure("context_inconsistent", "source_selection_mismatch")
@@ -338,6 +372,7 @@ def execute_case(
         "source_order_is_ranking": False,
         "causality": "selection-loss compares distinct calls; no model causality inferred",
     }
+    row["phase"] = "evaluation"
     evaluation, context, sources = evaluate_observation(
         corpus,
         case,
@@ -379,10 +414,8 @@ def failure_outcome(error):
         return "infra_provider_unavailable", True, False
     if isinstance(error, (EmbeddingError, GenerationError)):
         return "infra_provider_unavailable", False, True
-    from django.db import DatabaseError
-
-    if isinstance(error, DatabaseError):
-        return "infra_provider_unavailable", False, True
+    if isinstance(error, (DatabaseError, InterfaceError)):
+        return "infra_database_error", False, True
     return "internal_error", False, True
 
 
@@ -437,6 +470,7 @@ def execute(options):
         writer.write(report)
 
     checkpoint()
+    phase = "offline_validation"
     try:
         corpus = load_corpus(options)
         cases, selection = select_cases(
@@ -524,13 +558,14 @@ def execute(options):
                 "provider_calls": 0,
             }
             return report, writer.path
+        phase = "environment_preflight"
         report["environment"] = guard_environment(options.get("database_identity"))
         if (
             not isinstance(settings.OPENAI_API_KEY, str)
             or not settings.OPENAI_API_KEY.strip()
         ):
             raise ProviderFailure("infra_auth")
-        with exclusive_database(corpus), provider_accounting(budget):
+        with exclusive_database(corpus):
             # Complete preflight before *any* business write or provider call.
             institution, assistants, documents = inspect_corpus(
                 corpus, slug, require_ready=operation == "run"
@@ -543,12 +578,19 @@ def execute(options):
                     if "index_digest" in json.loads(doc.description)
                 }
             if operation == "prepare-corpus":
+                phase = "corpus_preparation"
 
                 def prepared(row):
                     report["preparation"].append(row)
                     checkpoint()
 
-                prepare_corpus(corpus, slug, budget, prepared)
+                prepare_corpus(
+                    corpus,
+                    slug,
+                    budget,
+                    prepared,
+                    database_identity=options.get("database_identity"),
+                )
                 institution, _, documents = inspect_corpus(
                     corpus, slug, require_ready=True
                 )
@@ -559,6 +601,7 @@ def execute(options):
                 }
                 report["status"] = "complete"
             else:
+                phase = "case_execution"
                 report["cases"] = [
                     {
                         "case_id": c["case_id"],
@@ -576,6 +619,20 @@ def execute(options):
                     case_started = time.monotonic()
                     for attempt in range(1, attempts + 1):
                         call_start = len(budget.calls)
+                        row.pop("generation_input", None)
+                        for field in (
+                            "diagnostic_ranking",
+                            "rag_retrieval",
+                            "internal_selection_diagnostics",
+                            "observation_consistency",
+                            "effective_context",
+                            "sources",
+                            "response",
+                            "evaluation",
+                            "incidents",
+                        ):
+                            row.pop(field, None)
+                        row["phase"] = "case_preflight"
                         row["attempts"].append({"number": attempt, "started_at": now()})
                         try:
                             # Detect index changes between cases and observations.
@@ -589,7 +646,9 @@ def execute(options):
                                 budget,
                                 row,
                                 checkpoint,
+                                database_identity=options.get("database_identity"),
                             )
+                            row["phase"] = "index_verification"
                             inspect_corpus(corpus, slug, require_ready=True)
                             row.update(outcome="evaluated", reason=None)
                             row["attempts"][-1]["outcome"] = "evaluated"
@@ -614,6 +673,25 @@ def execute(options):
                             if not transient or attempt == attempts:
                                 break
                         finally:
+                            row["attempts"][-1]["generation_input"] = row.get(
+                                "generation_input"
+                            )
+                            for field in (
+                                "diagnostic_ranking",
+                                "rag_retrieval",
+                                "internal_selection_diagnostics",
+                                "observation_consistency",
+                                "effective_context",
+                                "sources",
+                                "response",
+                                "evaluation",
+                                "incidents",
+                            ):
+                                row["attempts"][-1][field] = row.get(field)
+                            row["attempts"][-1]["phase"] = row["phase"]
+                            row["attempts"][-1]["failed"] = (
+                                row["attempts"][-1]["outcome"] != "evaluated"
+                            )
                             row["attempts"][-1]["finished_at"] = now()
                             row["attempts"][-1]["provider_calls"] = budget.calls[
                                 call_start:
@@ -661,7 +739,12 @@ def execute(options):
             status="incomplete"
             if outcome == "budget_exhausted" or outcome in INFRA - {"infra_auth"}
             else "aborted",
-            operation_error={"outcome": outcome, "error_type": type(error).__name__},
+            operation_error={
+                "outcome": outcome,
+                "error_type": type(error).__name__,
+                "phase": phase,
+                "failed": True,
+            },
         )
         for row in report["cases"]:
             if row["outcome"] == "skipped" and row["reason"] in {

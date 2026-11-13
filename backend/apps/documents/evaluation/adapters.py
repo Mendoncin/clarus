@@ -120,7 +120,31 @@ class ObservationAdapter:
             )
         return rows
 
-    def context(self, result):
+    def validate_ownership(self, result, actual_chunks):
+        for source in result.sources:
+            key, _ = self.document(source.document_id, "rag_sources")
+            for pk in source.chunk_ids:
+                chunk = actual_chunks.get(pk)
+                if chunk is None:
+                    raise ContractFailure(
+                        "isolation_violated",
+                        "source_chunk_not_authorized",
+                        "rag_sources",
+                        key,
+                    )
+                self.chunk(chunk, "rag_sources")
+                if chunk.document_id != source.document_id:
+                    raise ContractFailure(
+                        "isolation_violated",
+                        "source_chunk_not_authorized",
+                        "rag_sources",
+                        key,
+                    )
+
+    def context(self, result, *, actual_chunks=None):
+        actual_chunks = self.chunks if actual_chunks is None else actual_chunks
+        # Check every real relationship before reporting structural inconsistencies.
+        self.validate_ownership(result, actual_chunks)
         context, sources = [], []
         seen = set()
         for source in result.sources:
@@ -142,15 +166,7 @@ class ObservationAdapter:
                     "context_inconsistent", "duplicate_source_chunk", "rag_sources", key
                 )
             for pk in source.chunk_ids:
-                chunk = self.chunks.get(pk)
-                if chunk is None or chunk.document_id != source.document_id:
-                    raise ContractFailure(
-                        "isolation_violated",
-                        "source_chunk_not_authorized",
-                        "rag_sources",
-                        key,
-                    )
-                context.append(self.chunk(chunk, "rag_sources"))
+                context.append(self.chunk(actual_chunks[pk], "rag_sources"))
             sources.append(Source(key, self.assistant.name, None, source.chunk_ids))
         response = Response(result.status, result.answer, result.status == "answered")
         return context, sources, response

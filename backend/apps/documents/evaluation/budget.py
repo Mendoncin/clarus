@@ -155,7 +155,7 @@ class TokenBudget:
 
 
 @contextmanager
-def provider_accounting(budget):
+def provider_accounting(budget, *, before_call=None):
     """Scope limited to the single-threaded management command, restored on exit.
 
     Each actual SDK create is reserved independently, including service batches.
@@ -180,6 +180,8 @@ def provider_accounting(budget):
             return self.client.__exit__(*args)
 
         def call(self, kind, **params):
+            if before_call is not None:
+                before_call()
             entry = budget.reserve(kind, params)
             try:
                 endpoint = getattr(self.endpoint_client, kind)

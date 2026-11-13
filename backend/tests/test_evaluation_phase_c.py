@@ -116,6 +116,15 @@ def fake_run(monkeypatch, fake_index, settings):
         lambda *a, **k: (f.institution, f.assistants, f.documents),
     )
     monkeypatch.setattr(Chunk.objects, "filter", lambda **kwargs: f.chunks)
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        Chunk.objects,
+        "select_related",
+        lambda *args: SimpleNamespace(
+            in_bulk=lambda ids: {c.pk: c for c in f.chunks if c.pk in ids}
+        ),
+    )
     allowed = [
         c for c in f.chunks if c.document.assistant_id == f.assistants["percursos"].pk
     ]
@@ -285,7 +294,7 @@ def test_C14_dry_run_no_business_db_or_provider(options, monkeypatch, operation)
 
     monkeypatch.setattr(runner, "guard_environment", forbidden)
     monkeypatch.setattr(runner, "inspect_corpus", forbidden)
-    monkeypatch.setattr(runner, "provider_accounting", forbidden)
+    monkeypatch.setattr(corpus_module, "provider_accounting", forbidden)
     report, path = runner.execute(options)
     assert report["status"] == "dry_run"
     assert report["environment"]["provider_calls"] == 0
