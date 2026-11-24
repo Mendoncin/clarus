@@ -11,6 +11,7 @@ import hashlib
 import importlib.metadata as metadata
 import importlib.util
 import json
+import os
 import platform
 import sys
 import sysconfig
@@ -141,6 +142,30 @@ def environment():
     }
 
 
+def marker_environment():
+    """PEP 508 values from interpreter facts only.
+
+    packaging's default environment calls platform.uname(); on Windows a failed
+    WMI query makes platform fall back to subprocesses, which the isolated child
+    blocks as an operational violation. Markers needing host platform keys are
+    therefore unverifiable here, never guessed.
+    """
+    info = sys.implementation.version
+    version = f"{info.major}.{info.minor}.{info.micro}"
+    if info.releaselevel != "final":
+        version += info.releaselevel[0] + str(info.serial)
+    return {
+        "implementation_name": sys.implementation.name,
+        "implementation_version": version,
+        "os_name": os.name,
+        "platform_python_implementation": platform.python_implementation(),
+        "python_full_version": platform.python_version(),
+        "python_version": ".".join(platform.python_version_tuple()[:2]),
+        "sys_platform": sys.platform,
+        "extra": "",
+    }
+
+
 def external_dependencies(dependencies):
     """Resolve distribution/module mapping and verify installed RECORD bytes.
 
@@ -149,14 +174,16 @@ def external_dependencies(dependencies):
     No newly installed dependency, host subprocess or network request is involved.
     """
     try:
-        from packaging.markers import default_environment
+        # Marker.evaluate() always builds packaging's default environment; the
+        # evaluator is applied directly to the explicit environment instead.
+        from packaging.markers import _evaluate_markers
         from packaging.requirements import Requirement
         from packaging.utils import canonicalize_name
     except ImportError:
         return [], {}, ["dependency_unavailable"]
 
     issues, result, ownership = [], [], {}
-    marker_environment = {**default_environment(), "extra": ""}
+    environment_values = marker_environment()
     for name in sorted(DISTRIBUTIONS):
         try:
             distribution = metadata.distribution(name)
@@ -190,10 +217,17 @@ def external_dependencies(dependencies):
             required = []
             for expression in distribution.requires or []:
                 requirement = Requirement(expression)
-                if requirement.marker is not None and not requirement.marker.evaluate(
-                    marker_environment
-                ):
-                    continue
+                if requirement.marker is not None:
+                    try:
+                        active = _evaluate_markers(
+                            requirement.marker._markers, dict(environment_values)
+                        )
+                    except (KeyError, AttributeError, TypeError, ValueError):
+                        # Includes UndefinedEnvironmentName (a KeyError subclass).
+                        issues.append("dependency_marker_unverified")
+                        continue
+                    if not active:
+                        continue
                 target = canonicalize_name(requirement.name)
                 required.append(target)
                 if target not in DISTRIBUTIONS:

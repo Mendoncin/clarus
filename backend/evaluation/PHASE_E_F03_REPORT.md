@@ -105,7 +105,7 @@ Não se usa o SHA do commit inteiro como identidade do scorer. Commits temporár
 
 Ambiente mínimo: implementação Python, `sys.version`, cache tag, ABI, largura de ponteiro, Unicode, hash do interpretador efetivo e, no Windows testado, DLL do runtime. Componentes padrão observados com arquivos verificáveis também integram a identificação do ambiente.
 
-Extração TXT usa a biblioteca padrão/normalização identificadas. PDF usa `pypdf`; DOCX usa `python-docx`. Distribuições e relações módulo/distribuição são resolvidas por `importlib.metadata`; requisitos ativos/transitivos são interpretados com `packaging` já instalado. Nenhuma dependência ou lockfile foi adicionada.
+Extração TXT usa a biblioteca padrão/normalização identificadas. PDF usa `pypdf`; DOCX usa `python-docx`. Distribuições e relações módulo/distribuição são resolvidas por `importlib.metadata`; requisitos ativos/transitivos são interpretados com `packaging` já instalado, sobre um ambiente de marcadores explícito formado só por valores do interpretador, sem consulta ao host (F-06, §29). Nenhuma dependência ou lockfile foi adicionada.
 
 A verificação confere os bytes dos arquivos instalados contra seus hashes RECORD, resolve a origem dos módulos observados e registra os digests efetivos no manifest. Arquivos pyc são excluídos: o filho usa cache novo e não os reutiliza. RECORD não se autoautentica; a prova é consistência da instalação local dentro do modelo controlado, não assinatura do fornecedor. Mesmo nome/versão com bytes distintos não resulta em igualdade inventada.
 
@@ -209,10 +209,11 @@ Acrescentados na revisão (§32), todos com execução real do filho em fonte co
 | A03-37 | `exec` de objeto de código de função | `runtime_execution_unobserved` |
 | A03-38 | biblioteca nativa via `ctypes` | `runtime_execution_unobserved` |
 | A03-39 | subinterpretador `_interpreters` | `runtime_execution_unobserved` |
+| A03-40 | WMI indisponível no filho (disponibilidade, F-06) | execução bem-sucedida, sem operação bloqueada, `VERIFIED` e avaliação idêntica |
 
 Antes da correção, A03-33, A03-34 e A03-35 produziam **`VERIFIED` falso** em execução real (sonda de revisão, código pré-correção). A03-36/37 foram derivados do desenho da correção; seu resultado pré-correção não foi medido.
 
-Resultado final: **PASS** para A03-01–A03-39 na rodada final. Controles de versões Python/Unicode são de declaração/corroborabilidade; a execução real validada usa o Python informado no §12.
+Resultado final: **PASS** para A03-01–A03-40 na rodada final. Controles de versões Python/Unicode são de declaração/corroborabilidade; a execução real validada usa o Python informado no §12.
 
 ## 17. Cross-Commit Tests
 
@@ -227,7 +228,7 @@ Os repositórios descartáveis são construídos a partir dos arquivos da featur
 | E | inicializador de pacote/ancestral | fingerprint diferente ou dirty não verificado |
 | F | manifest A coerente atribuído a C | git_source_mismatch, sem outro blocker |
 
-Resultado final: todas as variantes A–F passaram na rodada final (§23). Os commits sintéticos são recriados a cada execução em diretórios temporários, com data corrente; seus hashes variam entre execuções e não são evidência estável. O que se verifica são as relações exigidas: commit B ≠ A com fingerprint igual; C ≠ A com fingerprint diferente; F recusado somente por `git_source_mismatch`. Fingerprint da fonte A com o código final (sonda R01, rodada final): `3e4f5274ee1312a070763aad6448e3710823208bff588df73590d6595dc032ac`, idêntico nos 29 cenários golden não rejeitados. Ele muda com qualquer alteração dos 20 arquivos declarados; o valor `28658fe0…` observado antes das correções da revisão correspondia ao código herdado.
+Resultado final: todas as variantes A–F passaram na rodada final (§23). Os commits sintéticos são recriados a cada execução em diretórios temporários, com data corrente; seus hashes variam entre execuções e não são evidência estável. O que se verifica são as relações exigidas: commit B ≠ A com fingerprint igual; C ≠ A com fingerprint diferente; F recusado somente por `git_source_mismatch`. Fingerprint da fonte A com o código final (sonda R01, segunda rodada final): `0c1026dc7fd3d6aaf7f9fcde91b8d3c0ac27f4a679b286eed1468ed2b8c74dcc`, idêntico nos 29 cenários golden não rejeitados. Ele muda com qualquer alteração dos 20 arquivos declarados. Valores anteriores correspondem a versões anteriores do código: `28658fe0…` (herdado), `3e4f5274…` (após F-01–F-04). Controle positivo no worktree real: no commit `b16b92f`, o worktree real produziu `VERIFIED` com fingerprint `3e4f5274…`, **idêntico** ao da fonte A sintética com o mesmo código. Mesmos 20 arquivos, repositório diferente, mesma identidade.
 
 ## 18. Mutation Tests
 
@@ -250,7 +251,7 @@ Resultado final: todas as variantes A–F passaram na rodada final (§23). Os co
 | M03-13 | não vincular código executado sob nome padrão à fonte | digest de código estranho numa entrada `stdlib` precisa gerar `runtime_stdlib_code_mismatch` |
 | M03-14 | ignorar canais de execução fora do observador | mesma evidência com/sem evento de thread precisa diferir em `runtime_execution_unobserved` |
 
-Resultado final E-F03: **14/14 mutantes detectados, 0 sobreviventes** (14 passed, 50,35 s). Cada caso passa primeiro o controle legítimo e falha no mutante com o `AssertionError` da propriedade, não por erro de fixture/import. Nenhum mutante permanece no worktree. As mutações E-F02 são reexecutadas separadamente; não se consideram aprovadas por herança do relatório anterior.
+Resultado final E-F03: **14/14 mutantes detectados, 0 sobreviventes** (14 passed, 49,28 s). Cada caso passa primeiro o controle legítimo e falha no mutante com o `AssertionError` da propriedade, não por erro de fixture/import. Nenhum mutante permanece no worktree. As mutações E-F02 são reexecutadas separadamente; não se consideram aprovadas por herança do relatório anterior.
 
 ## 19. Protocol Changes
 
@@ -268,11 +269,11 @@ O fingerprint legado in-Django é diagnóstico histórico não atestado. Não co
 
 ## 21. E-F02 Preservation
 
-Resultado final: **E-F02 + mutações E-F02: 99 passed, 0 failed, 0 skipped** (1.072,97 s), sobre o código final. O golden permanece integral: valores, floats sem arredondamento, arrays na ordem histórica, nulls, estados, diagnósticos e denominadores. G-01–G-32 incluem casos repetidos; são **25 inputs distintos**, não 32 inputs únicos. Os casos históricos de rejeição G-18/G-19/G-29 continuam rejeitados. As quatro observações fake adicionais do caminho C continuam cobertas.
+Resultado final: **E-F02 + mutações E-F02: 99 passed, 0 failed, 0 skipped** (955,93 s), sobre o código final (segunda rodada final). O golden permanece integral: valores, floats sem arredondamento, arrays na ordem histórica, nulls, estados, diagnósticos e denominadores. G-01–G-32 incluem casos repetidos; são **25 inputs distintos**, não 32 inputs únicos. Os casos históricos de rejeição G-18/G-19/G-29 continuam rejeitados. As quatro observações fake adicionais do caminho C continuam cobertas.
 
 Preparação no filho, PID, ambiente, imports proibidos, controles de rede/banco/clientes falsos, monkeypatch/settings/ready do pai, ausente versus vazio, insuficiência explícita, spans/D-25, bytecode obsoleto, timeout, saída inválida e no-fallback são reexecutados sem alterar seu oráculo.
 
-Execuções preliminares não são evidência final: na fase Codex houve uma rodada enquanto o protocolo ainda mudava e uma rodada do harness de mutações que atingiu seu timeout. Na recuperação, o código herdado passou E-F02 (99 passed) antes das correções da revisão; esse resultado intermediário **não** é usado como evidência. O número acima é da rodada final, executada depois da última alteração de código.
+Execuções preliminares não são evidência final: na fase Codex houve uma rodada enquanto o protocolo ainda mudava e uma rodada do harness de mutações que atingiu seu timeout. Na recuperação, o código herdado passou E-F02 (99 passed) antes das correções. A primeira rodada final também passou (99 passed, 1.072,97 s). Ambos os resultados são intermediários em relação a F-06 e **não** são usados como evidência. O número acima é da segunda rodada final, executada depois da última alteração de código.
 
 ## 22. X9
 
@@ -288,18 +289,18 @@ Ressalva verificada: `adversarial_context_spans` enumera todo o catálogo global
 
 | Grupo | Resultado final |
 |---|---|
-Rodada final, executada sequencialmente (sem suítes concorrentes) depois da última alteração de código:
+Segunda rodada final, executada sequencialmente (sem suítes concorrentes) depois da última alteração de código (correção F-06):
 
 | Grupo | Resultado final |
 |---|---|
-| E-F03 controles/protocolo/fontes/cross-commit/X9 (`test_evaluation_phase_ef03.py`) | **62 passed**, 0 failed/skipped, 488,39 s |
-| E-F03 mutações focalizadas (`test_evaluation_phase_ef03_mutations.py`) | **14 passed** (14/14 mutantes detectados), 50,35 s |
-| E-F02 golden/isolamento/falhas + mutações E-F02 | **99 passed**, 0 failed/skipped, 1.072,97 s |
-| A–D offline (8 suítes) | **1.137 passed**, 0 failed/skipped, 69,61 s |
-| Sondas de revisão descartáveis (fora do repositório, §32) | 13 sondas: 12 passed; R12 falhou por refutar a hipótese que testava ("mutante comportamental silencioso sem canário em contexto") — é a evidência de F-04, não defeito do produto |
+| E-F03 controles/protocolo/fontes/cross-commit/X9 (`test_evaluation_phase_ef03.py`) | **64 passed**, 0 failed/skipped, 488,00 s |
+| E-F03 mutações focalizadas (`test_evaluation_phase_ef03_mutations.py`) | **14 passed** (14/14 mutantes detectados), 49,28 s |
+| E-F02 golden/isolamento/falhas + mutações E-F02 | **99 passed**, 0 failed/skipped, 955,93 s |
+| A–D offline (8 suítes) | **1.137 passed**, 0 failed/skipped, 63,85 s |
+| Sondas de revisão descartáveis (fora do repositório, §32) | 14 sondas: 13 passed; R12 falhou por refutar a hipótese que testava ("mutante comportamental silencioso sem canário em contexto") — é a evidência de F-04, não defeito do produto |
 | PostgreSQL real | **65 coletados; não executados, bloqueados por ambiente** (reconfirmado nesta rodada) |
 
-A contagem E-F03 passou de 54 (código herdado) para 62: +7 ataques de execução fora do observador e +1 teste de equivalência X9.
+A contagem E-F03 passou de 54 (código herdado) para 64: +7 ataques de execução fora do observador, +1 teste de equivalência X9 e +2 testes de F-06 (controle do fallback WMI e filho real com WMI indisponível). A primeira rodada final (62 passed, 488,39 s; mutações 14 passed; E-F02 99 passed; A–D 1.137 passed) antecede F-06 e não é usada como evidência final.
 
 Comandos usam o Python existente do ambiente Windows via WSL, settings `config.settings.test` e DB_NAME/USER/PASSWORD sintéticos, host `127.0.0.1`, porta `1`. Nenhuma configuração institucional ou credencial entra no filho. Execução paga: zero; chamadas OpenAI reais: zero.
 
@@ -313,7 +314,7 @@ Identidade e pontuação pura não exigem PostgreSQL. O check de migrations usa 
 
 ## 25. Static Checks
 
-Rodada final, sobre o código final:
+Segunda rodada final, sobre o código final:
 
 - `ruff check .` (ruff 0.17.2): **All checks passed**.
 - `ruff format --check .`: **438 arquivos já formatados**.
@@ -369,7 +370,7 @@ PASS nesta matriz significa evidência técnica desta entrega, produzida pelo me
 | AC-EF03-22 — Ambiente incompatível/desconhecido sem equivalência presumida | PASS | corroboração de ambiente/metadados; layout não Windows cai em UNVERIFIED (§29) |
 | AC-EF03-23 — Protocolo privado compatível com E-F02 | PASS | §19; E-F02 99 passed |
 | AC-EF03-24 — Evaluation histórico idêntico | PASS | golden inteiro contra `ff07f4b`, §21 |
-| AC-EF03-25 — Isolamento de processo preservado | PASS | PID/preparação/imports E-F02 |
+| AC-EF03-25 — Isolamento de processo preservado | PASS | PID/preparação/imports E-F02; a identidade não aciona subprocesso do host (F-06, A03-40) |
 | AC-EF03-26 — Ausência de fallback preservada | PASS | falhas e M-03 E-F02 |
 | AC-EF03-27 — Legado in-Django não autoriza equivalência | PASS | contrato legado recusado; `identity.py` legado inexistente neste worktree e não importado |
 | AC-EF03-28 — Nenhuma integração T09/T10 | PASS | somente os 10 arquivos do §26 mudaram; nenhum consumidor da identidade |
@@ -414,7 +415,7 @@ Limitações acrescentadas pela revisão:
 - **Plataforma única.** Somente CPython 3.13.15 Windows foi executado. Dois pontos são específicos desse layout: o reconhecimento da fábrica de dataclasses usa `sys.base_prefix/Lib/dataclasses.py`, e o binário de runtime hasheado é `pythonXY.dll`. Em outro layout (por exemplo Linux), o código gerado por dataclasses não seria reconhecido e a identidade ficaria `UNVERIFIED` — falha conservadora, nunca `VERIFIED` falso — e a biblioteca compartilhada do runtime não seria hasheada além do executável. Portar exige revisão e validação próprias.
 - **Canais de execução.** Threads, ctypes, construção de função/código, `exec` de código não-módulo e subinterpretadores são detectados e tornam a identidade `UNVERIFIED`, mas não são impedidos. Código nativo carregado por outros meios (extensões já verificadas por bytes RECORD) e manipulação em nível C de objetos de código continuam fora da observação Python. `marshal.loads` não é tratado como canal porque é usado legitimamente na importação de módulos frozen; código assim criado só executa por `exec` de módulo (vinculado à fonte) ou por função (detectado).
 - **Custo.** Construir e corroborar a identidade aumenta o tempo de cada execução isolada; a suíte E-F02 + mutações passou de cerca de 254 s (relatório E-F02) para 883–1.073 s nas execuções desta rodada no mesmo host. Não há limite de tempo novo; o timeout E-F02 permanece.
-- **Ocorrência não reproduzida.** Durante a revisão, uma única execução de um harness descartável (fora das suítes) terminou com `operational_boundary_violated`; a saída diagnóstica foi perdida por truncamento do terminal. Não se reproduziu em 19 execuções seguintes, inclusive 12 concorrentes, nem nas suítes finais. Fica registrada como observação não explicada, não como aprovação nem como defeito demonstrado.
+- **Ambiente de marcadores PEP 508.** Para não acionar `platform.uname()`/WMI no filho (F-06), os marcadores de requisitos são avaliados com valores do próprio interpretador (`python_version`, `python_full_version`, `implementation_*`, `os_name`, `sys_platform`, `extra`), usando o avaliador interno `_evaluate_markers` do `packaging` instalado. Um marcador que dependa de `platform_machine`, `platform_release`, `platform_system` ou `platform_version` torna a identidade `UNVERIFIED` (`dependency_marker_unverified`); nenhum requisito instalado hoje usa essas chaves. A API interna é coberta pelo fingerprint (arquivos do `packaging`); uma mudança dela resulta em `UNVERIFIED`, não em `VERIFIED` falso.
 - **Fingerprint e caminhos de execução.** O ambiente inclui os componentes padrão efetivamente observados. Nos 29 cenários golden o conjunto e o fingerprint foram idênticos; um caminho de código que carregue um módulo padrão adicional mudaria o fingerprint (divergência conservadora, sem `VERIFIED` falso).
 
 Pendentes D-N06, D-N07 e D-N09. Também continuam pendências de aprovação de baseline, retenção/compartilhamento definitivos e critérios de features antes de baseline que não foram ratificados nesta rodada. D-N02 não declara reavaliação histórica operacional.
@@ -432,7 +433,7 @@ Fechamento: **preservado**. Conferência inicial e final da sessão de recupera�
 - Worktree E-F01: branch `feat/bk-020-e-f01-evaluator-boundary`, base `b9be554`, lock administrativo presente e inalterado, nenhum prune/gc/repair/reset/clean/rebase/merge/amend. Antes dos commits: exatamente os 10 arquivos do §26 (3 modificados, 7 untracked), staging vazio.
 - Original `../Clarus`: branch `feat/bk-020-ai-evaluation`, HEAD `ff07f4b`, os mesmos 14 arquivos (7 M, 7 ??) com SHA-256 idênticos aos registrados pelo Codex no início da feature e à conferência do início desta sessão; listagem lógica do index (`git ls-files -s`) idêntica; staging vazio. Nenhum desses arquivos foi lido para alteração, restaurado, commitado ou descartado.
 
-Commits locais: criados somente depois do veredito do §33, na branch E-F01, sem push. Este relatório integra o último deles e, por isso, não registra o próprio hash; os hashes constam na entrega da sessão.
+Commits locais na branch E-F01, sem push, sem amend e sem reescrita de histórico. Os três primeiros foram criados após a primeira rodada final: `06861e8` (identidade), `bb79256` (protocolo) e `b16b92f` (testes e relatório). Um controle positivo posterior expôs F-06, e a correção, os testes e este relatório atualizado vão num quarto commit `fix`, criado somente depois da segunda rodada final. Este relatório integra esse quarto commit e, por isso, não registra o próprio hash.
 
 Inventário original, SHA-256 inicial e comparação final:
 
@@ -459,7 +460,7 @@ Nenhum staging ou commit no worktree original. Nenhum push. Commits de teste exi
 
 **Estado recuperado.** O Codex deixou os 10 arquivos do §26, com o relatório ainda com marcadores de resultado. Não havia logs de teste persistidos no worktree; os resultados intermediários relatados por ele não foram usados. Primeira execução da recuperação, sobre o código herdado sem alterações: E-F03 **54 passed**, mutações E-F03 **12 passed**, E-F02 + mutações **99 passed**. As falhas intermediárias relatadas (X9, protocolo/artefatos E-F02, mutações, Ruff) não se reproduziram no estado herdado. Pendências reais: fechamento do relatório, revisão crítica e rodada final.
 
-**Revisão crítica.** O código foi tratado como não confiável. Treze sondas descartáveis, fora do repositório, executaram o filho real a partir de clones Git limpos e commitados, independentemente dos testes do Codex. Findings:
+**Revisão crítica.** O código foi tratado como não confiável. Catorze sondas descartáveis, fora do repositório, executaram o filho real a partir de clones Git limpos e commitados, independentemente dos testes do Codex. Findings:
 
 | ID | Severidade | Finding | Reprodução | Correção / estado |
 |---|---|---|---|---|
@@ -467,18 +468,19 @@ Nenhum staging ou commit no worktree original. Nenhum push. Commits de teste exi
 | F-02 | **Alta** | `VERIFIED` falso com fonte externa executada sob nome de módulo padrão: só os bytes do arquivo padrão eram conferidos, não o código executado sob esse nome. | `exec(compile(fonte_externa), {'__name__': 'json'})` → `VERIFIED` | Código de entradas `stdlib` vinculado à compilação da fonte `.py`; sem fonte → mismatch. Corrigido; A03-35; M03-13. Os 102 módulos padrão legítimos com código coincidem. |
 | F-03 | Baixa | `identity_context.issues` aceitava itens não textuais, o que podia quebrar o filho sem erro controlado. Só o cliente produz esse campo. | análise de código | Itens validados como texto não vazio. Corrigido. |
 | F-04 | Média (documental) | O relatório afirmava "X9 resolvido". X9 histórico é mutante **equivalente**. O mutante comportamental do teste é detectado pelo tamanho do catálogo em qualquer caso, não pelo canário em contexto. | sondas R12/R13 | Teste de equivalência adicionado, golden X9 precisado, §22 reescrito. |
-| F-05 | Informativo | Uma execução isolada de harness descartável terminou com `operational_boundary_violated` e não se reproduziu (19 repetições, 12 concorrentes). | não reproduzido | Registrado no §29, sem atribuição de causa. |
+| F-05 | — | Duas execuções isoladas, na primeira corrida após ociosidade (uma num clone sintético e outra no worktree real já commitado), terminaram com `operational_boundary_violated` e não se repetiram nas tentativas seguintes. | intermitente | Explicado por F-06. |
+| F-06 | **Alta (disponibilidade; introduzido pela E-F03)** | A identidade chamava `packaging.markers.default_environment()` no filho, e `Marker.evaluate()` a chama sempre. Ela consulta `platform.uname()`, que no Windows usa WMI. Quando a consulta WMI falha ou expira, `platform` recorre a subprocessos (`cmd /c ver`). O audit hook E-F02 bloqueia e registra esses subprocessos, e `platform` engole o erro. O filho então reporta violação operacional e descarta uma avaliação válida. Falha conservadora: nunca `VERIFIED` falso. | WMI tornado indisponível num `__init__.py` commitado: o filho com o `scorer_identity.py` do commit `b16b92f` falha com 3 `subprocess.Popen` bloqueados (sonda R14). Mecanismo reproduzido também fora do filho. | Marcadores avaliados sobre ambiente explícito, só com valores do interpretador, sem `platform.uname()`. Chaves de host não disponíveis → `UNVERIFIED`. Corrigido em commit `fix` posterior aos três commits iniciais. `test_wmi_fallback_control_reaches_subprocess` prova que a simulação alcança o fallback; `test_identity_does_not_trigger_platform_subprocess` exige filho real `VERIFIED` sem operação bloqueada. |
 
-Verificações próprias sem defeito encontrado: fingerprint idêntico em 29 cenários golden (R01). Shadowing, origem desconhecida, `sys.path` adicional, código executado sob nome local, código gerado sob nome de namedtuple forjado, atribuição a commit errado, dirty, mudança semântica real, mudança irrelevante, desligamento do observador e evidência contraditória no protocolo continuam recusados. Nenhum consumidor trata `UNVERIFIED` como comparabilidade. O inventário estático `LOCAL_FILES` é uma fronteira declarada, confrontada com a observação dinâmica: módulo local executado fora dela é `unknown`, e a lista não é usada como prova de execução. Portanto não se recriou a dependência de inventário autorreferencial da Fase E antiga.
+Verificações próprias sem defeito encontrado: fingerprint idêntico em 29 cenários golden (R01). Controle positivo no worktree real commitado: `VERIFIED`, fingerprint igual ao da fonte sintética. Shadowing, origem desconhecida, `sys.path` adicional, código executado sob nome local, código gerado sob nome de namedtuple forjado, atribuição a commit errado, dirty, mudança semântica real, mudança irrelevante, desligamento do observador e evidência contraditória no protocolo continuam recusados. Nenhum consumidor trata `UNVERIFIED` como comparabilidade. O inventário estático `LOCAL_FILES` é uma fronteira declarada, confrontada com a observação dinâmica: módulo local executado fora dela é `unknown`, e a lista não é usada como prova de execução. Portanto não se recriou a dependência de inventário autorreferencial da Fase E antiga.
 
-Após as correções, todas as verificações afetadas foram repetidas na rodada final do §23.
+Sequência real: F-01 a F-04 foram corrigidos e validados numa primeira rodada final. Os três commits iniciais foram então criados. Um controle positivo posterior no worktree real expôs F-06, ligando-o às duas ocorrências de F-05. A implementação foi reaberta e F-06 corrigido em um quarto commit (sem amend). **Todas** as verificações foram repetidas numa segunda rodada final. Os números do §23 são dessa segunda rodada, sobre o código final.
 
 ## 33. Final Status
 
 **Veredito: APPROVED WITH DOCUMENTED LIMITATIONS.**
 
-Os 12 critérios de aprovação da rodada são atendidos com evidência da rodada final: semântica E-F02 preservada (golden integral, 99 passed); identidade ligada aos módulos e dependências efetivamente executados, inclusive canais fora do perfil (F-01/F-02 corrigidos); fingerprint canônico e estável; alterações relevantes identificadas; origem Git corroborada; evidência parcial/contraditória conservadora; D-N04 e D-N05 respeitadas; protocolo privado compatível; adversariais e mutações críticas aprovados; worktrees preservados; nenhum contrato público ou regra A–D alterados.
+Os 12 critérios de aprovação da rodada são atendidos com evidência da rodada final: semântica E-F02 preservada (golden integral, 99 passed), inclusive a disponibilidade do filho quando o WMI do host falha (F-06 corrigido); identidade ligada aos módulos e dependências efetivamente executados, inclusive canais fora do perfil (F-01/F-02 corrigidos); fingerprint canônico e estável; alterações relevantes identificadas; origem Git corroborada; evidência parcial/contraditória conservadora; D-N04 e D-N05 respeitadas; protocolo privado compatível; adversariais e mutações críticas aprovados; worktrees preservados; nenhum contrato público ou regra A–D alterados.
 
-Limitações que condicionam a aprovação (§24, §29): plataforma única (CPython 3.13.15 Windows), PostgreSQL não executado, X9 equivalente e não morto, canais nativos/C fora da observação Python, custo maior por execução, uma ocorrência não reproduzida. A implementação e a revisão foram feitas pelo mesmo agente.
+Limitações que condicionam a aprovação (§24, §29): plataforma única (CPython 3.13.15 Windows), PostgreSQL não executado, X9 equivalente e não morto, canais nativos/C fora da observação Python, custo maior por execução, marcadores de host tratados como não verificáveis e o uso de uma API interna do `packaging`. Também condiciona a aprovação o fato de os três primeiros commits conterem F-06, corrigido no quarto. A implementação e a revisão foram feitas pelo mesmo agente.
 
 `VERIFIED` continua significando integridade corroborada no ambiente controlado. Não autoriza equivalência metodológica, T10, baselines nem integração com o comparador. A E-F03 está tecnicamente pronta para permitir o **planejamento** da E-F04. Esta aprovação não autoriza iniciá-la.

@@ -2,6 +2,8 @@
 
 import copy
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -554,6 +556,67 @@ def test_execution_outside_observer_is_not_verified(
     assert issue in result["identity"]["integrity"]["issues"], result["identity"][
         "integrity"
     ]
+    assert result["evaluation"] == ef03_baseline["evaluation"]
+
+
+WMI_FAILURE = (
+    "import _wmi\n"
+    "def _unavailable(query):\n"
+    "    raise OSError('synthetic WMI failure')\n"
+    "_wmi.exec_query = _unavailable\n"
+)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows WMI fallback only")
+def test_wmi_fallback_control_reaches_subprocess(tmp_path):
+    # Control: with WMI failing, packaging's default environment really makes
+    # platform spawn processes. The isolated child must never take this path.
+    script = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(DEPENDENCIES)!r})\n"
+        "ops = []\n"
+        "def audit(event, args):\n"
+        "    if event == 'subprocess.Popen':\n"
+        "        ops.append(event)\n"
+        "        raise PermissionError('blocked')\n"
+        "sys.addaudithook(audit)\n"
+        + WMI_FAILURE
+        + "from packaging.markers import default_environment\n"
+        "default_environment()\n"
+        "control = list(ops)\n"
+        "ops.clear()\n"
+        f"sys.path.insert(0, {str(Path(client.__file__).parents[3])!r})\n"
+        "from apps.documents.evaluation import scorer_identity\n"
+        f"_, _, issues = scorer_identity.external_dependencies({str(DEPENDENCIES)!r})\n"
+        "print(len(control), len(ops), issues)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    control, identity_ops, issues = result.stdout.split(" ", 2)
+    assert int(control) > 0
+    assert int(identity_ops) == 0
+    assert issues.strip() == "[]"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows WMI fallback only")
+def test_identity_does_not_trigger_platform_subprocess(
+    ef03_clean, ef03_baseline, ef03_payload, tmp_path, monkeypatch
+):
+    other = clone(ef03_clean, tmp_path / "wmi-failure")
+    initializer = other / "backend/apps/documents/evaluation/__init__.py"
+    initializer.write_text(WMI_FAILURE)
+    commit(other, "WMI unavailable in the isolated child")
+    result = run_at(other, ef03_payload[0], monkeypatch)
+    assert result["runtime"]["blocked_operations"] == []
+    assert result["identity"]["integrity"] == {"status": "VERIFIED", "issues": []}, (
+        result["identity"]["integrity"]
+    )
     assert result["evaluation"] == ef03_baseline["evaluation"]
 
 
