@@ -11,6 +11,7 @@ import tempfile
 import threading
 from pathlib import Path
 
+from .scorer_identity_source import source_context
 from .scoring_protocol import (
     INPUT_LIMIT,
     OUTPUT_LIMIT,
@@ -41,6 +42,7 @@ def _command(executable, cache):
         str(executable),
         "-I",
         "-B",
+        "-S",
         "-X",
         f"pycache_prefix={cache}",
         "-X",
@@ -160,8 +162,21 @@ def run_scoring(
     if len(data) > input_limit:
         raise ScoringProcessError("input_too_large", phase="protocol")
     with tempfile.TemporaryDirectory(prefix="clarus-ef02-") as temporary:
+        command = _command(
+            python_executable or sys.executable, Path(temporary) / "pycache"
+        )
+        source_root = (
+            Path(command[-1]).resolve().parents[4]
+            if Path(command[-1]).name == "scoring_process.py"
+            else Path(__file__).resolve().parents[4]
+        )
+        explicit = dict(payload)
+        explicit["identity_context"] = source_context(source_root)
+        data = encode(explicit)
+        if len(data) > input_limit:
+            raise ScoringProcessError("input_too_large", phase="protocol")
         output, pid = _exchange(
-            _command(python_executable or sys.executable, Path(temporary) / "pycache"),
+            command,
             data,
             timeout=timeout,
             output_limit=output_limit,
@@ -181,4 +196,34 @@ def run_scoring(
         raise ScoringProcessError(
             error["code"], phase=error["phase"], runtime=reply["runtime"]
         )
+    from .scorer_identity import digest, verify_identity
+
+    try:
+        verification = verify_identity(
+            reply["identity"], source_root, sysconfig.get_path("purelib")
+        )
+        if (
+            reply["identity"]["integrity"]["status"] == "VERIFIED"
+            and verification["status"] != "VERIFIED"
+        ):
+            raise ProtocolError("identity_not_corroborated")
+        if reply["identity"]["manifest"]["configuration"] != {
+            "insufficiency_answer_sha256": digest(payload["insufficiency_answer"])
+        }:
+            raise ProtocolError("identity_configuration_mismatch")
+        rows = {r["name"]: r for r in reply["identity"]["runtime_inventory"]}
+        for module in reply["runtime"]["modules"]:
+            row = rows.get(module["name"])
+            if row is None or row["loaded"] != module["loaded"]:
+                raise ProtocolError("identity_inventory_mismatch")
+            if (
+                module["origin"].startswith("backend/")
+                and row["origin"] != "local/" + module["origin"]
+            ):
+                raise ProtocolError("identity_origin_mismatch")
+        names = set(rows)
+        if not {r["name"] for r in reply["runtime"]["modules"]} <= names:
+            raise ProtocolError("incomplete_identity_inventory")
+    except (ValueError, KeyError, TypeError, OSError):
+        raise ScoringProcessError("invalid_output", phase="identity") from None
     return reply

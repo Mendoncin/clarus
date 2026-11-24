@@ -80,7 +80,32 @@ def decode(data):
 
 
 def validate_request(payload):
-    exact_keys(payload, REQUEST_KEYS)
+    exact_keys(payload, REQUEST_KEYS, {"identity_context"})
+    if "identity_context" in payload:
+        exact_keys(
+            payload["identity_context"], {"commit", "location", "components", "issues"}
+        )
+        context = payload["identity_context"]
+        if (
+            not isinstance(context["commit"], str)
+            or not isinstance(context["location"], str)
+            or not isinstance(context["components"], list)
+            or not isinstance(context["issues"], list)
+            or any(not isinstance(i, str) or not i for i in context["issues"])
+        ):
+            raise ProtocolError("invalid_identity_context")
+        for component in context["components"]:
+            exact_keys(
+                component, {"path", "sha256", "raw_sha256", "git_sha256", "checkout"}
+            )
+            if any(
+                not isinstance(component[k], str)
+                for k in ("path", "sha256", "raw_sha256", "checkout")
+            ) or (
+                component["git_sha256"] is not None
+                and not isinstance(component["git_sha256"], str)
+            ):
+                raise ProtocolError("invalid_identity_context")
     artifacts = payload["artifacts"]
     exact_keys(artifacts, ARTIFACT_KEYS)
     for name in ("root", "manifest", "dataset", "identities"):
@@ -236,7 +261,7 @@ def validate_evaluation(value):
 
 
 def validate_reply(reply, child_pid):
-    exact_keys(reply, {"ok", "runtime"}, {"evaluation", "error"})
+    exact_keys(reply, {"ok", "runtime"}, {"evaluation", "error", "identity"})
     runtime = reply["runtime"]
     exact_keys(
         runtime,
@@ -259,7 +284,7 @@ def validate_reply(reply, child_pid):
         raise ProtocolError("invalid_success_type")
     if reply["ok"]:
         if (
-            set(reply) != {"ok", "runtime", "evaluation"}
+            set(reply) != {"ok", "runtime", "evaluation", "identity"}
             or runtime["prepared_pid"] != child_pid
             or runtime["phase"] != "complete"
             or runtime["isolated"] != 1
@@ -279,6 +304,12 @@ def validate_reply(reply, child_pid):
             ):
                 raise ProtocolError("invalid_module_inventory")
         validate_evaluation(reply["evaluation"])
+        from .scorer_identity import validate_identity
+
+        try:
+            validate_identity(reply["identity"])
+        except (ValueError, KeyError, TypeError):
+            raise ProtocolError("invalid_identity") from None
     else:
         if set(reply) != {"ok", "runtime", "error"}:
             raise ProtocolError("partial_failure_result")

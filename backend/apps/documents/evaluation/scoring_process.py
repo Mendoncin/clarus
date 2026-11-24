@@ -31,6 +31,20 @@ def forbidden_module(name):
     ) or (name.startswith("apps.") and (".models" in name or ".management" in name))
 
 
+# Code can run outside the main-thread profile (threads), arrive as native code
+# (ctypes) or be built from code objects without a module entry. None is used by
+# the scorer; any occurrence leaves the inventory unproven (identity only).
+UNOBSERVED_EXECUTION = frozenset(
+    {
+        "_thread.start_new_thread",
+        "_thread.start_joinable_thread",
+        "ctypes.dlopen",
+        "function.__new__",
+        "code.__new__",
+    }
+)
+
+
 def main():
     backend = Path(__file__).resolve().parents[3]
     # Executor-controlled interpreter dependencies, never selected by the JSON
@@ -42,21 +56,84 @@ def main():
     sys.path.insert(1, str(dependencies))
     observed = set(sys.modules)
     executed = {}
+    generators = {}
+    observation_revision = [0]
+    entrypoint_code = sys._getframe().f_code
+    generated_codes = {}
+    unobserved = set()
+    executed["__main__"] = {"filename": __file__, "codes": {sys._getframe(1).f_code}}
     operations = []
     phase = "protocol"
     prepared_pid = None
 
     def profile(frame, event, arg):
-        # Module-entry evidence also sees importlib imports subsequently removed
-        # from sys.modules. It is not a definitive E-F03 closed-world proof.
-        if event == "call" and frame.f_code.co_name == "<module>":
+        if event == "call":
+            module_entry = frame.f_code.co_name == "<module>"
+            if not module_entry and phase not in {"preparation", "scoring"}:
+                return
             name = frame.f_globals.get("__name__", "")
-            observed.add(name)
-            executed[name] = frame.f_code.co_filename
+            filename = frame.f_code.co_filename
+            if module_entry:
+                observation_revision[0] += 1
+            if module_entry or name.startswith("apps."):
+                observed.add(name)
+                entry = executed.setdefault(
+                    name, {"filename": filename, "codes": set()}
+                )
+                if not filename.startswith("<"):
+                    entry.setdefault("filenames", set()).add(filename)
+                if frame.f_code in generated_codes:
+                    entry.setdefault("generated", {})[frame.f_code] = generated_codes[
+                        frame.f_code
+                    ]
+                else:
+                    entry["codes"].add(frame.f_code)
+                if filename == "<string>" and frame.f_back is not None:
+                    caller = frame.f_back
+                    if (
+                        caller.f_globals.get("__name__") == "collections"
+                        and caller.f_code.co_name == "namedtuple"
+                    ):
+                        generators[name] = "collections.namedtuple"
 
     def audit(event, args):
+        if event in {"sys.setprofile", "sys.settrace"}:
+            caller = sys._getframe(1)
+            entrypoint_cleanup = caller.f_code is entrypoint_code
+            if not entrypoint_cleanup:
+                operations.append(event)
+                raise PermissionError("scoring_observer_override_forbidden")
+        if event in UNOBSERVED_EXECUTION or (
+            event == "exec" and getattr(args[0], "co_name", None) != "<module>"
+        ):
+            unobserved.add(event)
+        if event == "exec" and args[0].co_filename == "<string>":
+            caller = sys._getframe(1)
+            factory = caller.f_globals.get("__name__")
+            expected_factory = Path(sys.base_prefix) / "Lib" / "dataclasses.py"
+            if (
+                factory == "dataclasses"
+                and Path(caller.f_code.co_filename).resolve()
+                == expected_factory.resolve()
+            ):
+
+                def remember(code):
+                    generated_codes[code] = "dataclasses"
+                    for value in code.co_consts:
+                        if isinstance(value, type(code)):
+                            remember(value)
+
+                remember(args[0])
         if event == "import":
+            observation_revision[0] += 1
             observed.add(args[0])
+            # Native imports have no Python module frame. The resolved audit
+            # event still preserves the actual origin if sys.modules is pruned.
+            if len(args) > 1 and isinstance(args[1], str) and args[1]:
+                entry = executed.setdefault(
+                    args[0], {"filename": args[1], "codes": set()}
+                )
+                entry.setdefault("filenames", set()).add(args[1])
         if event in {
             "socket.connect",
             "socket.bind",
@@ -104,7 +181,9 @@ def main():
         modules = []
         for name in sorted(names):
             module = sys.modules.get(name)
-            filename = getattr(module, "__file__", None) or executed.get(name)
+            filename = getattr(module, "__file__", None) or executed.get(name, {}).get(
+                "filename"
+            )
             modules.append(
                 {"name": name, "origin": origin(filename), "loaded": module is not None}
             )
@@ -155,6 +234,22 @@ def main():
             if isinstance(exc, EvaluationInputError)
             else "scoring_failed",
         }
+    identity = None
+    if error is None:
+        from apps.documents.evaluation.scorer_identity import build_identity
+
+        identity = build_identity(
+            backend.parent,
+            dependencies,
+            payload.get("identity_context"),
+            payload["insufficiency_answer"],
+            observed,
+            executed,
+            generators,
+            observation_revision,
+            unobserved,
+        )
+    sys.setprofile(None)
     evidence = runtime()
     if evidence["forbidden_modules"] or operations:
         error = {
@@ -165,7 +260,12 @@ def main():
     if error is not None:
         reply = {"ok": False, "error": error, "runtime": evidence}
     else:
-        reply = {"ok": True, "evaluation": answer, "runtime": evidence}
+        reply = {
+            "ok": True,
+            "evaluation": answer,
+            "runtime": evidence,
+            "identity": identity,
+        }
     output = encode(reply)
     if len(output) > OUTPUT_LIMIT:
         reply = {
