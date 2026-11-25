@@ -1,5 +1,9 @@
 # BK-020 E-F04 — Reavaliação offline de observações congeladas
 
+> Atualização C01: a revisão independente aprovou a E-F04 como **APPROVED WITH DOCUMENTED LIMITATIONS** e autorizou quatro findings LOW. Os §§1–30 preservam o registro histórico, com a correção de A4 nos §§17/22/27. A execução e o estado da C01 estão no §31; a C01 exige revisão própria.
+
+> Atualização C02 — C01-R1: a revisão independente da C01 concluiu **CHANGES REQUIRED** exclusivamente pela descrição de A4; F-1, F-2 e F-4 foram aprovados independentemente. A C02 corrige somente essa documentação, explicitando a condição de `comparable_prefix_observed` abaixo de `top_k`. A C02 permanece sujeita à revisão independente.
+
 ## 1. Executive Summary
 
 T01–T06 implementadas e verificadas: **READY FOR INDEPENDENT REVIEW**. A rodada final E-F04 teve 116 passed/1 skipped; regressão A–D/E-F02/E-F03, 1.341 testes únicos aprovados após repetir o setup E-F02 sem alterar seus limites. Implementação exclusiva pela alternativa B, adapter validado. API interna `reevaluation.reevaluate(run_path, artifacts=..., git_root=..., timeout=30)`. O retorno é `(relatório sanitizado, novo caminho privado)`. Não há CLI, endpoint, migration, consumidor ou baseline novo. A pontuação ocorre exclusivamente pelo cliente E-F02/E-F03 e suas guardas aprovadas.
@@ -121,7 +125,7 @@ A rodada final executou os cenários abaixo (§23). PASS identifica execução e
 | A1 | historical_persisted_golden: arquivos completos e equality | PASS |
 | A2 | required_observations: effective_context ausente/null | PASS |
 | A3 | usage_null_and_exact_response | PASS |
-| A4 | strict_contract: rank, truncation e consistency | PASS |
+| A4 | strict_contract: rank e consistency; abaixo de `top_k` com `comparable_prefix_observed=true`, inconsistência com `rag_retrieval` retorna `comparable_mismatch`; com `comparable_prefix_observed=false`, truncamento coerente pode ser aceito; cauda além de `top_k` sem detecção estrutural garantida, com possível divergência posterior da avaliação | PARCIAL — auditoria independente, §5/F-3; condição esclarecida pela C02/C01-R1 |
 | A5 | DN07: falho/skipped sem pontuação | PASS |
 | A6 | required_observations: evaluation não substitui observações | PASS |
 | B1 | artifacts[dataset_resealed] | PASS |
@@ -216,7 +220,7 @@ Somente IDs estáveis comprovados, digests, estados e identidade sanitizada do s
 | AC-17 | PASS | somente E-F04, nenhum consumidor |
 | AC-18 | PASS | D-N09/PD-10 e riscos §27 |
 
-AC-01–AC-18 atendidos no escopo da implementação e da plataforma exercitada. H1 conserva a ressalva de integração Windows e os probes POSIX documentados. Isso não substitui revisão independente nem aceita riscos residuais D-N09.
+AC-01–AC-18 atendidos no escopo da implementação e da plataforma exercitada. A4 tem cobertura parcial, esclarecida pela C02/C01-R1: abaixo de `top_k`, a inconsistência com `rag_retrieval` quando `comparable_prefix_observed=true` produz `comparable_mismatch`; quando `comparable_prefix_observed=false`, um truncamento coerente pode ser aceito. Além de `top_k`, não há detecção estrutural garantida; uma diferença pode aparecer posteriormente como divergência da avaliação. H1 conserva a ressalva de integração Windows e os probes POSIX documentados. Isso não substitui revisão independente nem aceita riscos residuais D-N09.
 
 ## 23. Tests
 
@@ -271,6 +275,14 @@ Auditoria semântica das 22 perguntas: (1) somente geração derivada pela ND-03
 
 ## 27. Remaining Limitations
 
+A auditoria independente (§5, A4; §20, F-3) demonstrou cobertura parcial de truncamento. A C02/C01-R1 esclarece as três situações:
+
+1. Abaixo de `top_k`, com `comparable_prefix_observed=true`: o reader identifica a inconsistência do prefixo truncado com `rag_retrieval` e retorna `comparable_mismatch`.
+2. Abaixo de `top_k`, com `comparable_prefix_observed=false`: um truncamento coerente com esse indicador e com as demais observações e metadados pode ser aceito pelo reader. Não há detecção incondicional de todo truncamento abaixo de `top_k`.
+3. Na cauda do ranking diagnóstico além de `top_k`: não há detecção estrutural garantida pelo reader. Dependendo da observação e da avaliação histórica, uma diferença pode aparecer posteriormente como `divergent` na comparação da avaliação; isso não é validação estrutural direta do reader.
+
+A correção de F-3 na C01 e este esclarecimento C02 são exclusivamente documentais; não acrescentam heurística nem modificam `diagnostic_limit`.
+
 Autenticidade histórica não é provada: run/1 não tem selo e commit/dirty são autodeclarados. Alterações coerentes de relatório/observações não são detectáveis universalmente; hashes verificam consistência dos artefatos, não autoria. Registro de produtores é deliberadamente finito. Geração é regra derivada do adapter, não observação do provider. Sem runs institucionais reais, não há generalização empírica. Igualdade sintética não é equivalência causal. Holdout não reavaliado, com limitações metodológicas já aprovadas. Ground truth/revisão humana/baseline continuam pendentes.
 
 M-01, origem/observador, bytecode/código nativo e ambiente da E-F03 permanecem; os testes atuais documentam a plataforma efetivamente usada, sem prometer portabilidade não executada. Retenção/disponibilidade futura de EXT e PD-10 definitivo continuam pendentes. D-N09 não foi aceita implicitamente; documentação de riscos não é sua aprovação. D-N06/E-F05/E-F06 não foram decididas/implementadas nesta rodada.
@@ -296,3 +308,241 @@ Auditoria de preservação executada com `git --no-optional-locks`: original 14/
 READY FOR INDEPENDENT REVIEW
 
 T01–T06 concluídas, sem falhas pendentes. Golden independente em arquivo, equivalência exata nos cenários elegíveis, 14/14 mutantes E-F04 mortos, regressões aprovadas e preservação confirmada. O skip Windows e limites metodológicos permanecem documentados. Este status prepara a revisão técnica independente do Claude Code; não aprova a E-F04, comparabilidade ou baseline.
+
+
+## 31. BK-020 E-F04-C01 — Correções de qualidade pós-revisão
+
+### 31.1. Executive Summary
+
+Delta exclusivo dos quatro findings LOW da aprovação independente **APPROVED WITH DOCUMENTED LIMITATIONS**. F-1/F-2 acrescentam controles; F-3 corrige a afirmação sobre A4; F-4 acrescenta uma guarda de quatro linhas no reader. A arquitetura e as decisões aprovadas permanecem vigentes. **READY FOR FOCUSED INDEPENDENT REVIEW**. V1: 12 passed; V2: 3/3 mutantes adicionais detectados; V3: 131 passed/1 skipped; V4: 14/14 mutantes originais detectados; V5: golden 36/36 exato; V6: 1.314 regressões funcionais passed. Checks e preservação Git confirmados. A C01 requer revisão independente própria.
+
+Autoridade consultada antes de editar: estado real, relatório independente, reader/testes/mutações, este relatório, PHASE_E.md e contratos A–D/E-F02/E-F03. Relatório independente consultado em arquivo local privado `clarus-c01-independent-review.txt`, SHA-256 `d62cb4fe3f9c1848877fb456fb718d95f58ea73f7d711f234af6473f268e6e28`; rastreabilidade: §§5 (A4), 11–12 (ND-05/06), 17 (mutantes) e 20 (F-1–F-4). Nenhum AGENTS.md aplicável encontrado.
+
+### 31.2. Git Baseline
+
+WSL Git, worktree `clarus-bk020-e-f04`, branch `feat/bk-020-e-f04-offline-reevaluation`, HEAD `f68ecb78573dc27b18c5cae3badf59f3047a917a`, limpo, sem staging. Commits `3742fba`, `0afb6af`, `f68ecb7` preservados. Os comandos iniciais solicitados foram executados antes de editar.
+
+Original `Clarus`: branch `feat/bk-020-ai-evaluation`, HEAD `ff07f4b`, 7 modificados + 7 untracked, staging efetivamente vazio. H4 `clarus-bk020-e-f01`: branch `feat/bk-020-e-f01-evaluator-boundary`, HEAD `b77ce5d`, limpo, lock administrativo intacto. Snapshot próprio antes das edições confirmou todos os campos do snapshot anterior: status, branches, HEADs, índices, lock e os 14 hashes do original. Os caminhos/locks administrativos não foram corrigidos nem convertidos. Git for Windows só é chamado pelos leitores de objetos/harness preexistentes, com caminhos explícitos; administração dos worktrees pelo WSL.
+
+### 31.3. Findings Matrix
+
+| Finding | Causa confirmada antes da alteração | Delta | Estado C01 |
+|---|---|---|---|
+| F-1 | Controles negativos não isolavam um descendente real com blobs compatíveis | Integração com commit real e diagnóstico exato; X2 | PASS — V1/V2/V3 |
+| F-2 | D2 alterava retrieval por diferença grande | Controles independentes answerability-only e 1 ULP; X5b/X5c | PASS — V1/V2/V3 |
+| F-3 | A4 atribuía PASS geral ao truncamento | Cobertura parcial explícita em §§17/22/27 | PASS documental; limitação funcional mantida |
+| F-4 | Chave opcional evaluation só era validada para evaluated | Guarda por presença imediatamente após validar outcome | PASS — V1/V3 |
+
+### 31.4. F-1 — Producer Validation
+
+Selecionado `7c2e2c4e8d7eeb4495a95dc1cf09b09a2030465d`, commit histórico real da implementação inicial do comparador. `git rev-parse '7c2e2c4^{commit}'` confirma o objeto; `git merge-base --is-ancestor 44881d0 7c2e2c4` termina em 0. `git diff 7c2e2c4 ff07f4b --` nos seis arquivos produtores é vazio. O teste repete existência, ancestralidade, igualdade dos seis blobs e ausência em PRODUCERS.
+
+A run histórica registrada é primeiro aceita com `equal`, provando reader, literal, artefatos, scorer e demais pré-condições. Muda-se exclusivamente `code.commit`, com `dirty=False`; a run continua passando no reader. O spy confirma a chegada a `verify_producer`; exige-se exatamente `unknown_producer`, sem scorer/writer. Nenhum produtor é acrescentado ao registro.
+
+### 31.5. F-1 — Mutation X2
+
+`test_C01_X2_registry_killed` substitui somente a guarda do registro por ancestralidade Git real de `44881d0`. Não remove igualdade de blobs, leitura literal ou validação de artefatos. O mutante fornece a prova do literal para o commit não registrado, chega ao snapshot e pontua os dois casos. O mesmo probe que passa em produção falha porque a recusa específica `unknown_producer` desaparece. O lookup posterior do registro no corpo do relatório continua intacto: ele ainda causa `reevaluation_failed`, e não é apresentado como aceitação de um relatório válido. A evidência de X2 é o bypass da política de entrada, a prova do produtor e a passagem efetiva pelas guardas posteriores. O probe legítimo é repetido ao final. **X2 detectado em V2 e novamente em V3**. Mutação restrita a módulo em memória.
+
+### 31.6. F-2 — Answerability
+
+Campo único: `cases[0].evaluation.answerability.canonical_insufficiency_literal.value`, de `False` para `True`, com `status=computed` e `reason=null` preservados. É um booleano estruturalmente válido dessa métrica; a observação não é alterada. O objetivo é detectar adulteração histórica, sem torná-la a avaliação correta da resposta. `validate_evaluation` e o reader aceitam a estrutura. Restaurar essa única folha reconstrói os bytes canônicos de toda a run original: retrieval, contexto, fontes, groundedness, denominadores, ordem e todos os demais campos permanecem idênticos. O hash do resultado real continua sendo o do golden e o hash histórico é o da adulteração. Resultado executado V1/V2/V3: somente esse caso `divergent`, os outros 35 `equal`.
+
+### 31.7. F-2 — One ULP
+
+Campo único: `RAG-0005`, posição 3, `evaluation.retrieval.metrics.mrr_at_20.value`. Original histórico `0.5`; `math.nextafter(original, math.inf)` produz `0.5000000000000001`. Diferença `1.1102230246251565e-16`, exatamente `math.ulp(0.5)`, menor que `1e-9`. O passo inverso retorna exatamente o original. Ambos finitos e estritamente dentro de `(0,1)`. Os bytes canônicos diferem, sem arredondamento. Só a folha numérica muda; `first_rank`, status e todas as demais métricas permanecem. O reader e a validação estrutural aceitam o controle. Resultado executado V1/V2/V3: caso 3 `divergent`, outros 35 `equal`. Fórmulas/arredondamento/canonical_bytes inalterados.
+
+### 31.8. F-2 — Mutations
+
+X5b altera apenas a expressão booleana de equivalência para comparar todas as famílias exceto answerability. Hashes completos e demais guardas permanecem. `test_C01_X5b_answerability_killed` exige a falha específica `answerability-only difference missed: equal`.
+
+X5c altera apenas a expressão de equivalência para igualdade recursiva com tolerância absoluta `1e-9` em floats; tipos, booleanos, chaves, ordem e outros valores continuam estritos. `test_C01_X5c_tolerance_killed` exige a falha específica `ulp-only difference missed: equal`. Não há alteração de answerability nesse controle. Cada teste passa com produção antes e depois do mutante, isoladamente, sem mutante persistido. **X5b e X5c detectados separadamente em V2 e novamente em V3**; as falhas esperadas são as mensagens específicas acima, com equivalência indevidamente igual.
+
+### 31.9. F-3 — Documentation
+
+A4 permanece **PARCIAL**, com rastreabilidade à auditoria independente (§5/A4, §20/F-3) e ao esclarecimento C02/C01-R1:
+
+1. Abaixo de `top_k`, com `comparable_prefix_observed=true`, a inconsistência do prefixo truncado com `rag_retrieval` é identificada pelo reader como `comparable_mismatch`.
+2. Abaixo de `top_k`, com `comparable_prefix_observed=false`, um truncamento coerente com esse indicador e com as demais observações e metadados pode ser aceito pelo reader. A detecção abaixo de `top_k` não é incondicional.
+3. Na cauda além de `top_k`, não há detecção estrutural garantida pelo reader; uma diferença pode aparecer posteriormente como divergência da avaliação, dependendo da observação e da avaliação histórica.
+
+Matriz A4 e §§22/27 descrevem as mesmas condições. F-3 e C02/C01-R1 são remediações documentais; a limitação funcional permanece, sem heurística, contagens novas ou alteração de ranking/diagnostic_limit. Nenhuma divergência posterior é apresentada como validação estrutural direta do reader.
+
+### 31.10. F-4 — Reader Validation
+
+Depois de conferir `outcome in OUTCOMES`, exige-se `outcome == evaluated or evaluation not in row`. Falha estável: `unexpected_historical_evaluation`. A presença da chave é suficiente, inclusive valor null, `{}`, avaliação completa válida ou string. A validação dos casos evaluated permanece intacta. Nenhum scorer/produtor histórico/protocolo/outcome alterado.
+
+### 31.11. F-4 — Population
+
+Fixtures autênticas `aborted` e `failed`, produzidas pelo runner histórico, cobrem população totalmente não avaliada e população mista. Sem evaluation nos casos falhos, preservam IDs/ordem, outcomes, selected=2, contagens originalmente avaliadas/não avaliadas e novas contagens. Só IDs originalmente avaliados chegam ao scorer; casos falhos não recebem métricas/identity executada. Com evaluation indevida, o reader recusa a run inteira antes do scorer/writer, também na run mista; não existe relatório de sucesso parcial nem redução de denominador. D-N07 mantida.
+
+### 31.12. Tests Added
+
+Em `test_evaluation_phase_ef04.py`: produtor histórico descendente (1), answerability-only (1), 1 ULP (1), população legítima totalmente falha/mista (1), chave inesperada em duas runs × quatro valores (8): **12 cenários novos**. `c01_golden` compara os 36 resultados do scorer isolado real com avaliações persistidas pelo oracle histórico antes dos controles. Replays só reutilizam esses replies após igualdade canônica da requisição, excetuando exclusivamente a localização temporária do snapshot cujos artefatos já foram novamente validados por digest. Nenhuma avaliação esperada vem do scorer novo.
+
+Em `test_evaluation_phase_ef04_mutations.py`: X2, X5b e X5c (3 cenários). Reutilizam os mesmos probes focais; uma mutação por vez, com controle/restauração do código legítimo em memória. Infraestrutura original de mutação preservada.
+
+### 31.13. Original Mutations
+
+**14/14 mutantes originais detectados; 0 sobreviventes.** V4 dedicada: **15 passed, 3 deselected, 73,88 s**, exit 0. São M01–M14 e o controle adicional M04; os três C01 são os deselected dessa rodada. Os originais também passaram em V3 completa. Todos os probes originais e guardas não relacionados foram preservados.
+
+### 31.14. Golden
+
+**36/36 casos dev com igualdade exata**, em nova execução V5 de `test_A1_D1_historical_persisted_golden[dev36]`: **1 passed, 497,34 s**, exit 0. A fixture existente também prepara suas variantes históricas, sem holdout. Confere hash canônico de cada avaliação completa e bytes imutáveis da run; não usa arredondamento. `c01_golden` repetiu a igualdade completa durante V1/V2/V3 antes de cada controle de equivalência. Nenhum golden/dataset/corpus foi atualizado.
+
+### 31.15. Regression Results
+
+Execução sequencial na ordem V1–V8, sem ampliar limites:
+
+| Etapa | Resultado real C01 | Tempo |
+|---|---|---|
+| V1 — novos focais | 12 passed, 102 deselected | 402,32 s |
+| V2 — X2/X5b/X5c | 3 passed, 15 deselected; 3/3 detectados | 484,85 s |
+| V3 — E-F04 completa, dois arquivos | 131 passed, 1 skipped | 1.449,86 s |
+| V4 — mutações originais | 15 passed, 3 deselected; 14/14 detectados | 73,88 s |
+| V5 — golden dev36 dedicado | 1 passed; 36/36 casos exatos | 497,34 s |
+| V6 — A–D/E-F02/E-F03 funcionais | 1.314 passed, sem skips/falhas | 1.807,94 s |
+| V7 — checks | Ruff, format, Django, migrations dry-run e diff: exit 0 | executados |
+| V8 — Git | três worktrees preservados, snapshot conferido | executado |
+
+V6 por arquivo: A **239**, B **133**, C **58**, C.2 **11**, C hardening **28**, D **91**, D.1 **91**, D.2 **486** = **1.137** A–D; E-F02 **87**; E-F03 **90**. Contagens extraídas das linhas PASSED da execução, total **1.314**. Golden E-F02: 32/32 controles; no-fallback e integridade E-F03 aprovados, incluindo estabilidade entre PIDs/checkouts/commits irrelevantes. Os arquivos de mutações E-F02/E-F03 não foram reexecutados nesta C01; não recebem crédito novo. Nenhum PostgreSQL real foi executado. O único skip V3 é `test_H1_symlink_escape`, por privilégio do host Windows; não é contado como passe. Os probes POSIX históricos dos §§23–24 não são nova execução C01.
+
+Total único C01: **1.445 passed, 1 skipped** (V3 + V6). As repetições V1/V2/V4/V5 não são somadas novamente. Rodada exploratória inicial: **9 passed, 3 failed, 102 deselected, 398,92 s**. As três falhas eram expectativas do harness: localização diferente do snapshot no replay (duas) e omissão de `originally_not_evaluated` na expectativa da população (uma). Foram corrigidas nos testes; a rodada já havia importado a versão anterior. V1 final e todas as etapas seguintes passaram com os três arquivos Python congelados pelos mesmos SHA-256. Nenhum defeito de produção adicional nem relaxamento de contrato/timeout.
+
+Comando comum reproduzível, a partir da raiz, usando os mesmos argumentos efetivamente executados abaixo (redirecionamento dos logs apenas em área temporária privada):
+
+```bash
+../Clarus/venv/Scripts/python.exe -u -c "import os,sys,pytest; os.environ.update(DB_NAME='clarus_c01_offline',DB_USER='synthetic',DB_PASSWORD='synthetic',DB_HOST='127.0.0.1',DB_PORT='1'); raise SystemExit(pytest.main(sys.argv[1:]))" <argumentos>
+```
+
+| Etapa | Argumentos pytest |
+|---|---|
+| V1 | `backend/tests/test_evaluation_phase_ef04.py -k C01 -v --tb=short` |
+| V2 | `backend/tests/test_evaluation_phase_ef04_mutations.py -k C01 -v --tb=short` |
+| V3 | `backend/tests/test_evaluation_phase_ef04.py backend/tests/test_evaluation_phase_ef04_mutations.py -v --tb=short` |
+| V4 | `backend/tests/test_evaluation_phase_ef04_mutations.py -k 'not C01' -v --tb=short` |
+| V5 | `'backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[dev36]' -v --tb=short` |
+| V6 | `backend/tests/test_evaluation_phase_a.py backend/tests/test_evaluation_phase_b.py backend/tests/test_evaluation_phase_c.py backend/tests/test_evaluation_phase_c2.py backend/tests/test_evaluation_phase_c_hardening.py backend/tests/test_evaluation_phase_d.py backend/tests/test_evaluation_phase_d1.py backend/tests/test_evaluation_phase_d2.py backend/tests/test_evaluation_phase_ef02.py backend/tests/test_evaluation_phase_ef03.py -v --tb=short` |
+
+Matriz focal executada/conferida:
+
+| ID | Resultado e evidência C01 |
+|---|---|
+| C01-01 | PASS — produtor registrado aceito, baseline equal em `unregistered_descendant` |
+| C01-02 | PASS — descendente real, exclusivamente unknown_producer |
+| C01-03 | PASS — X2 detectado em V2/V3 |
+| C01-04 | PASS — golden histórico equal, avaliações completas |
+| C01-05 | PASS — answerability-only divergent; outros 35 equal |
+| C01-06 | PASS — X5b detectado isoladamente |
+| C01-07 | PASS — 1 ULP divergent; domínio/bytes/uma folha comprovados |
+| C01-08 | PASS — X5c detectado isoladamente |
+| C01-09 | PASS documental registrado na C01; ressalva C02/C01-R1: abaixo de `top_k`, flag true com inconsistência retorna `comparable_mismatch`; flag false com truncamento coerente pode ser aceito |
+| C01-10 | PASS documental — cauda além de top_k descrita como cobertura parcial |
+| C01-11 | PASS — aborted/failed sem evaluation; not_reevaluated e scorer só para elegíveis |
+| C01-12 | PASS — null recusado nas duas runs |
+| C01-13 | PASS — objeto vazio recusado nas duas runs |
+| C01-14 | PASS — avaliação completa estruturalmente válida recusada nas duas runs |
+| C01-15 | PASS — run mista inconsistente: scorer/writer não chamados |
+| C01-16 | PASS — população mista legítima e todas as contagens preservadas |
+| C01-17 | PASS — V5: 36/36 dev exatos |
+| C01-18 | PASS — V4: 14/14 originais detectados |
+| C01-19 | PASS — `private_sanitized`, redação de motivos e M14 em V3/V4 |
+| C01-20 | PASS — scorer/fecho inalterados no diff e regressões E-F02/E-F03 |
+| C01-21 | PASS — bytes/hash run/1 preservados; M13 detectado |
+| C01-22 | PASS — snapshot final dos três worktrees confere |
+
+C01-09/10 são conferências documentais contra o achado independente, conforme o escopo exclusivamente documental F-3; não alegam nova detecção universal pelo reader.
+
+### 31.16. Static Checks
+
+Checks C01 executados com exit 0:
+
+- `../Clarus/venv/Scripts/ruff.exe check .`: **All checks passed!**
+- `../Clarus/venv/Scripts/ruff.exe format --check .`: **443 files already formatted**.
+- Django `call_command('check')`: **System check identified no issues (0 silenced).**
+- `call_command('makemigrations', check=True, dry_run=True)`: **No changes detected**.
+- `git --no-optional-locks diff --check`: sem erros; warnings de autocrlf não são alterações nem falhas.
+
+Equivalentes dos comandos manage.py com `config.settings.test`, mesmos parâmetros sintéticos DB de V1–V6 e `BaseDatabaseWrapper.ensure_connection` substituído por `OperationalError('offline database guard')` antes de `django.setup()`. `socket.connect` e construtores OpenAI síncrono/assíncrono também bloqueados. Warning esperado em makemigrations: histórico de migrations não pôde ser consultado por `offline database guard`. Esse histórico PostgreSQL permanece não verificado; não é um passe de teste de banco. Nenhuma migration criada.
+
+Ambiente existente CPython **3.13.15 Windows**, pytest **9.1.1**, Django **6.1.2**, invocados por WSL; nenhuma dependência instalada. Os três hashes dos arquivos Python abaixo foram congelados antes de V1 final e conferidos após V1–V6/checks:
+
+| Arquivo | SHA-256 dos bytes testados |
+|---|---|
+| `reevaluation.py` | `f6b11ca9ec5c9c33b3bf20139c67192f56484d9f5cdf06c3bf0fc490780d6601` |
+| `test_evaluation_phase_ef04.py` | `bcaa91cf9815f205144f4aee970d03d8661f7849d735a3c6c256976c774527aa` |
+| `test_evaluation_phase_ef04_mutations.py` | `ddea792faf99e0e0af41b63da9bf27d368e7dbc4301b81536d746a72c93d0179` |
+
+Uma tentativa de agregar o log Windows como UTF-8 estrito falhou pela codificação do caminho; a leitura foi repetida com substituição de caracteres inválidos. As linhas ASCII de teste foram contadas e somam exatamente 1.314. Isso não foi falha de teste nem alterou o resultado de execução.
+
+### 31.17. Acceptance Criteria
+
+| Critério | Estado | Evidência |
+|---|---|---|
+| AC-C01-01 — Commit real validado | PASS | §31.4, existência/ancestralidade/blobs/registro |
+| AC-C01-02 — Recusa unknown_producer | PASS | V1/V3, spy confirma verify_producer |
+| AC-C01-03 — X2 detectado | PASS | V2/V3, snapshot e dois scorings sob mutação |
+| AC-C01-04 — Answerability-only divergent | PASS | V1/V3, uma folha e outros 35 equal |
+| AC-C01-05 — X5b detectado | PASS | V2/V3, mensagem específica com equal indevido |
+| AC-C01-06 — 1 ULP divergent | PASS | V1/V3, nextafter e prova canônica |
+| AC-C01-07 — X5c detectado | PASS | V2/V3, tolerância 1e-9 falha no probe de ULP |
+| AC-C01-08 — ND-05 integral | PASS | Comparador legítimo intacto; hashes completos |
+| AC-C01-09 — A4 parcial documentada | PASS | §§17/22/27 e 31.9 |
+| AC-C01-10 — Dois cenários de truncamento distintos | PASS | §31.9, esclarecido pela C02/C01-R1: abaixo de `top_k` condicionado ao flag; cauda sem garantia estrutural; possível divergência posterior |
+| AC-C01-11 — Nenhuma heurística de truncamento | PASS | Produção: somente guarda F-4 |
+| AC-C01-12 — Não avaliado legítimo | PASS | legitimate_population, aborted/failed |
+| AC-C01-13 — Presença de evaluation sempre recusada | PASS | Oito combinações: null/objeto/objeto vazio/string |
+| AC-C01-14 — Run mista inconsistente recusada | PASS | scorer e writer não chamados |
+| AC-C01-15 — População mista legítima preservada | PASS | Contagens e IDs/ordem completos |
+| AC-C01-16 — Sem métricas nos não avaliados | PASS | status not_reevaluated; só elegíveis chegam ao scorer |
+| AC-C01-17 — D-N07 preservada | PASS | V1/V3, no_partial_or_fallback e falha tardia |
+| AC-C01-18 — Registro de produtores intacto | PASS | Diff só adiciona guarda de outcome/evaluation |
+| AC-C01-19 — Golden histórico exato | PASS | V5, 36/36 |
+| AC-C01-20 — Mutações originais detectadas | PASS | V4, 14/14 |
+| AC-C01-21 — Regressões pertinentes executadas | PASS | V6, 1.314 passed |
+| AC-C01-22 — run/1 e comparison/1 intactos | PASS | Diff e golden; comparador rejeita derivado |
+| AC-C01-23 — Scorer/identidade/corpus/dataset/RAG intactos | PASS | Diff restrito; E-F02/E-F03 aprovadas |
+| AC-C01-24 — Três worktrees e commits preservados | PASS | §31.21, snapshot e ancestralidade dos commits |
+| AC-C01-25 — Nenhuma chamada OpenAI real | PASS | Fakes e guardas de construtores/processo/rede |
+| AC-C01-26 — Nenhuma E-F05 | PASS | Inventário/diff, nenhuma integração nova |
+| AC-C01-27 — Nenhum commit/staging/push de desenvolvimento | PASS | HEADs, índices e staging preservados nos três worktrees |
+
+### 31.18. Files Changed
+
+| Arquivo | Justificativa C01 |
+|---|---|
+| `backend/apps/documents/evaluation/reevaluation.py` | Apenas quatro linhas da guarda F-4 |
+| `backend/tests/test_evaluation_phase_ef04.py` | Controles F-1/F-2/F-4 e fixture de resultados reais |
+| `backend/tests/test_evaluation_phase_ef04_mutations.py` | Três mutações isoladas e import dos probes |
+| `backend/evaluation/PHASE_E_F04_REPORT.md` | Correção A4 e relatório focal C01 neste §31 |
+
+### 31.19. Scope Compliance
+
+D-N07/ND-01–06 preservadas. Scorer E-F02, identidade E-F03, runner/ReportWriter, protocolos, T09/T10, run/1, comparison/1, métricas, fórmulas, corpus, dataset e RAG não integram o delta. Registro PRODUCERS e comparação legítima por canonical_bytes intactos. Nenhuma feature E-F05, migration, dependência, endpoint, UI, CLI, baseline, publicação ou nova decisão de produto. Nenhum holdout ou OpenAI real. LIMITED e pendências D-N06 completa/D-N09/PD-09/PD-10 definitivo/avaliação empírica do holdout preservadas.
+
+As regressões preexistentes E-F03 usam repositórios e commits sintéticos descartáveis independentes para provar identidade; isso não cria staging/commits em qualquer dos três worktrees nem altera seu histórico compartilhado. Nenhum commit inventado é usado no controle F-1.
+
+### 31.20. Remaining Limitations
+
+Mantidas as limitações já aprovadas: cauda diagnóstica parcialmente verificável, proveniência autodeclarada sem selo, alterações coerentes não universalmente detectáveis, modelo de ameaça Python/observador e código nativo, ambiente exercitado, evidência sintética, ausência de validação institucional/semântica humana, ausência de execução PostgreSQL/holdout. Resultados sintéticos não aprovam comparabilidade, baseline, retenção ou D-N09. A C01 não tenta resolver esses limites.
+
+### 31.21. Git Final State
+
+Preservação confirmada por comparação integral com snapshot próprio anterior às edições: os 14 hashes/status do original e os índices/HEADs/branches/locks dos outros worktrees coincidem byte a byte. Nenhum desvio exigiu restauração. Staging vazio em todos os três, conforme estado real inicial. Commits `3742fba`, `0afb6af`, `f68ecb7` continuam ancestrais do HEAD C01, que permanece exatamente `f68ecb7`.
+
+| Worktree | Branch | HEAD inicial = final | Estado final |
+|---|---|---|---|
+| Clarus | feat/bk-020-ai-evaluation | ff07f4b270c0254d44f657cd40268d360167ebd8 | mesmos 7 modificados + 7 untracked; 14/14 hashes iguais; staging vazio |
+| clarus-bk020-e-f01 | feat/bk-020-e-f01-evaluator-boundary | b77ce5d86525e84bf30841b7a3eb6ace68bdd048 | limpo; lock administrativo idêntico; staging vazio |
+| clarus-bk020-e-f04 | feat/bk-020-e-f04-offline-reevaluation | f68ecb78573dc27b18c5cae3badf59f3047a917a | somente quatro arquivos rastreados modificados do §31.18; zero untracked; staging vazio |
+
+Índice original: `c6579e0fd5de1aa82f1d8352b8e2383d8cffd2e55448f799b1dec583001e816e`. Índice H4: `ac060452e2542e956ed2a1c45e67612d0a7eebd6be8885395fc7dc3cc2346e94`. Ambos iguais antes/depois. Lock H4 mantém exatamente `BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata`.
+
+Executados status, stat, name-status, diff check, cached e untracked, além de worktree porcelain e comparação de hashes. Conteúdo dos quatro arquivos alterados revisado. Nenhum comando de escrita Git nos três worktrees, nenhum amend/rebase/merge/reset/clean/gc/prune/remove, nenhum lock editado; nenhum staging/commit/push de desenvolvimento. Os repositórios sintéticos descartáveis preexistentes dos testes E-F03 são independentes, conforme §31.19.
+
+### 31.22. Final Status
+
+**READY FOR FOCUSED INDEPENDENT REVIEW**
+
+F-1–F-4 remediados no escopo autorizado; 3/3 mutantes adicionais e 14/14 originais detectados, golden 36/36 exato, 1.314 regressões funcionais aprovadas, checks e preservação Git confirmados. O skip de symlink e os limites documentados permanecem explícitos. Nenhuma decisão nova de produto.
+
+A E-F04 permanece **APPROVED WITH DOCUMENTED LIMITATIONS**; este estado significa que a **C01 está pronta para sua própria revisão técnica independente**, sem reabrir a aprovação arquitetural e sem antecipar E-F05.
