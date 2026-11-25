@@ -153,6 +153,25 @@ elif case == "M03-14":
     assert "runtime_execution_unobserved" in issues_for({"_thread.start_new_thread"}), (
         "UNOBSERVED_EXECUTION_ACCEPTED"
     )
+elif case == "M03-15":
+    # The real event a __code__ swap emits must reach the UNVERIFIED channel.
+    from apps.documents.evaluation.scoring_process import replaces_code
+
+    events = []
+    sys.addaudithook(lambda event, args: events.append((event, args)))
+
+    def swapped():
+        return 1
+
+    def replacement():
+        return 7
+
+    swapped.__code__ = replacement.__code__
+    assert swapped() == 7
+    assert not replaces_code("object.__setattr__", (swapped, "__qualname__", "x"))
+    assert any(replaces_code(event, args) for event, args in events), (
+        "CODE_REPLACEMENT_ACCEPTED"
+    )
 else:
     raise AssertionError("unknown probe")
 print("LEGITIMATE_GUARD_PASSED:" + case)

@@ -528,6 +528,23 @@ def verify_inventory(rows, components, root, dependencies, ownership):
     return sorted(set(issues))
 
 
+EVIDENCE_FAILED = "identity_evidence_failed"
+
+
+def _evidence(issues, step, *args, default):
+    """Run an evidence step whose loss is representable without fabrication.
+
+    Only steps that yield issues or an honestly empty listing are wrapped; an
+    unexpected failure leaves identity UNVERIFIED and never touches scoring.
+    Mandatory evidence (sources, environment, inventory) is never defaulted.
+    """
+    try:
+        return step(*args)
+    except Exception:
+        issues.append(EVIDENCE_FAILED)
+        return default
+
+
 def build_identity(
     root,
     dependencies,
@@ -539,9 +556,11 @@ def build_identity(
     observation_revision,
     unobserved=(),
 ):
-    external, ownership, issues = external_dependencies(dependencies)
-    if unobserved:
-        issues.append("runtime_execution_unobserved")
+    issues = []
+    external, ownership, dependency_issues = _evidence(
+        issues, external_dependencies, dependencies, default=([], {}, [])
+    )
+    issues.extend(dependency_issues)
     context = context or {
         "commit": "",
         "location": location(root),
@@ -574,8 +593,8 @@ def build_identity(
             components.append(
                 {"path": path, "sha256": sha(b""), "raw_sha256": sha(b"")}
             )
-    issues.extend(corroborate_git(components, context))
-    issues.extend(structural_issues(root))
+    issues.extend(_evidence(issues, corroborate_git, components, context, default=[]))
+    issues.extend(_evidence(issues, structural_issues, root, default=[]))
     # Warm all verification dependencies before the final snapshot.
     env = environment()
     # Observe through verification. Repeated imports of an already observed
@@ -584,7 +603,18 @@ def build_identity(
     rows = runtime_inventory(
         root, dependencies, observed, executed, generators, ownership
     )
-    issues.extend(verify_inventory(rows, components, root, dependencies, ownership))
+    issues.extend(
+        _evidence(
+            issues,
+            verify_inventory,
+            rows,
+            components,
+            root,
+            dependencies,
+            ownership,
+            default=[],
+        )
+    )
     env["stdlib_components"] = [
         {"name": r["name"], "origin": r["origin"], "sha256": r["sha256"]}
         for r in rows
@@ -598,6 +628,11 @@ def build_identity(
         "environment": env,
         "configuration": {"insufficiency_answer_sha256": digest(insufficiency_answer)},
     }
+    identity_fingerprint = fingerprint(manifest, context)
+    # These live observations can change during any evidence step above,
+    # including fingerprint construction. Decide integrity only afterwards.
+    if unobserved:
+        issues.append("runtime_execution_unobserved")
     if observation_revision[0] != snapshot_revision:
         issues.append("module_inventory_changed")
     identity = {
@@ -613,7 +648,7 @@ def build_identity(
             "status": "UNVERIFIED" if issues else "VERIFIED",
             "issues": sorted(set(issues)),
         },
-        "fingerprint": fingerprint(manifest, context),
+        "fingerprint": identity_fingerprint,
     }
     identity["evidence_digest"] = digest(
         {k: v for k, v in identity.items() if k != "evidence_digest"}

@@ -1,4 +1,4 @@
-"""Fourteen individually executed E-F03 guard mutations; no worktree edits."""
+"""Fifteen individually executed E-F03 guard mutations; no worktree edits."""
 
 import json
 import os
@@ -14,7 +14,7 @@ from .ef02_support import ROOT
 from .ef03_support import DEPENDENCIES, clone, commit, git
 from .test_evaluation_phase_ef03 import ef03_baseline, ef03_clean, ef03_payload  # noqa: F401
 
-IDS = tuple(f"M03-{i:02}" for i in range(1, 15))
+IDS = tuple(f"M03-{i:02}" for i in range(1, 16))
 
 
 @pytest.fixture(scope="session")
@@ -183,6 +183,12 @@ def mutate(package, case):
             "    if unobserved:\n",
             "    if False:  # mutant ignores execution outside the observer\n",
         )
+    elif case == "M03-15":
+        replace_once(
+            package / "scoring_process.py",
+            '        and str.__eq__(args[1], "__code__") is True\n',
+            "        and False  # mutant ignores in-place code replacement\n",
+        )
 
 
 @pytest.mark.parametrize("case", IDS)
@@ -213,6 +219,7 @@ def test_focused_mutation(case, mutation_evidence, tmp_path):
         "M03-12": "IRRELEVANT_COMMIT_INVALIDATES_SCORER",
         "M03-13": "STDLIB_CODE_UNBOUND",
         "M03-14": "UNOBSERVED_EXECUTION_ACCEPTED",
+        "M03-15": "CODE_REPLACEMENT_ACCEPTED",
     }
     assert expected[case] in mutant.stderr, mutant.stdout + mutant.stderr
     assert "LEGITIMATE_GUARD_PASSED:" not in mutant.stdout

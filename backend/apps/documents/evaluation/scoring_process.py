@@ -31,6 +31,12 @@ def forbidden_module(name):
     ) or (name.startswith("apps.") and (".models" in name or ".management" in name))
 
 
+# Trust model: the profile and audit hook run inside the process they observe.
+# They assume controlled execution and detect deviations of reviewed code; they
+# are not independent attestation against hostile code that controls this same
+# process (it can alter the observer state or act below Python). Guards here
+# only keep such evidence from becoming VERIFIED; they are not a sandbox.
+#
 # Code can run outside the main-thread profile (threads), arrive as native code
 # (ctypes) or be built from code objects without a module entry. None is used by
 # the scorer; any occurrence leaves the inventory unproven (identity only).
@@ -43,6 +49,21 @@ UNOBSERVED_EXECUTION = frozenset(
         "code.__new__",
     }
 )
+
+
+def replaces_code(event, args):
+    """In-place swap of executable code (``function.__code__ = other``).
+
+    The profile records the code that runs, not where a swapped code object came
+    from, so its provenance is never corroborated. Conservative for any target:
+    the scorer never assigns ``__code__``. Leaves identity UNVERIFIED only.
+    """
+    return (
+        event == "object.__setattr__"
+        and len(args) > 1
+        and isinstance(args[1], str)
+        and str.__eq__(args[1], "__code__") is True
+    )
 
 
 def main():
@@ -103,8 +124,10 @@ def main():
             if not entrypoint_cleanup:
                 operations.append(event)
                 raise PermissionError("scoring_observer_override_forbidden")
-        if event in UNOBSERVED_EXECUTION or (
-            event == "exec" and getattr(args[0], "co_name", None) != "<module>"
+        if (
+            event in UNOBSERVED_EXECUTION
+            or replaces_code(event, args)
+            or (event == "exec" and getattr(args[0], "co_name", None) != "<module>")
         ):
             unobserved.add(event)
         if event == "exec" and args[0].co_filename == "<string>":
@@ -236,19 +259,26 @@ def main():
         }
     identity = None
     if error is None:
-        from apps.documents.evaluation.scorer_identity import build_identity
+        try:
+            from apps.documents.evaluation.scorer_identity import build_identity
 
-        identity = build_identity(
-            backend.parent,
-            dependencies,
-            payload.get("identity_context"),
-            payload["insufficiency_answer"],
-            observed,
-            executed,
-            generators,
-            observation_revision,
-            unobserved,
-        )
+            identity = build_identity(
+                backend.parent,
+                dependencies,
+                payload.get("identity_context"),
+                payload["insufficiency_answer"],
+                observed,
+                executed,
+                generators,
+                observation_revision,
+                unobserved,
+            )
+        except Exception:
+            # Recoverable evidence failures are already UNVERIFIED inside
+            # build_identity. Here mandatory evidence is missing, so the contract
+            # admits no identity: a fixed, controlled error, never a fallback.
+            identity = None
+            error = {"kind": "internal", "phase": "identity", "code": "identity_failed"}
     sys.setprofile(None)
     evidence = runtime()
     if evidence["forbidden_modules"] or operations:
@@ -271,6 +301,21 @@ def main():
         reply = {
             "ok": False,
             "error": {"kind": "protocol", "phase": phase, "code": "output_too_large"},
+            "runtime": evidence,
+        }
+        output = encode(reply)
+    # The audit hook remains active through identity sealing and serialization.
+    # Discard already serialized success bytes if their positive identity is
+    # now known to be stale. Do not rebuild/retry an identity in this final tail.
+    # This is an in-process check before writing, not atomic attestation of I/O.
+    if reply["ok"] and identity["integrity"]["status"] == "VERIFIED" and unobserved:
+        reply = {
+            "ok": False,
+            "error": {
+                "kind": "internal",
+                "phase": "identity",
+                "code": "identity_failed",
+            },
             "runtime": evidence,
         }
         output = encode(reply)

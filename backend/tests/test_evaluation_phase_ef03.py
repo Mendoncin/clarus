@@ -527,6 +527,15 @@ HIDDEN_EXECUTION = {
         "ctypes.CDLL('kernel32' if sys.platform == 'win32' else None)\n",
         "runtime_execution_unobserved",
     ),
+    # Outside code swapped into an existing function's __code__ (C-01 B-01).
+    "code-replacement": (
+        "def target():\n"
+        "    return 1\n"
+        "source = open(OUTSIDE + '/ef03_hidden.py').read() + chr(10) + 'def f():' + chr(10) + '    return 7' + chr(10)\n"
+        "target.__code__ = [c for c in compile(source, '<o>', 'exec').co_consts if hasattr(c, 'co_code')][0]\n"
+        "assert target() == 7\n",
+        "runtime_execution_unobserved",
+    ),
     "subinterpreter": (
         "import _interpreters\n"
         "interpreter = _interpreters.create()\n"
@@ -557,6 +566,161 @@ def test_execution_outside_observer_is_not_verified(
         "integrity"
     ]
     assert result["evaluation"] == ef03_baseline["evaluation"]
+
+
+def test_code_replacement_alone_blocks_verified(
+    ef03_clean, ef03_baseline, ef03_payload, tmp_path, monkeypatch
+):
+    # Both code objects come from the same committed, verified file: every other
+    # guard is satisfied, so only the __code__ guard can keep VERIFIED away.
+    other = clone(ef03_clean, tmp_path / "code-replacement-local")
+    initializer = other / "backend/apps/documents/evaluation/__init__.py"
+    initializer.write_text(
+        "def _original():\n"
+        "    return 1\n"
+        "def _replacement():\n"
+        "    return 7\n"
+        "_original.__code__ = _replacement.__code__\n"
+        "assert _original() == 7\n"
+    )
+    commit(other, "D: committed in-place code replacement")
+    result = run_at(other, ef03_payload[0], monkeypatch)
+    assert result["identity"]["integrity"] == {
+        "status": "UNVERIFIED",
+        "issues": ["runtime_execution_unobserved"],
+    }, result["identity"]["integrity"]
+    assert result["evaluation"] == ef03_baseline["evaluation"]
+    assert result["runtime"]["blocked_operations"] == []
+
+
+def _function():
+    return 1
+
+
+@pytest.mark.parametrize(
+    "event, args, expected",
+    [
+        ("object.__setattr__", (_function, "__code__", _function.__code__), True),
+        # A str subclass cannot hide the attribute name behind a custom __eq__.
+        (
+            "object.__setattr__",
+            (
+                _function,
+                type("S", (str,), {"__eq__": lambda *a: False})("__code__"),
+                None,
+            ),
+            True,
+        ),
+        ("object.__setattr__", (type, "__code__", None), True),
+        ("object.__setattr__", (type, "value", 1), False),
+        ("object.__setattr__", (_function, "__qualname__", "x"), False),
+        ("object.__getattr__", (_function, "__code__"), False),
+        ("object.__setattr__", (_function,), False),
+        ("object.__setattr__", (_function, b"__code__", None), False),
+        ("exec", (_function.__code__,), False),
+    ],
+)
+def test_code_replacement_event_classification(event, args, expected):
+    from apps.documents.evaluation.scoring_process import replaces_code
+
+    assert replaces_code(event, args) is expected
+
+
+def test_code_replacement_guard_matches_real_audit_event(tmp_path):
+    # Control: the guard is keyed on the event this interpreter actually emits,
+    # and the installed hook routes it into the existing UNVERIFIED channel.
+    script = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(Path(client.__file__).parents[3])!r})\n"
+        "from apps.documents.evaluation.scoring_process import replaces_code\n"
+        "seen = []\n"
+        "sys.addaudithook(lambda e, a: seen.append(replaces_code(e, a)))\n"
+        "def f():\n    return 1\n"
+        "def g():\n    return 7\n"
+        "before = sum(seen)\n"
+        "f.__code__ = g.__code__\n"
+        "print(before, sum(seen), f())\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == ["0", "1", "7"]
+    source_code = Path(client.__file__).with_name("scoring_process.py").read_text()
+    assert "or replaces_code(event, args)" in source_code
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "external_dependencies",
+        "corroborate_git",
+        "structural_issues",
+        "verify_inventory",
+    ],
+)
+def test_identity_evidence_failure_is_unverified(step, ef03_clean, monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("synthetic private detail must not leak")
+
+    monkeypatch.setattr(identity, step, broken)
+    built = identity.build_identity(
+        ef03_clean,
+        DEPENDENCIES,
+        source.source_context(ef03_clean),
+        "Synthetic insufficient answer A.",
+        set(sys.modules),
+        {},
+        {},
+        [0],
+    )
+    identity.validate_identity(built)
+    assert built["integrity"]["status"] == "UNVERIFIED"
+    assert identity.EVIDENCE_FAILED in built["integrity"]["issues"]
+    assert "synthetic private detail" not in json.dumps(built)
+
+
+def test_identity_evidence_failure_keeps_valid_evaluation(
+    ef03_clean, ef03_baseline, ef03_payload, tmp_path, monkeypatch
+):
+    other = clone(ef03_clean, tmp_path / "evidence-failure")
+    file = other / "backend/apps/documents/evaluation/scorer_identity.py"
+    code = file.read_text()
+    needle = '    """Finite local closure complements executed-path observations, never replaces them."""\n'
+    assert code.count(needle) == 1
+    file.write_text(
+        code.replace(needle, needle + "    raise RuntimeError('synthetic')\n", 1)
+    )
+    commit(other, "D: unexpected failure in an identity evidence step")
+    result = run_at(other, ef03_payload[0], monkeypatch)
+    assert result["identity"]["integrity"]["status"] == "UNVERIFIED"
+    assert identity.EVIDENCE_FAILED in result["identity"]["integrity"]["issues"]
+    assert result["evaluation"] == ef03_baseline["evaluation"]
+
+
+def test_mandatory_identity_failure_is_controlled(
+    ef03_clean, ef03_payload, tmp_path, monkeypatch
+):
+    # Environment evidence cannot be honestly defaulted: no identity, no
+    # fabricated one, but a fixed protocol error instead of a crashed child.
+    other = clone(ef03_clean, tmp_path / "mandatory-failure")
+    file = other / "backend/apps/documents/evaluation/scorer_identity.py"
+    code = file.read_text()
+    needle = "def environment():\n"
+    assert code.count(needle) == 1
+    file.write_text(
+        code.replace(needle, needle + "    raise RuntimeError('synthetic')\n", 1)
+    )
+    commit(other, "D: unexpected failure in mandatory identity evidence")
+    with pytest.raises(client.ScoringProcessError) as caught:
+        run_at(other, ef03_payload[0], monkeypatch)
+    assert caught.value.code == "identity_failed"
+    assert caught.value.phase == "identity"
+    assert caught.value.runtime["blocked_operations"] == []
 
 
 WMI_FAILURE = (
@@ -900,3 +1064,132 @@ def test_unexercised_relative_dependency_is_not_declared_closed(
     )
     assert result["identity"]["integrity"]["status"] == "UNVERIFIED"
     assert "local_dependency_undeclared" in result["identity"]["integrity"]["issues"]
+
+
+@pytest.mark.parametrize(
+    "moment",
+    [
+        "context",
+        "environment",
+        "inventory-verification",
+        "fingerprint",
+        "evidence-seal",
+        "serialization-entry",
+        "serialization-json",
+        "serialization-bytes",
+    ],
+)
+def test_late_code_replacement_reaches_final_decision(
+    moment, ef03_clean, ef03_baseline, ef03_payload, tmp_path, monkeypatch
+):
+    # Real child and real audit event, with both code objects in committed
+    # sources. A witness outside the artifacts proves the existing hook saw it;
+    # the raw wire reply proves the decision, independently of client rejection.
+    other = clone(ef03_clean, tmp_path / "late-event")
+    folder = other / "backend/apps/documents/evaluation"
+    witness = tmp_path / "observed.json"
+    swap = (
+        "def _before():\n    return 1\n"
+        "def _after():\n    return 7\n"
+        "_before.__code__ = _after.__code__\n"
+        "assert _before() == 7\n"
+        f"Path({str(witness)!r}).write_text(\n"
+        "    json.dumps({'observed': 'object.__setattr__' in unobserved})\n"
+        ")\n"
+    )
+    if moment.startswith("serialization"):
+        file = folder / "scoring_process.py"
+        code = file.read_text()
+        # A wrapper lives in the same entrypoint closure as the existing audit
+        # hook. No extra observer, replacement audit event, or fake identity.
+        if moment == "serialization-entry":
+            injection = "    import json\n" + "".join(
+                "    " + line + "\n" for line in swap.splitlines()
+            )
+            needle = "    output = encode(reply)\n"
+            assert needle in code
+            code = code.replace(needle, injection + needle, 1)
+        elif moment == "serialization-json":
+            # Trigger after JSON text is produced, inside encode(), before its
+            # UTF-8 bytes are returned to the entrypoint.
+            injection = (
+                "    import json\n"
+                "    _dumps = json.dumps\n"
+                "    def _serialize(value, **kwargs):\n"
+                "        text = _dumps(value, **kwargs)\n"
+                "        if isinstance(value, dict) and value.get('ok') is True:\n"
+                + "".join("            " + line + "\n" for line in swap.splitlines())
+                + "        return text\n"
+                "    json.dumps = _serialize\n"
+            )
+            needle = "    output = encode(reply)\n"
+            code = code.replace(needle, injection + needle, 1)
+        else:
+            needle = "    if len(output) > OUTPUT_LIMIT:\n"
+            injection = "    import json\n" + "".join(
+                "    " + line + "\n" for line in swap.splitlines()
+            )
+            assert code.count(needle) == 1
+            code = code.replace(needle, injection + needle, 1)
+    else:
+        file = folder / "scorer_identity.py"
+        code = file.read_text()
+        needle = {
+            "context": "    context = context or {\n",
+            "environment": "    env = environment()\n",
+            "inventory-verification": '    env["stdlib_components"] = [\n',
+            "fingerprint": "    return digest(manifest)\n",
+            "evidence-seal": "    return identity\n",
+        }[moment]
+        injection = "".join("    " + line + "\n" for line in swap.splitlines())
+        if moment == "fingerprint":
+            injection = (
+                "    unobserved = sys._getframe(1).f_locals['unobserved']\n" + injection
+            )
+        assert code.count(needle) == 1
+        code = code.replace(needle, injection + needle, 1)
+    file.write_text(code)
+    commit(other, "C02: real code replacement during " + moment)
+    exchange = client._exchange
+    replies = []
+
+    def capture(*args, **kwargs):
+        from apps.documents.evaluation.scoring_protocol import decode
+
+        output, pid = exchange(*args, **kwargs)
+        replies.append(decode(output))
+        assert json.loads(witness.read_text()) == {"observed": True}
+        return output, pid
+
+    monkeypatch.setattr(client, "_exchange", capture)
+    if moment in {
+        "evidence-seal",
+        "serialization-entry",
+        "serialization-json",
+        "serialization-bytes",
+    }:
+        with pytest.raises(client.ScoringProcessError) as caught:
+            run_at(other, ef03_payload[0], monkeypatch)
+        assert caught.value.code == "identity_failed"
+        assert caught.value.phase == "identity"
+        assert len(replies) == 1  # No retry or fallback.
+        assert replies[0] == {
+            "ok": False,
+            "error": {
+                "kind": "internal",
+                "phase": "identity",
+                "code": "identity_failed",
+            },
+            "runtime": caught.value.runtime,
+        }
+    else:
+        result = run_at(other, ef03_payload[0], monkeypatch)
+        assert result["identity"]["integrity"] == {
+            "status": "UNVERIFIED",
+            "issues": ["runtime_execution_unobserved"],
+        }
+        assert result["evaluation"] == ef03_baseline["evaluation"]
+        assert len(replies) == 1
+        assert replies[0]["identity"]["integrity"] == result["identity"]["integrity"]
+    assert replies[0]["runtime"]["blocked_operations"] == []
+    assert json.loads(witness.read_text()) == {"observed": True}
