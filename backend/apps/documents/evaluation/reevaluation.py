@@ -467,6 +467,10 @@ def _read_run(path):
             "invalid_case_digest",
         )
         _require(row["outcome"] in OUTCOMES, "unknown_outcome")
+        _require(
+            row["outcome"] == "evaluated" or "evaluation" not in row,
+            "unexpected_historical_evaluation",
+        )
         _require(row["reason"] is None or isinstance(row["reason"], str))
         _require(isinstance(row["attempts"], list) and len(row["attempts"]) <= 3)
         for n, attempt in enumerate(row["attempts"], 1):
