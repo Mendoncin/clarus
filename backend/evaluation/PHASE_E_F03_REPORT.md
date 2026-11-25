@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-Estado desta entrega: **fechada** — veredito no §33. A implementação foi iniciada pelo Codex e interrompida por limite de uso; foi recuperada, concluída, revisada criticamente e validada por Claude Code (§32). Implementação e revisão foram feitas pelo mesmo agente: **não houve revisão independente por outro agente**. Todos os resultados numéricos deste relatório vêm da rodada final sobre o código estabilizado; resultados anteriores às últimas alterações não são usados como evidência.
+Estado desta entrega: a auditoria independente da E-F03 e, depois, da C01 concluiu **CHANGES REQUIRED**. O único bloqueante novo da C01, **C01-H01 HIGH**, é tratado pela manutenção E-F03-C02 (§35); a E-F03 permanece sem aprovação independente. O veredito do §33 é anterior à auditoria e não vale como aprovação. A implementação foi iniciada pelo Codex e interrompida por limite de uso; foi recuperada, concluída, revisada criticamente e validada por Claude Code (§32). Na conclusão inicial descrita até §33, implementação e revisão foram feitas pelo mesmo agente: **naquela etapa não houve revisão independente por outro agente**. Os resultados até §33 são históricos da E-F03; §34 registra a C01, cuja janela temporal foi reprovada. Somente §35 contém a validação desta C02.
 
 A E-F03 acrescenta uma identidade privada à execução independente da E-F02. A cadeia é processo filho, módulos observados, origens resolvidas, bytes de origem, objetos Git, ambiente mínimo, manifest canônico, fingerprint e estado de verificabilidade. O cliente corrobora a evidência novamente. O objeto `evaluation` continua separado e não recebe campos de identidade.
 
@@ -46,13 +46,15 @@ Runner, corpus Django, ORM, settings, comandos, ingestão/RAG de produção, pro
 
 O observador existente foi ampliado. O perfil registra entrada de módulos, código local efetivamente chamado e nomes/arquivos de execução. Audit hooks registram tentativas de import e origens resolvidas de extensões nativas. A união desses eventos com `sys.modules` preserva imports transitórios, inclusive módulos removidos depois de executar.
 
-A evidência inclui nome, origem normalizada, presença final, execução observada, origens de execução, distribuição, digest de arquivo, digests de código e geração controlada. O snapshot ocorre depois da preparação, pontuação e carregamento das dependências de verificação. O perfil permanece ativo durante a corroboração. Um contador de eventos detecta também imports repetidos do mesmo nome depois do snapshot; inventário que mudou perde verificabilidade. O perfil é encerrado somente pelo entrypoint após produzir a evidência. O cliente recusa nomes finais que não estejam no inventário da identidade e confere presença e origens locais contra o diagnóstico operacional independente.
+A evidência inclui nome, origem normalizada, presença final, execução observada, origens de execução, distribuição, digest de arquivo, digests de código e geração controlada. O snapshot ocorre depois da preparação, pontuação e carregamento das dependências de verificação. O perfil permanece ativo durante a construção/corroboração, mas fora de preparação/pontuação registra somente entradas de módulo; é desligado pelo entrypoint depois de `build_identity`, antes de `runtime()` e da serialização. O contador de imports/entradas de módulo é comparado ao snapshot depois da construção do manifest e do fingerprint; divergência nessa janela gera `module_inventory_changed`. Não se afirma que o inventário cubra atomicamente toda a emissão. O cliente recusa nomes finais que não estejam no inventário da identidade e confere presença e origens locais contra o diagnóstico operacional independente.
+
+O audit hook continua instalado durante o fechamento da identidade, diagnóstico e serialização. Na C02, `unobserved` é consultado depois das etapas de evidência e do fingerprint, antes de decidir `integrity`: eventos até ali produzem `runtime_execution_unobserved` e `UNVERIFIED`. Depois de `encode(reply)` e do tratamento do limite de saída, uma conferência imediatamente anterior à escrita descarta os bytes de sucesso se `unobserved` tornar a identidade `VERIFIED` desatualizada. Nesse caso emite `ok: false`, `identity_failed`, sem identidade nem avaliação. Não há reconstrução, nova tentativa ou observador adicional. Essa conferência cobre eventos registrados até sua leitura; não constitui transação atômica com a escrita em stdout (§29, M-01).
 
 Tentativas de desabilitar o observador fora do cleanup do entrypoint são bloqueadas. O scorer não apaga módulos para simular ausência. Controles descartáveis removem módulos deliberadamente para verificar que o observador mantém o evento.
 
 Resumo quantitativo de uma execução limpa (fonte A descartável, caso G-01): **423 entradas** — 199 `stdlib`, 165 `external`, 30 `stdlib-generated` (namedtuple), 19 `local` (os 20 arquivos declarados exceto `scoring_client.py`, proibido no filho, mais `__main__` = `scoring_process.py`), 8 `attempt-only` e 2 `native-generated`. Os 8 `attempt-only` são imports opcionais de pypdf/python-docx não instalados (`Crypto`, `PIL`, `PIL.Image`, `arabic_reshaper`, `cryptography`, `fontTools`, `fontTools.ttLib`, `rnc2rng`): nenhum código executado nem módulo carregado. Se algum deles for instalado e passar a carregar, a distribuição não declarada torna a identidade `UNVERIFIED`.
 
-Canais de execução fora do observador (revisão, §32): o perfil Python é por thread. O filho registra também, por audit hook global, criação de thread (`_thread.start_new_thread`, `_thread.start_joinable_thread`), carga nativa (`ctypes.dlopen`), construção de função/código (`function.__new__`, `code.__new__`) e `exec` de objeto de código que não é corpo de módulo. Qualquer ocorrência gera `runtime_execution_unobserved`; a presença de módulos de subinterpretador (`_interpreters` e afins) no inventário gera o mesmo código também na corroboração do cliente. O núcleo legítimo não usa nenhum desses canais. Não se bloqueia a execução: a avaliação continua válida, apenas sem identidade verificada.
+Canais de execução fora do observador (revisão, §32): o perfil Python é por thread. O filho registra também, por audit hook global, criação de thread (`_thread.start_new_thread`, `_thread.start_joinable_thread`), carga nativa (`ctypes.dlopen`), construção de função/código (`function.__new__`, `code.__new__`) e `exec` de objeto de código que não é corpo de módulo. Uma ocorrência registrada até a decisão de integridade gera `runtime_execution_unobserved`; se registrada depois e até a conferência final, impede emitir sucesso com `VERIFIED` por meio de `identity_failed`. A presença de módulos de subinterpretador (`_interpreters` e afins) no inventário gera o mesmo código também na corroboração do cliente. O núcleo legítimo não usa nenhum desses canais. Não se bloqueia esse canal de execução: antes da decisão de integridade a avaliação é preservada com `UNVERIFIED`; se uma identidade positiva já fechada perde confiança na etapa final, a saída conservadora descarta a avaliação (§35).
 
 ## 7. Classification
 
@@ -394,9 +396,10 @@ PASS nesta matriz significa evidência técnica desta entrega, produzida pelo me
 | externo → instalação | metadata, requisitos ativos, arquivos RECORD e origem do módulo | versão/origem/bytes desconhecidos: UNVERIFIED | controles de metadados/bytes e M03-05 |
 | ambiente → manifest | Python efetivo, DLL, Unicode e stdlib observada | declaração incompatível: recusa de corroboração | A03-12–15 e M03-06/07 |
 | manifest → raiz | JSON canônico e SHA-256 | raiz falsa/parcial: erro de protocolo | M03-02/10/12 |
-| evidência → status | filho calcula issues; cliente verifica novamente | VERIFIED contraditório/sem prova: invalid_output | protocolo com controle positivo antes do ataque |
+| evidência → status | filho consulta `unobserved` após fingerprint; cliente verifica novamente | evento até a decisão: UNVERIFIED; VERIFIED contraditório/sem prova: invalid_output | B-01 e controles temporais C02 (§35) |
+| status → bytes → escrita | audit ativo; conferência de `unobserved` após serializar e antes de escrever | identidade positiva conhecida como inválida: descarta bytes de sucesso, identity_failed | C02: selo, entrada/JSON/bytes da serialização; sem retry |
 
-Um novo módulo Python exercitado não pode ser omitido pelos mecanismos observados sem violar os controles de inventário; inicializadores são explicitamente obrigatórios. Uma transitiva conhecida participa do manifest e tem arquivos conferidos. A atribuição de A a C falha mesmo com digests coerentes. Dirty e origem desconhecida não recebem promoção. Mudança irrelevante não exige igualdade de commit. PID/timestamp/commit inteiro não são fingerprint.
+Na janela coberta pelo snapshot e pela comparação do contador, um novo módulo Python exercitado deixa evidência ou invalida o inventário; inicializadores são explicitamente obrigatórios. Uma transitiva conhecida participa do manifest e tem arquivos conferidos. A atribuição de A a C falha mesmo com digests coerentes. Dirty e origem desconhecida não recebem promoção. Mudança irrelevante não exige igualdade de commit. PID/timestamp/commit inteiro não são fingerprint.
 
 A pontuação não consulta a identidade para alterar métricas. A identidade não autoriza comparabilidade nem T10 nesta feature. As garantias são limitadas ao ambiente controlado e aos mecanismos observados; os limites do §29 continuam.
 
@@ -413,7 +416,9 @@ Persistem: captura em Django; ausência de atestação integral do SUT; autentic
 Limitações acrescentadas pela revisão:
 
 - **Plataforma única.** Somente CPython 3.13.15 Windows foi executado. Dois pontos são específicos desse layout: o reconhecimento da fábrica de dataclasses usa `sys.base_prefix/Lib/dataclasses.py`, e o binário de runtime hasheado é `pythonXY.dll`. Em outro layout (por exemplo Linux), o código gerado por dataclasses não seria reconhecido e a identidade ficaria `UNVERIFIED` — falha conservadora, nunca `VERIFIED` falso — e a biblioteca compartilhada do runtime não seria hasheada além do executável. Portar exige revisão e validação próprias.
-- **Canais de execução.** Threads, ctypes, construção de função/código, `exec` de código não-módulo e subinterpretadores são detectados e tornam a identidade `UNVERIFIED`, mas não são impedidos. Código nativo carregado por outros meios (extensões já verificadas por bytes RECORD) e manipulação em nível C de objetos de código continuam fora da observação Python. `marshal.loads` não é tratado como canal porque é usado legitimamente na importação de módulos frozen; código assim criado só executa por `exec` de módulo (vinculado à fonte) ou por função (detectado).
+- **Modelo de confiança (C01, M-01).** A identidade pressupõe execução controlada: código revisado, interpretador e host confiáveis. O observador (perfil + audit hook) roda dentro do mesmo processo que observa. Ele detecta desvios do código revisado, mas não oferece atestação independente contra código hostil que controle o próprio processo: esse código pode alterar o estado do observador, as estruturas de evidência ou agir abaixo do Python. As guardas incorporam a evidência registrada nas janelas de §6/§35 e recusam identidade positiva conhecida como inválida até a última conferência; não são sandbox nem defesa completa contra esse cenário, e não serão ampliadas indefinidamente para cobri-lo.
+- **Janela temporal (C02, C01-H01).** `unobserved` é lido depois do fingerprint para decidir integridade e, para sucesso com identidade positiva, novamente após serializar, imediatamente antes da escrita. Um evento anterior à primeira decisão gera `UNVERIFIED`; um evento posterior registrado até a conferência final gera `identity_failed`. Não há garantia atômica entre a última leitura e a escrita, nem cobertura de execução deliberadamente iniciada por código que substitua stdout/estado do observador, sinais/callbacks hostis ou mecanismos abaixo de Python. Fechar essa cauda contra um processo adversário exigiria observação independente, fora do modelo aprovado (M-01); não se acrescentam mecanismos indefinidamente.
+- **Canais de execução.** Threads, ctypes, construção de função/código, substituição de `__code__` (C01, B-01), `exec` de código não-módulo e subinterpretadores são detectados dentro das janelas descritas e impedem identidade positiva, mas não são impedidos. Código nativo carregado por outros meios (extensões já verificadas por bytes RECORD) e manipulação em nível C de objetos de código continuam fora da observação Python. `marshal.loads` não é tratado como canal porque é usado legitimamente na importação de módulos frozen; código assim criado só executa por `exec` de módulo (vinculado à fonte) ou por função (detectado).
 - **Custo.** Construir e corroborar a identidade aumenta o tempo de cada execução isolada; a suíte E-F02 + mutações passou de cerca de 254 s (relatório E-F02) para 883–1.073 s nas execuções desta rodada no mesmo host. Não há limite de tempo novo; o timeout E-F02 permanece.
 - **Ambiente de marcadores PEP 508.** Para não acionar `platform.uname()`/WMI no filho (F-06), os marcadores de requisitos são avaliados com valores do próprio interpretador (`python_version`, `python_full_version`, `implementation_*`, `os_name`, `sys_platform`, `extra`), usando o avaliador interno `_evaluate_markers` do `packaging` instalado. Um marcador que dependa de `platform_machine`, `platform_release`, `platform_system` ou `platform_version` torna a identidade `UNVERIFIED` (`dependency_marker_unverified`); nenhum requisito instalado hoje usa essas chaves. A API interna é coberta pelo fingerprint (arquivos do `packaging`); uma mudança dela resulta em `UNVERIFIED`, não em `VERIFIED` falso.
 - **Fingerprint e caminhos de execução.** O ambiente inclui os componentes padrão efetivamente observados. Nos 29 cenários golden o conjunto e o fingerprint foram idênticos; um caminho de código que carregue um módulo padrão adicional mudaria o fingerprint (divergência conservadora, sem `VERIFIED` falso).
@@ -477,10 +482,161 @@ Sequência real: F-01 a F-04 foram corrigidos e validados numa primeira rodada f
 
 ## 33. Final Status
 
-**Veredito: APPROVED WITH DOCUMENTED LIMITATIONS.**
+**Veredito: APPROVED WITH DOCUMENTED LIMITATIONS.** *(Autoavaliação anterior à auditoria independente, que concluiu CHANGES REQUIRED. Superado pelo §34; a E-F03 não está aprovada.)*
 
 Os 12 critérios de aprovação da rodada são atendidos com evidência da rodada final: semântica E-F02 preservada (golden integral, 99 passed), inclusive a disponibilidade do filho quando o WMI do host falha (F-06 corrigido); identidade ligada aos módulos e dependências efetivamente executados, inclusive canais fora do perfil (F-01/F-02 corrigidos); fingerprint canônico e estável; alterações relevantes identificadas; origem Git corroborada; evidência parcial/contraditória conservadora; D-N04 e D-N05 respeitadas; protocolo privado compatível; adversariais e mutações críticas aprovados; worktrees preservados; nenhum contrato público ou regra A–D alterados.
 
 Limitações que condicionam a aprovação (§24, §29): plataforma única (CPython 3.13.15 Windows), PostgreSQL não executado, X9 equivalente e não morto, canais nativos/C fora da observação Python, custo maior por execução, marcadores de host tratados como não verificáveis e o uso de uma API interna do `packaging`. Também condiciona a aprovação o fato de os três primeiros commits conterem F-06, corrigido no quarto. A implementação e a revisão foram feitas pelo mesmo agente.
 
 `VERIFIED` continua significando integridade corroborada no ambiente controlado. Não autoriza equivalência metodológica, T10, baselines nem integração com o comparador. A E-F03 está tecnicamente pronta para permitir o **planejamento** da E-F04. Esta aprovação não autoriza iniciá-la.
+
+## 34. E-F03-C01 — Manutenção corretiva focalizada
+
+Origem: a auditoria independente da E-F03 concluiu **CHANGES REQUIRED** com três findings (B-01, M-01, L-01). A C01 tratou esses três, sem mudar a arquitetura aprovada. Sua auditoria posterior encontrou C01-H01: a coleta do evento existia, mas a leitura antecipada de `unobserved` permitia `VERIFIED` falso. As garantias temporais deste §34 ficam corrigidas por §6, §29 e §35; os resultados abaixo são históricos da C01. L-01 foi aprovado e não foi reaberto na C02. Base: worktree `clarus-bk020-e-f01`, branch `feat/bk-020-e-f01-evaluator-boundary`, HEAD `38a1d93`, conferidos com Git WSL no início (sem alterações locais) e no fim. **Sem commits, staging ou push.** E-F04 não foi iniciada. Nenhuma chamada OpenAI.
+
+### 34.1 Alterações
+
+| Finding | Arquivo | Alteração |
+|---|---|---|
+| B-01 (obrigatório) | `scoring_process.py` | Nova `replaces_code(event, args)`: evento de auditoria `object.__setattr__` com nome `__code__` (comparado por `str.__eq__`, imune a `__eq__` de subclasse). O audit hook adiciona o evento ao conjunto `unobserved` existente. Na C01 isso só produzia `runtime_execution_unobserved` → `UNVERIFIED` se a ocorrência antecedesse a primeira consulta ao conjunto; eventos posteriores podiam ser ignorados (C01-H01). A C02 fecha essa propagação até os pontos explicitados em §35. Não bloqueia, não altera a pontuação e não cria sistema de identidade novo. Conservador para qualquer alvo; o scorer não atribui `__code__`. Confirmado no CPython 3.13.15 que `f.__code__ = g.__code__` emite exatamente `('object.__setattr__', (function, '__code__', code))`. |
+| M-01 (documentação) | `scoring_process.py` (comentário), §29 | Modelo de confiança: execução controlada; o observador roda no mesmo processo que observa e não oferece atestação independente contra código hostil que controle esse processo. Guardas incorporam os eventos registrados até os pontos de decisão descritos em §6/§35; não serão ampliadas indefinidamente para esse cenário. |
+| L-01 (disponibilidade) | `scorer_identity.py`, `scoring_process.py` | `_evidence(...)` envolve apenas as etapas cuja perda pode ser representada sem fabricar evidência: `external_dependencies` (lista vazia), `corroborate_git`, `structural_issues` e `verify_inventory` (só produzem issues). Falha inesperada → issue `identity_evidence_failed` → `UNVERIFIED`. Evidência obrigatória (fontes, ambiente, inventário) nunca recebe valor padrão. Se ela falhar, `main()` devolve erro controlado `identity_failed` em vez de encerrar o filho sem saída. |
+
+Arquivos de teste: `test_evaluation_phase_ef03.py` (+18 testes), `ef03_mutation_probe.py` e `test_evaluation_phase_ef03_mutations.py` (M03-15). Métricas, runner, comparador, contratos públicos, corpus e dataset não foram alterados. O protocolo privado aceita o novo código de erro sem mudança de schema (códigos são strings não vazias).
+
+### 34.2 `UNVERIFIED` × `identity_failed`
+
+| | `UNVERIFIED` (B-01 ou L-01 recuperável) | `identity_failed` (L-01 obrigatório; C02, fechamento final) |
+|---|---|---|
+| Quando | `__code__` substituído e registrado antes da decisão de integridade; etapa de evidência só de issues falhou; qualquer guarda pré-existente | Falha inesperada no import ou em etapa obrigatória de `build_identity` (fontes, `environment()`, inventário); na C02 também identidade positiva invalidada até a conferência após serialização |
+| Resposta do filho | `ok: true`, `evaluation`, `runtime`, `identity` completa e válida com `status: UNVERIFIED` e issues fixas (`runtime_execution_unobserved` / `identity_evidence_failed`) | `ok: false`, `error = {kind: internal, phase: identity, code: identity_failed}`, `runtime` |
+| Cliente | Revalida a identidade; não pode promovê-la a `VERIFIED` | `ScoringProcessError("identity_failed", phase="identity")` |
+| Objeto `evaluation` | **Preservado** sem alteração (testes reais exigem igualdade com a avaliação de referência) | **Não preservado**: o contrato de sucesso exige identidade completa e `ScoringProcessError` não carrega avaliação. Sem fallback, sem nova tentativa, sem identidade fabricada |
+| Antes da C01 | B-01: `VERIFIED` possível; L-01: o filho terminava com traceback e o cliente via `empty_output` (avaliação perdida) | Idem: `empty_output`, agora substituído por um erro fixo diagnosticável |
+
+Falhas de pontuação não são afetadas: a identidade só é construída depois de `score_request` e `validate_evaluation` terminarem sem erro. Mensagens de exceção não entram na identidade (testado no caso recuperável). O erro `identity_failed` tem só valores fixos, por construção.
+
+### 34.3 Testes acrescentados
+
+- `HIDDEN_EXECUTION["code-replacement"]` (filho real): código externo trocado em `__code__` → `UNVERIFIED` com `runtime_execution_unobserved`; avaliação igual à referência.
+- `test_code_replacement_alone_blocks_verified` (filho real): os dois objetos de código vêm do mesmo arquivo commitado. Issues são **exatamente** `["runtime_execution_unobserved"]`, então só a guarda B-01 impede `VERIFIED`. Avaliação preservada, nenhuma operação bloqueada.
+- `test_code_replacement_event_classification` (9 casos): positivo, subclasse de `str` com `__eq__` hostil, alvo `type`; negativos para outros atributos, `object.__getattr__`, argumentos malformados, nome `bytes` e `exec`.
+- `test_code_replacement_guard_matches_real_audit_event` (controle): num interpretador isolado, o evento real emitido pela troca é reconhecido pela guarda (`0 → 1`). Também confirma que o hook ainda encaminha a guarda.
+- M03-15: mutante que desativa a guarda é detectado (`CODE_REPLACEMENT_ACCEPTED`); controle legítimo passa antes.
+- `test_identity_evidence_failure_is_unverified` (4 etapas): identidade estruturalmente válida, `UNVERIFIED`, `identity_evidence_failed`, sem vazamento da mensagem.
+- `test_identity_evidence_failure_keeps_valid_evaluation` (filho real): `structural_issues` falha → `UNVERIFIED`, avaliação preservada.
+- `test_mandatory_identity_failure_is_controlled` (filho real): `environment()` falha → `identity_failed`, fase `identity`, sem operação bloqueada.
+
+### 34.4 Resultados finais
+
+Executados em sequência, sem suítes concorrentes, de 18:53:02 a 19:20:35 (-03:00), depois da última alteração de código. SHA-256 dos 5 arquivos de código/teste alterados idênticos antes (18:52:43) e depois (19:21:03) das execuções. Uma execução E-F03 anterior, iniciada antes da última alteração (só comentário), foi interrompida e **descartada**. Resultados intermediários (14 testes direcionados e 15 mutações) também não são usados como evidência.
+
+| Grupo | Resultado |
+|---|---|
+| E-F03 completa (`test_evaluation_phase_ef03.py`) | **82 passed**, 0 failed/skipped, 529,75 s (era 64; +18 da C01) |
+| Mutações E-F03 | **15 passed** (15/15 detectados, inclusive M03-15), 43,59 s |
+| E-F02 golden/isolamento/protocolo/falhas + mutações E-F02 | **99 passed**, 0 failed/skipped, 871,74 s |
+| A–D offline (8 suítes, mesmas do §23) | **1.137 passed**, 0 failed/skipped, 59,33 s |
+| `ruff check .` (0.17.2) | All checks passed |
+| `ruff format --check .` | 438 arquivos já formatados |
+| Django `check` (`config.settings.test`) | 0 issues |
+| `makemigrations --check --dry-run` | exit 0, `No changes detected`, com `RuntimeWarning` de timeout na conexão sintética `127.0.0.1:1`. Não vale como validação de banco |
+| `git diff --check` (Git WSL) | PASS; somente LF; staging vazio |
+| PostgreSQL | **não executado** nesta rodada |
+| X9 golden e equivalência X9 | executados dentro da suíte E-F03 acima |
+| Sondas descartáveis do §32 (R01–R14) | não reexecutadas |
+
+Comandos: Python 3.13.15 do venv existente, executado pelo PowerShell do Windows na raiz do worktree. Variáveis DB sintéticas, sem credencial.
+
+### 34.5 Findings remanescentes e limitações
+
+- **B-01 é detecção, não prevenção.** Código hostil no próprio processo pode contornar o observador (M-01). Alterações de código em nível C, alterações de `__defaults__`/`__kwdefaults__` (dados, não código) e mutações por outros meios não auditados continuam fora da guarda.
+- **Conservadorismo.** Qualquer atribuição a `__code__` (inclusive numa classe) detectada até a decisão de integridade gera `UNVERIFIED`; se a identidade ainda positiva for invalidada depois e até a conferência final da C02, gera `identity_failed`. Nenhum caminho legítimo atual faz isso: nesta rodada, os controles positivos com filho real (`test_clean_actual_child_verified` e o filho com WMI indisponível) continuam `VERIFIED` com `issues: []`. A sonda dos 29 cenários golden (R01, §32) não foi reexecutada.
+- **`except Exception` nas etapas de evidência** pode transformar um defeito do próprio código de identidade em `UNVERIFIED` permanente, nunca em `VERIFIED`. O controle positivo `VERIFIED` detecta essa regressão.
+- **`identity_failed` ainda descarta a avaliação.** É limite do contrato atual (sucesso exige identidade completa), não fallback. Mudar isso exigiria alterar o contrato, fora do escopo.
+- Continuam as limitações do §29: plataforma única, PostgreSQL não executado, X9 equivalente, canais nativos/C e custo.
+- **Implementação e verificação feitas pelo mesmo agente.** A C01 exige revisão independente antes de qualquer commit.
+
+### 34.6 Estado dos worktrees
+
+- E-F01 (`clarus-bk020-e-f01`): branch `feat/bk-020-e-f01-evaluator-boundary`, HEAD `38a1d93`, lock administrativo presente, staging vazio. Exatamente 6 arquivos modificados, nenhum untracked: `scorer_identity.py`, `scoring_process.py`, `PHASE_E_F03_REPORT.md`, `ef03_mutation_probe.py`, `test_evaluation_phase_ef03.py`, `test_evaluation_phase_ef03_mutations.py`.
+- Original (`Clarus`): branch `feat/bk-020-ai-evaluation`, HEAD `ff07f4b`, staging vazio, os mesmos 14 arquivos (7 M, 7 ??). Os 14 SHA-256 são idênticos aos do §31 (verificação somente leitura). Nenhum arquivo foi alterado.
+- Nenhum commit, amend, reset, clean, prune, rebase, merge ou push. Commits só existem nos clones sintéticos descartáveis dos testes.
+
+### 34.7 Status
+
+**Veredito histórico da C01: READY FOR FOCUSED INDEPENDENT REVIEW, posteriormente CHANGES REQUIRED na auditoria independente por C01-H01 HIGH.** A E-F03 **não** está aprovada. A entrega corretiva vigente é a C02 (§35); nenhum commit ou E-F04 foi autorizado nesta rodada.
+
+## 35. E-F03-C02 — Fechamento da propagação temporal (C01-H01 HIGH)
+
+### 35.1 Escopo e correção
+
+A auditoria independente da C01 concluiu **CHANGES REQUIRED**: um evento registrado durante `build_identity`, depois da leitura antecipada de `unobserved`, ainda permitia sucesso com identidade `VERIFIED`. A C02 trata exclusivamente essa propagação temporal. L-01 já foi aprovado e seu tratamento de exceções não foi modificado. M-01 permanece limitação explícita, não objetivo de atestação independente.
+
+Ordem efetiva na C02:
+
+1. Preparação e pontuação terminam; a avaliação é validada.
+2. `build_identity` coleta/corrobora fontes, dependências, ambiente e inventário, constrói o manifest e calcula o fingerprint.
+3. Consulta o conjunto vivo `unobserved` e compara a revisão do inventário; só então calcula `integrity`. Um evento registrado até essa consulta acrescenta `runtime_execution_unobserved` e produz `UNVERIFIED`.
+4. Calcula `evidence_digest` e retorna a identidade. O entrypoint desliga o perfil e constrói o diagnóstico operacional; o audit hook permanece instalado.
+5. Constrói e serializa a resposta, aplicando o limite de saída já existente.
+6. Imediatamente antes de escrever em stdout, verifica se uma resposta de sucesso ainda contém identidade `VERIFIED` apesar de `unobserved` não vazio. Nesse caso descarta os bytes de sucesso e serializa apenas `{ok: false, error: {kind: internal, phase: identity, code: identity_failed}, runtime}`.
+
+A última saída usa o erro privado já aceito, sem mudar protocolo/schema, reconstruir identidade, repetir pontuação ou acrescentar observador. `evaluation` continua idêntica nos sucessos `UNVERIFIED`; a falha final não transporta avaliação nem identidade, como exige o contrato de erro existente. Uma identidade já `UNVERIFIED` não precisa ser promovida nem reconstruída quando outro evento é registrado.
+
+A primeira consulta cobre também eventos no próprio cálculo do fingerprint. Eventos no selo `evidence_digest`, no retorno/construção do diagnóstico e na serialização ficam sujeitos à conferência final. O inventário de módulos mantém sua janela específica (§6); a C02 não o transforma em observação integral de chamadas durante serialização.
+
+### 35.2 Controles focalizados
+
+`test_late_code_replacement_reaches_final_decision` acrescenta oito casos com filho real, fontes commitadas somente em Git descartável e troca real `f.__code__ = g.__code__`. Os dois objetos de código vêm do mesmo arquivo declarado. Os casos não adicionam audit hook: consultam o conjunto `unobserved` do observador existente e gravam uma testemunha fora dos artefatos/corpus. O teste exige `observed: true` antes de avaliar a decisão, captura e decodifica os bytes efetivamente devolvidos e verifica também o resultado no cliente.
+
+| Momento do evento | Decisão exigida |
+|---|---|
+| Contexto, depois da consulta antiga da C01 | `UNVERIFIED`, issue exata `runtime_execution_unobserved`, avaliação igual ao baseline |
+| Entrada da coleta de ambiente | Idem |
+| Depois da verificação de inventário | Idem |
+| Durante o cálculo do fingerprint | Idem |
+| Depois do selo de evidência, antes do retorno | `identity_failed`, fase `identity`, sem avaliação/identidade |
+| Entrada da serialização da resposta | Idem |
+| Dentro da serialização, depois do texto JSON e antes do retorno dos bytes UTF-8 | Idem |
+| Depois dos bytes de sucesso prontos | Idem |
+
+Os casos finais exigem uma única troca com o filho, sem retry/fallback e sem operação bloqueada. Não basta o registro do evento: a identidade no wire precisa ser `UNVERIFIED` ou o wire precisa conter exclusivamente a resposta de erro conservadora. O controle legítimo existente exige `VERIFIED` com `issues: []`; o B-01 original e M03-15 permanecem intactos.
+
+### 35.3 Resultados desta C02
+
+Resultados efetivos em CPython 3.13.15 Windows e venv existente, chamado pelo WSL; DB_* sintéticos (`127.0.0.1:1`), sem credenciais reais. As suítes com filhos são executadas em sequência. A triagem focalizada inicial antecedeu a última asserção redundante da testemunha; os oito controles foram reexecutados na suíte completa com essa asserção e com os hashes dos cinco arquivos de código/teste estabilizados. Resultados históricos de §23/§34 não substituem esta reexecução.
+
+| Grupo | Resultado C02 |
+|---|---|
+| Triagem focalizada preliminar: oito janelas, controle legítimo e B-01 original | **10 passed**, 80 deselected, 117,43 s |
+| E-F03 completa + mutações E-F03 | **105 passed** (90 funcionais + 15/15 mutações detectadas, incluindo M03-14 e M03-15), sem falhas/skips, 709,91 s |
+| Contraprova: oito novos casos sobre cópia descartável da C01 | **8 falhas esperadas**, 82 deselected, 94,76 s; quatro `VERIFIED` em vez de `UNVERIFIED` e quatro ausências de `identity_failed` |
+| E-F02 + mutações E-F02 | **99 passed** (87 funcionais + 12/12 mutações detectadas), sem falhas/skips, 1.051,78 s informados pelo pytest |
+| A–D offline (8 suítes) | **1.137 passed**, sem falhas/skips, 66,84 s |
+| `ruff check .` / `ruff format --check .` | PASS / 438 arquivos formatados |
+| Django `check` (`config.settings.test`) | 0 issues |
+| `git diff --check` | PASS |
+| PostgreSQL real, sondas R01–R14, chamadas OpenAI | Não executados |
+
+Na contraprova, os dois arquivos de execução são os bytes preservados da C01 e o teste é o da C02, em um clone descartável separado do worktree. Em todos os casos a testemunha do conjunto existente passa antes da falha na decisão; nenhum caso falha por ausência do evento, erro de fixture ou setup. Isso demonstra sensibilidade à regressão temporal, sem confundir o registro do evento com a decisão.
+
+X9 e a equivalência golden correspondente estão incluídos na E-F03 acima. As falhas recuperáveis/obrigatórias de L-01 e o positivo com WMI indisponível também foram reexecutados, sem alterar seu tratamento.
+
+### 35.4 Limite preciso e condição de parada
+
+A garantia é a incorporação dos eventos registrados no conjunto vivo até a consulta que decide integridade ou, para uma identidade ainda positiva, até a última consulta após serializar. Não há outra serialização de sucesso depois dessa última conferência. Se a conferência encontrar evidência invalidante, os bytes de sucesso já construídos não são escritos.
+
+A leitura final e a escrita não são uma operação atômica. Código que deliberadamente controle o próprio processo pode adulterar o observador, substituir a escrita por código que gere eventos depois da conferência ou atuar por callbacks/canais abaixo de Python. Um observador in-process não atesta independentemente esse adversário. Esse é o limite M-01 do modelo aprovado; fechar essa cauda exigiria outra fronteira de confiança. A C02 para na conferência final, sem novos hooks, loops de reconstrução, observadores paralelos ou promessa de cobertura infinita.
+
+### 35.5 Preservação e status
+
+Conferência final, depois das regressões:
+
+- E-F01: branch `feat/bk-020-e-f01-evaluator-boundary`, HEAD `38a1d93153a48dabb0b027c55dbf530343732396`, lock administrativo preservado, staging vazio e exatamente os mesmos seis arquivos modificados da C01, nenhum untracked. A C02 acrescenta alterações somente em `scorer_identity.py`, `scoring_process.py`, `test_evaluation_phase_ef03.py` e neste relatório; os dois arquivos de mutação herdados da C01 são byte a byte idênticos à entrada. O hash binário do index do E-F01 mudou em metadados de cache durante consultas Git, com conteúdo staged ainda idêntico ao HEAD; não foi restaurado nem reescrito para ocultar essa diferença.
+- Original: branch `feat/bk-020-ai-evaluation`, HEAD `ff07f4b270c0254d44f657cd40268d360167ebd8`; status, hashes dos 14 arquivos (7 M, 7 ??) e bytes do index idênticos ao início desta rodada. Conferência somente leitura com `--no-optional-locks`.
+- Os hashes dos cinco arquivos de código/teste da C01, já com o delta C02, são idênticos antes e depois da rodada completa. Nenhum runner, métrica, comparador, schema público, corpus, dataset ou dependência foi alterado.
+
+Comandos efetivos: `pytest.main` sobre `test_evaluation_phase_ef03.py` + `test_evaluation_phase_ef03_mutations.py`, depois `test_evaluation_phase_ef02.py` + `test_evaluation_phase_ef02_mutations.py`, depois as oito suítes A–D do §23, todos com `-q`. A triagem acrescentou `-k 'late_code_replacement or clean_actual_child_verified or code_replacement_alone'`; a contraprova usou `-k late_code_replacement` na cópia C01. As variáveis DB sintéticas foram definidas no próprio Python. Logs e snapshots de preservação ficaram fora dos worktrees, em temporários.
+
+**C02 — READY FOR FOCUSED INDEPENDENT REVIEW.** C01-H01 tem correção e controles sensíveis à regressão dentro da janela e do modelo de confiança descritos. **A E-F03 não está aprovada**; a entrega requer revisão independente focalizada. Não houve chamada OpenAI, início de E-F04, commit ou push nos worktrees. Commits dos controles continuam restritos a repositórios sintéticos descartáveis dos testes.
