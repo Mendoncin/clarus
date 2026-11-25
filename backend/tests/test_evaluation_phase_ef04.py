@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import os
 import shutil
 import socket
@@ -773,3 +774,241 @@ def test_forged_manifest_is_rejected_before_extraction(
     with pytest.raises(r.ReevaluationError, match="artifact_content_digest_mismatch"):
         r.reevaluate(frozen, artifacts=spec, git_root=ROOT)
     extract.assert_not_called()
+
+
+# C01: historical identities and one-field controls; expected evaluations always
+# come from persisted ff07f4b run/1, never from the new scorer.
+C01_UNREGISTERED = "7c2e2c4e8d7eeb4495a95dc1cf09b09a2030465d"
+
+
+def assert_c01_unknown_producer(module, path, history):
+    try:
+        module.reevaluate(path, artifacts=history["artifacts"], git_root=ROOT)
+    except module.ReevaluationError as error:
+        assert str(error) == "unknown_producer", (
+            f"unregistered descendant: expected unknown_producer, got {error}"
+        )
+    else:
+        raise AssertionError("unregistered descendant accepted")
+
+
+def test_C01_unregistered_descendant(frozen, ef04_history, monkeypatch):
+    from apps.documents.evaluation.scorer_identity_source import blobs
+
+    assert (
+        subprocess.check_output(
+            [
+                "git",
+                "--git-dir",
+                str(git_directory()),
+                "rev-parse",
+                C01_UNREGISTERED + "^{commit}",
+            ],
+            text=True,
+        ).strip()
+        == C01_UNREGISTERED
+    )
+    ancestry = subprocess.run(
+        [
+            "git",
+            "--git-dir",
+            str(git_directory()),
+            "merge-base",
+            "--is-ancestor",
+            "44881d0cd1deae8f382f0dd19012086bdc2fc113",
+            C01_UNREGISTERED,
+        ],
+        check=False,
+    )
+    assert ancestry.returncode == 0
+    assert C01_UNREGISTERED not in r.PRODUCERS
+    assert blobs(ROOT, C01_UNREGISTERED, r.PRODUCER_FILES) == blobs(
+        ROOT, r.REFERENCE, r.PRODUCER_FILES
+    )
+    before, _ = r.read_run(frozen)
+    baseline, _ = execute(frozen, ef04_history)
+    assert baseline["equivalence"] == "equal"
+    after = change(frozen, lambda run: run["code"].update(commit=C01_UNREGISTERED))
+    expected = copy.deepcopy(before)
+    expected["code"]["commit"] = C01_UNREGISTERED
+    assert after == expected
+    assert after["code"]["dirty"] is False
+    r.read_run(frozen)
+    producer = Mock(wraps=r.verify_producer)
+    scorer = Mock(side_effect=AssertionError("must refuse before scoring"))
+    writer = Mock()
+    monkeypatch.setattr(r, "verify_producer", producer)
+    monkeypatch.setattr(r.scoring_client, "run_scoring", scorer)
+    monkeypatch.setattr(r, "_write_private", writer)
+    assert_c01_unknown_producer(r, frozen, ef04_history)
+    producer.assert_called_once_with(after["code"], ROOT)
+    scorer.assert_not_called()
+    writer.assert_not_called()
+
+
+@pytest.fixture(scope="session")
+def c01_golden(ef04_history):
+    # Capture genuine isolated replies once; replay requires the same validated
+    # artifacts and observations. Only the disposable snapshot root can differ.
+    path = ef04_history["paths"]["dev36"]
+    before = path.read_bytes()
+    replies = {}
+    original = r.scoring_client.run_scoring
+
+    def capture(payload, **kwargs):
+        reply = original(payload, **kwargs)
+        replies[payload["case_id"]] = (copy.deepcopy(payload), copy.deepcopy(reply))
+        return reply
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(r.scoring_client, "run_scoring", capture)
+        report, _ = execute(path, ef04_history)
+    assert path.read_bytes() == before
+    historical = json.loads(before)
+    assert report["equivalence"] == "equal"
+    assert len(replies) == len(historical["cases"]) == 36
+    for row in historical["cases"]:
+        assert canonical_bytes(replies[row["case_id"]][1]["evaluation"]) == (
+            canonical_bytes(row["evaluation"])
+        )
+    return historical, replies
+
+
+def assert_c01_exact_divergence(module, path, history, golden, field, monkeypatch):
+    historical, replies = golden
+    run = copy.deepcopy(historical)
+    index = 0 if field == "answerability" else 3
+    evaluation = run["cases"][index]["evaluation"]
+    if field == "answerability":
+        metric = evaluation["answerability"]["canonical_insufficiency_literal"]
+        assert metric == {"value": False, "status": "computed", "reason": None}
+        original = metric["value"]
+        metric["value"] = True
+    else:
+        assert run["cases"][index]["case_id"] == "RAG-0005"
+        metric = evaluation["retrieval"]["metrics"]["mrr_at_20"]
+        original = metric["value"]
+        assert original == 0.5 and metric["status"] == "computed"
+        metric["value"] = math.nextafter(original, math.inf)
+        assert 0 < original < metric["value"] < 1
+        assert metric["value"] - original == math.ulp(original) < 1e-9
+        assert math.nextafter(metric["value"], -math.inf) == original
+    altered = metric["value"]
+    assert canonical_bytes(evaluation) != canonical_bytes(
+        historical["cases"][index]["evaluation"]
+    )
+    module.validate_evaluation(evaluation)
+    # Restoring exactly one leaf reconstructs the complete original run.
+    metric["value"] = original
+    assert canonical_bytes(run) == canonical_bytes(historical)
+    metric["value"] = altered
+    path.write_bytes(canonical_bytes(run))
+    module.read_run(path)
+
+    def replay(payload, **kwargs):
+        request, reply = replies[payload["case_id"]]
+        request = copy.deepcopy(request)
+        request["artifacts"]["root"] = payload["artifacts"]["root"]
+        assert canonical_bytes(payload) == canonical_bytes(request)
+        return copy.deepcopy(reply)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(module.scoring_client, "run_scoring", replay)
+        report, _ = module.reevaluate(
+            path, artifacts=history["artifacts"], git_root=ROOT
+        )
+    assert report["operation_status"] == "completed"
+    target = report["cases"][index]
+    # Full hashes prove both the precise tamper and the unchanged actual result.
+    assert target["evaluation_sha256"] == sha256(
+        canonical_bytes(historical["cases"][index]["evaluation"])
+    )
+    assert target["historical_evaluation_sha256"] == sha256(canonical_bytes(evaluation))
+    assert target["equivalence"] == "divergent", (
+        f"{field}-only difference missed: {target['equivalence']}"
+    )
+    assert report["equivalence"] == "divergent"
+    assert all(
+        row["equivalence"] == "equal"
+        for i, row in enumerate(report["cases"])
+        if i != index
+    )
+
+
+def test_C01_answerability_only(frozen, ef04_history, c01_golden, monkeypatch):
+    assert_c01_exact_divergence(
+        r, frozen, ef04_history, c01_golden, "answerability", monkeypatch
+    )
+
+
+def test_C01_one_ulp(frozen, ef04_history, c01_golden, monkeypatch):
+    assert_c01_exact_divergence(r, frozen, ef04_history, c01_golden, "ulp", monkeypatch)
+
+
+def test_C01_legitimate_population(ef04_history, monkeypatch):
+    # The historical producer supplies a real mixed run: first case failed,
+    # second evaluated. The wholly aborted run proves zero scoring as well.
+    for mode, expected_count in (("aborted", 0), ("failed", 1)):
+        source = ef04_history["paths"][mode]
+        before = source.read_bytes()
+        old = json.loads(before)
+        failed = [row for row in old["cases"] if row["outcome"] != "evaluated"]
+        assert failed and all("evaluation" not in row for row in failed)
+        scorer = Mock(wraps=r.scoring_client.run_scoring)
+        with monkeypatch.context() as patch:
+            patch.setattr(r.scoring_client, "run_scoring", scorer)
+            report, _ = execute(source, ef04_history)
+        assert source.read_bytes() == before
+        assert scorer.call_count == expected_count
+        assert [call.args[0]["case_id"] for call in scorer.call_args_list] == [
+            row["case_id"] for row in old["cases"] if row["outcome"] == "evaluated"
+        ]
+        assert report["population"] == {
+            "split": "dev",
+            "selected_case_ids": old["selection"]["selected_case_ids"],
+            "selected": 2,
+            "originally_evaluated": expected_count,
+            "originally_not_evaluated": 2 - expected_count,
+            "reevaluated": expected_count,
+            "not_reevaluated": 2 - expected_count,
+        }
+        for original, row in zip(old["cases"], report["cases"], strict=True):
+            assert row["case_id"] == original["case_id"]
+            assert row["original_outcome"] == original["outcome"]
+            if original["outcome"] != "evaluated":
+                assert row["status"] == "not_reevaluated"
+                assert row["identity_status"] == "not_executed"
+                assert row["equivalence"] == "not_checked"
+                assert not {"evaluation", "evaluation_sha256", "identity"} & row.keys()
+
+
+@pytest.mark.parametrize("mode", ["aborted", "failed"])
+@pytest.mark.parametrize("value_kind", ["null", "empty_object", "evaluation", "string"])
+def test_C01_unexpected_evaluation(ef04_history, frozen, monkeypatch, mode, value_kind):
+    source = json.loads(ef04_history["paths"][mode].read_bytes())
+    assert source["cases"][0]["outcome"] != "evaluated"
+    assert "evaluation" not in source["cases"][0]
+    if mode == "failed":
+        assert source["cases"][1]["outcome"] == "evaluated"
+    frozen.write_bytes(canonical_bytes(source))
+    r.read_run(frozen)
+    values = {
+        "null": None,
+        "empty_object": {},
+        "string": "unexpected",
+        "evaluation": json.loads(ef04_history["paths"]["divergent"].read_bytes())[
+            "cases"
+        ][0]["evaluation"],
+    }
+    target = next(row for row in source["cases"] if row["outcome"] != "evaluated")
+    target["evaluation"] = values[value_kind]
+    if value_kind == "evaluation":
+        r.validate_evaluation(target["evaluation"])
+    frozen.write_bytes(canonical_bytes(source))
+    scorer, writer = Mock(), Mock()
+    monkeypatch.setattr(r.scoring_client, "run_scoring", scorer)
+    monkeypatch.setattr(r, "_write_private", writer)
+    with pytest.raises(r.ReevaluationError, match="^unexpected_historical_evaluation$"):
+        execute(frozen, ef04_history)
+    scorer.assert_not_called()
+    writer.assert_not_called()

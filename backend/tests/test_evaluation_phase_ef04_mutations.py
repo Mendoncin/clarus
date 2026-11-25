@@ -1,4 +1,4 @@
-"""Fourteen isolated executed source mutations, confined to in-memory modules.
+"""Fourteen original mutations and three C01 controls, in in-memory modules.
 
 Each probe first passes against production, then fails against one mutant.
 Neither worktree nor scorer source is modified; no mutant persists on disk.
@@ -6,6 +6,7 @@ Neither worktree nor scorer source is modified; no mutant persists on disk.
 
 import copy
 import json
+import subprocess
 import types
 from pathlib import Path
 from unittest.mock import Mock
@@ -15,8 +16,16 @@ from apps.documents.evaluation import reevaluation as production
 from apps.documents.evaluation.digests import canonical_bytes
 from apps.documents.evaluation.scoring_client import ScoringProcessError
 
-from .ef02_support import ROOT
-from .test_evaluation_phase_ef04 import ef04_history, frozen  # noqa: F401
+from .ef02_support import ROOT, git_directory
+from .test_evaluation_phase_ef04 import (
+    C01_UNREGISTERED,
+    assert_c01_exact_divergence,
+    assert_c01_unknown_producer,
+    c01_golden,  # noqa: F401
+    change,
+    ef04_history,  # noqa: F401
+    frozen,  # noqa: F401
+)
 
 
 def mutant(old, new):
@@ -332,3 +341,104 @@ def test_M04_abstention_contract_difference(ef04_history):  # noqa: F811
         assert (
             mutated["evaluation"]["answerability"]["system_abstention_contract"] != old
         )
+
+
+def test_C01_X2_registry_killed(ef04_history, frozen, monkeypatch):  # noqa: F811
+    changed = mutant(
+        '_require(commit in PRODUCERS, "unknown_producer")',
+        '_require(_descendant(commit), "unknown_producer")',
+    )
+
+    def descendant(commit):
+        return (
+            subprocess.run(
+                [
+                    "git",
+                    "--git-dir",
+                    str(git_directory()),
+                    "merge-base",
+                    "--is-ancestor",
+                    "44881d0cd1deae8f382f0dd19012086bdc2fc113",
+                    commit,
+                ],
+                check=False,
+            ).returncode
+            == 0
+        )
+
+    changed._descendant = descendant
+    change(frozen, lambda run: run["code"].update(commit=C01_UNREGISTERED))
+    assert C01_UNREGISTERED not in production.PRODUCERS
+    # Only the registry guard changes. Blob equality, literal, artifact validation
+    # and scoring all still execute; the later registry lookup is left intact.
+    proof = changed.verify_producer({"commit": C01_UNREGISTERED, "dirty": False}, ROOT)
+    assert proof[1]["commit"] == C01_UNREGISTERED
+    assert_c01_unknown_producer(production, frozen, ef04_history)
+    freeze = Mock(wraps=changed._freeze_artifacts)
+    scorer = Mock(wraps=changed.scoring_client.run_scoring)
+    writer = Mock()
+    with monkeypatch.context() as patch:
+        patch.setattr(changed, "_freeze_artifacts", freeze)
+        patch.setattr(changed.scoring_client, "run_scoring", scorer)
+        patch.setattr(changed, "_write_private", writer)
+        with pytest.raises(AssertionError, match="expected unknown_producer, got"):
+            assert_c01_unknown_producer(changed, frozen, ef04_history)
+    assert freeze.call_count == 1 and scorer.call_count == 2
+    writer.assert_not_called()
+    assert_c01_unknown_producer(production, frozen, ef04_history)
+
+
+def test_C01_X5b_answerability_killed(ef04_history, frozen, c01_golden, monkeypatch):  # noqa: F811
+    changed = mutant(
+        "actual == historical",
+        "canonical_bytes({k: v for k, v in _json(actual).items() "
+        'if k != "answerability"}) == '
+        "canonical_bytes({k: v for k, v in _json(historical).items() "
+        'if k != "answerability"})',
+    )
+    assert_c01_exact_divergence(
+        production, frozen, ef04_history, c01_golden, "answerability", monkeypatch
+    )
+    with pytest.raises(
+        AssertionError, match="answerability-only difference missed: equal"
+    ):
+        assert_c01_exact_divergence(
+            changed, frozen, ef04_history, c01_golden, "answerability", monkeypatch
+        )
+    assert_c01_exact_divergence(
+        production, frozen, ef04_history, c01_golden, "answerability", monkeypatch
+    )
+
+
+def test_C01_X5c_tolerance_killed(ef04_history, frozen, c01_golden, monkeypatch):  # noqa: F811
+    changed = mutant(
+        "actual == historical",
+        '_tolerant_equal(reply["evaluation"], row["evaluation"])',
+    )
+
+    def tolerant_equal(left, right):
+        if type(left) is not type(right):
+            return False
+        if isinstance(left, dict):
+            return left.keys() == right.keys() and all(
+                tolerant_equal(left[key], right[key]) for key in left
+            )
+        if isinstance(left, list):
+            return len(left) == len(right) and all(
+                tolerant_equal(a, b) for a, b in zip(left, right, strict=True)
+            )
+        if type(left) is float:
+            return abs(left - right) <= 1e-9
+        return left == right
+
+    changed._tolerant_equal = tolerant_equal
+    assert_c01_exact_divergence(
+        production, frozen, ef04_history, c01_golden, "ulp", monkeypatch
+    )
+    with pytest.raises(AssertionError, match="ulp-only difference missed: equal"):
+        assert_c01_exact_divergence(
+            changed, frozen, ef04_history, c01_golden, "ulp", monkeypatch
+        )
+    assert_c01_exact_divergence(
+        production, frozen, ef04_history, c01_golden, "ulp", monkeypatch
+    )
