@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "dataset_id": "clarus-rag-eval",
+  "dataset_version": "2.0.0",
+  "cases": [
+    {
+      "case_id": "RAG-0001",
+      "case_digest": "4ccf7d427f89b59ff18c2c1e1c966ee3e7fba1733f876a2e9e852e46690f31c1",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0002",
+      "case_digest": "db01cf48b2d63e71c595d28c1faf574f6299865ba71c0abe7e5dae15f27faf3f",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0003",
+      "case_digest": "db9098a4187f0ba7e453087d5807bb18857602fad57caa5084fe0fdb18bdc6a8",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0004",
+      "case_digest": "60339a19921643694def7d6e5e00737bec3ea5ae046668acc767ce2e4c166673",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0005",
+      "case_digest": "e983e04164b164cdd43312f758c57631f844c01bf4f21dd5b5352f325a1ca3fe",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0006",
+      "case_digest": "d56a2bdffe2efbd483f4742cae01c8eada9c2ae8b577cc7fd73268ac7dd69711",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0007",
+      "case_digest": "2dccde1032e2594ef537bb96e4b19d31f4d86857ed67e23523427d75faba8e0f",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0008",
+      "case_digest": "d9009e3a2016351a27069c9087a9d3450536a264e742e8a9469f2e7567934c5a",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0009",
+      "case_digest": "51b16145e5cb64f08e46450147ac2fc643209dfd062844790ae73bb9dd4ae669",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0010",
+      "case_digest": "d4d9536827ddd0dcabee20d4cf5525396f5ae0360338569b2da37739b68adc6e",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0011",
+      "case_digest": "24ca8ab3489853c1b7763e0d6970c770be542ae940c3a57816cd754aa2c1bcf2",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0012",
+      "case_digest": "9e2833e8c3e474b5c0eca788d9988407a5c326322c11110f5af41643388ed4c7",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0013",
+      "case_digest": "fce084957f0974a487fc978d972bffa943a0669a3b441a00456a4dd8d270602a",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0014",
+      "case_digest": "58a3e694d15366168ff11e375437e82e54c92530d64562329c550f974b82d877",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0015",
+      "case_digest": "61da45598289969fbfd653c320cf0a294736569733cab02ddf763f506c49c65e",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0016",
+      "case_digest": "f853a4b26133eeaa6ac37af231c0f79512039c3794cbe9085394e76217b1ba14",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0017",
+      "case_digest": "3597e96e7668e58762b76e6c11b16faf025b0713e9ba89143a244605fb515903",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0018",
+      "case_digest": "9f828a5bfec2e39939dbdfe9a591087d0ba71c816a70b1cc5ca665bab1ddbbda",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0019",
+      "case_digest": "d29df06089639872e5471e974ac1e351d6b47304a3f0329bfb16810482041ed4",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0020",
+      "case_digest": "06ff0f8836d5a03f534353e0e7752885f81e665d9ec12ef9064e69f89ded4a56",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0021",
+      "case_digest": "6a8a18ed1e4e5db547abb820cc26869e43064412a53b38b11c4081057842120e",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0022",
+      "case_digest": "b1f8c27a85a41c3b30ae077029d2c502bdb6ef4977ffab7aaed6a79c91b790a1",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0023",
+      "case_digest": "b6de9a0f0838402be16c82f72a0959fbd696360c7dd1abc1615f7e0560ffcdea",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0024",
+      "case_digest": "1568b3736936b25a78f16b9e1f4cd7c43e1f69b7e0308b6af5aa328aecdc6760",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0025",
+      "case_digest": "5eb0221cee516ce5309e4afbe4ce6e547c33581d9b3ce9096d9be88a052fb17a",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0026",
+      "case_digest": "c3b08ef16a4b16a40ca2bef7269853306bd67be33b37b3120bdb49950c064d6c",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0027",
+      "case_digest": "ee227385523af5e47041fa8b1cc92eb7e96b2e99b5fb4404c85cd3648900b12e",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0028",
+      "case_digest": "2bb621f20443277d101a05e9d947a51a5adfc4d7c83a14f833911e9608f4fc97",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0029",
+      "case_digest": "2151282c019e04baf545e2b5a845c740ee1640787638fa52ad7e801b09b2c23b",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0030",
+      "case_digest": "b185191762b1494a725fd85728649a27905ed24ca425d66c4b177077e87067be",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0031",
+      "case_digest": "22636ad37457accf8ee82c04bb6ac0a67ae4ae7b4ef25c2b64cd26824a690db2",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0032",
+      "case_digest": "fd73874f7178030bc203494cfcaa27f74de56ccb36b5783bd605940a61c3783b",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0033",
+      "case_digest": "bef8982c74fc4e74151d058094598d6362b00a678be4e75970406abe2d32f126",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0034",
+      "case_digest": "8f443a0f553c1a6abd994fe5dd499f0790bac1406a307176fe74d8e5f86c63f4",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0035",
+      "case_digest": "b82b449e89c67148add31b1ebe51ebc95b82f766c45a1ca95eefa661ff537f92",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0036",
+      "case_digest": "804e72f0cf2452fd340138105dd1a3b548ab3b3c518ad42a1d4a7984b774361b",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0037",
+      "case_digest": "81707abd3fdecfa5f542f583271c9cc1178c34f528eb8abc0295d77f0cad1c0a",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0038",
+      "case_digest": "768682622e6307b825c55f6126c38c0afdd6acb47bc9ed373b2610494f269da0",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0039",
+      "case_digest": "330870c286b34439017704748159684adc418b7ccbe7d9a70331818ac5a535d8",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0040",
+      "case_digest": "81712d88e8c9528e62668be45da5ff70630200e4cfdf2349e096e059e40a2298",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0041",
+      "case_digest": "8972e5a66f4725a87bc66692268b356d22a89ca404a950dfffc45276f48daab6",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0042",
+      "case_digest": "91385798bd3b108fbad9e99ecbee73a1983e6796de2f05e9650b814be1cbd2f3",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0043",
+      "case_digest": "2fde08fb68a7738c3a5d5ec9b81c614b205958b14029104cd9bbf0d3c36c41b7",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0044",
+      "case_digest": "fdb26e4c2feb273c1db5edf489f39a34212cc9c6b7663f9ac1ca58182994d376",
+      "split": "holdout",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0045",
+      "case_digest": "99e67854c83a63a0ecfb51ecf0a1bc83d5a5446053c57e0f1059394ded2d1f0e",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0046",
+      "case_digest": "56cf69410572b1b1641dd2b3dcd5e20f7ed7a30ada9691f440de1ad040e1e566",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0047",
+      "case_digest": "b4424e02462d9429087512ca5a9ea6a028184725fa6fcebdf8db1010e019da22",
+      "split": "dev",
+      "status": "active"
+    },
+    {
+      "case_id": "RAG-0048",
+      "case_digest": "f7c1a79fcdf313b4f383500e549992acdc1a2ba6e6a24867d655506a9e275574",
+      "split": "holdout",
+      "status": "active"
+    }
+  ]
+}

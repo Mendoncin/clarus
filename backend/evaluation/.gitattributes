@@ -1,0 +1,6 @@
+# Source SHA-256 authenticates exact bytes, including TXT newlines across OSes.
+corpus/** -text
+corpus/v1/*.pdf binary
+corpus/v1/*.docx binary
+# Historical fixtures preserve the committed bytes of the previous edition.
+datasets/v1/history/** -text
