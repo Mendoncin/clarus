@@ -2,13 +2,15 @@
 
 ## 1. Executive Summary
 
+**Encerramento técnico após revisão independente: APPROVED WITH DOCUMENTED LIMITATIONS.** A E-F05 foi encerrada em quatro commits locais (`279b4b0`, `24abfcf`, `2ffb2d6`, `0be3f13`), HEAD `0be3f13`, árvore limpa. Os resultados de execução e o estado pré-revisão registrados abaixo são históricos; a atualização do veredito e a correção da atribuição de carga estão no §26. A C01 pontual está registrada separadamente no §27.
+
 Implementada exclusivamente a alternativa A1: predicado puro e controlador local, com resultado em memória. A única conclusão positiva é `uniform_reproduction_established`. Em qualquer estado, `methodological_comparability` permanece `not_assessed`.
 
 O positivo exige que um único scorer identificado e `VERIFIED` tenha reproduzido exatamente todas as avaliações históricas selecionadas de baseline e candidate na mesma operação local. Não aprova qualidade do RAG, regressão, melhoria, baseline, release, produção ou T10.
 
 **A E-F05 não demonstra comparabilidade de mudanças no código do RAG/SUT.** Os três produtores aceitos possuem código relevante do SUT idêntico. Configurações permitidas não demonstram suporte a alterações arbitrárias de implementação.
 
-E-F05 final: **108 testes aprovados, 11/11 mutações detectadas, controles positivos com scorer isolado real e vínculos de fonte comprovados**. E-F04: **131 passed, 1 skipped**, golden dev36 exato. A–D: **1.137 passed**. Permanece uma falha de validação E-F02 por timeout no controle de importação proibida de openai, também reproduzida em cópia da base aprovada sem E-F05 e na repetição isolada final. Nenhum limite ou componente aprovado foi alterado para obter verde. Por isso, esta entrega não recebe prontidão incondicional; estado final em §25.
+E-F05 final: **108 testes aprovados, 11/11 mutações detectadas, controles positivos com scorer isolado real e vínculos de fonte comprovados**. E-F04: **131 passed, 1 skipped**, golden dev36 exato. A–D: **1.137 passed**. Permanece uma falha de validação E-F02 por timeout no controle de importação proibida de openai, também reproduzida em cópia da base aprovada sem E-F05 e na repetição isolada final. Nenhum limite ou componente aprovado foi alterado para obter verde. Na entrega original do Codex, essa pendência determinou o estado parcial histórico do §25; o veredito posterior de revisão independente está no §26. Os faileds dessa execução não são convertidos em passes.
 
 ## 2. Git Baseline
 
@@ -30,7 +32,7 @@ Executado após a inspeção de segurança, a partir do worktree E-F04:
 git worktree add -b feat/bk-020-e-f05-evaluator-uniformity ../clarus-bk020-e-f05 6b86603
 ```
 
-Destino: `clarus-bk020-e-f05`. Base exata: `6b86603fc7e6ab1786535ca6a882cfc5503fec2a`. HEAD permanece nessa base. Nenhum lock removido, nenhum repair/configuração Git, staging, commit, push, merge, rebase, amend, reset, clean, gc ou prune de desenvolvimento.
+Destino: `clarus-bk020-e-f05`. Base exata: `6b86603fc7e6ab1786535ca6a882cfc5503fec2a`. Na entrega original do Codex, HEAD permanecia nessa base; o encerramento após revisão está no §26. Nenhum lock removido, nenhum repair/configuração Git, staging, commit, push, merge, rebase, amend, reset, clean, gc ou prune de desenvolvimento.
 
 ## 4. Approved Decisions
 
@@ -383,7 +385,7 @@ Probe suplementar executado com `python3 /tmp/ef05-posix-smoke.py` (CPython 3.12
 **Não executados:** suíte backend completa, testes específicos C/C.2/hardening com PostgreSQL/pgvector, PostgreSQL real, holdout, runs reais/pagas, OpenAI. `psql`/Podman não disponíveis; o comando Docker detectado retorna que não há integração Docker nesta distribuição WSL. Não foram alteradas configurações do host nem iniciados serviços. Esses limites não são skips/passes disfarçados.
 
 
-### Diagnóstico da regressão E-F02 no ambiente atual
+### Diagnóstico histórico da regressão E-F02 — execuções Codex sob carga
 
 O controle original `test_prohibited_module_is_detected[openai]` falhou na execução consolidada: esperava `operational_boundary_violated`, mas recebeu `timeout` no limite original de 30 segundos. Não se conta esse timeout como prova de que o import proibido foi completamente exercitado. A falha não produziu avaliação nem sucesso, e nenhuma chamada à API OpenAI foi realizada.
 
@@ -393,7 +395,7 @@ Controle da base: `git archive` de `6b86603fc7e6ab1786535ca6a882cfc5503fec2a` ex
 
 Comandos de diagnóstico: `../Clarus/venv/Scripts/python.exe -u -c "import sys; exec(sys.stdin.read())" < /tmp/ef05-baseline-probe-v2.py > /tmp/ef05-baseline-openai-v2.log 2>&1`; a repetição executa o teste dentro do archive e registra explicitamente seu exit 1. O wrapper externo somente garante remoção do diretório temporário; não converte a falha pytest em passe.
 
-Esses diagnósticos demonstram que a falha é reproduzível na base aprovada neste ambiente. Não demonstram uma nova falha funcional E-F05, nem substituem o controle oficial por uma expectativa mais fraca. Nenhum timeout foi ampliado, teste/scorer/identidade foi alterado ou dependência instalada. O restante da execução consolidada foi concluído e não apresentou outra falha. Uma última repetição do mesmo teste no worktree E-F05, depois de encerradas as regressões concorrentes, manteve os 30 segundos e também falhou: **1 failed, 78,33 s, exit 1**. Comando comum com somente `'backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]' -v --tb=short`, log `/tmp/ef05-ef02-openai-idle.log`. Nenhum desses faileds é convertido em skipped ou passe por equivalência de códigos. A investigação/correção desse limite ambiental deve ocorrer sem enfraquecer o controle e, se exigir alteração de componente aprovado, fora desta E-F05. A pendência impede encerrar AC-20 como aprovado e mantém o status parcial.
+Esses diagnósticos registram falhas na base aprovada sob carga do host, conforme a atribuição corrigida pela revisão independente (§26). Não demonstram falha determinística em host ocioso. Não demonstram uma nova falha funcional E-F05, nem substituem o controle oficial por uma expectativa mais fraca. Nenhum timeout foi ampliado, teste/scorer/identidade foi alterado ou dependência instalada. O restante da execução consolidada foi concluído e não apresentou outra falha. Uma última repetição do mesmo teste no worktree E-F05 começou cerca de 30 segundos após a regressão consolidada e se sobrepôs ao check Django final, conforme a revisão; portanto, não foi uma execução comprovadamente idle. Manteve os 30 segundos e também falhou: **1 failed, 78,33 s, exit 1**. Comando comum com somente `'backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]' -v --tb=short`, log `/tmp/ef05-ef02-openai-idle.log` (nome histórico do arquivo, não evidência de host ocioso). Nenhum desses faileds é convertido em skipped ou passe por equivalência de códigos. A investigação/correção desse limite ambiental deve ocorrer sem enfraquecer o controle e, se exigir alteração de componente aprovado, fora desta E-F05. Naquela entrega do Codex, a pendência manteve AC-20 parcial e o status parcial histórico. O encerramento independente posterior está no §26.
 
 ## 18. Static Checks
 
@@ -449,7 +451,7 @@ D-N06 e E-F06 (contratos/leitores/versionamento), D-N09 (aceitação de riscos),
 | AC-17 | PASS | PRODUCERS intacto, §14 |
 | AC-18 | PASS — código preservado | zero delta E-F02/03/04, goldens e controles de identidade; limitação de validação em AC-20 |
 | AC-19 | PASS | onze mutantes focais, §13 |
-| AC-20 | PARTIAL | 1.137 A–D aprovados, E-F04 e E-F03 aprovadas; E-F02 tem timeout openai reproduzido na base, §17 |
+| AC-20 | PARTIAL na execução Codex; revisão no §26 | 1.137 A–D aprovados, E-F04 e E-F03 aprovadas; E-F02 tem timeout openai reproduzido na base, §17 |
 | AC-21 | PASS | reader dev-only; holdout recusado antes do scorer |
 | AC-22 | PASS | guardas OpenAI/rede; somente sintéticos offline |
 | AC-23 | PASS | pendências explícitas, §21 |
@@ -506,7 +508,7 @@ Hashes dos cinco arquivos Python congelados para a execução consolidada:
 | `test_evaluation_phase_ef05_mutations.py` | `2dd5aa1ab0bd7eec300a01ac789dd47db8e2186345bc330dab7ee5122b41af41` |
 
 
-## 24. Git Final State
+## 24. Git Final State — histórico da entrega Codex anterior à revisão
 
 Auditoria final executada após todas as regressões e diagnósticos: HEAD/branch/status/cached/lock e hashes dos 14 arquivos originais conferem com o snapshot inicial. Os cinco arquivos Python finais conferem com os hashes congelados antes da V3. Nenhum arquivo preexistente do worktree E-F05 foi alterado.
 
@@ -523,12 +525,128 @@ A comparação dos três worktrees anteriores considera HEAD/branch, status, sta
 
 Os testes E-F03 existentes e o controle P4 usam repositórios sintéticos independentes descartáveis, onde helpers de teste criam histórias Git locais; isso não cria staging/commits em nenhum dos quatro worktrees nem muda o histórico compartilhado. Não houve commits/staging/push de desenvolvimento. Nenhum lock foi removido ou alterado e não houve reparo automático de metadados.
 
-## 25. Final Status
+## 25. Final Status — histórico da entrega Codex anterior à revisão
 
-**PARTIAL — REMAINING ISSUES**
+**PARTIAL — REMAINING ISSUES (histórico; superado pelo encerramento independente do §26)**
 
 A implementação A1 está concluída: predicado puro, controlador contemporâneo, snapshots/vínculos, R1–R7, motivos conservadores, 108 testes finais e 11 mutações críticas detectadas. Fonte final congelada e preservação dos quatro worktrees conferidas; nenhum staging/commit/push de desenvolvimento.
 
-A pendência é exclusivamente a validação AC-20: o controle legado E-F02 `test_prohibited_module_is_detected[openai]` não conclui o import instrumentado antes do timeout original de 30 segundos, também na base aprovada sem E-F05 e na repetição isolada final. Não houve falso positivo de uniformidade ou chamada à API OpenAI. Essa falha não é escondida por aumento de timeout, alteração de expectativa, skip ou mudança do scorer/identidade. Não se declara READY FOR INDEPENDENT REVIEW enquanto essa pendência estiver aberta.
+A pendência é exclusivamente a validação AC-20: o controle legado E-F02 `test_prohibited_module_is_detected[openai]` não conclui o import instrumentado antes do timeout original de 30 segundos, também na base aprovada sem E-F05 e na repetição isolada final. Não houve falso positivo de uniformidade ou chamada à API OpenAI. Essa falha não é escondida por aumento de timeout, alteração de expectativa, skip ou mudança do scorer/identidade. Na entrega original, o Codex não declarou READY FOR INDEPENDENT REVIEW com essa pendência aberta. O veredito independente posterior aceitou a limitação documentada (§26), sem alterar os resultados históricos.
 
-Todo o trabalho independente e seguro autorizado nesta E-F05 foi concluído. A correção ambiental ou eventual manutenção de componente aprovado exige tratamento posterior no escopo correspondente; não foi iniciada E-F06. A conclusão técnica continua limitada a uniform_reproduction_established com methodological_comparability=not_assessed; não há autenticidade histórica, comparabilidade metodológica, baseline ou autorização T10.
+Naquela entrega, todo o trabalho independente e seguro autorizado na E-F05 havia sido concluído, e a E-F06 ainda não havia sido iniciada. A correção ambiental ou eventual manutenção de componente aprovado exige tratamento posterior no escopo correspondente. A conclusão técnica continua limitada a uniform_reproduction_established com methodological_comparability=not_assessed; não há autenticidade histórica, comparabilidade metodológica, baseline ou autorização T10.
+
+
+## 26. Atualização pós-revisão — encerramento da E-F05 e F-01
+
+**APPROVED WITH DOCUMENTED LIMITATIONS. TECHNICALLY CLOSED WITH DOCUMENTED LIMITATIONS.** Este é o veredito de encerramento da E-F05 após revisão independente; o estado parcial e os HEADs dos §§24–25 descrevem a entrega anterior do Codex.
+
+Fonte: revisão independente Claude, sessão `1f7dd7a6-7e42-4a9c-8249-362280e60f46`, linha 748 da transcrição local; SHA-256 do texto UTF-8 `6729045ff4d5858febf61e17ec161b1e60982c35cc10c8ff77a48a3ef4b58dac`. A revisão foi consultada por leitura nesta C01; suas execuções não são apresentadas como execuções novas do Codex.
+
+### Correção F-01: timeout legado e condições do host
+
+O teste E-F02 `test_prohibited_module_is_detected[openai]` é sensível à carga do host. A revisão observou passes sem carga elevada tanto na candidata quanto na base anterior `6b86603`, e timeout sob sobrecarga forte nos dois estados. As repetições Codex e o probe da base ocorreram sob carga; a repetição cujo log foi chamado `idle` também se sobrepôs ao check Django final. Encerrar a suíte consolidada não demonstrava que o host estivesse ocioso.
+
+Num diagnóstico descartável da revisão, com orçamento maior de 300 s, o filho terminou em cerca de 66 s e reportou corretamente `operational_boundary_violated`, incluindo `openai` nos módulos proibidos. Esse diagnóstico explica a margem do controle; não altera nem substitui o teste oficial de 30 s. O timeout continua sem produzir avaliação positiva.
+
+Permanecem como **failed** as execuções Codex registradas no §17: repetição de 48,23 s, probe da base de 47,30 s e repetição final de 78,33 s, além da falha consolidada. A revisão independente classificou a fragilidade como preexistente e dependente de carga, sem regressão funcional introduzida pela E-F05. Não houve alteração de timeout, expectativa ou código do teste legado nesta C01.
+
+### Encerramento Git após revisão
+
+| Commit local | Conteúdo |
+|---|---|
+| `279b4b0` | Predicado puro de uniformidade |
+| `24abfcf` | Controlador de reavaliação contemporânea |
+| `2ffb2d6` | Testes mutacionais |
+| `0be3f13` | Relatório e limitações |
+
+A revisão encerrou a branch `feat/bk-020-e-f05-evaluator-uniformity` em `0be3f13`, limpa, staging vazio e sem push. Isso atualiza a situação documental da E-F05 sem apagar o estado pré-revisão nem atribuir os commits à execução original do Codex.
+
+Os findings LOW remanescentes foram separados: F-01 documental, corrigido nesta atualização; F-02 de taxonomia de cleanup, tratado na C01 (§27). A aprovação original permanece limitada a A1: uniformidade não é comparabilidade metodológica, identidade do SUT, baseline ou integração T10. Conforme autorização desta C01, a E-F06/S3 já foi encerrada separadamente como APPROVED WITH DOCUMENTED LIMITATIONS em `481ff7a`; não se reabre seu escopo.
+
+## 27. E-F05-C01 — correção pontual pós-revisão
+
+### Escopo, causa e solução
+
+Somente F-01 e F-02. A C01 parte da E-F06 aprovada, commit completo `481ff7a90921d6910ee4b51cb317eaefe56dbbd2`, em worktree exclusivo `clarus-bk020-e-f05-c01`, branch `fix/bk-020-e-f05-c01`, criado com Git WSL:
+
+```bash
+git worktree add -b fix/bk-020-e-f05-c01 ../clarus-bk020-e-f05-c01 481ff7a
+```
+
+F-02: o handler externo de falha de criação/saída do contexto temporário substituía `error` por `snapshot_failed`, mas preservava `ineligible=True` em bindings já recusados. O predicado existente prioriza a marca de domínio ao interpretar esse binding; com todos inelegíveis, retornava `not_applicable` e perdia o motivo operacional.
+
+Correção mínima: nesse handler, `replace(b, error="snapshot_failed", ineligible=False)`. O evento final é uma falha operacional e todos os slots continuam representados. Não se altera o predicado nem sua precedência aprovada; inelegibilidade com cleanup bem-sucedido continua `not_applicable`. Quando cleanup falha, prevalece `not_established` com `snapshot_failed`, inclusive para conjuntos integralmente inelegíveis.
+
+O handler já substituía os erros anteriores por `snapshot_failed`; esta C01 não adiciona acumulação de motivos nem modifica essa precedência. O caso misto sem falha de cleanup conserva o motivo de inelegibilidade junto ao erro operacional. Não há novos campos, estados públicos, persistência E-F05 ou consumo pelo comparador.
+
+### Evidência de regressão e validação
+
+Os testes novos estão em `test_evaluation_phase_ef05_c01.py` (15 casos). A regressão decisiva usa leitura E-F04 real sobre dois arquivos JSON fora do contrato (`{}`), portanto ambos recusados como `invalid_structure`, sem chamada à API de reavaliação. Uma subclasse de `TemporaryDirectory` executa cleanup real e injeta uma exceção no método `cleanup`, alcançando a saída real do contexto. Os snapshots sintéticos são removidos pelo teste; a falha do sistema operacional não é medida, apenas o sinal operacional observado pelo controlador.
+
+São exercitados os três tipos já tratados pelo handler (OSError, ValueError, TypeError), cleanup bem-sucedido, conjuntos integralmente inelegíveis na API, conjunto misto inelegível/elegível, inelegível/falha operacional, duas falhas operacionais e controle positivo sintético. Os últimos usam fakes explícitos na fronteira E-F04 e o predicado verdadeiro; não são apresentados como reprodução real do scorer. O controle histórico puro de precedência também foi reexecutado.
+
+O teste mutacional restaura somente a omissão de `ineligible=False` em um módulo compilado em memória. O mesmo probe passa no código corrigido, falha no mutante especificamente por `cleanup operational failure misclassified`, e passa novamente no código corrigido. Nenhum mutante é escrito sobre a produção.
+
+| Etapa executada nesta C01 | Resultado real | Duração / log |
+|---|---|---|
+| Regressão OSError antes da correção | **1 failed**, por `not_applicable` em vez de `not_established`; exit 1 esperado no diagnóstico | 3,09 s pytest / 6,79 s harness; `/tmp/ef05-c01-red.log` |
+| Novos testes + precedência histórica focal | **16 passed**, 0 failed/skipped; inclui mutação de restauração | 3,31 s pytest / 4,51 s harness; `/tmp/ef05-c01-focal.log` |
+| E-F05 completa + C01 | **123 passed**, 0 failed/skipped; exit 0 | 933,50 s pytest (15min33s), 936,48 s harness; `/tmp/ef05-c01-full.log` |
+| E-F06 — três arquivos de guardas | **101 passed**, 0 failed/skipped; exit 0 | 58,36 s pytest / 61,97 s harness; `/tmp/ef05-c01-ef06.log` |
+| Ruff check/format | `check .`: All checks passed; `format --check .`: 455 files already formatted, ambos exit 0 | 0,86 s / 0,43 s; `/tmp/ef05-c01-ruff-check.log`, `/tmp/ef05-c01-ruff-format.log` |
+| Git diff/whitespace e preservação | Sem erros; cinco worktrees anteriores preservados | Auditoria final descrita abaixo; `/tmp/ef05-c01-preservation-final.log` |
+
+Comando da execução E-F05 completa, usando o venv existente, sem instalação de dependências:
+
+```bash
+../Clarus/venv/Scripts/python.exe -u -c "import sys; exec(sys.stdin.read())" \
+  backend/tests/test_evaluation_phase_ef05.py \
+  backend/tests/test_evaluation_phase_ef05_operation.py \
+  backend/tests/test_evaluation_phase_ef05_mutations.py \
+  backend/tests/test_evaluation_phase_ef05_c01.py -q --tb=short \
+  < /tmp/ef05-c01-run.py
+```
+
+O harness privado mantém `config.settings.test`, DB sintético em `127.0.0.1:1`, chave OpenAI vazia e guardas de socket, clientes OpenAI e conexão Django. A reavaliação real da suíte usa as fixtures offline aprovadas e o scorer isolado, sem provider real. Windows CPython 3.13.15 e pytest 9.1.1, via WSL; objetos Git lidos sem alterar metadados dos worktrees anteriores. Suítes executadas sequencialmente, sem carga artificial introduzida; não se afirma que a carga global do host tenha sido medida como idle.
+
+**Não executados nesta C01:** regressões A–D e suítes E-F02/E-F03/E-F04 completas, inclusive o teste legado openai. Seus resultados do §17 e os diagnósticos da revisão no §26 são evidência histórica, não novos passes. Usar E-F04/scorer nos testes E-F05 não equivale a executar sua suíte completa. Nenhum holdout, baseline, avaliação paga, API OpenAI, migration ou publicação. Nenhum timeout/asserção E-F02 foi alterado.
+
+### Preservação e limitações
+
+A C01 conserva A1, R1–R7, a forma do resultado em memória e `methodological_comparability=not_assessed`. Não modifica scorer, identidade E-F03, E-F04, predicado `uniformity.py`, registro de produtores, comparador, `comparison/1`, CLI, teste legado E-F02 ou componentes E-F06. Sem integração T10, contrato novo, baseline ou autorização metodológica.
+
+Persistem os limites de host controlado, verificações amostrais/TOCTOU, proveniência histórica autodeclarada e ausência de atestação universal do SUT/provider. Os controles sintéticos novos não provam uma reprodução real; os positivos com scorer real vêm da suíte E-F05 existente, efetivamente reexecutada nesta C01. Não houve avaliação paga nem holdout.
+
+A suíte E-F05 herdou a escrita privada E-F04 nos controles reais. Após os testes, **18 diretórios de relatórios E-F04 desta execução foram removidos**, identificados por run_id + SHA-256 dos bytes das fixtures deste pytest e por criação posterior ao diretório de teste. A remoção limitou-se ao arquivo `reevaluation.json` e ao seu diretório vazio; dados anteriores/sem vínculo não foram alterados. Log sem payload: `/tmp/ef05-c01-report-cleanup.log`. Não se alterou o writer E-F04 para isso. Demais JSONs são fixtures temporárias pytest, não novos artefatos operacionais de produto.
+
+Os helpers aprovados de teste podem criar uma história Git sintética em repositório temporário independente (controle P4); isso não cria staging/commits em nenhum worktree do projeto nem altera o histórico compartilhado. Nenhuma operação Git de desenvolvimento de staging, commit, push, merge, rebase, reset ou limpeza foi realizada.
+
+A auditoria com Git WSL (`--no-optional-locks`) comparou `/tmp/ef05-c01-preservation-before.json` e `/tmp/ef05-c01-preservation-after.json`: igualdade integral de HEADs, branches, status, staging, hashes dos 14 arquivos originais, hashes binários dos cinco índices e conteúdo dos locks. Não houve divergência nem restauração de metadados.
+
+| Worktree anterior | HEAD preservado | Estado preservado |
+|---|---|---|
+| `Clarus` | `ff07f4b` | mesmos 7 modificados + 7 untracked; 14/14 arquivos byte-idênticos, staging vazio |
+| `clarus-bk020-e-f01` | `b77ce5d` | limpo, staging vazio e lock protetivo intacto |
+| `clarus-bk020-e-f04` | `6b86603` | limpo, staging vazio |
+| `clarus-bk020-e-f05` | `0be3f13` | limpo, staging vazio |
+| `clarus-bk020-e-f06` | `481ff7a` | limpo, staging vazio |
+
+### Arquivos alterados e estado final
+
+Somente três arquivos no delta da C01:
+
+| Arquivo | Alteração |
+|---|---|
+| `backend/apps/documents/evaluation/evaluator_uniformity.py` | Um ajuste semântico no handler operacional: limpar `ineligible` ao registrar `snapshot_failed` (com quebra de linha Ruff). |
+| `backend/tests/test_evaluation_phase_ef05_c01.py` | Novo arquivo com regressão real de leitura/cleanup, controles de precedência e mutação de restauração do defeito. |
+| `backend/evaluation/PHASE_E_F05_REPORT.md` | Correção F-01, encerramento pós-revisão distinguido do histórico e relatório C01. |
+
+Fonte funcional congelada e reconferida após os testes: controlador SHA-256 `d141eb05e6f5a1a5f17addc9c9d9e53f7d3efe4c506ff9fa530b9be2098a842e`; novo teste SHA-256 `9babf285fb9f549699bde3d662ecf3fea184c90d6aebe0dec4d97625ce0df149`. A documentação histórica de hashes anterior permanece identificada como histórica.
+
+**224 testes distintos aprovados** nesta C01: 123 E-F05/C01 + 101 E-F06. Os 16 controles focais são subconjunto desses testes e não são somados novamente. A execução vermelha pré-correção permanece registrada como falha diagnóstica, não passe. As execuções pytest emitiram um warning de reescrita de `anyio` previamente importado pelo harness; nenhum failed/skip nas execuções verdes.
+
+F-01 corrigido documentalmente; F-02 corrigido funcionalmente e detectável por regressão/mutação. Inelegibilidade legítima conserva `not_applicable`; falha de cleanup retorna `not_established` com `snapshot_failed`; ausência de positivo indevido verificada. Contratos públicos, comparação, produtores, H4 anterior fora do controlador e worktrees preservados. E-F06 sem regressão nos testes executados. A–D e E-F02/E-F03/E-F04 completas não reexecutadas; nenhuma aprovação nova atribuída à evidência histórica.
+
+Git final C01: branch `fix/bk-020-e-f05-c01`, HEAD/base `481ff7a90921d6910ee4b51cb317eaefe56dbbd2`; dois arquivos modificados e somente o novo teste untracked. `diff --cached` vazio, nenhum staging/commit/push de desenvolvimento. Inspeção de untracked por conteúdo/whitespace além de `git diff --check`; nenhum arquivo adicional de entrega.
+
+**Status da E-F05-C01: READY FOR INDEPENDENT REVIEW.** A aprovação técnica da C01 e eventuais commits locais continuam sob responsabilidade da revisão independente posterior; este status não é aprovação da correção.
