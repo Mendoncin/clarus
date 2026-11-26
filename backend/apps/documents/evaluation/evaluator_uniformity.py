@@ -230,7 +230,9 @@ def verify_uniformity(baseline, candidate, *, artifacts, git_root, timeout=30):
             bindings.append(
                 SourceBinding(role, index, token, pid, error="snapshot_failed")
             )
-        bindings = [replace(b, error="snapshot_failed") for b in bindings]
+        bindings = [
+            replace(b, error="snapshot_failed", ineligible=False) for b in bindings
+        ]
     operation = replace(operation, closed=os.getpid() == pid)
     return assess_uniformity(
         results["baseline"], results["candidate"], bindings, operation=operation
