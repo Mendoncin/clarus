@@ -1,0 +1,347 @@
+diff --git a/backend/apps/documents/indexing.py b/backend/apps/documents/indexing.py
+index a1d37d7..3bde537 100644
+--- a/backend/apps/documents/indexing.py
++++ b/backend/apps/documents/indexing.py
+@@ -4,10 +4,12 @@ import logging
+ 
+ from django.conf import settings
+ from django.db import transaction
++from django.utils import timezone
+ from pgvector.django import CosineDistance
+ 
+ from .chunking import chunk_text
+ from .embeddings import EmbeddingError, embed_texts
++from .limits import DocumentProcessingError, check_chunks, check_text
+ from .models import Chunk, Document
+ 
+ logger = logging.getLogger(__name__)
+@@ -48,7 +50,23 @@ def index_document(document_id: int, processing_attempt: int):
+     if snapshot is None:
+         _obsolete(document_id, processing_attempt)
+         return
+-    pieces = chunk_text(snapshot["processed_text"])
++    try:
++        pieces = check_chunks(chunk_text(check_text(snapshot["processed_text"])))
++    except DocumentProcessingError:
++        # Also fence legacy READY content / direct reindex commands. Only the
++        # current attempt may invalidate its index; an obsolete worker cannot.
++        with transaction.atomic():
++            document = current.select_for_update().first()
++            if document is not None:
++                Chunk.objects.filter(document_id=document_id).delete()
++                current.update(
++                    status=Document.Status.FAILED,
++                    processing_error="content_too_large",
++                    processed_text="",
++                    processed_at=None,
++                    updated_at=timezone.now(),
++                )
++        raise
+     if not pieces:
+         raise EmbeddingError("indexing_empty_content")
+     vectors = embed_texts(pieces)
+diff --git a/backend/apps/documents/processing.py b/backend/apps/documents/processing.py
+index 7ea7f96..6f6dd08 100644
+--- a/backend/apps/documents/processing.py
++++ b/backend/apps/documents/processing.py
+@@ -3,11 +3,13 @@
+ BK-009 consumes READY processed_text fenced by processing_attempt, without storage.
+ """
+ 
++import codecs
+ import logging
+ import re
+ import unicodedata
+ from io import BytesIO
+-from zipfile import BadZipFile
++from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
++from zlib import error as ZlibError
+ 
+ from django.db import transaction
+ from django.utils import timezone
+@@ -15,26 +17,35 @@ from docx import Document as DocxDocument
+ from docx.opc.exceptions import PackageNotFoundError
+ from docx.table import Table
+ from lxml.etree import XMLSyntaxError
+-from pypdf import PdfReader
++from pypdf import PdfReader, apply_configuration
+ from pypdf.errors import (
+     DependencyError,
+     FileNotDecryptedError,
++    LimitReachedError,
+     ParseError,
+     PdfReadError,
+ )
++from pypdf.generic import ArrayObject
+ 
+ from . import indexing
++from .chunking import chunk_text
++from .limits import (
++    MAX_DOCX_EXPANDED_BYTES,
++    MAX_DOCX_PART_BYTES,
++    MAX_DOCX_PARTS,
++    MAX_PDF_PAGE_STREAM_BYTES,
++    MAX_PDF_PAGES,
++    MAX_PDF_STREAM_BYTES,
++    DocumentProcessingError,
++    bounded_join,
++    check_chunks,
++    check_text,
++)
+ from .models import Chunk, Document, DocumentFile
+ 
+ logger = logging.getLogger(__name__)
+ 
+ 
+-class DocumentProcessingError(Exception):
+-    def __init__(self, code):
+-        self.code = code
+-        super().__init__(code)
+-
+-
+ class TransientProcessingError(Exception):
+     """Retryable failure at the storage read boundary."""
+ 
+@@ -207,6 +218,18 @@ def _read_file(attached):
+         raise TransientProcessingError("Storage read unavailable") from error
+ 
+ 
++@apply_configuration(
++    maximum_declared_stream_length=MAX_PDF_PAGE_STREAM_BYTES,
++    array_based_stream_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    zlib_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    lzw_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    run_length_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    brotli_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    jbig2_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
++    image_maximum_buffer_size=MAX_PDF_PAGE_STREAM_BYTES,
++    stream_decoding_work_maximum_length=MAX_PDF_STREAM_BYTES,
++    jbig2dec_binary=None,
++)
+ def _extract_pdf(data):
+     try:
+         # Unsupported encryption can fail during reader construction itself.
+@@ -221,35 +244,94 @@ def _extract_pdf(data):
+                 raise DocumentProcessingError("encrypted_file") from error
+             if not decrypted:
+                 raise DocumentProcessingError("encrypted_file")
+-        return "\n\n".join(page.extract_text() or "" for page in reader.pages)
++        if len(reader.pages) > MAX_PDF_PAGES:
++            raise DocumentProcessingError("content_too_large")
++
++        def pages():
++            total = 0
++            for page in reader.pages:
++                content = page.get("/Contents")
++                page_size = 0
++                if content is not None:
++                    content = content.get_object()
++                    streams = content if isinstance(content, ArrayObject) else [content]
++                    for stream in streams:
++                        # pypdf's own decoder bounds still apply to each get_data().
++                        # Check before combining streams or extracting page text.
++                        size = len(stream.get_object().get_data())
++                        page_size += size
++                        total += size
++                        if (
++                            page_size > MAX_PDF_PAGE_STREAM_BYTES
++                            or total > MAX_PDF_STREAM_BYTES
++                        ):
++                            raise DocumentProcessingError("content_too_large")
++                yield page.extract_text() or ""
++
++        return bounded_join(pages(), "\n\n")
+     except (FileNotDecryptedError, DependencyError) as error:
+         raise DocumentProcessingError("encrypted_file") from error
+-    except (PdfReadError, ParseError) as error:
++    except LimitReachedError as error:
++        raise DocumentProcessingError("content_too_large") from error
++    except (PdfReadError, ParseError, AttributeError, TypeError, ValueError) as error:
+         raise DocumentProcessingError("corrupted_file") from error
+ 
+ 
+ def _extract_docx(data):
+     try:
++        with ZipFile(BytesIO(data)) as archive:
++            parts = archive.infolist()
++            if len(parts) > MAX_DOCX_PARTS:
++                raise DocumentProcessingError("content_too_large")
++            names = [part.filename for part in parts]
++            if len(set(names)) != len(names) or any(
++                part.flag_bits & 1
++                or part.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
++                for part in parts
++            ):
++                raise DocumentProcessingError("corrupted_file")
++            if sum(part.file_size for part in parts) > MAX_DOCX_EXPANDED_BYTES or any(
++                part.file_size > MAX_DOCX_PART_BYTES for part in parts
++            ):
++                raise DocumentProcessingError("content_too_large")
++            # Verify actual bounded expansion and CRC before python-docx loads
++            # the complete package/DOM; never extract members onto the filesystem.
++            total = 0
++            for part in parts:
++                expanded = 0
++                with archive.open(part) as stream:
++                    while block := stream.read(64 * 1024):
++                        expanded += len(block)
++                        total += len(block)
++                        if (
++                            expanded > MAX_DOCX_PART_BYTES
++                            or total > MAX_DOCX_EXPANDED_BYTES
++                        ):
++                            raise DocumentProcessingError("content_too_large")
+         # KeyError is the public package/ZIP loading path's missing-part error;
+         # ValueError rejects a package whose main part is not a Word document.
+         document = DocxDocument(BytesIO(data))
+     except (
+         PackageNotFoundError,
+         BadZipFile,
++        EOFError,
++        ZlibError,
+         XMLSyntaxError,
+         KeyError,
+         ValueError,
+     ) as error:
+         raise DocumentProcessingError("corrupted_file") from error
+-    blocks = []
+-    for block in document.iter_inner_content():
+-        if isinstance(block, Table):
+-            blocks.append(
+-                "\n".join(cell.text for row in block.rows for cell in row.cells)
+-            )
+-        else:
+-            blocks.append(block.text)
+-    return "\n\n".join(blocks)
++
++    def blocks():
++        for block in document.iter_inner_content():
++            if isinstance(block, Table):
++                yield bounded_join(
++                    (cell.text for row in block.rows for cell in row.cells), "\n"
++                )
++            else:
++                yield block.text
++
++    return bounded_join(blocks(), "\n\n")
+ 
+ 
+ def _extract(data, content_type):
+@@ -257,7 +339,14 @@ def _extract(data, content_type):
+         return _extract_pdf(data)
+     if content_type == "text/plain":
+         try:
+-            return data.decode("utf-8-sig")
++            decoder = codecs.getincrementaldecoder("utf-8-sig")()
++
++            def parts():
++                for offset in range(0, len(data), 64 * 1024):
++                    yield decoder.decode(data[offset : offset + 64 * 1024])
++                yield decoder.decode(b"", final=True)
++
++            return bounded_join(parts(), "")
+         except UnicodeDecodeError as error:
+             raise DocumentProcessingError("invalid_encoding") from error
+     if (
+@@ -276,9 +365,11 @@ def process_document(
+         return
+     attached, attempt = claim
+     try:
+-        text = normalize_text(_extract(_read_file(attached), attached.content_type))
++        raw = check_text(_extract(_read_file(attached), attached.content_type))
++        text = check_text(normalize_text(raw))
+         if not text:
+             raise DocumentProcessingError("no_extractable_text")
++        check_chunks(chunk_text(text))
+         _finalize(document_id, document_file_id, processing_generation, attempt, text)
+     except TransientProcessingError as error:
+         # Internal attempt context only; never passed through the Celery payload.
+diff --git a/backend/config/celery.py b/backend/config/celery.py
+index 5f17076..104150e 100644
+--- a/backend/config/celery.py
++++ b/backend/config/celery.py
+@@ -2,7 +2,7 @@ import os
+ 
+ from celery import Celery
+ 
+-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.development")
++os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
+ 
+ app = Celery("config")
+ app.config_from_object("django.conf:settings", namespace="CELERY")
+diff --git a/backend/config/settings/base.py b/backend/config/settings/base.py
+index 77635f4..babd494 100644
+--- a/backend/config/settings/base.py
++++ b/backend/config/settings/base.py
+@@ -19,6 +19,8 @@ from django.core.exceptions import ImproperlyConfigured
+ from django.utils.log import DEFAULT_LOGGING
+ from dotenv import load_dotenv
+ 
++from config.rates import positive_rate
++
+ # Build paths inside the project like this: BASE_DIR / 'subdir'.
+ BASE_DIR = Path(__file__).resolve().parent.parent.parent
+ load_dotenv(BASE_DIR.parent / ".env")
+@@ -34,6 +36,12 @@ CLARUS_RAG_TOP_K = 5
+ CLARUS_RAG_MIN_SCORE = 0.30
+ CLARUS_RAG_MAX_CONTEXT_CHARS = 8000
+ 
++# No product-approved production quota: absence is allowed only locally/tests.
++CLARUS_INSTITUTION_AI_REQUIRED = False
++CLARUS_INSTITUTION_AI_RATE = positive_rate(
++    os.environ.get("CLARUS_INSTITUTION_AI_RATE"), name="CLARUS_INSTITUTION_AI_RATE"
++)
++
+ # BK-019 v4: no environment switch can override the pending code release locks.
+ CLARUS_ANALYTICS_ACTIVITY_ENABLED = False
+ CLARUS_ANALYTICS_THEMES_ENABLED = False
+@@ -108,7 +116,7 @@ INSTALLED_APPS = [
+     "rest_framework",
+     "rest_framework.authtoken",
+     "django.contrib.postgres",
+-    "django.contrib.admin",
++    "config.admin_apps.SecurityAdminConfig",
+     "django.contrib.auth",
+     "django.contrib.contenttypes",
+     "django.contrib.sessions",
+@@ -159,6 +167,8 @@ REST_FRAMEWORK = {
+         "institution_invitation": os.environ.get("CLARUS_INVITATION_RATE", "30/hour"),
+         "institution_analytics": os.environ.get("CLARUS_ANALYTICS_RATE", "30/min"),
+         "auth": "5/min",
++        "admin_login_ip": "5/min",
++        "admin_login_account": "5/min",
+         "conversation_messages": "10/min",
+         "conversation_feedback": "30/min",
+         "widget_feedback_attempts_session": "60/min",
+@@ -178,6 +188,10 @@ REST_FRAMEWORK = {
+         "integration_message_attempts_session": "60/min",
+         "integration_message_attempts_ip": "180/min",
+         "widget_sessions": "20/hour",
++        "widget_sessions_assistant": positive_rate(
++            os.environ.get("CLARUS_WIDGET_SESSION_ASSISTANT_RATE", "300/hour"),
++            name="CLARUS_WIDGET_SESSION_ASSISTANT_RATE",
++        ),
+         "widget_messages_session": "6/minute",
+         "widget_messages_ip": "30/minute",
+         "widget_messages_assistant": "300/hour",
+diff --git a/backend/tests/test_throttling.py b/backend/tests/test_throttling.py
+index f5eb862..97c6fc7 100644
+--- a/backend/tests/test_throttling.py
++++ b/backend/tests/test_throttling.py
+@@ -144,6 +144,8 @@ def test_default_rates_and_scopes(settings):
+         "institution_invitation": "30/hour",
+         "institution_analytics": "30/min",
+         "auth": "5/min",
++        "admin_login_account": "5/min",
++        "admin_login_ip": "5/min",
+         "conversation_messages": "10/min",
+         "conversation_feedback": "30/min",
+         "widget_feedback_attempts_session": "60/min",
+@@ -163,6 +165,7 @@ def test_default_rates_and_scopes(settings):
+         "integration_message_attempts_session": "60/min",
+         "integration_message_attempts_ip": "180/min",
+         "widget_sessions": "20/hour",
++        "widget_sessions_assistant": "300/hour",
+         "widget_messages_session": "6/minute",
+         "widget_messages_ip": "30/minute",
+         "widget_messages_assistant": "300/hour",

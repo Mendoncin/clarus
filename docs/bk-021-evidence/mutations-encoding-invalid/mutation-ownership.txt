@@ -1,0 +1,13 @@
+F
+================================== FAILURES ===================================
+________________ test_AT03_conversation_and_feedback_ownership ________________
+backend\tests\test_security_adversarial.py:249: in test_AT03_conversation_and_feedback_ownership
+    assert attacker.get(target).status_code == 404
+E   assert 200 == 404
+E    +  where 200 = <Response status_code=200, "application/json">.status_code
+E    +    where <Response status_code=200, "application/json"> = get('/api/conversations/1dd42615-5896-43a1-a66a-d4ba422567fd/messages/')
+E    +      where get = <rest_framework.test.APIClient object at 0x000002044A14AF90>.get
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_AT03_conversation_and_feedback_ownership
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.28s

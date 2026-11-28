@@ -1,0 +1,11 @@
+F
+================================== FAILURES ===================================
+_______________________ test_AU05_admin_excessive_login _______________________
+backend\tests\test_security_admin.py:62: in test_AU05_admin_excessive_login
+    assert blocked.status_code == 429
+E   assert 200 == 429
+E    +  where 200 = <TemplateResponse status_code=200, "text/html; charset=utf-8">.status_code
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_AU05_admin_excessive_login
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.52s

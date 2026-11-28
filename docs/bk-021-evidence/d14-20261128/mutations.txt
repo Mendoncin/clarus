@@ -1,0 +1,21 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'script', 'backend/tests/run_bk021_mutations.py', '--output', 'C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\clarus-main\\docs\\bk-021-evidence\\d14-20261128\\mutations.json']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree
+START_UTC: 2026-11-28T05:48:43.394775+00:00
+institution_filter DETECTED
+assistant_filter DETECTED
+ownership DETECTED
+admin_throttle DETECTED
+token_revocation DETECTED
+extracted_characters DETECTED
+chunk_limit DETECTED
+pdf_pages DETECTED
+institution_quota DETECTED
+quota_per_assistant DETECTED
+widget_session_assistant DETECTED
+integration_reads DETECTED
+provider_store DETECTED
+development_fallback DETECTED
+
+EXIT_CODE: 0
+END_UTC: 2026-11-28T05:50:06.698812+00:00
+CHANGED_UNDER_TEST: []

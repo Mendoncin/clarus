@@ -1,0 +1,44 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_admin_cache_error_redacts_post_before_authentication __________
+backend\tests\test_security_admin.py:314: in test_admin_cache_error_redacts_post_before_authentication
+    assert filtered["password"] == "********************"
+E   AssertionError: assert 'SYNTHETIC-MU...LEAK-PASSWORD' == '********************'
+E     
+E     - ********************
+E     + SYNTHETIC-MUST-NOT-LEAK-PASSWORD
+------------------------------ Captured log call ------------------------------
+ERROR    django.request:log.py:283 Internal Server Error: /admin/login/
+Traceback (most recent call last):
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\decorators.py", line 47, in _wrapper
+    return bound_method(*args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\views\decorators\cache.py", line 79, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\decorators.py", line 47, in _wrapper
+    return bound_method(*args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\decorators.py", line 191, in _view_wrapper
+    result = _process_exception(request, e)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\decorators.py", line 189, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\clarus-main\backend\config\admin_site.py", line 52, in login
+    bucket for bucket in buckets if not bucket.allow_request(request, self)
+                                        ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\throttling.py", line 123, in allow_request
+    self.history = self.cache.get(self.key, [])
+                   ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+RuntimeError: synthetic cache outage
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_admin_cache_error_redacts_post_before_authentication
+1 failed in 2.18s

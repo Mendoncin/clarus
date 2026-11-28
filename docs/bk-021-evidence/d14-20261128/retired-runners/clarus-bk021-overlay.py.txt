@@ -1,0 +1,24 @@
+import hashlib,json,shutil,subprocess
+from pathlib import Path
+src=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main')
+dst=Path('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-canonical')
+paths=[]
+for args in [('diff','--name-only','-z','HEAD'),('ls-files','--others','--exclude-standard','-z')]:
+    paths.extend(subprocess.check_output(['git.exe','-C',str(src),*args]).decode().strip('\0').split('\0'))
+rows=[]
+for name in sorted(set(paths)):
+    if not name or name.startswith('docs/bk-021-evidence/'):
+        continue
+    original=src/name; copied=dst/name
+    assert original.is_file(), name
+    copied.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(original,copied)
+    digest=hashlib.sha256(original.read_bytes()).hexdigest()
+    assert digest==hashlib.sha256(copied.read_bytes()).hexdigest()
+    rows.append({'path':name,'sha256':digest})
+for cache in dst.rglob('__pycache__'):
+    shutil.rmtree(cache)
+artifact='backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json'
+assert hashlib.sha256((dst/artifact).read_bytes()).hexdigest()=='3a4211e6c6fe19efa82e0fc1ab392ec1d8298d1dd14347d9b32eb2b0f53146e5'
+(src/'docs/bk-021-evidence/canonical-overlay.json').write_text(json.dumps({'worktree':str(dst),'base':'fcddd912a561fbf76ceaf1c25970c4b4c91d4db4','overlay':rows},indent=2),encoding='utf-8')
+print('Canonical verification overlay:',len(rows),'files; hashed artifact unchanged.')

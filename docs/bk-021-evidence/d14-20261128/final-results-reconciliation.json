@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-28T14:39:53.216843+00:00",
+  "global": {
+    "passed": 4845,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 66,
+    "deselected": 2,
+    "exit_code": 0
+  },
+  "skip_reasons": {
+    "Requires an explicitly disposable test_clarus_eval_* database": 26,
+    "Requires a provisioned disposable PostgreSQL C.2 cluster": 39,
+    "Host does not permit creating symlinks": 1
+  },
+  "skip_files": {
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py": 9,
+    "backend/tests/test_evaluation_phase_c_postgres.py": 17,
+    "backend/tests/test_evaluation_phase_c2_postgres.py": 39,
+    "backend/tests/test_evaluation_phase_ef04.py": 1
+  },
+  "specialized_postgres_passed_by_file": {
+    "backend/tests/test_evaluation_phase_c_postgres.py": 17,
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py": 9,
+    "backend/tests/test_evaluation_phase_c2_postgres.py": 39
+  },
+  "security_cases_inside_343_passed": 120,
+  "redis_deselection": "1 ordinary precedence test omitted by -m integration, executed in the global",
+  "global_deselection": "2 tests marked integration by default pytest config; both passed in dedicated Redis run",
+  "host_only_remaining": "test_evaluation_phase_ef04.py symlink scenario: host does not permit creating symlinks; NOT RUN on this host",
+  "test_suites_restarted_on_final_recovery": false
+}

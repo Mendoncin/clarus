@@ -1,0 +1,10 @@
+import sys,subprocess,json,datetime
+from pathlib import Path
+evidence=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main/docs/bk-021-evidence/d14-20261128')
+group='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-group.py'
+tests=['test_security_adversarial.py','test_security_admin.py','test_security_documents.py','test_security_abuse.py','test_security_deployment.py','test_document_processing.py','test_document_processing_api.py','test_document_processing_concurrency.py','test_document_files.py','test_chunking.py','test_indexing.py','test_throttling.py']
+plan=[('documents-and-security',[*['backend/tests/'+t for t in tests],'-q','--tb=short','-rA']),('mutations',['script','backend/tests/run_bk021_mutations.py','--output',str(evidence/'mutations.json')]),('specialized-postgres',['script','C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-pg-tests.py']),('redis-integration',['script','C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-redis-tests.py']),('javascript',['script','C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-node-tests.py']),('static-checks',['script','C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-checks.py'])]
+records=[]
+for name,args in plan:
+ print('START',name,flush=True);code=subprocess.call([sys.executable,'-u',group,name,*args]);records.append({'name':name,'exit_code':code,'end_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()});(evidence/'validation-plan-results.json').write_text(json.dumps(records,indent=2)+'\n');print('END',name,code,flush=True)
+ if code:sys.exit(code)

@@ -1,0 +1,55 @@
+[
+  {
+    "name": "ruff-check",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "ruff-format",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "."
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "django-check",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "manage",
+      "check"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "migrations-check",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "manage",
+      "makemigrations",
+      "--check",
+      "--dry-run"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "deploy-check",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-deploy.py"
+    ],
+    "exit_code": 0
+  }
+]

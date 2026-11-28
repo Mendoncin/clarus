@@ -1,0 +1,486 @@
+F
+================================== FAILURES ===================================
+____________ test_AT01_existing_foreign_resources[get-assistants] _____________
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\base.py:183: in _get_response
+    callback, callback_args, callback_kwargs = self.resolve_request(request)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\base.py:315: in resolve_request
+    resolver_match = resolver.resolve(request.path_info)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:676: in resolve
+    for pattern in self.url_patterns:
+                   ^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:729: in url_patterns
+    patterns = getattr(self.urlconf_module, "urlpatterns", self.urlconf_module)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\deprecation.py:442: in __call__
+    response = response or self.get_response(request)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+backend\tests\test_security_adversarial.py:172: in test_AT01_existing_foreign_resources
+    assert world.b.api.get(url).status_code == 200
+           ^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:295: in get
+    response = super().get(path, data=data, **extra)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:212: in get
+    return self.generic('GET', path, **r)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:240: in generic
+    return super().generic(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\test\client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:292: in request
+    return super().request(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:244: in request
+    request = super().request(**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\test\client.py:1086: in request
+    response = self.handler(environ)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\test\client.py:186: in __call__
+    response = self.get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\rest_framework\test.py:264: in get_response
+    return super().get_response(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\base.py:142: in get_response
+    response = self._middleware_chain(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:58: in inner
+    response = response_for_exception(request, exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:142: in response_for_exception
+    response = handle_uncaught_exception(
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:186: in handle_uncaught_exception
+    callback = resolver.resolve_error_handler(500)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:743: in resolve_error_handler
+    callback = getattr(self.urlconf_module, "handler%s" % view_type, None)
+                       ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\utils\functional.py:47: in __get__
+    res = instance.__dict__[self.name] = self.func(instance)
+                                         ^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\resolvers.py:722: in urlconf_module
+    return import_module(self.urlconf_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1395: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+backend\config\urls.py:33: in <module>
+    path("api/", include("apps.documents.urls")),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portf�lio\Clarus\venv\Lib\site-packages\django\urls\conf.py:39: in include
+    urlconf_module = import_module(urlconf_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1395: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:1023: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+backend\apps\documents\urls.py:3: in <module>
+    from .views import DocumentViewSet
+E     File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-87naxwrj\backend\apps\documents\views.py", line 127
+E       description="Filtros inv\ufffdlidos: status real ou ID inteiro positivo de 64 bits necess\ufffdrio."
+E                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: (unicode error) 'utf-8' codec can't decode byte 0xe1 in position 11: invalid continuation byte
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_AT01_existing_foreign_resources[get-assistants]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 12.31s

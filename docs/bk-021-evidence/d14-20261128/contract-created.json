@@ -1,0 +1,8 @@
+{
+  "utc": "2026-11-28T05:35:12.871557+00:00",
+  "contract": "backend/tests/fixtures/bk021_capture_v1.json",
+  "sha256": "0617a5177431b13f0891c05b36276b6eda9b05d199928fdac7569b022408d1fb",
+  "files": 43,
+  "historical_contract_sha256": "0a8bad42b491013dc4ca7c4ec134839ba78bab6ce0067e448ca2a8aea1ad2c5d",
+  "purpose": "D14 initial explicit capture only; no automatic digest regeneration in validation"
+}

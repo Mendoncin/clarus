@@ -1,0 +1,7 @@
+import sys,subprocess
+from pathlib import Path
+files=sorted(str(p) for p in Path('backend/tests/js').glob('*.test.mjs'))
+assert files
+command=['node.exe','--test',*files]
+print('NODE_COMMAND:',repr(command),flush=True)
+sys.exit(subprocess.call(command))

@@ -1,0 +1,21 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', '.']
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Lib\site-packages\ruff\__main__.py", line 27, in <module>
+    _run()
+    ~~~~^^
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Lib\site-packages\ruff\__main__.py", line 10, in _run
+    ruff = find_ruff_bin()
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Lib\site-packages\ruff\_find_ruff.py", line 53, in find_ruff_bin
+    raise RuffNotFound(
+        f"Could not find the ruff binary in any of the following locations:\n{locations}\n"
+    )
+ruff._find_ruff.RuffNotFound: Could not find the ruff binary in any of the following locations:
+ - C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Scripts
+ - C:\Users\gabri_fe0vgg3\AppData\Local\Programs\Python\Python313\Scripts
+ - C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Lib\site-packages\bin
+ - C:\Users\gabri_fe0vgg3\AppData\Roaming\Python\Python313\Scripts
+
+
+EXIT_CODE: 1

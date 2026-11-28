@@ -1,0 +1,32 @@
+[
+  {
+    "name": "documents-and-security",
+    "exit_code": 0,
+    "end_utc": "2026-11-28T05:48:43.143978+00:00"
+  },
+  {
+    "name": "mutations",
+    "exit_code": 0,
+    "end_utc": "2026-11-28T05:50:06.924259+00:00"
+  },
+  {
+    "name": "specialized-postgres",
+    "exit_code": 0,
+    "end_utc": "2026-11-28T05:52:31.646596+00:00"
+  },
+  {
+    "name": "redis-integration",
+    "exit_code": 0,
+    "end_utc": "2026-11-28T05:52:44.305200+00:00"
+  },
+  {
+    "name": "javascript",
+    "exit_code": 0,
+    "end_utc": "2026-11-28T05:52:46.568987+00:00"
+  },
+  {
+    "name": "static-checks",
+    "exit_code": 1,
+    "end_utc": "2026-11-28T05:52:56.140803+00:00"
+  }
+]

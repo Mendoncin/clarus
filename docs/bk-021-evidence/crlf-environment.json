@@ -1,0 +1,10 @@
+{
+  "path": "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json",
+  "base_commit": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4",
+  "worktree_sha256": "87c4f9553fd39eb980141085d5e2e203a0ba900a59e59d925a4bb44e74cd2954",
+  "HEAD_blob_sha256": "3a4211e6c6fe19efa82e0fc1ab392ec1d8298d1dd14347d9b32eb2b0f53146e5",
+  "worktree_CRLF": 16,
+  "HEAD_CRLF": 0,
+  "equal_after_CRLF_normalization": true,
+  "base_equals_HEAD": true
+}

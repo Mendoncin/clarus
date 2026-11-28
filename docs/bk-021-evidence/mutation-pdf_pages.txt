@@ -1,0 +1,21 @@
+F
+================================== FAILURES ===================================
+_________________________ test_pdf_page_boundary[501] _________________________
+backend\tests\test_security_documents.py:95: in test_pdf_page_boundary
+    reject(document, embeddings, output.getvalue(), "application/pdf")
+backend\tests\test_security_documents.py:54: in reject
+    assert document.processing_error == "content_too_large"
+E   AssertionError: assert 'no_extractable_text' == 'content_too_large'
+E     
+E     - content_too_large
+E     + no_extractable_text
+------------------------------ Captured log call ------------------------------
+WARNING  apps.documents.processing:processing.py:382 Document processing failed: document_id=94 document_file_id=82 code=no_extractable_text
+Traceback (most recent call last):
+  File "C:\Users\GABRI_~1\AppData\Local\Temp\clarus-bk021-mutations-vibm8epv\backend\apps\documents\processing.py", line 371, in process_document
+    raise DocumentProcessingError("no_extractable_text")
+apps.documents.limits.DocumentProcessingError: no_extractable_text
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_documents.py::test_pdf_page_boundary[501]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.90s

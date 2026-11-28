@@ -385,3 +385,8 @@ noncacheable. F07 must deploy backend/static assets as a coordinated cutover,
 purge old CDN/browser module versions and verify an existing session after reload.
 Do not automatically downgrade to integer IDs on client/backend mismatch.
 See [F06 deployment prerequisites](bk-019-f06-runbook.md).
+# BK-021 security supplement
+
+The [security policy](security.md) records the unchanged public-session/CSP contract,
+document-name exposure, additional per-Assistant session-creation guard and shared
+institutional AI quota. Existing per-channel message and feedback limits remain.

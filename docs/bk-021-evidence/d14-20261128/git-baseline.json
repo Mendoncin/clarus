@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-28T05:35:09.125071+00:00",
+  "commands": {
+    "status --short": {
+      "code": 0,
+      "stdout": " M .env.example\n M README.md\n M backend/apps/accounts/admin.py\n M backend/apps/accounts/forms.py\n M backend/apps/conversations/turns.py\n M backend/apps/documents/chunking.py\n M backend/apps/documents/indexing.py\n M backend/apps/documents/management/commands/index_documents.py\n M backend/apps/documents/processing.py\n M backend/apps/integrations/views.py\n M backend/apps/widget/throttling.py\n M backend/apps/widget/views.py\n M backend/config/asgi.py\n M backend/config/celery.py\n M backend/config/settings/base.py\n M backend/config/settings/production.py\n M backend/config/throttling.py\n M backend/config/wsgi.py\n M backend/tests/test_api_settings.py\n M backend/tests/test_embeddings.py\n M backend/tests/test_jobs.py\n M backend/tests/test_throttling.py\n M backend/tests/test_web.py\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/documents/limits.py\n?? backend/config/admin_apps.py\n?? backend/config/admin_site.py\n?? backend/config/rates.py\n?? backend/tests/run_bk021_mutations.py\n?? backend/tests/test_security_abuse.py\n?? backend/tests/test_security_admin.py\n?? backend/tests/test_security_adversarial.py\n?? backend/tests/test_security_cache_integration.py\n?? backend/tests/test_security_deployment.py\n?? backend/tests/test_security_documents.py\n?? docs/bk-021-evidence/\n?? docs/bk-021-security-hardening-report.md\n?? docs/security.md\n",
+      "stderr": ""
+    },
+    "branch --show-current": {
+      "code": 0,
+      "stdout": "feat/bk-021-security-hardening\n",
+      "stderr": ""
+    },
+    "rev-parse HEAD": {
+      "code": 0,
+      "stdout": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\n",
+      "stderr": ""
+    },
+    "diff --cached --name-status": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "worktree list --porcelain": {
+      "code": 0,
+      "stdout": "worktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/Clarus\nHEAD ff07f4b270c0254d44f657cd40268d360167ebd8\nbranch refs/heads/feat/bk-020-ai-evaluation\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f01\nHEAD b77ce5d86525e84bf30841b7a3eb6ace68bdd048\nbranch refs/heads/feat/bk-020-e-f01-evaluator-boundary\nlocked BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f04\nHEAD 6b86603fc7e6ab1786535ca6a882cfc5503fec2a\nbranch refs/heads/feat/bk-020-e-f04-offline-reevaluation\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f05\nHEAD 0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d\nbranch refs/heads/feat/bk-020-e-f05-evaluator-uniformity\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f05-c01\nHEAD bcffa557bf44846fe1b06d9b837d332f85f256b5\nbranch refs/heads/fix/bk-020-e-f05-c01\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f06\nHEAD 481ff7a90921d6910ee4b51cb317eaefe56dbbd2\nbranch refs/heads/feat/bk-020-e-f06-report-compatibility\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f08\nHEAD ebdd70b35d0761d509c12077ee0cee07d5bde6fd\nbranch refs/heads/feat/bk-020-e-f08-technical-closure\nprunable gitdir file points to non-existent location\n\nworktree C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-canonical\nHEAD fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\ndetached\n\nworktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-main\nHEAD fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\nbranch refs/heads/feat/bk-021-security-hardening\n\n",
+      "stderr": ""
+    }
+  }
+}

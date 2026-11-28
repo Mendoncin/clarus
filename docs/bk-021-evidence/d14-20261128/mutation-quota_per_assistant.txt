@@ -1,0 +1,11 @@
+F
+================================== FAILURES ===================================
+____ test_shared_three_channels_assistants_tenants_no_provider_after_limit ____
+backend\tests\test_security_abuse.py:62: in test_shared_three_channels_assistants_tenants_no_provider_after_limit
+    assert result.status_code == 429
+E   assert 201 == 429
+E    +  where 201 = <Response status_code=201, "application/json">.status_code
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_abuse.py::test_shared_three_channels_assistants_tenants_no_provider_after_limit
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.27s

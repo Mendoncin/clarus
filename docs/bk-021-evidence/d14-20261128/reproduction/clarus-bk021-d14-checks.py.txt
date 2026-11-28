@@ -1,0 +1,13 @@
+import sys,subprocess,os,json
+from pathlib import Path
+os.environ['CLARUS_BK021_DB_NAMESPACE']='clarus_bk021'
+evidence=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main/docs/bk-021-evidence/d14-20261128')
+runner='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py'
+commands=[('ruff-check',[sys.executable,'-m','ruff','check','.']),('ruff-format',[sys.executable,'-m','ruff','format','--check','.']),('django-check',[sys.executable,runner,'manage','check']),('migrations-check',[sys.executable,runner,'manage','makemigrations','--check','--dry-run']),('deploy-check',[sys.executable,'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-deploy.py'])]
+records=[]
+for name,command in commands:
+ with (evidence/(name+'.txt')).open('wb') as log:
+  log.write(('COMMAND: '+repr(command)+'\n').encode());log.flush();code=subprocess.call(command,stdout=log,stderr=subprocess.STDOUT);log.write(('\nEXIT_CODE: '+str(code)+'\n').encode())
+ records.append({'name':name,'command':command,'exit_code':code});print(name,code,flush=True)
+(evidence/'checks.json').write_text(json.dumps(records,indent=2)+'\n')
+sys.exit(0 if all(r['exit_code']==0 for r in records) else 1)

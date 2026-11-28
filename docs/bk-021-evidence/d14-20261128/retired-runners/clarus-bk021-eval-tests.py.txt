@@ -1,0 +1,8 @@
+import json,os,subprocess,sys
+import psycopg,pytest
+info=json.loads(subprocess.check_output(['docker.exe','inspect','clarus-bk021-evaluation-postgres']))[0]
+values=dict(item.split('=',1) for item in info['Config']['Env'] if '=' in item)
+os.environ.update(DB_NAME='clarus_eval_bk021',DB_USER='postgres',DB_PASSWORD=values['POSTGRES_PASSWORD'],DB_HOST='127.0.0.1',DB_PORT='55462',DJANGO_SETTINGS_MODULE='config.settings.test',CLARUS_DISPOSABLE_PG_CLUSTER=values['CLARUS_DISPOSABLE_PG_CLUSTER'],OPENAI_API_KEY='')
+with psycopg.connect(dbname='postgres', user='postgres', password=values['POSTGRES_PASSWORD'], host='127.0.0.1', port=55462, autocommit=True) as connection:
+    connection.execute('create database clarus_eval_bk021')
+raise SystemExit(pytest.main(['backend/tests/test_evaluation_phase_c_postgres.py','backend/tests/test_evaluation_phase_c_hardening_postgres.py','backend/tests/test_evaluation_phase_c2_postgres.py','--reuse-db','-q','--tb=short']))

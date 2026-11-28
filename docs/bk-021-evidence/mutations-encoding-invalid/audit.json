@@ -1,0 +1,4 @@
+{
+  "institution_filter": "INVALID: source was written in Windows cp1252 and failed with SyntaxError before the adversarial access. Prior DETECTED classification is revoked.",
+  "other_13": "Assertion failures inspected; re-running all controls with UTF-8 byte writes and stricter classification."
+}

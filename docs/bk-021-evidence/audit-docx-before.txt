@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________________ test_docx_malformed_deflate_is_controlled __________________
+backend\tests\test_security_documents.py:240: in test_docx_malformed_deflate_is_controlled
+    processing._extract_docx(bytes(data))
+backend\apps\documents\processing.py:302: in _extract_docx
+    while block := stream.read(64 * 1024):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py:1036: in read
+    data = self._read1(n)
+           ^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py:1112: in _read1
+    data = self._decompressor.decompress(data, n)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   zlib.error: Error -3 while decompressing data: invalid block type
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_documents.py::test_docx_malformed_deflate_is_controlled
+1 failed in 2.99s

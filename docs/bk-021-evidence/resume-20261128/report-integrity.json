@@ -1,0 +1,10 @@
+{
+  "checked_utc": "2026-11-28T05:13:47.740567+00:00",
+  "placeholders": 0,
+  "missing_local_links": [],
+  "report_sha256": "7c67fa79c74fd6cb95ded550013a6c74d8c9ee353b087d3285a1032c57312d02",
+  "latest_global": "failed pre-checkpoint; preserved unchanged",
+  "new_global": "NOT RUN \u2014 mandatory EF06 decision pending",
+  "new_mutation_run": "NOT RUN \u2014 mandatory EF06 decision pending",
+  "no_historical_contract_or_chunker_diff": true
+}

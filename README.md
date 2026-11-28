@@ -44,6 +44,15 @@ and configure the web server/reverse proxy to serve `/static/` from that directo
 Do not serve private Document storage as public static files. No static serving
 package or reverse-proxy configuration is installed by this project.
 
+WSGI, ASGI and Celery default to production settings and fail if required production
+configuration is missing. For a local worker, explicitly export
+`DJANGO_SETTINGS_MODULE=config.settings.development`; `manage.py` retains its local
+development default. Production additionally requires `CLARUS_INSTITUTION_AI_RATE`,
+an explicitly approved positive request rate shared by Chat, Widget and integration.
+See [security policy and deployment runbook](docs/security.md) for configuration,
+limits, residual risks and `check --deploy`. BK-021 evidence is in the
+[implementation report](docs/bk-021-security-hardening-report.md).
+
 See [Web Chat architecture and smoke tests](docs/architecture/web-chat.md),
 [API](docs/architecture/api.md), and
 [institutional ownership](docs/architecture/institutional-ownership.md).

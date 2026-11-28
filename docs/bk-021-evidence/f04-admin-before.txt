@@ -1,0 +1,58 @@
+FF.FFFFF                                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_AU04_real_admin_password_change_revokes_token ______________
+backend\tests\test_security_admin.py:35: in test_AU04_real_admin_password_change_revokes_token
+    assert not Token.objects.filter(key=token.key).exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = <QuerySet [<Token: f6be7370f5c791e37ad3efd1587d5efe58f8852e>]>.exists
+E    +      where <QuerySet [<Token: f6be7370f5c791e37ad3efd1587d5efe58f8852e>]> = filter(key='f6be7370f5c791e37ad3efd1587d5efe58f8852e')
+E    +        where filter = <django.db.models.manager.Manager object at 0x00000237164B27D0>.filter
+E    +          where <django.db.models.manager.Manager object at 0x00000237164B27D0> = Token.objects
+E    +        and   'f6be7370f5c791e37ad3efd1587d5efe58f8852e' = <Token: f6be7370f5c791e37ad3efd1587d5efe58f8852e>.key
+_______________________ test_AU05_admin_excessive_login _______________________
+backend\tests\test_security_admin.py:47: in test_AU05_admin_excessive_login
+    assert blocked.status_code == 429
+E   assert 200 == 429
+E    +  where 200 = <TemplateResponse status_code=200, "text/html; charset=utf-8">.status_code
+________________ test_admin_distinct_buckets_proxy_and_window _________________
+backend\tests\test_security_admin.py:89: in test_admin_distinct_buckets_proxy_and_window
+    assert client.post("/admin/login/", data, REMOTE_ADDR="192.0.2.2").status_code == 429
+E   assert 200 == 429
+E    +  where 200 = <TemplateResponse status_code=200, "text/html; charset=utf-8">.status_code
+E    +    where <TemplateResponse status_code=200, "text/html; charset=utf-8"> = post('/admin/login/', {'username': 'same@synthetic.example', 'password': 'invalid'}, REMOTE_ADDR='192.0.2.2')
+E    +      where post = <django.test.client.Client object at 0x00000237187C9590>.post
+_________________ test_admin_disabling_password_also_revokes __________________
+backend\tests\test_security_admin.py:117: in test_admin_disabling_password_also_revokes
+    assert not Token.objects.filter(key=token.key).exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = <QuerySet [<Token: f79a54939c53904f21988feb0982cba189d632f9>]>.exists
+E    +      where <QuerySet [<Token: f79a54939c53904f21988feb0982cba189d632f9>]> = filter(key='f79a54939c53904f21988feb0982cba189d632f9')
+E    +        where filter = <django.db.models.manager.Manager object at 0x00000237164B27D0>.filter
+E    +          where <django.db.models.manager.Manager object at 0x00000237164B27D0> = Token.objects
+E    +        and   'f79a54939c53904f21988feb0982cba189d632f9' = <Token: f79a54939c53904f21988feb0982cba189d632f9>.key
+______ test_AU06_entrypoint_without_settings_is_never_development[wsgi] _______
+backend\tests\test_security_admin.py:63: in test_AU06_entrypoint_without_settings_is_never_development
+    assert "DJANGO_SECRET_KEY" in result.stderr
+E   assert 'DJANGO_SECRET_KEY' in 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.wsgi; from django.conf ...G is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n'
+E    +  where 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.wsgi; from django.conf ...G is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n' = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',... is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').stderr
+______ test_AU06_entrypoint_without_settings_is_never_development[asgi] _______
+backend\tests\test_security_admin.py:63: in test_AU06_entrypoint_without_settings_is_never_development
+    assert "DJANGO_SECRET_KEY" in result.stderr
+E   assert 'DJANGO_SECRET_KEY' in 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.asgi; from django.conf ...G is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n'
+E    +  where 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.asgi; from django.conf ...G is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n' = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',... is False\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').stderr
+_____ test_AU06_entrypoint_without_settings_is_never_development[celery] ______
+backend\tests\test_security_admin.py:63: in test_AU06_entrypoint_without_settings_is_never_development
+    assert "DJANGO_SECRET_KEY" in result.stderr
+E   assert 'DJANGO_SECRET_KEY' in 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.celery; from django.con...is False\n                                                                   ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n'
+E    +  where 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n    import config.celery; from django.con...is False\n                                                                   ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n' = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...s False\n                                                                   ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').stderr
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_AU04_real_admin_password_change_revokes_token
+FAILED backend/tests/test_security_admin.py::test_AU05_admin_excessive_login
+FAILED backend/tests/test_security_admin.py::test_admin_distinct_buckets_proxy_and_window
+FAILED backend/tests/test_security_admin.py::test_admin_disabling_password_also_revokes
+FAILED backend/tests/test_security_admin.py::test_AU06_entrypoint_without_settings_is_never_development[wsgi]
+FAILED backend/tests/test_security_admin.py::test_AU06_entrypoint_without_settings_is_never_development[asgi]
+FAILED backend/tests/test_security_admin.py::test_AU06_entrypoint_without_settings_is_never_development[celery]
+7 failed, 1 passed in 39.70s

@@ -1,0 +1,15 @@
+F
+================================== FAILURES ===================================
+__________ test_processing_rejects_chunk_count_before_index_dispatch __________
+backend\tests\test_security_documents.py:206: in test_processing_rejects_chunk_count_before_index_dispatch
+    reject(document, embeddings, b"x" * (1500 + 1500 * 1300))
+backend\tests\test_security_documents.py:53: in reject
+    assert document.status == "failed"
+E   AssertionError: assert 'ready' == 'failed'
+E     
+E     - failed
+E     + ready
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_documents.py::test_processing_rejects_chunk_count_before_index_dispatch
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.51s

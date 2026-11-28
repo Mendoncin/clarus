@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_admin_unicode_equivalent_account_cannot_rotate_buckets _________
+backend\tests\test_security_admin.py:274: in test_admin_unicode_equivalent_account_cannot_rotate_buckets
+    assert blocked.status_code == 429
+E   assert 302 == 429
+E    +  where 302 = <HttpResponseRedirect status_code=302, "text/html; charset=utf-8", url="/chat/">.status_code
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_admin_unicode_equivalent_account_cannot_rotate_buckets
+1 failed in 19.83s

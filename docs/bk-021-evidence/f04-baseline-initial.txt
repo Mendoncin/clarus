@@ -1,0 +1,211 @@
+...........F....                                                         [100%]
+================================== FAILURES ===================================
+________________ test_RB01_document_access_and_administration _________________
+..\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py:298: in _cursor
+    return self._prepare_cursor(self.create_cursor(name))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\utils\asyncio.py:26: in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\backends\postgresql\base.py:442: in create_cursor
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\psycopg\connection.py:244: in cursor
+    self._check_connection_ok()
+..\Clarus\venv\Lib\site-packages\psycopg\_connection_base.py:539: in _check_connection_ok
+    raise e.OperationalError("the connection is closed")
+E   psycopg.OperationalError: the connection is closed
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_security_adversarial.py:182: in test_RB01_document_access_and_administration
+    assert b.api.get(f"/api/documents/{doc.pk}/file/").status_code == 404
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:295: in get
+    response = super().get(path, data=data, **extra)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:212: in get
+    return self.generic('GET', path, **r)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:240: in generic
+    return super().generic(
+..\Clarus\venv\Lib\site-packages\django\test\client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:292: in request
+    return super().request(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:244: in request
+    request = super().request(**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\test\client.py:1091: in request
+    self.check_exception(response)
+..\Clarus\venv\Lib\site-packages\django\test\client.py:805: in check_exception
+    raise exc_value
+..\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py:56: in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\core\handlers\base.py:199: in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\views\decorators\csrf.py:64: in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\viewsets.py:124: in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:526: in dispatch
+    response = self.handle_exception(exc)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:474: in handle_exception
+    self.raise_uncaught_exception(exc)
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:485: in raise_uncaught_exception
+    raise exc
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:514: in dispatch
+    self.initial(request, *args, **kwargs)
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:419: in initial
+    self.perform_authentication(request)
+..\Clarus\venv\Lib\site-packages\rest_framework\views.py:329: in perform_authentication
+    request.user
+..\Clarus\venv\Lib\site-packages\rest_framework\request.py:236: in user
+    self._authenticate()
+..\Clarus\venv\Lib\site-packages\rest_framework\request.py:393: in _authenticate
+    user_auth_tuple = authenticator.authenticate(self)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\authentication.py:196: in authenticate
+    return self.authenticate_credentials(token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\authentication.py:201: in authenticate_credentials
+    token = model.objects.select_related('user').get(key=key)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\models\query.py:718: in get
+    num = len(clone)
+          ^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\models\query.py:455: in __len__
+    self._fetch_all()
+..\Clarus\venv\Lib\site-packages\django\db\models\query.py:2287: in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\models\query.py:131: in __iter__
+    results = compiler.execute_sql(
+..\Clarus\venv\Lib\site-packages\django\db\models\sql\compiler.py:1641: in execute_sql
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\utils\asyncio.py:26: in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py:320: in cursor
+    return self._cursor()
+           ^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py:297: in _cursor
+    with self.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py:298: in _cursor
+    return self._prepare_cursor(self.create_cursor(name))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\utils\asyncio.py:26: in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\backends\postgresql\base.py:442: in create_cursor
+    cursor = self.connection.cursor()
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\psycopg\connection.py:244: in cursor
+    self._check_connection_ok()
+..\Clarus\venv\Lib\site-packages\psycopg\_connection_base.py:539: in _check_connection_ok
+    raise e.OperationalError("the connection is closed")
+E   django.db.utils.OperationalError: the connection is closed
+------------------------------ Captured log call ------------------------------
+ERROR    django.request:log.py:283 Internal Server Error: /api/documents/45/file/
+Traceback (most recent call last):
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py", line 298, in _cursor
+    return self._prepare_cursor(self.create_cursor(name))
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\asyncio.py", line 26, in inner
+    return func(*args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\postgresql\base.py", line 442, in create_cursor
+    cursor = self.connection.cursor()
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\psycopg\connection.py", line 244, in cursor
+    self._check_connection_ok()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\psycopg\_connection_base.py", line 539, in _check_connection_ok
+    raise e.OperationalError("the connection is closed")
+psycopg.OperationalError: the connection is closed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\views\decorators\csrf.py", line 64, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\viewsets.py", line 124, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 526, in dispatch
+    response = self.handle_exception(exc)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 474, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 485, in raise_uncaught_exception
+    raise exc
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 514, in dispatch
+    self.initial(request, *args, **kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 419, in initial
+    self.perform_authentication(request)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\views.py", line 329, in perform_authentication
+    request.user
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\request.py", line 236, in user
+    self._authenticate()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\request.py", line 393, in _authenticate
+    user_auth_tuple = authenticator.authenticate(self)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\authentication.py", line 196, in authenticate
+    return self.authenticate_credentials(token)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\rest_framework\authentication.py", line 201, in authenticate_credentials
+    token = model.objects.select_related('user').get(key=key)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\models\query.py", line 718, in get
+    num = len(clone)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\models\query.py", line 455, in __len__
+    self._fetch_all()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\models\query.py", line 2287, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\models\query.py", line 131, in __iter__
+    results = compiler.execute_sql(
+        chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size
+    )
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1641, in execute_sql
+    cursor = self.connection.cursor()
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\asyncio.py", line 26, in inner
+    return func(*args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py", line 320, in cursor
+    return self._cursor()
+           ~~~~~~~~~~~~^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py", line 297, in _cursor
+    with self.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\base\base.py", line 298, in _cursor
+    return self._prepare_cursor(self.create_cursor(name))
+                                ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\utils\asyncio.py", line 26, in inner
+    return func(*args, **kwargs)
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\django\db\backends\postgresql\base.py", line 442, in create_cursor
+    cursor = self.connection.cursor()
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\psycopg\connection.py", line 244, in cursor
+    self._check_connection_ok()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\gabri_fe0vgg3\OneDrive\Documentos\Portfólio\Clarus\venv\Lib\site-packages\psycopg\_connection_base.py", line 539, in _check_connection_ok
+    raise e.OperationalError("the connection is closed")
+django.db.utils.OperationalError: the connection is closed
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_RB01_document_access_and_administration
+1 failed, 15 passed in 65.21s (0:01:05)

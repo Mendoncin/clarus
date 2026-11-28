@@ -1,0 +1,9 @@
+{
+  "utc": "2026-11-28T14:46:29.016592+00:00",
+  "directory": "/mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/Clarus/.git/worktrees/clarus-bk021-canonical",
+  "removed": true,
+  "method": "WSL removal of the exact residual owned admin directory after git.exe had removed the worktree; no global prune",
+  "archive": "prior-canonical-admin-residual.tar.gz",
+  "archive_sha256": "60753247bb7c43bf7ea686a36710ba83899bece3affda54ea366f762fcfc1baa",
+  "original_source_preserved": "prior-canonical-overlay.tar.gz"
+}

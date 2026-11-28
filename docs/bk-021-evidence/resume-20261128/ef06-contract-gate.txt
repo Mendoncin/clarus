@@ -1,0 +1,31 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\PortfÃ³lio\\Clarus\\venv\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches', '-q', '--tb=short', '-rA', '-x']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-wsl
+START_UTC: 2026-11-28T05:05:30.505702+00:00
+E
+=================================== ERRORS ====================================
+_____________ ERROR at setup of test_registered_source_invariance _____________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:134: in git_sources
+    output = git(
+backend\tests\ef06_support.py:118: in git
+    return subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\Programs\Python\Python313\Lib\subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\Programs\Python\Python313\Lib\subprocess.py:1665: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', '/mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git', 'cat-file', '--batch']' timed out after 30 seconds
+=========================== short test summary info ===========================
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 56.77s
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T05:06:34.170924+00:00

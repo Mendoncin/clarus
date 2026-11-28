@@ -1,0 +1,185 @@
+{
+  "utc": "2026-11-28T14:54:17.714696+00:00",
+  "status_final": "READY FOR INDEPENDENT REVIEW",
+  "no_production_authorization": true,
+  "commands": {
+    "status": {
+      "command": [
+        "git.exe",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": " M .env.example\n M README.md\n M backend/apps/accounts/admin.py\n M backend/apps/accounts/forms.py\n M backend/apps/conversations/turns.py\n M backend/apps/documents/chunking.py\n M backend/apps/documents/indexing.py\n M backend/apps/documents/management/commands/index_documents.py\n M backend/apps/documents/processing.py\n M backend/apps/integrations/views.py\n M backend/apps/widget/throttling.py\n M backend/apps/widget/views.py\n M backend/config/asgi.py\n M backend/config/celery.py\n M backend/config/settings/base.py\n M backend/config/settings/production.py\n M backend/config/throttling.py\n M backend/config/wsgi.py\n M backend/tests/test_api_settings.py\n M backend/tests/test_embeddings.py\n M backend/tests/test_evaluation_phase_ef06_sut.py\n M backend/tests/test_jobs.py\n M backend/tests/test_throttling.py\n M backend/tests/test_web.py\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/documents/limits.py\n?? backend/config/admin_apps.py\n?? backend/config/admin_site.py\n?? backend/config/rates.py\n?? backend/tests/bk021_capture_contract.py\n?? backend/tests/fixtures/bk021_capture_v1.json\n?? backend/tests/run_bk021_mutations.py\n?? backend/tests/test_bk021_capture_contract.py\n?? backend/tests/test_security_abuse.py\n?? backend/tests/test_security_admin.py\n?? backend/tests/test_security_adversarial.py\n?? backend/tests/test_security_cache_integration.py\n?? backend/tests/test_security_deployment.py\n?? backend/tests/test_security_documents.py\n?? docs/bk-021-evidence/\n?? docs/bk-021-security-hardening-report.md\n?? docs/security.md\n",
+      "stderr": ""
+    },
+    "status_all": {
+      "command": [
+        "git.exe",
+        "status",
+        "--short",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "stdout": " M .env.example\n M README.md\n M backend/apps/accounts/admin.py\n M backend/apps/accounts/forms.py\n M backend/apps/conversations/turns.py\n M backend/apps/documents/chunking.py\n M backend/apps/documents/indexing.py\n M backend/apps/documents/management/commands/index_documents.py\n M backend/apps/documents/processing.py\n M backend/apps/integrations/views.py\n M backend/apps/widget/throttling.py\n M backend/apps/widget/views.py\n M backend/config/asgi.py\n M backend/config/celery.py\n M backend/config/settings/base.py\n M backend/config/settings/production.py\n M backend/config/throttling.py\n M backend/config/wsgi.py\n M backend/tests/test_api_settings.py\n M backend/tests/test_embeddings.py\n M backend/tests/test_evaluation_phase_ef06_sut.py\n M backend/tests/test_jobs.py\n M backend/tests/test_throttling.py\n M backend/tests/test_web.py\n M docs/integrations.md\n M docs/widget.md\n?? backend/apps/documents/limits.py\n?? backend/config/admin_apps.py\n?? backend/config/admin_site.py\n?? backend/config/rates.py\n?? backend/tests/bk021_capture_contract.py\n?? backend/tests/fixtures/bk021_capture_v1.json\n?? backend/tests/run_bk021_mutations.py\n?? backend/tests/test_bk021_capture_contract.py\n?? backend/tests/test_security_abuse.py\n?? backend/tests/test_security_admin.py\n?? backend/tests/test_security_adversarial.py\n?? backend/tests/test_security_cache_integration.py\n?? backend/tests/test_security_deployment.py\n?? backend/tests/test_security_documents.py\n?? docs/bk-021-evidence/admin-cache-redaction-after.txt\n?? docs/bk-021-evidence/admin-cache-redaction-before.txt\n?? docs/bk-021-evidence/admin-cache-redaction-harness-initial.txt\n?? docs/bk-021-evidence/admin-unicode-after.txt\n?? docs/bk-021-evidence/admin-unicode-before.txt\n?? docs/bk-021-evidence/audit-docx-before.txt\n?? docs/bk-021-evidence/canonical-overlay.json\n?? docs/bk-021-evidence/containers-cleanup.txt\n?? docs/bk-021-evidence/crlf-environment.json\n?? docs/bk-021-evidence/d14-20261128/canonical-metadata-cleanup.json\n?? docs/bk-021-evidence/d14-20261128/checks.json\n?? docs/bk-021-evidence/d14-20261128/cleanup-initial-utf8-error.json\n?? docs/bk-021-evidence/d14-20261128/cleanup-initial-utf8-error.py.txt\n?? docs/bk-021-evidence/d14-20261128/cleanup-worktree-metadata-error.json\n?? docs/bk-021-evidence/d14-20261128/cleanup-worktree-metadata-error.py.txt\n?? docs/bk-021-evidence/d14-20261128/contract-created.json\n?? docs/bk-021-evidence/d14-20261128/contracts-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/contracts.txt\n?? docs/bk-021-evidence/d14-20261128/deploy-check.txt\n?? docs/bk-021-evidence/d14-20261128/django-check.txt\n?? docs/bk-021-evidence/d14-20261128/documents-and-security-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/documents-and-security.txt\n?? docs/bk-021-evidence/d14-20261128/environment-copy.json\n?? docs/bk-021-evidence/d14-20261128/final-checks/checks.json\n?? docs/bk-021-evidence/d14-20261128/final-checks/deploy-check.txt\n?? docs/bk-021-evidence/d14-20261128/final-checks/django-check.txt\n?? docs/bk-021-evidence/d14-20261128/final-checks/migrations-check.txt\n?? docs/bk-021-evidence/d14-20261128/final-checks/ruff-check.txt\n?? docs/bk-021-evidence/d14-20261128/final-checks/ruff-format.txt\n?? docs/bk-021-evidence/d14-20261128/final-git-diff-check.txt\n?? docs/bk-021-evidence/d14-20261128/final-recovery-integrity.json\n?? docs/bk-021-evidence/d14-20261128/final-resources-cleanup.json\n?? docs/bk-021-evidence/d14-20261128/final-results-reconciliation.json\n?? docs/bk-021-evidence/d14-20261128/final-source-contract-alignment.json\n?? docs/bk-021-evidence/d14-20261128/git-baseline.json\n?? docs/bk-021-evidence/d14-20261128/global-preflight.json\n?? docs/bk-021-evidence/d14-20261128/historical-affected-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/historical-affected.txt\n?? docs/bk-021-evidence/d14-20261128/integrated-global-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/integrated-global.txt\n?? docs/bk-021-evidence/d14-20261128/javascript-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/javascript.txt\n?? docs/bk-021-evidence/d14-20261128/migrations-check.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-admin_throttle.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-assistant_filter.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-chunk_limit.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-development_fallback.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-extracted_characters.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-institution_filter.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-institution_quota.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-integration_reads.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-log-audit.json\n?? docs/bk-021-evidence/d14-20261128/mutation-ownership.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-pdf_pages.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-provider_store.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-quota_per_assistant.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-token_revocation.txt\n?? docs/bk-021-evidence/d14-20261128/mutation-widget_session_assistant.txt\n?? docs/bk-021-evidence/d14-20261128/mutations-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/mutations.json\n?? docs/bk-021-evidence/d14-20261128/mutations.txt\n?? docs/bk-021-evidence/d14-20261128/prior-canonical-admin-residual.tar.gz\n?? docs/bk-021-evidence/d14-20261128/prior-canonical-overlay.tar.gz\n?? docs/bk-021-evidence/d14-20261128/prior-canonical-preservation.json\n?? docs/bk-021-evidence/d14-20261128/redis-integration-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/redis-integration.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-checks.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-env.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-final-checks.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-group.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-node-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-pg-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-redis-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-services.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-d14-validation.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-deploy.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/clarus-bk021-run.py.txt\n?? docs/bk-021-evidence/d14-20261128/reproduction/manifest.json\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-admin-unicode.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-canonical-f07-suite.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-canonical-suite.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-checks.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-cleanup-remaining.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-env.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-final-checks.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-final-cleanup.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-group.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-node-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-pg-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-redis-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-services.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-d14-validation.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-deploy.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-development.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-diagnostic.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-eval-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-overlay.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-prepare-eval.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-redis-tests.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/clarus-bk021-run.py.txt\n?? docs/bk-021-evidence/d14-20261128/retired-runners/manifest-initial-utf8-error.json\n?? docs/bk-021-evidence/d14-20261128/retired-runners/manifest.json\n?? docs/bk-021-evidence/d14-20261128/ruff-binary-copy.json\n?? docs/bk-021-evidence/d14-20261128/ruff-check.txt\n?? docs/bk-021-evidence/d14-20261128/ruff-format.txt\n?? docs/bk-021-evidence/d14-20261128/services.json\n?? docs/bk-021-evidence/d14-20261128/source-overlay.json\n?? docs/bk-021-evidence/d14-20261128/specialized-postgres-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/specialized-postgres.txt\n?? docs/bk-021-evidence/d14-20261128/static-checks-repeat-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/static-checks-repeat.txt\n?? docs/bk-021-evidence/d14-20261128/static-checks-snapshot.json\n?? docs/bk-021-evidence/d14-20261128/static-checks.txt\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/checks.json\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/deploy-check.txt\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/django-check.txt\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/migrations-check.txt\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/ruff-check.txt\n?? docs/bk-021-evidence/d14-20261128/static-initial-missing-ruff/ruff-format.txt\n?? docs/bk-021-evidence/d14-20261128/tested-overlay.tar.gz\n?? docs/bk-021-evidence/d14-20261128/validation-plan-results.json\n?? docs/bk-021-evidence/deploy-check.txt\n?? docs/bk-021-evidence/development-entrypoints.txt\n?? docs/bk-021-evidence/django-check.txt\n?? docs/bk-021-evidence/evaluation-postgres-initial.txt\n?? docs/bk-021-evidence/evaluation-postgres.txt\n?? docs/bk-021-evidence/f01.txt\n?? docs/bk-021-evidence/f02.txt\n?? docs/bk-021-evidence/f03-initial.txt\n?? docs/bk-021-evidence/f03.txt\n?? docs/bk-021-evidence/f04-admin-before.txt\n?? docs/bk-021-evidence/f04-baseline-initial.txt\n?? docs/bk-021-evidence/f04-baseline.txt\n?? docs/bk-021-evidence/f05.txt\n?? docs/bk-021-evidence/file-action-fixture.txt\n?? docs/bk-021-evidence/git-diff-check.txt\n?? docs/bk-021-evidence/global-canonical-before-unicode.txt\n?? docs/bk-021-evidence/global-canonical-initial.txt\n?? docs/bk-021-evidence/global-canonical-restarted.txt\n?? docs/bk-021-evidence/global-diagnostic.txt\n?? docs/bk-021-evidence/global-f07-fixture-initial.txt\n?? docs/bk-021-evidence/global-namespace-and-fixture-interrupted.txt\n?? docs/bk-021-evidence/global-windows-crlf-interrupted.txt\n?? docs/bk-021-evidence/integrated-global-f07-namespace.txt\n?? docs/bk-021-evidence/migrations-check.txt\n?? docs/bk-021-evidence/mutation-admin_throttle.txt\n?? docs/bk-021-evidence/mutation-assistant_filter.txt\n?? docs/bk-021-evidence/mutation-chunk_limit.txt\n?? docs/bk-021-evidence/mutation-development_fallback.txt\n?? docs/bk-021-evidence/mutation-extracted_characters.txt\n?? docs/bk-021-evidence/mutation-institution_filter.txt\n?? docs/bk-021-evidence/mutation-institution_quota.txt\n?? docs/bk-021-evidence/mutation-integration_reads.txt\n?? docs/bk-021-evidence/mutation-ownership.txt\n?? docs/bk-021-evidence/mutation-pdf_pages.txt\n?? docs/bk-021-evidence/mutation-provider_store.txt\n?? docs/bk-021-evidence/mutation-quota_per_assistant.txt\n?? docs/bk-021-evidence/mutation-token_revocation.txt\n?? docs/bk-021-evidence/mutation-widget_session_assistant.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/audit.json\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-admin_throttle.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-assistant_filter.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-chunk_limit.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-development_fallback.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-extracted_characters.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-institution_filter.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-institution_quota.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-integration_reads.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-ownership.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-pdf_pages.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-provider_store.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-quota_per_assistant.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-token_revocation.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutation-widget_session_assistant.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutations-run.txt\n?? docs/bk-021-evidence/mutations-encoding-invalid/mutations.json\n?? docs/bk-021-evidence/mutations-initial/mutation-admin_throttle.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-assistant_filter.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-chunk_limit.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-development_fallback.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-extracted_characters.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-institution_filter.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-institution_quota.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-integration_reads.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-ownership.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-pdf_pages.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-provider_store.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-quota_per_assistant.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-token_revocation.txt\n?? docs/bk-021-evidence/mutations-initial/mutation-widget_session_assistant.txt\n?? docs/bk-021-evidence/mutations-initial/mutations-run.txt\n?? docs/bk-021-evidence/mutations-initial/mutations.json\n?? docs/bk-021-evidence/mutations-run.txt\n?? docs/bk-021-evidence/mutations.json\n?? docs/bk-021-evidence/node.txt\n?? docs/bk-021-evidence/pristine-lf-diagnostic.txt\n?? docs/bk-021-evidence/production-fixture-regressions.txt\n?? docs/bk-021-evidence/redis-integration.txt\n?? docs/bk-021-evidence/resume-20261128/affected-source-diff.patch\n?? docs/bk-021-evidence/resume-20261128/archive-integrity.json\n?? docs/bk-021-evidence/resume-20261128/checks.json\n?? docs/bk-021-evidence/resume-20261128/default-throttling.txt\n?? docs/bk-021-evidence/resume-20261128/django-check.txt\n?? docs/bk-021-evidence/resume-20261128/document-protection.txt\n?? docs/bk-021-evidence/resume-20261128/ef02-openai-pristine-base.txt\n?? docs/bk-021-evidence/resume-20261128/ef02-openai-repeat.txt\n?? docs/bk-021-evidence/resume-20261128/ef06-causal-analysis.json\n?? docs/bk-021-evidence/resume-20261128/ef06-contract-gate-packed.txt\n?? docs/bk-021-evidence/resume-20261128/ef06-contract-gate.txt\n?? docs/bk-021-evidence/resume-20261128/ef06-wrong-cwd-harness.txt\n?? docs/bk-021-evidence/resume-20261128/followup-results.json\n?? docs/bk-021-evidence/resume-20261128/git-baseline.json\n?? docs/bk-021-evidence/resume-20261128/git-diff-check.txt\n?? docs/bk-021-evidence/resume-20261128/git-final.json\n?? docs/bk-021-evidence/resume-20261128/historical-scorer.txt\n?? docs/bk-021-evidence/resume-20261128/migrations-check.txt\n?? docs/bk-021-evidence/resume-20261128/packed-environment.json\n?? docs/bk-021-evidence/resume-20261128/report-integrity.json\n?? docs/bk-021-evidence/resume-20261128/resources-cleanup.json\n?? docs/bk-021-evidence/resume-20261128/ruff-check.txt\n?? docs/bk-021-evidence/resume-20261128/ruff-format.txt\n?? docs/bk-021-evidence/resume-20261128/snapshot-integrity-before-ef06.json\n?? docs/bk-021-evidence/resume-20261128/source-overlay.json\n?? docs/bk-021-evidence/resume-20261128/targeted-results.json\n?? docs/bk-021-evidence/resume-20261128/tested-overlay.tar.gz\n?? docs/bk-021-evidence/ruff-check.txt\n?? docs/bk-021-evidence/ruff-format.txt\n?? docs/bk-021-evidence/security-final-initial.txt\n?? docs/bk-021-evidence/security-final-state-fixture.txt\n?? docs/bk-021-evidence/security-final.txt\n?? docs/bk-021-evidence/security-pre-redaction-audit.txt\n?? docs/bk-021-evidence/security-pre-unicode-audit.txt\n?? docs/bk-021-evidence/test-database-version.txt\n?? docs/bk-021-security-hardening-report.md\n?? docs/security.md\n",
+      "stderr": ""
+    },
+    "branch": {
+      "command": [
+        "git.exe",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "feat/bk-021-security-hardening\n",
+      "stderr": ""
+    },
+    "HEAD": {
+      "command": [
+        "git.exe",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\n",
+      "stderr": ""
+    },
+    "main": {
+      "command": [
+        "git.exe",
+        "rev-parse",
+        "main"
+      ],
+      "exit_code": 0,
+      "stdout": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\n",
+      "stderr": ""
+    },
+    "history": {
+      "command": [
+        "git.exe",
+        "log",
+        "-5",
+        "--oneline"
+      ],
+      "exit_code": 0,
+      "stdout": "fcddd91 Merge pull request #19 from Mendoncin/feat/bk-020-ai-evaluation-h4\nebdd70b docs(evaluation): consolidate BK-020 technical closure and deferred obligations\nbcffa55 docs(evaluation): correct E-F05 review and timeout history\n6e8340c fix(evaluation): preserve snapshot cleanup failure classification\n481ff7a docs(evaluation): document E-F06 compatibility decisions\n",
+      "stderr": ""
+    },
+    "diff": {
+      "command": [
+        "git.exe",
+        "diff",
+        "--name-status"
+      ],
+      "exit_code": 0,
+      "stdout": "M\t.env.example\nM\tREADME.md\nM\tbackend/apps/accounts/admin.py\nM\tbackend/apps/accounts/forms.py\nM\tbackend/apps/conversations/turns.py\nM\tbackend/apps/documents/indexing.py\nM\tbackend/apps/documents/management/commands/index_documents.py\nM\tbackend/apps/documents/processing.py\nM\tbackend/apps/integrations/views.py\nM\tbackend/apps/widget/throttling.py\nM\tbackend/apps/widget/views.py\nM\tbackend/config/asgi.py\nM\tbackend/config/celery.py\nM\tbackend/config/settings/base.py\nM\tbackend/config/settings/production.py\nM\tbackend/config/throttling.py\nM\tbackend/config/wsgi.py\nM\tbackend/tests/test_api_settings.py\nM\tbackend/tests/test_embeddings.py\nM\tbackend/tests/test_evaluation_phase_ef06_sut.py\nM\tbackend/tests/test_jobs.py\nM\tbackend/tests/test_throttling.py\nM\tbackend/tests/test_web.py\nM\tdocs/integrations.md\nM\tdocs/widget.md\n",
+      "stderr": "warning: in the working copy of 'backend/apps/documents/chunking.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_api_settings.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_embeddings.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_jobs.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_web.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/integrations.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/widget.md', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "staging": {
+      "command": [
+        "git.exe",
+        "diff",
+        "--cached",
+        "--name-status"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "relation_to_main": {
+      "command": [
+        "git.exe",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "main...HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "0\t0\n",
+      "stderr": ""
+    },
+    "worktrees": {
+      "command": [
+        "git.exe",
+        "worktree",
+        "list",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "worktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus\nHEAD ff07f4b270c0254d44f657cd40268d360167ebd8\nbranch refs/heads/feat/bk-020-ai-evaluation\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f01\nHEAD b77ce5d86525e84bf30841b7a3eb6ace68bdd048\nbranch refs/heads/feat/bk-020-e-f01-evaluator-boundary\nlocked BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f04\nHEAD 6b86603fc7e6ab1786535ca6a882cfc5503fec2a\nbranch refs/heads/feat/bk-020-e-f04-offline-reevaluation\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f05\nHEAD 0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d\nbranch refs/heads/feat/bk-020-e-f05-evaluator-uniformity\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f05-c01\nHEAD bcffa557bf44846fe1b06d9b837d332f85f256b5\nbranch refs/heads/fix/bk-020-e-f05-c01\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f06\nHEAD 481ff7a90921d6910ee4b51cb317eaefe56dbbd2\nbranch refs/heads/feat/bk-020-e-f06-report-compatibility\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-bk020-e-f08\nHEAD ebdd70b35d0761d509c12077ee0cee07d5bde6fd\nbranch refs/heads/feat/bk-020-e-f08-technical-closure\nprunable gitdir file points to non-existent location\n\nworktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main\nHEAD fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\nbranch refs/heads/feat/bk-021-security-hardening\n\n",
+      "stderr": ""
+    },
+    "historical_contract_diff": {
+      "command": [
+        "git.exe",
+        "diff",
+        "--name-only",
+        "--",
+        "backend/tests/ef06_support.py",
+        "backend/apps/documents/evaluation/scorer_identity_source.py",
+        "backend/apps/documents/evaluation/reevaluation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "diff_check": {
+    "command": [
+      "git.exe",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'backend/apps/documents/chunking.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_api_settings.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_embeddings.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_jobs.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/tests/test_web.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/integrations.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/widget.md', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "source_files_sha256": {
+    ".env.example": "135057018200e0eb1ec58f42d9acb1cbe6b802e5d6abbab430a0b480530f3f11",
+    "README.md": "6837141859480574a1301927e538da6ae551e61adbc69ebf6be577667f1d4739",
+    "backend/apps/accounts/admin.py": "cacc93b093897d5336d19b07f76828ad32065b6a3842355d25b451759e2bcf74",
+    "backend/apps/accounts/forms.py": "02b8976ed17ea25b5b8e7e8f1b4625e6d9a60851f64e6d66ab67919a5871185b",
+    "backend/apps/conversations/turns.py": "5f782ca9a6c795fea7bdee1ba33a9a0a643dec58d850f6731c572bc76e1851f1",
+    "backend/apps/documents/indexing.py": "904df3cba184ec23148258c058ef9b37861aee02b2f8d047101f296277ff2b63",
+    "backend/apps/documents/limits.py": "3a45d99219b09088990c572119d362938dbe27a9e82817afc8641eebed796866",
+    "backend/apps/documents/management/commands/index_documents.py": "b6b64b1b051978e369979fea37510684ea0c9a6d96cf5ddaf5f084792f5365f3",
+    "backend/apps/documents/processing.py": "93b37648e1ee07f801150e1f828f5572cc1ab9cb4cbfd5b14df337a15e3773e4",
+    "backend/apps/integrations/views.py": "22090523432989a01ea033f4aec0dad2f7b53606bc19af9de3dbd658ede65cdd",
+    "backend/apps/widget/throttling.py": "22a0f2d80422bc4fb0a46eab1fada7066e49205836c794d9e41cad60e26e6a1f",
+    "backend/apps/widget/views.py": "af7759b24285f5e1a541570afb2dc104f341d1ab51690a9fe6281be4d2138f97",
+    "backend/config/admin_apps.py": "cb8ccf74dfc2b535ae12af104d5663923c0e1d4f491b643d32b2c79b5679447b",
+    "backend/config/admin_site.py": "1cc4a58080b684182dabcf92283283d54f729fd2deccc22a68c20a515e4c9773",
+    "backend/config/asgi.py": "6e95fe3e18591a332316a3c2833b7ad8ba88a82a0dc0fd3e31b496769ed27c8d",
+    "backend/config/celery.py": "0290a0b48c184ffc3d3802292415a42ec09ac2fc803c1512c5d8ea8cd9e40048",
+    "backend/config/rates.py": "33b8264ee228c167f8e5ffce6e78e10541c493dc21f79a3f2f951af78255467e",
+    "backend/config/settings/base.py": "c74fbfa9695ef86a4cfc8f4e7e035576e3f54ecf9be9c108475fdfb09bbcf394",
+    "backend/config/settings/production.py": "6a37666c52bd27292328645038d3f090765b9547cad799be1c7b0ba48047e885",
+    "backend/config/throttling.py": "5cc53c3fda3c2f578b12aab6e06af6b3e812f2c2981b5cbbdef86db3b3188fde",
+    "backend/config/wsgi.py": "9e908bd7b982a05732946cf9013de152c7218d9c17314da6041c06c3aef8502b",
+    "backend/tests/bk021_capture_contract.py": "468d13f6f9d8f93d4b069a12c6039d02c0031daf76a65d1b04dcebec8ed6bc7a",
+    "backend/tests/fixtures/bk021_capture_v1.json": "0617a5177431b13f0891c05b36276b6eda9b05d199928fdac7569b022408d1fb",
+    "backend/tests/run_bk021_mutations.py": "bceb5f9578bea18c740ffddcf73d215abd3b4ff58bdd15f62484b17041b7cca6",
+    "backend/tests/test_api_settings.py": "f03ee5e449da647d2d8f57de827b0449e287904a8a48eafb1ffdfb4b8fbc2e1c",
+    "backend/tests/test_bk021_capture_contract.py": "8f466df249638fa2aa71bd9cdb30b8a78a15dab0df962a2c58c2315529c82276",
+    "backend/tests/test_embeddings.py": "b9ab0daa0ce8de6d9abc07b11b5434c732306e7a9b433af06f7d9b74db458968",
+    "backend/tests/test_evaluation_phase_ef06_sut.py": "92740e07b65dbaaa9dc16c03da0344b0d852f02f62dd9584f7e61c07d1dafccc",
+    "backend/tests/test_jobs.py": "850061a55e04efd8b54deea0a09462c15321dfd45024a52b6c1312483a60a79c",
+    "backend/tests/test_security_abuse.py": "58d312141c05332f6d9c9c9680d7f33befa87934f1c3d90d88cfe1dab6af7f4f",
+    "backend/tests/test_security_admin.py": "c507a46ddf34ab2d199791375e218b43baa6f2a0ea66727a2fb6b38eee96ff54",
+    "backend/tests/test_security_adversarial.py": "d1a26619056bb0a9da6c8c93091010ee3a5059a844e6a72cc343ecfc3394b420",
+    "backend/tests/test_security_cache_integration.py": "b00dc1df52d027e87d9daaef4c5da6b90ebcbdf27651f2a884d0b6540e9ab9dc",
+    "backend/tests/test_security_deployment.py": "5c30cddad174cbfc6efbeea1b58c57bb2247400efcac8ebf0938bb4322b2e416",
+    "backend/tests/test_security_documents.py": "d32a905f485c70e8189dfcdeea5d9aef44ac48c00e5176c5230abf2e81ee9366",
+    "backend/tests/test_throttling.py": "47dc001b0415ef50205d2a45ff69315d6264490e993cacf9d0b9188dd6461bff",
+    "backend/tests/test_web.py": "46562d17e90cfa7e4bb4568068044c58fee6471670db87e44c48e475ca411e19",
+    "docs/bk-021-security-hardening-report.md": "ca6d040032c6753a669f3be5abe775d5ef897a7dbf570a0b27bf1d0fa4950b0c",
+    "docs/integrations.md": "a66b901399ebad12336c7c124f99e573be6f982178bc39bbde166ef37555dfb6",
+    "docs/security.md": "4d8d3d77064f51505aed5b06c089a6bb70ed623d21a2c461309c1b7c102f1a0b",
+    "docs/widget.md": "cf2b745611339d1ba83471713adf725deabb359083ba9a586d65bac9fb1e1b0e"
+  },
+  "source_files_count": 41,
+  "chunking_matches_base_LF": true,
+  "cleanup_complete": true,
+  "BK020_worktrees_unchanged": true,
+  "staging_commits_push_merge_rebase_PR": "none performed in Clarus repository; synthetic test Git repositories remain test fixtures only"
+}

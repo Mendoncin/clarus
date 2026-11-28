@@ -1,0 +1,20 @@
+import sys,os,subprocess,json,datetime,hashlib
+from pathlib import Path
+name,*arguments=sys.argv[1:]
+os.environ.update(CLARUS_BK021_DB_NAMESPACE='clarus_f07_bk021_d14',PYTHON_DOTENV_DISABLED='1',OPENAI_API_KEY='')
+root=Path.cwd()
+evidence=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main/docs/bk-021-evidence/d14-20261128')
+command=[sys.executable,'-u','C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py',*arguments]
+files={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file() and not set(p.parts) & {'__pycache__','.pytest_cache','.ruff_cache','.git'} and not p.relative_to(root).as_posix().startswith('docs/bk-021-evidence/')}
+files['pyproject.toml']=hashlib.sha256((root/'pyproject.toml').read_bytes()).hexdigest()
+metadata={'name':name,'start_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':command,'cwd':str(root),'before_sha256':files,'git_pointer':(root/'.git').read_text()}
+(evidence/(name+'-snapshot.json')).write_text(json.dumps(metadata,indent=2)+'\n')
+with (evidence/(name+'.txt')).open('wb') as log:
+ log.write(('COMMAND: '+repr(command)+'\nCWD: '+str(root)+'\nSTART_UTC: '+metadata['start_utc']+'\n').encode());log.flush()
+ code=subprocess.call(command,stdout=log,stderr=subprocess.STDOUT)
+ metadata['exit_code']=code;metadata['end_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+ metadata['changed_under_test']=[p for p,d in files.items() if not(root/p).exists() or hashlib.sha256((root/p).read_bytes()).hexdigest()!=d]
+ log.write(('\nEXIT_CODE: '+str(code)+'\nEND_UTC: '+metadata['end_utc']+'\nCHANGED_UNDER_TEST: '+repr(metadata['changed_under_test'])+'\n').encode())
+(evidence/(name+'-snapshot.json')).write_text(json.dumps(metadata,indent=2)+'\n')
+print(name,'EXIT',code,'CHANGED',metadata['changed_under_test'],flush=True)
+sys.exit(code if not metadata['changed_under_test'] else 99)

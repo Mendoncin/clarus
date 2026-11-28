@@ -1,0 +1,18 @@
+{
+  "utc": "2026-11-28T14:41:13.722992+00:00",
+  "purpose": "Exact temporary runner sources preserved for reproduction; .txt avoids collection or execution",
+  "files_sha256": {
+    "clarus-bk021-d14-checks.py": "57667ea953579b0a165289c22d96c18902a13b1532db87d9340f2cc0820f3606",
+    "clarus-bk021-d14-env.py": "dfc82d5bcce996006000ed0f26887c13dd07404e3ba965b2f3840eae31d15da0",
+    "clarus-bk021-d14-final-checks.py": "01a0db930b2a78a9f62d980a17ce0c354077eafa62df603f9fee733ae50c8e8c",
+    "clarus-bk021-d14-group.py": "1a2e84d0e63a064408f674cd539572f05ad7cd6f52b852d743cbfe4bceca5256",
+    "clarus-bk021-d14-node-tests.py": "6a96c58de47d64972d23e86ccceeb913591846f9325aa1d6b3bb26c3dec13b12",
+    "clarus-bk021-d14-pg-tests.py": "f52786cb45bf513f89a79ba3f095cfcad96667a4d528d84c098631df9680e3d4",
+    "clarus-bk021-d14-redis-tests.py": "e37f8d343f54a72755543ce0aca30dadfdeb544d6ee1bb796fd9161b1b6cd403",
+    "clarus-bk021-d14-services.py": "01258313893e287cd32bc39cc38a2dd5c258dfb15e5ca6787c4d4f06e97b05fe",
+    "clarus-bk021-d14-validation.py": "de7d7f9741f86fc8ab62d2a2d7098c833f36d6f086bbe49f8ff43e05753b6dd8",
+    "clarus-bk021-deploy.py": "7c825c0da07944a79101690603128938d7bb125d0ec2d95ff08c824152a638e3",
+    "clarus-bk021-run.py": "0302c28efc68e1523938a552c14b138d52bdb4b244c5ae8749c59f991cd77515"
+  },
+  "credentials": "No institutional or real provider credentials; container test passwords are read at runtime without printing"
+}

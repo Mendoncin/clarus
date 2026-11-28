@@ -1,0 +1,56 @@
+import json,subprocess,hashlib,shutil,datetime,os,stat
+from pathlib import Path
+import psycopg
+base=Path('C:/Users/gabri_fe0vgg3/AppData/Local/Temp')
+project=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main')
+e=project/'docs/bk-021-evidence/d14-20261128'
+record={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'resources':[]}
+def save(): (e/'final-resources-cleanup.json').write_text(json.dumps(record,indent=2)+'\n')
+query="Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine -match 'integrated-global|scoring_process.py|ef02_oracle.py|ef04_oracle.py|clarus-bk021-run.py|d14-validation.py' } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress"
+raw=subprocess.check_output(['powershell.exe','-NoProfile','-Command',query]).decode().strip()
+record['active_test_processes_before_cleanup']=json.loads(raw) if raw else [];assert not record['active_test_processes_before_cleanup']
+recovery=json.loads((e/'final-recovery-integrity.json').read_text());assert recovery['runner_exit_code']==0 and recovery['verified_snapshot_files']==595 and not recovery['changed']
+existing_names=set(subprocess.check_output(['docker.exe','ps','-a','--format','{{.Names}}']).decode().splitlines())
+for owned in json.loads((e/'services.json').read_text())['owned']:
+ assert owned['name'] not in existing_names
+ record['resources'].append({'kind':'owned dedicated container','name':owned['name'],'id':owned['id'],'removed_by_auto_remove':True,'completed_in_prior_guarded_attempt':True})
+info=json.loads(subprocess.check_output(['docker.exe','inspect','clarus-bk012-postgres']))[0]
+env=dict(v.split('=',1) for v in info['Config']['Env'] if '=' in v)
+with psycopg.connect(dbname='postgres',user=env.get('POSTGRES_USER','postgres'),password=env['POSTGRES_PASSWORD'],host='127.0.0.1',port=55432,autocommit=True) as connection:
+ for name in ['test_clarus_f07_bk021_d14','test_clarus_f07_bk021_d14_mutations']:
+  assert not connection.execute('select 1 from pg_database where datname=%s',(name,)).fetchone()
+  record['resources'].append({'kind':'owned D14 test database','name':name,'absent':True,'removed_in_prior_guarded_attempt':True})
+old=base/'clarus-bk021-canonical';assert not old.exists()
+proof=json.loads((e/'canonical-metadata-cleanup.json').read_text());assert proof['removed']
+record['resources'].append({'kind':'prior owned BK021 canonical worktree and exact admin entry','path':str(old),'removed':True,'preserved':'prior-canonical-overlay.tar.gz + prior-canonical-admin-residual.tar.gz'})
+record['prior_cleanup_attempts']=['cleanup-initial-utf8-error.json','cleanup-worktree-metadata-error.json','canonical-metadata-cleanup.json'];save()
+snapshot=base/'clarus-bk021-d14-worktree';objects=base/'clarus-bk021-d14-objects.git'
+assert 'clarus-bk021-d14-objects.git/worktrees/clarus-bk021-d14-worktree' in (snapshot/'.git').read_text(encoding='utf-8')
+subprocess.check_call(['wsl.exe','--exec','/usr/bin/git','--git-dir','/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-objects.git','worktree','remove','--force','/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-worktree'])
+assert not snapshot.exists();record['resources'].append({'kind':'D14 frozen worktree','path':str(snapshot),'removed':True,'preserved':'tested-overlay.tar.gz + integrated-global-snapshot.json'});save()
+def remove_owned_tree(path):
+ assert path.parent==base and path.name in ['clarus-bk021-d14-objects.git','clarus-bk021-d14-env']
+ def clear_readonly(function,target,error):
+  assert os.path.commonpath([str(path),target])==str(path)
+  os.chmod(target,stat.S_IWRITE);function(target)
+ shutil.rmtree(path,onexc=clear_readonly)
+assert not (objects/'worktrees').exists() or not list((objects/'worktrees').iterdir());remove_owned_tree(objects)
+record['resources'].append({'kind':'owned bare Git copy','path':str(objects),'removed':not objects.exists()});save()
+private=base/'clarus-bk021-d14-env';assert (private/'pyvenv.cfg').is_file();remove_owned_tree(private)
+record['resources'].append({'kind':'private copied dependency environment','path':str(private),'removed':not private.exists(),'preserved':'environment-copy.json + original unchanged Clarus venv'});save()
+known=['admin-unicode','canonical-f07-suite','canonical-suite','deploy','development','diagnostic','eval-tests','overlay','prepare-eval','redis-tests','run','d14-checks','d14-env','d14-final-checks','d14-group','d14-node-tests','d14-pg-tests','d14-redis-tests','d14-services','d14-validation','d14-final-cleanup','d14-cleanup-remaining']
+retired=e/'retired-runners';retired.mkdir(exist_ok=True);digests={}
+for suffix in known:
+ p=base/('clarus-bk021-'+suffix+'.py');assert p.is_file();data=p.read_bytes();(retired/(p.name+'.txt')).write_bytes(data);digests[p.name]=hashlib.sha256(data).hexdigest()
+(retired/'manifest.json').write_text(json.dumps(digests,indent=2)+'\n')
+for suffix in known:
+ p=base/('clarus-bk021-'+suffix+'.py');p.unlink();record['resources'].append({'kind':'owned temporary runner','path':str(p),'removed':not p.exists(),'sha256':digests[p.name]})
+record['preexisting_preserved']=['all BK020 worktrees and their metadata','original Clarus venv','clarus-bk012-postgres container','preexisting databases, including earlier BK021 test namespaces']
+record['containers_after']=subprocess.check_output(['docker.exe','ps','--format','{{.Names}} {{.Ports}}']).decode()
+record['original_git_worktrees_after']=subprocess.check_output(['git.exe','-C',str(project),'worktree','list','--porcelain']).decode('utf8')
+before=json.loads((e/'git-baseline.json').read_text())['commands']['worktree list --porcelain']['stdout']
+blocks=lambda s:{b for b in s.strip().split('\n\n') if 'bk-020' in b}
+assert blocks(before)==blocks(record['original_git_worktrees_after'])
+record['BK020_worktree_blocks_unchanged']=True
+record['complete']=True;save()
+print('BK021 temporary resources cleaned; archived evidence retained; BK020 metadata unchanged',flush=True)

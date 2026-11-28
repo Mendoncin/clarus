@@ -1,0 +1,23 @@
+{
+  "clarus-bk021-admin-unicode.py": "4204674f7756a25a09ebc2222b404880d68641c41e38fd28c420b8133089c3a9",
+  "clarus-bk021-canonical-f07-suite.py": "bb0b7fb7fa88c3ed2956a84e38eaa382705e88c1b916134b257990b5846f044e",
+  "clarus-bk021-canonical-suite.py": "552cf994aca14f96e88dc5dbce443d914f064c34a68655f2ba42e13b5af2c662",
+  "clarus-bk021-deploy.py": "7c825c0da07944a79101690603128938d7bb125d0ec2d95ff08c824152a638e3",
+  "clarus-bk021-development.py": "712b6b69c22f11839f2f355452177505890c1e784832c7199903ee6fb068cd8b",
+  "clarus-bk021-diagnostic.py": "de3df0113d0e1457ef9166158ddc4a97e45a57a7f04abac2a8b032bb9aea86c3",
+  "clarus-bk021-eval-tests.py": "bb839d00638b1570c8a79a2a257f0a76b042d86196efa54efdc44b4b7984a79a",
+  "clarus-bk021-overlay.py": "24840fb94a29e9b089f4c5ab81e063115236adcc284bba6b0c655a57f3ddcb60",
+  "clarus-bk021-prepare-eval.py": "392604ed4d73da26a33d41f6e366cb8fe97282d8d9ed7a8e598335ae637452dc",
+  "clarus-bk021-redis-tests.py": "6d8f0f2f08c5914bc6c2aa37fd40517a6bd3207f6f104643bdaf1fa3e2a566a1",
+  "clarus-bk021-run.py": "0302c28efc68e1523938a552c14b138d52bdb4b244c5ae8749c59f991cd77515",
+  "clarus-bk021-d14-checks.py": "57667ea953579b0a165289c22d96c18902a13b1532db87d9340f2cc0820f3606",
+  "clarus-bk021-d14-env.py": "dfc82d5bcce996006000ed0f26887c13dd07404e3ba965b2f3840eae31d15da0",
+  "clarus-bk021-d14-final-checks.py": "01a0db930b2a78a9f62d980a17ce0c354077eafa62df603f9fee733ae50c8e8c",
+  "clarus-bk021-d14-group.py": "1a2e84d0e63a064408f674cd539572f05ad7cd6f52b852d743cbfe4bceca5256",
+  "clarus-bk021-d14-node-tests.py": "6a96c58de47d64972d23e86ccceeb913591846f9325aa1d6b3bb26c3dec13b12",
+  "clarus-bk021-d14-pg-tests.py": "f52786cb45bf513f89a79ba3f095cfcad96667a4d528d84c098631df9680e3d4",
+  "clarus-bk021-d14-redis-tests.py": "e37f8d343f54a72755543ce0aca30dadfdeb544d6ee1bb796fd9161b1b6cd403",
+  "clarus-bk021-d14-services.py": "01258313893e287cd32bc39cc38a2dd5c258dfb15e5ca6787c4d4f06e97b05fe",
+  "clarus-bk021-d14-validation.py": "de7d7f9741f86fc8ab62d2a2d7098c833f36d6f086bbe49f8ff43e05753b6dd8",
+  "clarus-bk021-d14-final-cleanup.py": "4e743e02c94e8c81a1172b09b6d0724af41c82a1ff3a40db6447418189a4cbc9"
+}

@@ -1,0 +1,18 @@
+import sys,sysconfig,subprocess,shutil,json,hashlib,datetime
+from pathlib import Path
+from importlib.metadata import distributions
+root=Path('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-env')
+assert not root.exists(),root
+source=Path(sysconfig.get_path('purelib'))
+subprocess.check_call([sys._base_executable,'-m','venv','--without-pip',str(root)])
+target=root/'Lib/site-packages'
+shutil.copytree(source,target,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+def inventory(path):
+ return sorted((d.metadata['Name'],d.version) for d in distributions(path=[str(path)]))
+a,b=inventory(source),inventory(target);assert a==b
+files={}
+for name in ['openai/__init__.py','pypdf/__init__.py','django/__init__.py','docx/__init__.py','psycopg/__init__.py']:
+ x=(source/name).read_bytes();y=(target/name).read_bytes();assert x==y;files[name]=hashlib.sha256(x).hexdigest()
+evidence=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main/docs/bk-021-evidence/d14-20261128/environment-copy.json')
+evidence.write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source':str(source),'target':str(target),'python':sys.version,'packages_identical':a,'sample_module_bytes_identical':files,'network_installs':False,'reason':'Private copy outside OneDrive; historical timeouts and tests unchanged'},indent=2)+'\n')
+print('PRIVATE_ENV_READY',root,flush=True)

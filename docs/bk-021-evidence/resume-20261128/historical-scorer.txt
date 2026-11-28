@@ -1,0 +1,65 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation', 'backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected', 'backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked', 'backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized', 'backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified', 'backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint', 'backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer', 'backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer', '-q', '--tb=short', '-rA']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-wsl
+START_UTC: 2026-11-28T04:41:01.959126+00:00
+.................................F.........                              [100%]
+================================== FAILURES ===================================
+_________________ test_prohibited_module_is_detected[openai] __________________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'timeout' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + timeout
+=================================== PASSES ====================================
+______________________ test_clean_actual_child_verified _______________________
+---------------------------- Captured stdout setup ----------------------------
+EF03_COMMIT 630e2e671a9b7e3bd63b7682352a6928cd49e8af A: synthetic isolated core
+EF03_IDENTITY {"dependencies": [{"name": "lxml", "role": "transitive", "version": "6.1.3"}, {"name": "packaging", "role": "direct", "version": "26.3"}, {"name": "pypdf", "role": "direct", "version": "6.21.2"}, {"name": "python-docx", "role": "direct", "version": "1.2.0"}, {"name": "typing-extensions", "role": "transitive", "version": "4.16.0"}], "fingerprint": "004760fe8d70083a0ba0501b20ff598bcc7c462100ebe9272f90c156a5231d05", "integrity": {"issues": [], "status": "VERIFIED"}, "modules": 419}
+=========================== short test summary info ===========================
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-02]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-03]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-04]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-06]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-07]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-08]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-09]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-10]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-11]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-12]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-13]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-14]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-15]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-16]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-17]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-18]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-19]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-20]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-21]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-22]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-23]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-24]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-25]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-26]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-27]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-28]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-29]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-30]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-31]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-32]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import socket\nsocket.create_connection(('192.0.2.1', 9))-socket.getaddrinfo]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import sqlite3\nsqlite3.connect(':memory:')-sqlite3.connect]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized
+PASSED backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified
+PASSED backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint
+PASSED backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer
+PASSED backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]
+1 failed, 42 passed in 1058.71s (0:17:38)
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T04:58:57.844884+00:00

@@ -1,0 +1,15 @@
+import os, sys
+from pathlib import Path
+os.environ.update(DJANGO_SETTINGS_MODULE='config.settings.production',
+    DJANGO_SECRET_KEY='synthetic-config-probe-7b9Aa2Lx-6Jk8Qm5Rt4-Yz3Wp1Nd0-' * 2,
+    OPENAI_API_KEY='synthetic-no-provider-calls',
+    MEDIA_ROOT=str(Path(os.environ['TEMP']) / 'clarus-bk021-private-media'),
+    DB_NAME='configuration_only', DB_USER='configuration_only', DB_PASSWORD='synthetic',
+    DB_HOST='127.0.0.1', DB_PORT='1', DJANGO_ALLOWED_HOSTS='clarus.example',
+    CELERY_BROKER_URL='redis://127.0.0.1:1/0', CACHE_URL='redis://127.0.0.1:1/1',
+    CLARUS_INSTITUTION_AI_RATE='7/hour', PYTHON_DOTENV_DISABLED='1',
+    DJANGO_SECURE_SSL_REDIRECT='false', DJANGO_SECURE_HSTS_SECONDS='0',
+    CLARUS_TRUST_PROXY_SSL_HEADER='false')
+sys.path.insert(0, str(Path.cwd() / 'backend'))
+from django.core.management import execute_from_command_line
+execute_from_command_line(['manage.py', 'check', '--deploy'])

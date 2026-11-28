@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-28T14:45:10.006845+00:00",
+  "reason": "Windows Path.read_text default cp1252 misdecoded UTF-8 Git pointer containing Portf\u00f3lio; exact identity guard stopped before worktree removal",
+  "exact_git_pointer_matches_with_utf8": true,
+  "old_worktree_still_present": true,
+  "D14_worktree_still_present": true,
+  "already_stopped_containers": [
+    {
+      "name": "clarus-bk021-d14-redis",
+      "id": "756ce08f6b4474d71ceb2cf52291599a6a2b4286031dbe8be59c5b3082c1eb55",
+      "image": "redis:7.4.11",
+      "port": "127.0.0.1:55471:6379",
+      "cluster_marker": null
+    },
+    {
+      "name": "clarus-bk021-d14-postgres",
+      "id": "acba05f34a20ea91f03889abd7efda2c97a5a5381544fa2810714d817f46a099",
+      "image": "pgvector/pgvector:pg18",
+      "port": "127.0.0.1:55472:5432",
+      "cluster_marker": "clarus_hc_bk021_d14_fcceb10a6d7487ad"
+    }
+  ],
+  "git_or_source_deletion_before_guard_failure": false
+}
