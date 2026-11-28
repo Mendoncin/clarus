@@ -3,11 +3,13 @@
 BK-009 consumes READY processed_text fenced by processing_attempt, without storage.
 """
 
+import codecs
 import logging
 import re
 import unicodedata
 from io import BytesIO
-from zipfile import BadZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
+from zlib import error as ZlibError
 
 from django.db import transaction
 from django.utils import timezone
@@ -15,24 +17,33 @@ from docx import Document as DocxDocument
 from docx.opc.exceptions import PackageNotFoundError
 from docx.table import Table
 from lxml.etree import XMLSyntaxError
-from pypdf import PdfReader
+from pypdf import PdfReader, apply_configuration
 from pypdf.errors import (
     DependencyError,
     FileNotDecryptedError,
+    LimitReachedError,
     ParseError,
     PdfReadError,
 )
+from pypdf.generic import ArrayObject
 
 from . import indexing
+from .chunking import chunk_text
+from .limits import (
+    MAX_DOCX_EXPANDED_BYTES,
+    MAX_DOCX_PART_BYTES,
+    MAX_DOCX_PARTS,
+    MAX_PDF_PAGE_STREAM_BYTES,
+    MAX_PDF_PAGES,
+    MAX_PDF_STREAM_BYTES,
+    DocumentProcessingError,
+    bounded_join,
+    check_chunks,
+    check_text,
+)
 from .models import Chunk, Document, DocumentFile
 
 logger = logging.getLogger(__name__)
-
-
-class DocumentProcessingError(Exception):
-    def __init__(self, code):
-        self.code = code
-        super().__init__(code)
 
 
 class TransientProcessingError(Exception):
@@ -207,6 +218,18 @@ def _read_file(attached):
         raise TransientProcessingError("Storage read unavailable") from error
 
 
+@apply_configuration(
+    maximum_declared_stream_length=MAX_PDF_PAGE_STREAM_BYTES,
+    array_based_stream_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    zlib_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    lzw_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    run_length_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    brotli_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    jbig2_maximum_output_length=MAX_PDF_PAGE_STREAM_BYTES,
+    image_maximum_buffer_size=MAX_PDF_PAGE_STREAM_BYTES,
+    stream_decoding_work_maximum_length=MAX_PDF_STREAM_BYTES,
+    jbig2dec_binary=None,
+)
 def _extract_pdf(data):
     try:
         # Unsupported encryption can fail during reader construction itself.
@@ -221,35 +244,94 @@ def _extract_pdf(data):
                 raise DocumentProcessingError("encrypted_file") from error
             if not decrypted:
                 raise DocumentProcessingError("encrypted_file")
-        return "\n\n".join(page.extract_text() or "" for page in reader.pages)
+        if len(reader.pages) > MAX_PDF_PAGES:
+            raise DocumentProcessingError("content_too_large")
+
+        def pages():
+            total = 0
+            for page in reader.pages:
+                content = page.get("/Contents")
+                page_size = 0
+                if content is not None:
+                    content = content.get_object()
+                    streams = content if isinstance(content, ArrayObject) else [content]
+                    for stream in streams:
+                        # pypdf's own decoder bounds still apply to each get_data().
+                        # Check before combining streams or extracting page text.
+                        size = len(stream.get_object().get_data())
+                        page_size += size
+                        total += size
+                        if (
+                            page_size > MAX_PDF_PAGE_STREAM_BYTES
+                            or total > MAX_PDF_STREAM_BYTES
+                        ):
+                            raise DocumentProcessingError("content_too_large")
+                yield page.extract_text() or ""
+
+        return bounded_join(pages(), "\n\n")
     except (FileNotDecryptedError, DependencyError) as error:
         raise DocumentProcessingError("encrypted_file") from error
-    except (PdfReadError, ParseError) as error:
+    except LimitReachedError as error:
+        raise DocumentProcessingError("content_too_large") from error
+    except (PdfReadError, ParseError, AttributeError, TypeError, ValueError) as error:
         raise DocumentProcessingError("corrupted_file") from error
 
 
 def _extract_docx(data):
     try:
+        with ZipFile(BytesIO(data)) as archive:
+            parts = archive.infolist()
+            if len(parts) > MAX_DOCX_PARTS:
+                raise DocumentProcessingError("content_too_large")
+            names = [part.filename for part in parts]
+            if len(set(names)) != len(names) or any(
+                part.flag_bits & 1
+                or part.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
+                for part in parts
+            ):
+                raise DocumentProcessingError("corrupted_file")
+            if sum(part.file_size for part in parts) > MAX_DOCX_EXPANDED_BYTES or any(
+                part.file_size > MAX_DOCX_PART_BYTES for part in parts
+            ):
+                raise DocumentProcessingError("content_too_large")
+            # Verify actual bounded expansion and CRC before python-docx loads
+            # the complete package/DOM; never extract members onto the filesystem.
+            total = 0
+            for part in parts:
+                expanded = 0
+                with archive.open(part) as stream:
+                    while block := stream.read(64 * 1024):
+                        expanded += len(block)
+                        total += len(block)
+                        if (
+                            expanded > MAX_DOCX_PART_BYTES
+                            or total > MAX_DOCX_EXPANDED_BYTES
+                        ):
+                            raise DocumentProcessingError("content_too_large")
         # KeyError is the public package/ZIP loading path's missing-part error;
         # ValueError rejects a package whose main part is not a Word document.
         document = DocxDocument(BytesIO(data))
     except (
         PackageNotFoundError,
         BadZipFile,
+        EOFError,
+        ZlibError,
         XMLSyntaxError,
         KeyError,
         ValueError,
     ) as error:
         raise DocumentProcessingError("corrupted_file") from error
-    blocks = []
-    for block in document.iter_inner_content():
-        if isinstance(block, Table):
-            blocks.append(
-                "\n".join(cell.text for row in block.rows for cell in row.cells)
-            )
-        else:
-            blocks.append(block.text)
-    return "\n\n".join(blocks)
+
+    def blocks():
+        for block in document.iter_inner_content():
+            if isinstance(block, Table):
+                yield bounded_join(
+                    (cell.text for row in block.rows for cell in row.cells), "\n"
+                )
+            else:
+                yield block.text
+
+    return bounded_join(blocks(), "\n\n")
 
 
 def _extract(data, content_type):
@@ -257,7 +339,14 @@ def _extract(data, content_type):
         return _extract_pdf(data)
     if content_type == "text/plain":
         try:
-            return data.decode("utf-8-sig")
+            decoder = codecs.getincrementaldecoder("utf-8-sig")()
+
+            def parts():
+                for offset in range(0, len(data), 64 * 1024):
+                    yield decoder.decode(data[offset : offset + 64 * 1024])
+                yield decoder.decode(b"", final=True)
+
+            return bounded_join(parts(), "")
         except UnicodeDecodeError as error:
             raise DocumentProcessingError("invalid_encoding") from error
     if (
@@ -276,9 +365,11 @@ def process_document(
         return
     attached, attempt = claim
     try:
-        text = normalize_text(_extract(_read_file(attached), attached.content_type))
+        raw = check_text(_extract(_read_file(attached), attached.content_type))
+        text = check_text(normalize_text(raw))
         if not text:
             raise DocumentProcessingError("no_extractable_text")
+        check_chunks(chunk_text(text))
         _finalize(document_id, document_file_id, processing_generation, attempt, text)
     except TransientProcessingError as error:
         # Internal attempt context only; never passed through the Celery payload.

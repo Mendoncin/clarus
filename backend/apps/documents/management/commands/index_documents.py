@@ -4,6 +4,7 @@ from django.db.models import Exists, OuterRef
 
 from apps.documents import indexing
 from apps.documents.embeddings import EmbeddingError
+from apps.documents.limits import DocumentProcessingError
 from apps.documents.models import Chunk, Document
 
 
@@ -52,7 +53,7 @@ class Command(BaseCommand):
         for document_id, attempt in candidates:
             try:
                 indexing.index_document(document_id, attempt)
-            except EmbeddingError:
+            except (EmbeddingError, DocumentProcessingError):
                 failures += 1
                 # Never print raw provider payloads or configuration values.
                 self.stderr.write(
