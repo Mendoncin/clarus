@@ -1,0 +1,16 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_throttling.py', '-q', '--tb=short', '-rA']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-wsl
+START_UTC: 2026-11-28T05:02:20.433616+00:00
+......                                                                   [100%]
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED backend/tests/test_throttling.py::test_global_user_separation_and_expiry
+PASSED backend/tests/test_throttling.py::test_message_post_throttled_before_handler
+PASSED backend/tests/test_throttling.py::test_login_ip_and_untrusted_forwarded_header
+PASSED backend/tests/test_throttling.py::test_global_http_limit_and_per_user_separation
+PASSED backend/tests/test_throttling.py::test_message_scope_is_separate_per_user
+PASSED backend/tests/test_throttling.py::test_default_rates_and_scopes
+6 passed in 5.20s
+
+EXIT_CODE: 0
+END_UTC: 2026-11-28T05:02:31.300158+00:00

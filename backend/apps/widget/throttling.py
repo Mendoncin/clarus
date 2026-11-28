@@ -11,6 +11,17 @@ class WidgetSessionCreationThrottle(SimpleRateThrottle):
         }
 
 
+class WidgetSessionAssistantThrottle(SimpleRateThrottle):
+    scope = "widget_sessions_assistant"
+
+    def get_cache_key(self, request, view):
+        # URL resolver supplies a canonical UUID, preventing spelling variations.
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": view.kwargs["public_id"],
+        }
+
+
 class _WidgetMessageBucket(SimpleRateThrottle):
     """Read-only admission snapshot; only the composite may commit a hit.
 

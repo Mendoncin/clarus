@@ -1,0 +1,46 @@
+F....................................................................... [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+........................................................................ [ 71%]
+......................................................................F. [ 89%]
+.........................................                                [100%]
+================================== FAILURES ===================================
+____ test_shared_three_channels_assistants_tenants_no_provider_after_limit ____
+backend\tests\test_security_abuse.py:63: in test_shared_three_channels_assistants_tenants_no_provider_after_limit
+    assert result.status_code == 429
+E   assert 400 == 429
+E    +  where 400 = <Response status_code=400, "application/json">.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  django.request:log.py:283 Too Many Requests: /api/conversations/67064a27-aee7-41a5-baf7-35d89902ddb4/messages/
+WARNING  django.request:log.py:283 Bad Request: /api/widget/b449cb8a-00a4-428b-9380-98fa45ddaeb5/messages/
+___________ test_concurrent_cache_history_admission_is_approximate ____________
+backend\tests\test_security_abuse.py:172: in test_concurrent_cache_history_admission_is_approximate
+    monkeypatch.setattr(LocMemCache, "get", snapshot)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py:625: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py:318: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py:460: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py:402: in __get_result
+    raise self._exception
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_security_abuse.py:172: in <lambda>
+    monkeypatch.setattr(LocMemCache, "get", snapshot)
+                                    ^^^^^^^^^^
+backend\tests\test_security_abuse.py:168: in admitted
+    if key == "throttle_institution_ai_17":
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\throttling.py:43: in enforce_institution_ai_limit
+    raise Throttled(wait=throttle.wait())
+E   rest_framework.exceptions.Throttled: Request was throttled. Expected available in 3600 seconds.
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_abuse.py::test_shared_three_channels_assistants_tenants_no_provider_after_limit
+FAILED backend/tests/test_security_abuse.py::test_concurrent_cache_history_admission_is_approximate
+2 failed, 399 passed in 162.11s (0:02:42)

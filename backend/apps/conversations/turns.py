@@ -6,6 +6,7 @@ events survive downstream failures. No history is passed to RAG.
 
 import secrets
 
+from config.throttling import enforce_institution_ai_limit
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -64,6 +65,7 @@ def ask(*, user: User, conversation_id: int, question: str) -> tuple[Message, Me
 
 
 def _run_turn(*, conversation, question):
+    enforce_institution_ai_limit(conversation.institution_id)
     with transaction.atomic():
         user_message = Message.objects.create(
             conversation=conversation, role=Message.Role.USER, content=question

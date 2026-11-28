@@ -27,6 +27,7 @@ def test_explicit_proxy_count(monkeypatch, value, expected):
 
 @pytest.mark.parametrize("cache_url", [None, "", "   ", "redis://localhost:6379/1"])
 def test_production_cache_and_docs(monkeypatch, cache_url):
+    monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")
     monkeypatch.setenv("CELERY_BROKER_URL", "redis://localhost:6379/0")

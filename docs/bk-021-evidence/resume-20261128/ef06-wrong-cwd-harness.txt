@@ -1,0 +1,28 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\PortfÃ³lio\\Clarus\\venv\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches', '-q', '--tb=short', '-rA', '-x']
+CWD: C:\Users\gabri_fe0vgg3\OneDrive\Documentos\PortfÃ³lio\clarus-main
+START_UTC: 2026-11-28T05:09:06.046577+00:00
+E
+=================================== ERRORS ====================================
+_____________ ERROR at setup of test_registered_source_invariance _____________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-main', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+---------------------------- Captured stderr setup ----------------------------
+fatal: not a git repository: 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-main'
+=========================== short test summary info ===========================
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 5.02s
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T05:09:18.558529+00:00

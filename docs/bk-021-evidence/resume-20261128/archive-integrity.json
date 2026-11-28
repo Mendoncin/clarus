@@ -1,0 +1,9 @@
+{
+  "created_utc": "2026-11-28T05:11:01.512293+00:00",
+  "archive": "tested-overlay.tar.gz",
+  "sha256": "dd72c207d6ab44381e5df45ada8710bcfb30d09d8282b7c6a0322082b4907370",
+  "verified_overlay_members": 38,
+  "base_commit": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4",
+  "source_snapshots_unchanged": true,
+  "contains_only_reviewed_overlay_files": "No actual .env secrets, credentials, database data or Git objects; .env.example contains placeholders"
+}

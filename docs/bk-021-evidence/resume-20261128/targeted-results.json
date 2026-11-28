@@ -1,0 +1,22 @@
+[
+  {
+    "group": "historical-scorer",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Scripts\\python.exe",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation",
+      "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected",
+      "backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked",
+      "backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized",
+      "backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified",
+      "backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint",
+      "backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer",
+      "backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer",
+      "-q",
+      "--tb=short",
+      "-rA"
+    ],
+    "started_utc": "2026-11-28T04:41:01.959126+00:00",
+    "exit_code": 1
+  }
+]

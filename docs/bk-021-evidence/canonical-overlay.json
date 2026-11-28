@@ -1,0 +1,164 @@
+{
+  "worktree": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-canonical",
+  "base": "fcddd912a561fbf76ceaf1c25970c4b4c91d4db4",
+  "overlay": [
+    {
+      "path": ".env.example",
+      "sha256": "135057018200e0eb1ec58f42d9acb1cbe6b802e5d6abbab430a0b480530f3f11"
+    },
+    {
+      "path": "README.md",
+      "sha256": "6837141859480574a1301927e538da6ae551e61adbc69ebf6be577667f1d4739"
+    },
+    {
+      "path": "backend/apps/accounts/admin.py",
+      "sha256": "cacc93b093897d5336d19b07f76828ad32065b6a3842355d25b451759e2bcf74"
+    },
+    {
+      "path": "backend/apps/accounts/forms.py",
+      "sha256": "02b8976ed17ea25b5b8e7e8f1b4625e6d9a60851f64e6d66ab67919a5871185b"
+    },
+    {
+      "path": "backend/apps/conversations/turns.py",
+      "sha256": "5f782ca9a6c795fea7bdee1ba33a9a0a643dec58d850f6731c572bc76e1851f1"
+    },
+    {
+      "path": "backend/apps/documents/chunking.py",
+      "sha256": "9abefb900e16da99de8262772e96a68d93446151f9f5733e0cb0928fc3c728d7"
+    },
+    {
+      "path": "backend/apps/documents/indexing.py",
+      "sha256": "61fe2eb7f1a0eb9aa7e669fa553a10e958e1e88b5bafd40b7e767d7fc529a005"
+    },
+    {
+      "path": "backend/apps/documents/limits.py",
+      "sha256": "8fc247914953fba76fc6f053cb463b236470353e2c22d676c4f8fedb5a21e3a5"
+    },
+    {
+      "path": "backend/apps/documents/management/commands/index_documents.py",
+      "sha256": "b6b64b1b051978e369979fea37510684ea0c9a6d96cf5ddaf5f084792f5365f3"
+    },
+    {
+      "path": "backend/apps/documents/processing.py",
+      "sha256": "7a120a0cbb38dd98fd18300b97a35c8e3a34964d561fe7f8e215dff1222be462"
+    },
+    {
+      "path": "backend/apps/integrations/views.py",
+      "sha256": "22090523432989a01ea033f4aec0dad2f7b53606bc19af9de3dbd658ede65cdd"
+    },
+    {
+      "path": "backend/apps/widget/throttling.py",
+      "sha256": "22a0f2d80422bc4fb0a46eab1fada7066e49205836c794d9e41cad60e26e6a1f"
+    },
+    {
+      "path": "backend/apps/widget/views.py",
+      "sha256": "af7759b24285f5e1a541570afb2dc104f341d1ab51690a9fe6281be4d2138f97"
+    },
+    {
+      "path": "backend/config/admin_apps.py",
+      "sha256": "cb8ccf74dfc2b535ae12af104d5663923c0e1d4f491b643d32b2c79b5679447b"
+    },
+    {
+      "path": "backend/config/admin_site.py",
+      "sha256": "1cc4a58080b684182dabcf92283283d54f729fd2deccc22a68c20a515e4c9773"
+    },
+    {
+      "path": "backend/config/asgi.py",
+      "sha256": "6e95fe3e18591a332316a3c2833b7ad8ba88a82a0dc0fd3e31b496769ed27c8d"
+    },
+    {
+      "path": "backend/config/celery.py",
+      "sha256": "0290a0b48c184ffc3d3802292415a42ec09ac2fc803c1512c5d8ea8cd9e40048"
+    },
+    {
+      "path": "backend/config/rates.py",
+      "sha256": "33b8264ee228c167f8e5ffce6e78e10541c493dc21f79a3f2f951af78255467e"
+    },
+    {
+      "path": "backend/config/settings/base.py",
+      "sha256": "c74fbfa9695ef86a4cfc8f4e7e035576e3f54ecf9be9c108475fdfb09bbcf394"
+    },
+    {
+      "path": "backend/config/settings/production.py",
+      "sha256": "6a37666c52bd27292328645038d3f090765b9547cad799be1c7b0ba48047e885"
+    },
+    {
+      "path": "backend/config/throttling.py",
+      "sha256": "5cc53c3fda3c2f578b12aab6e06af6b3e812f2c2981b5cbbdef86db3b3188fde"
+    },
+    {
+      "path": "backend/config/wsgi.py",
+      "sha256": "9e908bd7b982a05732946cf9013de152c7218d9c17314da6041c06c3aef8502b"
+    },
+    {
+      "path": "backend/tests/run_bk021_mutations.py",
+      "sha256": "d0f9a316178546ad0565a5360cda9ef1adfffc731d58ffdb83971efd0f73363a"
+    },
+    {
+      "path": "backend/tests/test_api_settings.py",
+      "sha256": "f03ee5e449da647d2d8f57de827b0449e287904a8a48eafb1ffdfb4b8fbc2e1c"
+    },
+    {
+      "path": "backend/tests/test_embeddings.py",
+      "sha256": "b9ab0daa0ce8de6d9abc07b11b5434c732306e7a9b433af06f7d9b74db458968"
+    },
+    {
+      "path": "backend/tests/test_jobs.py",
+      "sha256": "850061a55e04efd8b54deea0a09462c15321dfd45024a52b6c1312483a60a79c"
+    },
+    {
+      "path": "backend/tests/test_security_abuse.py",
+      "sha256": "58d312141c05332f6d9c9c9680d7f33befa87934f1c3d90d88cfe1dab6af7f4f"
+    },
+    {
+      "path": "backend/tests/test_security_admin.py",
+      "sha256": "c507a46ddf34ab2d199791375e218b43baa6f2a0ea66727a2fb6b38eee96ff54"
+    },
+    {
+      "path": "backend/tests/test_security_adversarial.py",
+      "sha256": "d1a26619056bb0a9da6c8c93091010ee3a5059a844e6a72cc343ecfc3394b420"
+    },
+    {
+      "path": "backend/tests/test_security_cache_integration.py",
+      "sha256": "b00dc1df52d027e87d9daaef4c5da6b90ebcbdf27651f2a884d0b6540e9ab9dc"
+    },
+    {
+      "path": "backend/tests/test_security_deployment.py",
+      "sha256": "5c30cddad174cbfc6efbeea1b58c57bb2247400efcac8ebf0938bb4322b2e416"
+    },
+    {
+      "path": "backend/tests/test_security_documents.py",
+      "sha256": "d32a905f485c70e8189dfcdeea5d9aef44ac48c00e5176c5230abf2e81ee9366"
+    },
+    {
+      "path": "backend/tests/test_web.py",
+      "sha256": "46562d17e90cfa7e4bb4568068044c58fee6471670db87e44c48e475ca411e19"
+    },
+    {
+      "path": "docs/bk-021-security-hardening-report.md",
+      "sha256": "26dae399f2ec6add2156cb7b0630beefc084a39a7a1843bd3a69835267082d43"
+    },
+    {
+      "path": "docs/integrations.md",
+      "sha256": "a66b901399ebad12336c7c124f99e573be6f982178bc39bbde166ef37555dfb6"
+    },
+    {
+      "path": "docs/security.md",
+      "sha256": "d4799398429ae905f4182b10e6a1656c289ceb181c9248275e1d2cdce153c8bb"
+    },
+    {
+      "path": "docs/widget.md",
+      "sha256": "cf2b745611339d1ba83471713adf725deabb359083ba9a586d65bac9fb1e1b0e"
+    }
+  ],
+  "non_collected_utility_update": "Only run_bk021_mutations.py updated after global collection to fix Windows UTF-8 mutation writes; application and collected tests unchanged.",
+  "post_collection_audit_updates": {
+    "paths": [
+      "backend/config/admin_site.py",
+      "backend/tests/test_security_admin.py"
+    ],
+    "change": "Only sensitive POST error-report marking before Admin cache access and its additional test/import. Normal HTTP, authorization and quota logic unchanged.",
+    "verification": "security-final.txt: 120 passed after this change. The global collected 119 of these cases before this audit refinement.",
+    "snapshot_scope": "overlay records final copied-file hashes. Separate pre-redaction hashes were not retained; the pre/post collection distinction is documented, not reconstructed as a recorded snapshot."
+  }
+}

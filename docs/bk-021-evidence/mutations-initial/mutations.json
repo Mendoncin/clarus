@@ -1,0 +1,114 @@
+[
+  {
+    "mutation": "institution_filter",
+    "source": "apps/documents/views.py",
+    "test": "test_security_adversarial.py::test_AT01_existing_foreign_resources",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-institution_filter.txt"
+  },
+  {
+    "mutation": "assistant_filter",
+    "source": "apps/documents/indexing.py",
+    "test": "test_security_adversarial.py::test_AT02_AT05_provider_boundary[chat]",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-assistant_filter.txt"
+  },
+  {
+    "mutation": "ownership",
+    "source": "apps/conversations/views.py",
+    "test": "test_security_adversarial.py::test_AT03_conversation_and_feedback_ownership",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-ownership.txt"
+  },
+  {
+    "mutation": "admin_throttle",
+    "source": "config/admin_site.py",
+    "test": "test_security_admin.py::test_AU05_admin_excessive_login",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-admin_throttle.txt"
+  },
+  {
+    "mutation": "token_revocation",
+    "source": "apps/accounts/forms.py",
+    "test": "test_security_admin.py::test_AU04_real_admin_password_change_revokes_token",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-token_revocation.txt"
+  },
+  {
+    "mutation": "extracted_characters",
+    "source": "apps/documents/limits.py",
+    "test": "test_security_documents.py::test_extracted_character_boundary_unicode[2000001]",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-extracted_characters.txt"
+  },
+  {
+    "mutation": "chunk_limit",
+    "source": "apps/documents/chunking.py",
+    "test": "test_security_documents.py::test_processing_rejects_chunk_count_before_index_dispatch",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-chunk_limit.txt"
+  },
+  {
+    "mutation": "pdf_pages",
+    "source": "apps/documents/processing.py",
+    "test": "test_security_documents.py::test_pdf_page_boundary[501]",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-pdf_pages.txt"
+  },
+  {
+    "mutation": "institution_quota",
+    "source": "apps/conversations/turns.py",
+    "test": "test_security_abuse.py::test_shared_three_channels_assistants_tenants_no_provider_after_limit",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-institution_quota.txt"
+  },
+  {
+    "mutation": "quota_per_assistant",
+    "source": "apps/conversations/turns.py",
+    "test": "test_security_abuse.py::test_shared_three_channels_assistants_tenants_no_provider_after_limit",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-quota_per_assistant.txt"
+  },
+  {
+    "mutation": "widget_session_assistant",
+    "source": "apps/widget/views.py",
+    "test": "test_security_abuse.py::test_widget_session_assistant_bucket_survives_ip_rotation",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-widget_session_assistant.txt"
+  },
+  {
+    "mutation": "integration_reads",
+    "source": "apps/integrations/views.py",
+    "test": "test_security_abuse.py::test_integration_conversation_reads_share_throttle_and_preserve_scope",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-integration_reads.txt"
+  },
+  {
+    "mutation": "provider_store",
+    "source": "apps/assistants/generation.py",
+    "test": "test_security_adversarial.py::test_AT02_AT05_provider_boundary[chat]",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-provider_store.txt"
+  },
+  {
+    "mutation": "development_fallback",
+    "source": "config/celery.py",
+    "test": "test_security_admin.py::test_AU06_entrypoint_without_settings_is_never_development[wsgi]",
+    "status": "DETECTED",
+    "exit_code": 1,
+    "log": "mutation-development_fallback.txt"
+  }
+]

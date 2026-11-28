@@ -1,0 +1,5 @@
+import os,runpy,sys
+os.environ['CLARUS_BK021_DB_NAMESPACE']='clarus_bk021_diagnostic'
+runner='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py'
+sys.argv=[runner,'backend/tests/test_analytics_f01_fallback.py','--reuse-db','-xq','--tb=short']
+runpy.run_path(runner,run_name='__main__')

@@ -1,0 +1,79 @@
+import json,subprocess,hashlib,shutil,datetime
+from pathlib import Path
+import psycopg
+from psycopg import sql
+base=Path('C:/Users/gabri_fe0vgg3/AppData/Local/Temp')
+project=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main')
+e=project/'docs/bk-021-evidence/d14-20261128'
+record={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'resources':[]}
+query="Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine -match 'integrated-global|scoring_process.py|ef02_oracle.py|ef04_oracle.py|clarus-bk021-run.py|d14-validation.py' } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress"
+processes=subprocess.check_output(['powershell.exe','-NoProfile','-Command',query]).decode().strip()
+active=json.loads(processes) if processes else []
+record['active_test_processes_before_cleanup']=active
+assert not active,'Active test processes; cleanup refused'
+meta=json.loads((e/'final-recovery-integrity.json').read_text())
+assert meta['runner_exit_code']==0 and not meta['changed'] and meta['verified_snapshot_files']==595
+# Stop only the dedicated containers whose full IDs and labels were recorded.
+existing_names=set(subprocess.check_output(['docker.exe','ps','-a','--format','{{.Names}}']).decode().splitlines())
+for owned in json.loads((e/'services.json').read_text())['owned']:
+ if owned['name'] not in existing_names:
+  prior=json.loads((e/'cleanup-initial-utf8-error.json').read_text())
+  assert any(v['id']==owned['id'] and v['name']==owned['name'] for v in prior['already_stopped_containers'])
+  record['resources'].append({'kind':'owned dedicated container','name':owned['name'],'id':owned['id'],'removed_by_auto_remove':True,'completed_in_prior_guarded_attempt':True})
+  continue
+ item=json.loads(subprocess.check_output(['docker.exe','inspect',owned['name']]))[0]
+ assert item['Id']==owned['id']
+ assert item['Config']['Labels']['clarus.purpose']=='bk021-d14-tests'
+ assert item['HostConfig']['AutoRemove'] is True
+ subprocess.check_call(['docker.exe','stop',owned['name']])
+ record['resources'].append({'kind':'owned dedicated container','name':owned['name'],'id':owned['id'],'removed_by_auto_remove':True})
+# Remove only the current run's two explicitly named temporary databases.
+info=json.loads(subprocess.check_output(['docker.exe','inspect','clarus-bk012-postgres']))[0]
+env=dict(v.split('=',1) for v in info['Config']['Env'] if '=' in v)
+with psycopg.connect(dbname='postgres',user=env.get('POSTGRES_USER','postgres'),password=env['POSTGRES_PASSWORD'],host='127.0.0.1',port=55432,autocommit=True) as connection:
+ for name in ['test_clarus_f07_bk021_d14','test_clarus_f07_bk021_d14_mutations']:
+  exists=bool(connection.execute('select 1 from pg_database where datname=%s',(name,)).fetchone())
+  if exists:
+   count=connection.execute('select count(*) from pg_stat_activity where datname=%s',(name,)).fetchone()[0]
+   if count:
+    record['resources'].append({'kind':'owned test database','name':name,'removed':False,'reason':'active connections retained; no force termination'})
+    continue
+   connection.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(name)))
+  record['resources'].append({'kind':'owned test database','name':name,'existed':exists,'removed':exists,'absent':True})
+# Preserve all known BK021 runner sources before removing them.
+known=['admin-unicode','canonical-f07-suite','canonical-suite','deploy','development','diagnostic','eval-tests','overlay','prepare-eval','redis-tests','run','d14-checks','d14-env','d14-final-checks','d14-group','d14-node-tests','d14-pg-tests','d14-redis-tests','d14-services','d14-validation','d14-final-cleanup']
+retired=e/'retired-runners';retired.mkdir(exist_ok=True)
+runner_hashes={}
+for suffix in known:
+ p=base/('clarus-bk021-'+suffix+'.py')
+ assert p.is_file(),p
+ data=p.read_bytes();(retired/(p.name+'.txt')).write_bytes(data);runner_hashes[p.name]=hashlib.sha256(data).hexdigest()
+(retired/'manifest.json').write_text(json.dumps(runner_hashes,indent=2)+'\n')
+# Both source overlays were archived, verified and have no unrecognized env files.
+archive=json.loads((e/'prior-canonical-preservation.json').read_text())
+old=base/'clarus-bk021-canonical'
+assert hashlib.sha256((e/archive['archive']).read_bytes()).hexdigest()==archive['archive_sha256']
+assert (old/'.git').read_text(encoding='utf-8').strip()==archive['git_pointer']
+for rel,digest in archive['files_sha256'].items():assert hashlib.sha256((old/rel).read_bytes()).hexdigest()==digest,rel
+assert not [p for p in old.glob('.env*') if p.name!='.env.example']
+subprocess.check_call(['git.exe','-C',str(project),'worktree','remove','--force',str(old)])
+record['resources'].append({'kind':'prior owned BK021 canonical worktree','path':str(old),'removed':not old.exists(),'preserved':'prior-canonical-overlay.tar.gz'})
+snapshot=base/'clarus-bk021-d14-worktree';objects=base/'clarus-bk021-d14-objects.git'
+assert 'clarus-bk021-d14-objects.git/worktrees/clarus-bk021-d14-worktree' in (snapshot/'.git').read_text()
+subprocess.check_call(['wsl.exe','--exec','/usr/bin/git','--git-dir','/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-objects.git','worktree','remove','--force','/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-worktree'])
+assert not snapshot.exists()
+record['resources'].append({'kind':'D14 frozen worktree','path':str(snapshot),'removed':True,'preserved':'tested-overlay.tar.gz + integrated-global-snapshot.json + base Git objects'})
+assert not (objects/'worktrees').exists() or not list((objects/'worktrees').iterdir())
+shutil.rmtree(objects)
+record['resources'].append({'kind':'owned bare Git copy','path':str(objects),'removed':not objects.exists()})
+private=base/'clarus-bk021-d14-env'
+assert (private/'pyvenv.cfg').is_file() and (private/'Lib/site-packages').is_dir()
+shutil.rmtree(private)
+record['resources'].append({'kind':'private copied dependency environment','path':str(private),'removed':not private.exists(),'preserved':'environment-copy.json + original unchanged environment'})
+for suffix in known:
+ p=base/('clarus-bk021-'+suffix+'.py');p.unlink();record['resources'].append({'kind':'owned temporary runner','path':str(p),'removed':not p.exists(),'sha256':runner_hashes[p.name]})
+record['preexisting_preserved']=['BK020 worktrees and their metadata','original Clarus venv','clarus-bk012-postgres container','preexisting databases, including earlier BK021 test namespaces']
+record['containers_after']=subprocess.check_output(['docker.exe','ps','--format','{{.Names}} {{.Ports}}']).decode()
+record['original_git_worktrees_after']=subprocess.check_output(['git.exe','-C',str(project),'worktree','list','--porcelain']).decode('utf-8')
+(e/'final-resources-cleanup.json').write_text(json.dumps(record,indent=2)+'\n')
+print('Owned BK021 resources removed; archived evidence preserved; preexisting resources retained',flush=True)

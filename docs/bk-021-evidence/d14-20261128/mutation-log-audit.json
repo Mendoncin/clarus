@@ -1,0 +1,100 @@
+[
+  {
+    "mutation": "institution_filter",
+    "valid": true,
+    "assertions": [
+      "E   assert 200 == 404"
+    ]
+  },
+  {
+    "mutation": "assistant_filter",
+    "valid": true,
+    "assertions": [
+      "E   assert [[5, 6]] == [[5]]"
+    ]
+  },
+  {
+    "mutation": "ownership",
+    "valid": true,
+    "assertions": [
+      "E   assert 200 == 404"
+    ]
+  },
+  {
+    "mutation": "admin_throttle",
+    "valid": true,
+    "assertions": [
+      "E   assert 200 == 429"
+    ]
+  },
+  {
+    "mutation": "token_revocation",
+    "valid": true,
+    "assertions": [
+      "E   AssertionError: assert not True"
+    ]
+  },
+  {
+    "mutation": "extracted_characters",
+    "valid": true,
+    "assertions": [
+      "E   Failed: DID NOT RAISE DocumentProcessingError"
+    ]
+  },
+  {
+    "mutation": "chunk_limit",
+    "valid": true,
+    "assertions": [
+      "E   AssertionError: assert 'ready' == 'failed'"
+    ]
+  },
+  {
+    "mutation": "pdf_pages",
+    "valid": true,
+    "assertions": [
+      "E   AssertionError: assert 'no_extractable_text' == 'content_too_large'"
+    ]
+  },
+  {
+    "mutation": "institution_quota",
+    "valid": true,
+    "assertions": [
+      "E   assert 201 == 429"
+    ]
+  },
+  {
+    "mutation": "quota_per_assistant",
+    "valid": true,
+    "assertions": [
+      "E   assert 201 == 429"
+    ]
+  },
+  {
+    "mutation": "widget_session_assistant",
+    "valid": true,
+    "assertions": [
+      "E   assert (201 == 429)"
+    ]
+  },
+  {
+    "mutation": "integration_reads",
+    "valid": true,
+    "assertions": [
+      "E   assert (200 == 429)"
+    ]
+  },
+  {
+    "mutation": "provider_store",
+    "valid": true,
+    "assertions": [
+      "E   assert True is False"
+    ]
+  },
+  {
+    "mutation": "development_fallback",
+    "valid": true,
+    "assertions": [
+      "E   assert 'DJANGO_SECRET_KEY' in 'Traceback (most recent call last):\\n  File \"<string>\", line 1, in <module>\\n    import config.wsgi; from django.conf ...G is False\\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n'"
+    ]
+  }
+]

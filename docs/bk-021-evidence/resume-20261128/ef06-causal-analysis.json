@@ -1,0 +1,41 @@
+{
+  "created_utc": "2026-11-28T05:10:19.411163+00:00",
+  "mode": "read-only diagnostic after mandatory EF06 stop; no modified contracts, no new test execution",
+  "test": "backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches",
+  "first_failure": "protected blob changed: backend/apps/documents/indexing.py",
+  "registered_source_invariance": "PASSED for all 3 immutable producers",
+  "changed_protected_files": [
+    {
+      "path": "backend/apps/documents/indexing.py",
+      "historical_sha256": "90289cd90f4014955caa530861fc33f3fe361ba52bd3e0ce7edcad203b6e9700",
+      "bk021_sha256": "4bf03961bcab82ea7a501d9b0b157d537099aeb4a0cfe88240168f5231df2604"
+    },
+    {
+      "path": "backend/apps/documents/processing.py",
+      "historical_sha256": "1766b0ce200f8c657514ff3618839a10324fdb9686b5e20be3030e66cb95e70d",
+      "bk021_sha256": "8a6ecc254aea7fdd5083ec6178e667362541f306eca68c0a9e86a8356e792b01"
+    },
+    {
+      "path": "backend/config/celery.py",
+      "historical_sha256": "6806f905757ccce03b3aca1851779d0f9cabf5fb83954654473b15471880d00a",
+      "bk021_sha256": "eafae3d7f697fa2fea5a00d2f6cfec38f30922c8013a06bf92ed3e1a2c465b19"
+    },
+    {
+      "path": "backend/config/settings/base.py",
+      "historical_sha256": "10612f401da6176846f93c3d15c6aca2649e075d40754ecb79077e6944559090",
+      "bk021_sha256": "a663130b3884e720acf05d073034a7097600033f882bb3fcde8714594747c9b3"
+    }
+  ],
+  "new_transitive_dependencies": [
+    "backend/apps/documents/limits.py",
+    "backend/config/rates.py"
+  ],
+  "missing_transitive_dependencies": [],
+  "chunker_matches_historical_pin": true,
+  "historical_contract_files": {
+    "backend/tests/ef06_support.py": "0a8bad42b491013dc4ca7c4ec134839ba78bab6ce0067e448ca2a8aea1ad2c5d",
+    "backend/tests/test_evaluation_phase_ef06_sut.py": "c3de6eac7ccba8f52c91583d1dc5c271afc9c0fc50fa539d207448ac4b39ce73",
+    "backend/apps/documents/evaluation/reevaluation.py": "9e1d022429c070e81860212bdc72d65c2b808cbf73805d26514f36d9da8eb263",
+    "backend/apps/documents/evaluation/scorer_identity_source.py": "b15fc2b7d6476630cbaa3c25202c4fc0358997191bec4ee3958991f3d8fa3985"
+  }
+}

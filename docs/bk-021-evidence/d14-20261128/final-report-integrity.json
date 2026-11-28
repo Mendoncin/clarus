@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-28T14:54:17.967867+00:00",
+  "report_sha256": "ca6d040032c6753a669f3be5abe775d5ef897a7dbf570a0b27bf1d0fa4950b0c",
+  "missing_local_links": [],
+  "placeholders": 0,
+  "trailing_whitespace_lines": 0,
+  "findings_rows": 14,
+  "decisions_rows": 14,
+  "acceptance_criteria_rows": 41,
+  "status": "READY FOR INDEPENDENT REVIEW",
+  "global_exit_code": 0,
+  "global_log_sha256": "7a4a7c75bd3e12aeaea2a8e6cef515af8108b5b2f7f0f7bcd06c783d58b3f431",
+  "known_host_limitation": "1 symlink scenario not run; production infrastructure unverified",
+  "application_and_test_code_changed_in_final_recovery": false
+}

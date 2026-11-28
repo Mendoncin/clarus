@@ -1,0 +1,43 @@
+..................................F..................................... [ 61%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+_______ test_TI01_foreign_actions_and_legitimate_controls[delete_file] ________
+..\Clarus\venv\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.CheckViolation: new row for relation "documents_document" violates check constraint "documents_text_only_ready"
+E   DETAIL:  Failing row contains (2059, Shared name, , pending, 2026-11-28 00:07:53.471574+00, 2026-11-28 00:07:53.47159+00, 3603, 2667, null, Current content, , 1, 0).
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_security_adversarial.py:393: in test_TI01_foreign_actions_and_legitimate_controls
+    Document.objects.filter(pk=document.pk).update(status=Document.Status.PENDING)
+..\Clarus\venv\Lib\site-packages\django\db\models\query.py:1446: in update
+    rows = query.get_compiler(self.db).execute_sql(ROW_COUNT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\models\sql\compiler.py:2139: in execute_sql
+    row_count = super().execute_sql(result_type)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\models\sql\compiler.py:1643: in execute_sql
+    cursor.execute(sql, params)
+..\Clarus\venv\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\Clarus\venv\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\Clarus\venv\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: new row for relation "documents_document" violates check constraint "documents_text_only_ready"
+E   DETAIL:  Failing row contains (2059, Shared name, , pending, 2026-11-28 00:07:53.471574+00, 2026-11-28 00:07:53.47159+00, 3603, 2667, null, Current content, , 1, 0).
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_TI01_foreign_actions_and_legitimate_controls[delete_file]
+1 failed, 117 passed in 89.51s (0:01:29)

@@ -150,6 +150,7 @@ def test_invalid_json_response(provider):
 
 @pytest.mark.parametrize("key", [None, "", "   ", "  fake-key  "])
 def test_production_key(monkeypatch, key):
+    monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
     monkeypatch.setenv("CACHE_URL", "redis://localhost:6379/1")
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")

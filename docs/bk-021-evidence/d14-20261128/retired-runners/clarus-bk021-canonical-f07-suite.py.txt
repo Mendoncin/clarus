@@ -1,0 +1,5 @@
+import os,runpy,sys
+os.environ['CLARUS_BK021_DB_NAMESPACE']='clarus_f07_bk021_canonical'
+runner='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py'
+sys.argv=[runner,'--reuse-db','--create-db','-q','--tb=short']
+runpy.run_path(runner,run_name='__main__')

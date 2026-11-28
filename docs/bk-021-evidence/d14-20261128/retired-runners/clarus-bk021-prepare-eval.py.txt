@@ -1,0 +1,5 @@
+import secrets, subprocess
+marker='clarus_hc_bk021_'+secrets.token_hex(12)
+password=secrets.token_urlsafe(24)
+subprocess.run(['docker.exe','run','--rm','-d','--name','clarus-bk021-evaluation-postgres','--label','clarus.purpose=bk021-tests','-e','POSTGRES_PASSWORD='+password,'-e','CLARUS_DISPOSABLE_PG_CLUSTER='+marker,'-p','127.0.0.1:55462:5432','pgvector/pgvector:pg18','postgres','-c','cluster_name='+marker],check=True)
+print('Created disposable BK-021 evaluation cluster; no credentials printed.')

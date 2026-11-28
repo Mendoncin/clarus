@@ -524,3 +524,9 @@ timestamps still permit participation inference. H/F/T adjacency protects one
 complete Conversation, not a person; k Conversations can degrade the person-level
 group bound with k. No person-level contribution bounding is claimed. F08 must
 assess these residual risks before release. Publication gates stay disabled.
+# BK-021 security supplement
+
+See [security policy](security.md) for the shared institutional AI quota and the
+120/minute per-session read budget now shared by Conversation list/retrieve/HEAD
+and Message history. Credential schemes, one-hour sessions, revocation and ownership
+remain unchanged. These guards do not replace authentication.

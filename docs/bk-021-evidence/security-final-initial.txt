@@ -1,0 +1,18 @@
+..................................F..................................... [ 61%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+_______ test_TI01_foreign_actions_and_legitimate_controls[delete_file] ________
+backend\tests\test_security_adversarial.py:408: in test_TI01_foreign_actions_and_legitimate_controls
+    assert getattr(world.b.api, method)(target).status_code == status
+E   assert 409 == 204
+E    +  where 409 = <Response status_code=409, "application/json">.status_code
+E    +    where <Response status_code=409, "application/json"> = delete('/api/documents/1856/file/')
+E    +      where delete = getattr(<rest_framework.test.APIClient object at 0x00000197D76866D0>, 'delete')
+E    +        where <rest_framework.test.APIClient object at 0x00000197D76866D0> = namespace(institution=<Institution: b>, admin=<User: admin-b@example.com>, assistants=[<Assistant: Assistant-b-0>, <As...tionCredential: IntegrationCredential object (629)>, secret='DKSWOVwEmlfb.OvdkrTG73zfW7qWM027TxQ6f_M1-DbXDNCqzSBc-bRw').api
+E    +          where namespace(institution=<Institution: b>, admin=<User: admin-b@example.com>, assistants=[<Assistant: Assistant-b-0>, <As...tionCredential: IntegrationCredential object (629)>, secret='DKSWOVwEmlfb.OvdkrTG73zfW7qWM027TxQ6f_M1-DbXDNCqzSBc-bRw') = namespace(a=namespace(institution=<Institution: a>, admin=<User: admin-a@example.com>, assistants=[<Assistant: Assista..., provider=<MagicMock name='mock().__enter__()' id='1751664030256'>, captured=[], embeddings=<Mock id='1751622216944'>).b
+------------------------------ Captured log call ------------------------------
+WARNING  django.request:log.py:283 Not Found: /api/documents/1856/file/
+WARNING  django.request:log.py:283 Conflict: /api/documents/1856/file/
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_TI01_foreign_actions_and_legitimate_controls[delete_file]
+1 failed, 117 passed in 119.93s (0:01:59)

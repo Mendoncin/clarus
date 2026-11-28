@@ -1,0 +1,6 @@
+warning: in the working copy of 'backend/tests/test_api_settings.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_embeddings.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_jobs.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_web.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/integrations.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/widget.md', LF will be replaced by CRLF the next time Git touches it

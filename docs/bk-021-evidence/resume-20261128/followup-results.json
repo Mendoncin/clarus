@@ -1,0 +1,50 @@
+[
+  {
+    "group": "ef02-openai-repeat",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Scripts\\python.exe",
+      "-u",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "-q",
+      "--tb=short",
+      "-rA"
+    ],
+    "started_utc": "2026-11-28T04:59:24.934755+00:00",
+    "exit_code": 1
+  },
+  {
+    "group": "document-protection",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Scripts\\python.exe",
+      "-u",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "backend/tests/test_security_documents.py",
+      "backend/tests/test_document_processing.py",
+      "backend/tests/test_document_processing_api.py",
+      "backend/tests/test_document_processing_concurrency.py",
+      "backend/tests/test_document_files.py",
+      "backend/tests/test_chunking.py",
+      "backend/tests/test_indexing.py",
+      "-q",
+      "--tb=short",
+      "-rA"
+    ],
+    "started_utc": "2026-11-28T05:00:17.891602+00:00",
+    "exit_code": 0
+  },
+  {
+    "group": "default-throttling",
+    "command": [
+      "C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Clarus\\venv\\Scripts\\python.exe",
+      "-u",
+      "C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py",
+      "backend/tests/test_throttling.py",
+      "-q",
+      "--tb=short",
+      "-rA"
+    ],
+    "started_utc": "2026-11-28T05:02:20.433616+00:00",
+    "exit_code": 0
+  }
+]

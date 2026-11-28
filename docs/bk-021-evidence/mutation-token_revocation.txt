@@ -1,0 +1,16 @@
+F
+================================== FAILURES ===================================
+_____________ test_AU04_real_admin_password_change_revokes_token ______________
+backend\tests\test_security_admin.py:40: in test_AU04_real_admin_password_change_revokes_token
+    assert not Token.objects.filter(key=token.key).exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = <QuerySet [<Token: 5f455e17abd4fef953190e21df7ec893dc042860>]>.exists
+E    +      where <QuerySet [<Token: 5f455e17abd4fef953190e21df7ec893dc042860>]> = filter(key='5f455e17abd4fef953190e21df7ec893dc042860')
+E    +        where filter = <django.db.models.manager.Manager object at 0x000001B5879CB5D0>.filter
+E    +          where <django.db.models.manager.Manager object at 0x000001B5879CB5D0> = Token.objects
+E    +        and   '5f455e17abd4fef953190e21df7ec893dc042860' = <Token: 5f455e17abd4fef953190e21df7ec893dc042860>.key
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_AU04_real_admin_password_change_revokes_token
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 4.95s

@@ -1,0 +1,202 @@
+{
+  "utc": "2026-11-28T14:47:45.833382+00:00",
+  "resources": [
+    {
+      "kind": "owned dedicated container",
+      "name": "clarus-bk021-d14-redis",
+      "id": "756ce08f6b4474d71ceb2cf52291599a6a2b4286031dbe8be59c5b3082c1eb55",
+      "removed_by_auto_remove": true,
+      "completed_in_prior_guarded_attempt": true
+    },
+    {
+      "kind": "owned dedicated container",
+      "name": "clarus-bk021-d14-postgres",
+      "id": "acba05f34a20ea91f03889abd7efda2c97a5a5381544fa2810714d817f46a099",
+      "removed_by_auto_remove": true,
+      "completed_in_prior_guarded_attempt": true
+    },
+    {
+      "kind": "owned D14 test database",
+      "name": "test_clarus_f07_bk021_d14",
+      "absent": true,
+      "removed_in_prior_guarded_attempt": true
+    },
+    {
+      "kind": "owned D14 test database",
+      "name": "test_clarus_f07_bk021_d14_mutations",
+      "absent": true,
+      "removed_in_prior_guarded_attempt": true
+    },
+    {
+      "kind": "prior owned BK021 canonical worktree and exact admin entry",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-canonical",
+      "removed": true,
+      "preserved": "prior-canonical-overlay.tar.gz + prior-canonical-admin-residual.tar.gz"
+    },
+    {
+      "kind": "D14 frozen worktree",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-worktree",
+      "removed": true,
+      "preserved": "tested-overlay.tar.gz + integrated-global-snapshot.json"
+    },
+    {
+      "kind": "owned bare Git copy",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-objects.git",
+      "removed": true
+    },
+    {
+      "kind": "private copied dependency environment",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env",
+      "removed": true,
+      "preserved": "environment-copy.json + original unchanged Clarus venv"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-admin-unicode.py",
+      "removed": true,
+      "sha256": "4204674f7756a25a09ebc2222b404880d68641c41e38fd28c420b8133089c3a9"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-canonical-f07-suite.py",
+      "removed": true,
+      "sha256": "bb0b7fb7fa88c3ed2956a84e38eaa382705e88c1b916134b257990b5846f044e"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-canonical-suite.py",
+      "removed": true,
+      "sha256": "552cf994aca14f96e88dc5dbce443d914f064c34a68655f2ba42e13b5af2c662"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-deploy.py",
+      "removed": true,
+      "sha256": "7c825c0da07944a79101690603128938d7bb125d0ec2d95ff08c824152a638e3"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-development.py",
+      "removed": true,
+      "sha256": "712b6b69c22f11839f2f355452177505890c1e784832c7199903ee6fb068cd8b"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-diagnostic.py",
+      "removed": true,
+      "sha256": "de3df0113d0e1457ef9166158ddc4a97e45a57a7f04abac2a8b032bb9aea86c3"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-eval-tests.py",
+      "removed": true,
+      "sha256": "bb839d00638b1570c8a79a2a257f0a76b042d86196efa54efdc44b4b7984a79a"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-overlay.py",
+      "removed": true,
+      "sha256": "24840fb94a29e9b089f4c5ab81e063115236adcc284bba6b0c655a57f3ddcb60"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-prepare-eval.py",
+      "removed": true,
+      "sha256": "392604ed4d73da26a33d41f6e366cb8fe97282d8d9ed7a8e598335ae637452dc"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-redis-tests.py",
+      "removed": true,
+      "sha256": "6d8f0f2f08c5914bc6c2aa37fd40517a6bd3207f6f104643bdaf1fa3e2a566a1"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-run.py",
+      "removed": true,
+      "sha256": "0302c28efc68e1523938a552c14b138d52bdb4b244c5ae8749c59f991cd77515"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-checks.py",
+      "removed": true,
+      "sha256": "57667ea953579b0a165289c22d96c18902a13b1532db87d9340f2cc0820f3606"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env.py",
+      "removed": true,
+      "sha256": "dfc82d5bcce996006000ed0f26887c13dd07404e3ba965b2f3840eae31d15da0"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-final-checks.py",
+      "removed": true,
+      "sha256": "01a0db930b2a78a9f62d980a17ce0c354077eafa62df603f9fee733ae50c8e8c"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-group.py",
+      "removed": true,
+      "sha256": "1a2e84d0e63a064408f674cd539572f05ad7cd6f52b852d743cbfe4bceca5256"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-node-tests.py",
+      "removed": true,
+      "sha256": "6a96c58de47d64972d23e86ccceeb913591846f9325aa1d6b3bb26c3dec13b12"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-pg-tests.py",
+      "removed": true,
+      "sha256": "f52786cb45bf513f89a79ba3f095cfcad96667a4d528d84c098631df9680e3d4"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-redis-tests.py",
+      "removed": true,
+      "sha256": "e37f8d343f54a72755543ce0aca30dadfdeb544d6ee1bb796fd9161b1b6cd403"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-services.py",
+      "removed": true,
+      "sha256": "01258313893e287cd32bc39cc38a2dd5c258dfb15e5ca6787c4d4f06e97b05fe"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-validation.py",
+      "removed": true,
+      "sha256": "de7d7f9741f86fc8ab62d2a2d7098c833f36d6f086bbe49f8ff43e05753b6dd8"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-final-cleanup.py",
+      "removed": true,
+      "sha256": "019f87c0dd32c15fb6e89f146de3f2933f485a17d3b925b20dfbc93b2510507f"
+    },
+    {
+      "kind": "owned temporary runner",
+      "path": "C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-cleanup-remaining.py",
+      "removed": true,
+      "sha256": "f20ea2ff4b4f4a0928db782e5e32f6cf440cc4af42153d0c3bad66ff93e3c28b"
+    }
+  ],
+  "active_test_processes_before_cleanup": [],
+  "prior_cleanup_attempts": [
+    "cleanup-initial-utf8-error.json",
+    "cleanup-worktree-metadata-error.json",
+    "canonical-metadata-cleanup.json"
+  ],
+  "preexisting_preserved": [
+    "all BK020 worktrees and their metadata",
+    "original Clarus venv",
+    "clarus-bk012-postgres container",
+    "preexisting databases, including earlier BK021 test namespaces"
+  ],
+  "containers_after": "clarus-bk012-postgres 127.0.0.1:55432->5432/tcp\n",
+  "original_git_worktrees_after": "worktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/Clarus\nHEAD ff07f4b270c0254d44f657cd40268d360167ebd8\nbranch refs/heads/feat/bk-020-ai-evaluation\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f01\nHEAD b77ce5d86525e84bf30841b7a3eb6ace68bdd048\nbranch refs/heads/feat/bk-020-e-f01-evaluator-boundary\nlocked BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f04\nHEAD 6b86603fc7e6ab1786535ca6a882cfc5503fec2a\nbranch refs/heads/feat/bk-020-e-f04-offline-reevaluation\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f05\nHEAD 0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d\nbranch refs/heads/feat/bk-020-e-f05-evaluator-uniformity\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f05-c01\nHEAD bcffa557bf44846fe1b06d9b837d332f85f256b5\nbranch refs/heads/fix/bk-020-e-f05-c01\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f06\nHEAD 481ff7a90921d6910ee4b51cb317eaefe56dbbd2\nbranch refs/heads/feat/bk-020-e-f06-report-compatibility\nprunable gitdir file points to non-existent location\n\nworktree /mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-bk020-e-f08\nHEAD ebdd70b35d0761d509c12077ee0cee07d5bde6fd\nbranch refs/heads/feat/bk-020-e-f08-technical-closure\nprunable gitdir file points to non-existent location\n\nworktree C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/clarus-main\nHEAD fcddd912a561fbf76ceaf1c25970c4b4c91d4db4\nbranch refs/heads/feat/bk-021-security-hardening\n\n",
+  "BK020_worktree_blocks_unchanged": true,
+  "complete": true
+}

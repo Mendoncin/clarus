@@ -272,6 +272,11 @@ class IntegrationConversationViewSet(mixins.ListModelMixin, viewsets.GenericView
         )
 
     def get_throttles(self):
+        if self.action in ("list", "retrieve") and self.request.method in (
+            "GET",
+            "HEAD",
+        ):
+            return [MessageReadThrottle()]
         if self.action == "feedback":
             return [FeedbackAttemptThrottle()]
         if self.action == "messages":

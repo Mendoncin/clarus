@@ -1,0 +1,5 @@
+import os,runpy,sys
+os.environ['CLARUS_BK021_DB_NAMESPACE']='clarus_bk021_diagnostic'
+runner='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py'
+sys.argv=[runner,'backend/tests/test_security_admin.py::test_admin_unicode_equivalent_account_cannot_rotate_buckets','--reuse-db','-q','--tb=short']
+runpy.run_path(runner,run_name='__main__')

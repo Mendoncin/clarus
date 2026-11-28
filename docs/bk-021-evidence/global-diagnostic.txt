@@ -1,0 +1,21 @@
+E
+=================================== ERRORS ====================================
+_ ERROR at setup of test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[answered] _
+backend\tests\knowledge_gap_fixtures.py:78: in capture_enabled
+    ensure_operational_history(settings, request)
+backend\tests\knowledge_gap_coverage_fixtures.py:42: in ensure_operational_history
+    configuration_digest=capture_digest(),
+                         ^^^^^^^^^^^^^^^^
+backend\apps\conversations\knowledge_gap_configuration.py:142: in capture_digest
+    evaluation_text_policy=policy_metadata(),
+                           ^^^^^^^^^^^^^^^^^
+backend\apps\conversations\knowledge_gap_evaluation_text.py:62: in policy_metadata
+    mapping = unicode_policy()
+              ^^^^^^^^^^^^^^^^
+backend\apps\conversations\knowledge_gap_evaluation_text.py:48: in unicode_policy
+    raise CorpusEvidenceError(
+E   apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch
+=========================== short test summary info ===========================
+ERROR backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[answered]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 error in 7.61s

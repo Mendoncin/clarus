@@ -1,0 +1,24 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance', 'backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches', '-q', '--tb=short', '-rA', '-x']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-packed-wsl
+START_UTC: 2026-11-28T05:09:30.326065+00:00
+.F
+================================== FAILURES ===================================
+________________ test_current_capture_inventory_still_matches _________________
+backend\tests\test_evaluation_phase_ef06_sut.py:33: in test_current_capture_inventory_still_matches
+    assert h.guard_sources(sources) == h.guard_sources(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:267: in guard_sources
+    verify_blobs(sources)
+backend\tests\ef06_support.py:256: in verify_blobs
+    assert sha(blob) == expected_sha, "protected blob changed: " + path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: protected blob changed: backend/apps/documents/indexing.py
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance
+FAILED backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 16.00s
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T05:09:49.931241+00:00

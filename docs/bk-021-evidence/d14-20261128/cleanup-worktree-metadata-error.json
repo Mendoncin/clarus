@@ -1,0 +1,22 @@
+{
+  "utc": "2026-11-28T14:46:07.219501+00:00",
+  "reason": "git.exe removed the old temporary worktree directory but failed to remove its own admin directory (Permission denied)",
+  "worktree_still_exists": false,
+  "owned_admin_directory": "/mnt/c/Users/gabri_fe0vgg3/OneDrive/Documentos/Portf\u00f3lio/Clarus/.git/worktrees/clarus-bk021-canonical",
+  "admin_exists": true,
+  "remaining_admin_files": {
+    "logs": {
+      "mode": "0o40777",
+      "text": null
+    },
+    "ORIG_HEAD": {
+      "mode": "0o100777",
+      "text": null
+    },
+    "refs": {
+      "mode": "0o40777",
+      "text": null
+    }
+  },
+  "BK020_metadata": "not pruned or modified"
+}

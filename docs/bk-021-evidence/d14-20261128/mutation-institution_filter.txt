@@ -1,0 +1,11 @@
+F
+================================== FAILURES ===================================
+_____________ test_AT01_existing_foreign_resources[get-documents] _____________
+backend\tests\test_security_adversarial.py:174: in test_AT01_existing_foreign_resources
+    assert result.status_code == 404
+E   assert 200 == 404
+E    +  where 200 = <Response status_code=200, "application/json">.status_code
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_AT01_existing_foreign_resources[get-documents]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 7.66s

@@ -5,12 +5,17 @@ from django.contrib.auth.admin import UserAdmin
 from django.db import transaction
 from rest_framework.authtoken.models import Token
 
-from .forms import AccountChangeForm, AccountCreationForm
+from .forms import (
+    AccountChangeForm,
+    AccountCreationForm,
+    RevokingAdminPasswordChangeForm,
+)
 from .models import User
 
 
 @admin.register(User)
 class AccountAdmin(UserAdmin):
+    change_password_form = RevokingAdminPasswordChangeForm
     form = AccountChangeForm
     add_form = AccountCreationForm
     ordering = ("email",)

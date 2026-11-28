@@ -1,0 +1,12 @@
+import os,sys
+from pathlib import Path
+os.environ.update(DJANGO_SETTINGS_MODULE='config.settings.test', DB_NAME='configuration_only', DB_USER='synthetic', DB_PASSWORD='synthetic', DB_HOST='127.0.0.1', DB_PORT='1', PYTHON_DOTENV_DISABLED='1', OPENAI_API_KEY='')
+sys.path.insert(0,str(Path.cwd()/'backend'))
+import django
+django.setup()
+from tests.test_security_admin import startup
+for entrypoint in ('wsgi','asgi','celery'):
+    result=startup(entrypoint, DJANGO_SETTINGS_MODULE='config.settings.development', DJANGO_SECRET_KEY=None, MEDIA_ROOT=None, CELERY_BROKER_URL=None, CACHE_URL=None, OPENAI_API_KEY=None, CLARUS_INSTITUTION_AI_RATE=None)
+    assert result.returncode==0, result.stderr
+    assert 'True True' in result.stdout
+    print(entrypoint+': explicit development without production-only variables PASS')

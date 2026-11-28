@@ -1,0 +1,12 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'script', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-checks.py']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree
+START_UTC: 2026-11-28T05:52:46.838152+00:00
+ruff-check 1
+ruff-format 1
+django-check 0
+migrations-check 0
+deploy-check 0
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T05:52:56.039164+00:00
+CHANGED_UNDER_TEST: []

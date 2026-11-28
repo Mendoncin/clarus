@@ -1,0 +1,16 @@
+import secrets,subprocess,json,datetime,time,sys
+from pathlib import Path
+record=[]
+for name,image,port,options in [
+('clarus-bk021-d14-redis','redis:7.4.11','127.0.0.1:55471:6379',[]),
+('clarus-bk021-d14-postgres','pgvector/pgvector:pg18','127.0.0.1:55472:5432',None)]:
+ command=['docker.exe','run','--rm','-d','--name',name,'--label','clarus.purpose=bk021-d14-tests','-p',port]
+ marker='clarus_hc_bk021_d14_'+secrets.token_hex(8)
+ if options is None:
+  command+=['-e','POSTGRES_PASSWORD='+secrets.token_urlsafe(24),'-e','CLARUS_DISPOSABLE_PG_CLUSTER='+marker,image,'postgres','-c','cluster_name='+marker]
+ else:command+=[image]
+ identity=subprocess.check_output(command).decode().strip()
+ record.append({'name':name,'id':identity,'image':image,'port':port,'cluster_marker':marker if options is None else None})
+print('Created dedicated D14 Redis and pgvector containers; no credentials printed',flush=True)
+ev=Path('C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/clarus-main/docs/bk-021-evidence/d14-20261128/services.json')
+ev.write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'owned':record,'preexisting':'clarus-bk012-postgres untouched'},indent=2)+'\n')

@@ -1,0 +1,6 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', '.']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-wsl
+START_UTC: 2026-11-28T05:04:13.946987+00:00
+469 files already formatted
+
+EXIT_CODE: 0

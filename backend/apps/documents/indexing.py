@@ -4,10 +4,12 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 from pgvector.django import CosineDistance
 
 from .chunking import chunk_text
 from .embeddings import EmbeddingError, embed_texts
+from .limits import DocumentProcessingError, check_chunks, check_text
 from .models import Chunk, Document
 
 logger = logging.getLogger(__name__)
@@ -48,7 +50,23 @@ def index_document(document_id: int, processing_attempt: int):
     if snapshot is None:
         _obsolete(document_id, processing_attempt)
         return
-    pieces = chunk_text(snapshot["processed_text"])
+    try:
+        pieces = check_chunks(chunk_text(check_text(snapshot["processed_text"])))
+    except DocumentProcessingError:
+        # Also fence legacy READY content / direct reindex commands. Only the
+        # current attempt may invalidate its index; an obsolete worker cannot.
+        with transaction.atomic():
+            document = current.select_for_update().first()
+            if document is not None:
+                Chunk.objects.filter(document_id=document_id).delete()
+                current.update(
+                    status=Document.Status.FAILED,
+                    processing_error="content_too_large",
+                    processed_text="",
+                    processed_at=None,
+                    updated_at=timezone.now(),
+                )
+        raise
     if not pieces:
         raise EmbeddingError("indexing_empty_content")
     vectors = embed_texts(pieces)

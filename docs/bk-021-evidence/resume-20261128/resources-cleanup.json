@@ -1,0 +1,69 @@
+{
+  "created_utc": "2026-11-28T05:11:50.761927+00:00",
+  "resources": [
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-base-wsl",
+      "kind": "owned disposable worktree",
+      "exit_code": 0,
+      "stderr": "",
+      "removed": true,
+      "evidence_preserved": "tested-overlay.tar.gz plus base commit and logs"
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-wsl",
+      "kind": "owned disposable worktree",
+      "exit_code": 0,
+      "stderr": "",
+      "removed": true,
+      "evidence_preserved": "tested-overlay.tar.gz plus base commit and logs"
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-packed-wsl",
+      "kind": "owned disposable worktree",
+      "exit_code": 0,
+      "stderr": "",
+      "removed": true,
+      "evidence_preserved": "tested-overlay.tar.gz plus base commit and logs"
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-objects.git",
+      "kind": "owned disposable repacked Git copy",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-tests.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-followup.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-base-probe.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-checks.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-ef06.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    },
+    {
+      "path": "/mnt/c/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-resume-ef06-packed.py",
+      "kind": "owned resume runner; exact pytest commands retained in logs",
+      "removed": true
+    }
+  ],
+  "preexisting_BK020_worktrees": "untouched",
+  "preexisting_BK021_canonical": "retained, present before this resumption; cleanup pending final conclusion",
+  "preexisting_postgres": "clarus-bk012-postgres untouched; no containers created in resumption",
+  "test_database": "pytest test_clarus_f07_bk021_resume lifecycle; no new server/container",
+  "all_test_processes": "sequential commands completed before cleanup"
+}

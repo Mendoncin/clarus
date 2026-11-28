@@ -1,0 +1,127 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', '--reuse-db', '--create-db', '-q', '--tb=short', '-ra', '--durations=20']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree
+START_UTC: 2026-11-28T05:54:37.560927+00:00
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+....ssssssssssssssssssssssssss.......................................... [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+...................................................................sssss [ 35%]
+ssssssssssssssssssssssssssssssssss...................................... [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+................................................s....................... [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+============================ slowest 20 durations =============================
+482.01s setup    backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[dev36]
+348.29s setup    backend/tests/test_evaluation_phase_ef04_mutations.py::test_C01_X5b_answerability_killed
+347.29s setup    backend/tests/test_evaluation_phase_ef04.py::test_C01_answerability_only
+118.73s setup    backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer
+109.13s setup    backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]
+49.50s setup    backend/tests/test_evaluation_phase_ef05_mutations.py::test_M09_persisted_report_killed
+45.82s setup    backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M01]
+42.39s call     backend/tests/test_evaluation_phase_ef02.py::test_existing_phase_c_fake_observations
+39.53s call     backend/tests/test_evaluation_phase_ef05_operation.py::test_A1_persisted_report_ignored
+39.16s call     backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]
+34.21s call     backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_irrelevant_scorer_change_real
+33.37s call     backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_two_runs_real
+31.27s call     backend/tests/test_evaluation_phase_ef03.py::test_x9_original_mutant_is_equivalent
+30.42s call     backend/tests/test_evaluation_phase_ef03.py::test_global_canary_x9_historical_golden
+29.91s call     backend/tests/test_evaluation_phase_ef05_operation.py::test_A7_real_mixed_population_not_omitted
+29.12s call     backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]
+26.01s call     backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]
+24.01s call     backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]
+23.53s call     backend/tests/test_evaluation_phase_ef04_mutations.py::test_M14_sanitization_killed
+23.27s call     backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]
+=========================== short test summary info ===========================
+SKIPPED [1] backend\tests\test_evaluation_phase_c_hardening_postgres.py:130: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [8] backend\tests\test_evaluation_phase_c_hardening_postgres.py:137: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:146: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:183: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:209: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [6] backend\tests\test_evaluation_phase_c_postgres.py:226: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:259: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:271: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:295: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:305: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:334: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:358: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:376: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [1] backend\tests\test_evaluation_phase_c_postgres.py:394: Requires an explicitly disposable test_clarus_eval_* database
+SKIPPED [8] backend\tests\test_evaluation_phase_c2_postgres.py:196: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [6] backend\tests\test_evaluation_phase_c2_postgres.py:259: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [4] backend\tests\test_evaluation_phase_c2_postgres.py:281: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:294: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [4] backend\tests\test_evaluation_phase_c2_postgres.py:307: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:326: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:337: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:348: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [4] backend\tests\test_evaluation_phase_c2_postgres.py:363: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:389: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:403: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [6] backend\tests\test_evaluation_phase_c2_postgres.py:475: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_c2_postgres.py:498: Requires a provisioned disposable PostgreSQL C.2 cluster
+SKIPPED [1] backend\tests\test_evaluation_phase_ef04.py:626: Host does not permit creating symlinks
+4845 passed, 66 skipped, 2 deselected in 4888.21s (1:21:28)
+
+EXIT_CODE: 0
+END_UTC: 2026-11-28T07:16:09.811705+00:00
+CHANGED_UNDER_TEST: []

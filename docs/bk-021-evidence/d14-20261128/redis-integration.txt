@@ -1,0 +1,23 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'script', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-d14-redis-tests.py']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree
+START_UTC: 2026-11-28T05:52:31.904109+00:00
+..                                                                       [100%]
+=================================== PASSES ====================================
+___________________ test_redis_worker_execution_and_failure ___________________
+------------------------------ Captured log call ------------------------------
+ERROR    celery.app.trace:trace.py:309 Task tests.integration_failure_ab19df72df08498aa3c76308e8afaa5a[9431b9ff-7c9d-469e-a2e7-3e36ae3b29fd] raised unexpected: ValueError('integration failure')
+Traceback (most recent call last):
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-env\Lib\site-packages\celery\app\trace.py", line 585, in trace_task
+    R = retval = fun(*args, **kwargs)
+                 ~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree\backend\tests\test_jobs_integration.py", line 97, in failure
+    raise ValueError("integration failure")
+ValueError: integration failure
+=========================== short test summary info ===========================
+PASSED backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure
+PASSED backend/tests/test_security_cache_integration.py::test_redis_institution_bucket_shared_between_processes
+2 passed, 1 deselected in 8.72s
+
+EXIT_CODE: 0
+END_UTC: 2026-11-28T05:52:44.199792+00:00
+CHANGED_UNDER_TEST: []

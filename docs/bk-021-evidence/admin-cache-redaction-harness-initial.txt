@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_admin_cache_error_redacts_post_before_authentication __________
+backend\tests\test_security_admin.py:307: in test_admin_cache_error_redacts_post_before_authentication
+    monkeypatch.setattr(cache, "get", Mock(side_effect=RuntimeError("synthetic cache outage")))
+                                      ^^^^
+E   NameError: name 'Mock' is not defined
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_admin.py::test_admin_cache_error_redacts_post_before_authentication
+1 failed in 1.53s

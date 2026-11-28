@@ -1,0 +1,3 @@
+wsgi: explicit development without production-only variables PASS
+asgi: explicit development without production-only variables PASS
+celery: explicit development without production-only variables PASS

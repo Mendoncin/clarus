@@ -1,0 +1,19 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]', '-q', '--tb=short', '-rA']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-resume-base-wsl
+BASE: fcddd912a561fbf76ceaf1c25970c4b4c91d4db4 (no overlay)
+START_UTC: 2026-11-28T05:02:55.645313+00:00
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_prohibited_module_is_detected[openai] __________________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'timeout' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + timeout
+=========================== short test summary info ===========================
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]
+1 failed in 50.42s
+
+EXIT_CODE: 1
+END_UTC: 2026-11-28T05:03:53.737440+00:00

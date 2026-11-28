@@ -214,6 +214,7 @@ def test_production_uses_explicit_broker(broker, tmp_path):
     environment = os.environ.copy()
     environment.update(
         DJANGO_SETTINGS_MODULE="config.settings.production",
+        CLARUS_INSTITUTION_AI_RATE="100/hour",
         DJANGO_SECRET_KEY="test-only",
         MEDIA_ROOT=str(tmp_path),
         CELERY_BROKER_URL=broker,

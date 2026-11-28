@@ -1,0 +1,28 @@
+COMMAND: ['C:\\Users\\gabri_fe0vgg3\\AppData\\Local\\Temp\\clarus-bk021-d14-env\\Scripts\\python.exe', '-u', 'C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py', 'backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]', 'backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-32]', 'backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected', 'backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked', 'backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized', 'backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified', 'backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint', 'backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer', 'backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer', '-q', '--tb=short', '-rA']
+CWD: C:\Users\gabri_fe0vgg3\AppData\Local\Temp\clarus-bk021-d14-worktree
+START_UTC: 2026-11-28T05:41:20.763914+00:00
+.............                                                            [100%]
+=================================== PASSES ====================================
+______________________ test_clean_actual_child_verified _______________________
+---------------------------- Captured stdout setup ----------------------------
+EF03_COMMIT e415d55d5f6a066b3443004ec23d00607f3113c6 A: synthetic isolated core
+EF03_IDENTITY {"dependencies": [{"name": "lxml", "role": "transitive", "version": "6.1.3"}, {"name": "packaging", "role": "direct", "version": "26.3"}, {"name": "pypdf", "role": "direct", "version": "6.21.2"}, {"name": "python-docx", "role": "direct", "version": "1.2.0"}, {"name": "typing-extensions", "role": "transitive", "version": "4.16.0"}], "fingerprint": "004760fe8d70083a0ba0501b20ff598bcc7c462100ebe9272f90c156a5231d05", "integrity": {"issues": [], "status": "VERIFIED"}, "modules": 419}
+=========================== short test summary info ===========================
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-32]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import socket\nsocket.create_connection(('192.0.2.1', 9))-socket.getaddrinfo]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import sqlite3\nsqlite3.connect(':memory:')-sqlite3.connect]
+PASSED backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized
+PASSED backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified
+PASSED backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint
+PASSED backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer
+PASSED backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer
+13 passed in 296.09s (0:04:56)
+
+EXIT_CODE: 0
+END_UTC: 2026-11-28T05:46:23.344530+00:00
+CHANGED_UNDER_TEST: []

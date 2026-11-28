@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-28T05:54:32.113053+00:00",
+  "overlay_files": 41,
+  "matches_primary_normalized_LF": true,
+  "archive_sha256": "b48b65f05c33570232a77e473733e01117fadd3266aa24c93d6c08e354f33436",
+  "historical_pins_diff": "",
+  "settings": "config.settings.test",
+  "DB_NAME": "clarus_f07_bk021_d14",
+  "expected_test_database_prefix": "test_clarus_f07",
+  "concurrent_suites": false,
+  "code_edits_during_global": "prohibited",
+  "production_or_external_AI_services": "not used"
+}

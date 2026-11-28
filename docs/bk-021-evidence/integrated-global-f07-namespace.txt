@@ -1,0 +1,2549 @@
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+....ssssssssssssssssssssssssss.......................................... [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+..................................................................ssssss [ 35%]
+sssssssssssssssssssssssssssssssss....................................... [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+..........................................................FFFFFFF....... [ 70%]
+....F...........F.FF................FEEEEEEEEEEEEEEEEEEEEEFFEEEEEEEEEEEE [ 71%]
+EFFEEEFFFFFEEEEEEEEE..............EF.EEEEE...FEFFEEEE..FFFFEEEEEEEEEEEEE [ 73%]
+EEEEEEEEEE.............................................................. [ 74%]
+.........................Fs............................................. [ 76%]
+........................................................................ [ 77%]
+............FF.FF.......................FFFFFF.......................... [ 79%]
+.......F.........EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE. [ 80%]
+..EEE................................................................... [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+.........................................................F.......        [100%]
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_mutation_is_killed[M-01] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-02] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-03] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-04] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-05] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-06] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-07] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-08] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-09] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-10] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-11] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_______________ ERROR at setup of test_mutation_is_killed[M-12] _______________
+backend\tests\test_evaluation_phase_ef02_mutations.py:73: in controls_pass
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError: .F
+E     ================================== FAILURES ===================================
+E     _________________ test_prohibited_module_is_detected[django] __________________
+E     
+E     module = 'django'
+E     request_payload = {'artifacts': {'root': 'C:\\\\Users\\\\gabri_fe0vgg3\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-gabri_fe0vgg3\\\\pytest-2258\\\\ef02-art...participantes com matr\ufffdcula ativa nas oficinas do Instituto e cadastro confirmado no Balc\ufffdo de Percursos.', ...}], ...}
+E     tmp_path = WindowsPath('C:/Users/gabri_fe0vgg3/AppData/Local/Temp/pytest-of-gabri_fe0vgg3/pytest-2258/test_prohibited_module_is_dete0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AE401679B0>
+E     
+E         @pytest.mark.parametrize("module", ["django", "openai", "psycopg", "django.db.models"])
+E         def test_prohibited_module_is_detected(module, request_payload, tmp_path, monkeypatch):
+E             worker_copy(tmp_path, monkeypatch, "import " + module)
+E             with pytest.raises(client.ScoringProcessError) as caught:
+E                 client.run_scoring(request_payload)
+E             error = caught.value
+E     >       assert error.code == "operational_boundary_violated"
+E     E       AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     E         
+E     E         - operational_boundary_violated
+E     E         + scoring_failed
+E     
+E     backend\tests\test_evaluation_phase_ef02.py:293: AssertionError
+E     =========================== short test summary info ===========================
+E     FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+E     !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+E     1 failed, 1 passed in 17.88s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portfólio\\Clarus\\venv\\Scripts\\python.exe',...!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 17.88s\n', stderr='').returncode
+_____________ ERROR at setup of test_clean_actual_child_verified ______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout setup ----------------------------
+EF03_COMMIT 7571dd9a45d9fd2812af7e7ec8e5b621f8b20e65 A: synthetic isolated core
+EF03_CHILD_ERROR scoring_failed preparation []
+__________ ERROR at setup of test_pid_checkout_and_irrelevant_commit __________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___ ERROR at setup of test_relevant_committed_and_dirty_source[metrics.py] ____
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__ ERROR at setup of test_relevant_committed_and_dirty_source[grounding.py] ___
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_relevant_committed_and_dirty_source[answerability.py] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__ ERROR at setup of test_relevant_committed_and_dirty_source[contracts.py] ___
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__ ERROR at setup of test_relevant_committed_and_dirty_source[extraction.py] __
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___ ERROR at setup of test_relevant_committed_and_dirty_source[__init__.py] ___
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______ ERROR at setup of test_cross_commit_forgery_hits_git_guard_only _______
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_environment_is_fingerprinted_and_corroborated[python_version-0.0 incompatible] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_environment_is_fingerprinted_and_corroborated[python_implementation-OtherPython] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_environment_is_fingerprinted_and_corroborated[unicode_version-0.0] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_____________ ERROR at setup of test_identity_adulteration[root] ______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___________ ERROR at setup of test_identity_adulteration[component] ___________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+____________ ERROR at setup of test_identity_adulteration[partial] ____________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+____________ ERROR at setup of test_identity_adulteration[origin] _____________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___________ ERROR at setup of test_identity_adulteration[inventory] ___________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__________ ERROR at setup of test_identity_adulteration[dependency] ___________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__________ ERROR at setup of test_identity_adulteration[transitive] ___________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_________ ERROR at setup of test_identity_adulteration[contradiction] _________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+____________ ERROR at setup of test_identity_adulteration[legacy] _____________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+______ ERROR at setup of test_line_endings_only_when_git_proves_checkout ______
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_____ ERROR at setup of test_inventory_order_does_not_change_fingerprint ______
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_ancestor_initializer_is_relevant[backend/apps/__init__.py] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_ancestor_initializer_is_relevant[backend/apps/documents/__init__.py] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[code-object-exec] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[code-replacement] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[function-object] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[native-library] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[stdlib-name-exec] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[subinterpreter] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[thread-exec-module] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_execution_outside_observer_is_not_verified[thread-transient] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+________ ERROR at setup of test_code_replacement_alone_blocks_verified ________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___ ERROR at setup of test_identity_evidence_failure_keeps_valid_evaluation ___
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+____ ERROR at setup of test_identity_does_not_trigger_platform_subprocess _____
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__ ERROR at setup of test_protocol_forged_verified_identity_rejected[origin] __
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_protocol_forged_verified_identity_rejected[configuration] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_protocol_forged_verified_identity_rejected[inventory] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+___ ERROR at setup of test_external_metadata_unknown_and_transitive_version ___
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+__________ ERROR at setup of test_actual_scoring_logic_cross_commit ___________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_partial_nested_identity_rejected_even_unverified[environment] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_partial_nested_identity_rejected_even_unverified[dependency] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_partial_nested_identity_rejected_even_unverified[provenance] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_partial_nested_identity_rejected_even_unverified[runtime] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[context] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[environment] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[inventory-verification] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[fingerprint] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[evidence-seal] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[serialization-entry] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[serialization-json] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_ ERROR at setup of test_late_code_replacement_reaches_final_decision[serialization-bytes] _
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-01] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout setup ----------------------------
+EF03_COMMIT e564e8dacb2b838a08d0723ac60037155df9579f A: synthetic isolated core
+EF03_CHILD_ERROR scoring_failed preparation []
+_______________ ERROR at setup of test_focused_mutation[M03-02] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-03] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-04] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-05] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-06] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-07] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-08] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-09] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-10] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-11] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-12] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-13] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-14] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_______________ ERROR at setup of test_focused_mutation[M03-15] _______________
+backend\tests\test_evaluation_phase_ef03.py:41: in ef03_baseline
+    result = run_at(ef03_clean, ef03_payload[0], patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+_____________ ERROR at setup of test_registered_source_invariance _____________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+---------------------------- Captured stderr setup ----------------------------
+fatal: not a git repository: 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical'
+_______ ERROR at setup of test_current_capture_inventory_still_matches ________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/documents/processing.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/config/settings/base.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/assistants/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/assistants/generation.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/assistants/models.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/assistants/widget_config.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/chunking.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/embeddings.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/indexing.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/management/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/models.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/processing.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/rag.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/tasks.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/institutions/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/institutions/models.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/celery.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/jobs.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/settings/__init__.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/settings/base.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/config/settings/evaluation.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_ ERROR at setup of test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py] _
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+______ ERROR at setup of test_new_dependency_cannot_be_silently_omitted _______
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+_______ ERROR at setup of test_unjustified_exclusion_detected[exclude] ________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+________ ERROR at setup of test_unjustified_exclusion_detected[shrink] ________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+____ ERROR at setup of test_unjustified_exclusion_detected[compare_branch] ____
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+________ ERROR at setup of test_source_and_registry_mutations[M06-02] _________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+________ ERROR at setup of test_source_and_registry_mutations[M06-03] _________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+________ ERROR at setup of test_source_and_registry_mutations[M06-04] _________
+backend\tests\test_evaluation_phase_ef06_sut.py:14: in historical_sources
+    return {commit: h.git_sources(commit) for commit in h.PRODUCERS}
+                    ^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+================================== FAILURES ===================================
+_________________ test_prohibited_module_is_detected[django] __________________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+_________________ test_prohibited_module_is_detected[openai] __________________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+_________________ test_prohibited_module_is_detected[psycopg] _________________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+____________ test_prohibited_module_is_detected[django.db.models] _____________
+backend\tests\test_evaluation_phase_ef02.py:293: in test_prohibited_module_is_detected
+    assert error.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+____________ test_late_import_removed_from_modules_still_detected _____________
+backend\tests\test_evaluation_phase_ef02.py:311: in test_late_import_removed_from_modules_still_detected
+    assert "django" in caught.value.runtime["forbidden_modules"]
+E   AssertionError: assert 'django' in []
+_ test_operational_access_is_blocked[import socket\nsocket.create_connection(('192.0.2.1', 9))-socket.getaddrinfo] _
+backend\tests\test_evaluation_phase_ef02.py:335: in test_operational_access_is_blocked
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+_ test_operational_access_is_blocked[import sqlite3\nsqlite3.connect(':memory:')-sqlite3.connect] _
+backend\tests\test_evaluation_phase_ef02.py:335: in test_operational_access_is_blocked
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+___________________ test_internal_scorer_error_is_sanitized ___________________
+backend\tests\test_evaluation_phase_ef02.py:425: in test_internal_scorer_error_is_sanitized
+    assert caught.value.phase == "scoring"
+E   AssertionError: assert 'preparation' == 'scoring'
+E     
+E     - scoring
+E     + preparation
+________________________ test_stale_bytecode_not_used _________________________
+backend\tests\test_evaluation_phase_ef02.py:542: in test_stale_bytecode_not_used
+    assert_equivalent(request_payload, golden_cases["G-01"][1])
+backend\tests\test_evaluation_phase_ef02.py:118: in assert_equivalent
+    actual = client.run_scoring(payload)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+________ test_fake_operational_clients_are_actually_called[postgresql] ________
+backend\tests\test_evaluation_phase_ef02.py:574: in test_fake_operational_clients_are_actually_called
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+__________ test_fake_operational_clients_are_actually_called[openai] __________
+backend\tests\test_evaluation_phase_ef02.py:574: in test_fake_operational_clients_are_actually_called
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+____________ test_real_orm_cursor_with_fake_connection_is_detected ____________
+backend\tests\test_evaluation_phase_ef02.py:697: in test_real_orm_cursor_with_fake_connection_is_detected
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+_____________ test_new_indirect_module_and_removed_import[False] ______________
+backend\tests\test_evaluation_phase_ef03.py:182: in test_new_indirect_module_and_removed_import
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT cc0b55ce0a62c6501f55ae4713a28aff0ada996c D: actual indirect module
+EF03_CHILD_ERROR scoring_failed preparation []
+______________ test_new_indirect_module_and_removed_import[True] ______________
+backend\tests\test_evaluation_phase_ef03.py:182: in test_new_indirect_module_and_removed_import
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 48ed50608e60ffaf5e1fadfba7ca2c12a278386c D: actual indirect module
+EF03_CHILD_ERROR scoring_failed preparation []
+___________________ test_global_canary_x9_historical_golden ___________________
+backend\tests\test_evaluation_phase_ef03.py:339: in test_global_canary_x9_historical_golden
+    actual = run_at(ef03_clean, payload, monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_CHILD_ERROR scoring_failed preparation []
+____________________ test_x9_original_mutant_is_equivalent ____________________
+backend\tests\test_evaluation_phase_ef03.py:390: in test_x9_original_mutant_is_equivalent
+    mutant = run_at(other, payload, monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_CHILD_ERROR scoring_failed preparation []
+___________________ test_actual_unknown_sources[untracked] ____________________
+backend\tests\test_evaluation_phase_ef03.py:461: in test_actual_unknown_sources
+    actual = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_CHILD_ERROR scoring_failed preparation []
+____________________ test_actual_unknown_sources[dynamic] _____________________
+backend\tests\test_evaluation_phase_ef03.py:461: in test_actual_unknown_sources
+    actual = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 59ca97a87a4cf6e614c7022d87a6b74a550de94c D: dynamic actual dependency
+EF03_CHILD_ERROR scoring_failed preparation []
+_____________________ test_actual_unknown_sources[shadow] _____________________
+backend\tests\test_evaluation_phase_ef03.py:461: in test_actual_unknown_sources
+    actual = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 524ee49908ef660efcb7485ad89b359254ac778a D: actual shadow module
+EF03_CHILD_ERROR scoring_failed preparation []
+_________________ test_actual_unknown_sources[unknown-origin] _________________
+backend\tests\test_evaluation_phase_ef03.py:461: in test_actual_unknown_sources
+    actual = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 044e86f5639d8f64855a15aec086f4b72b629d9e D: actual originless module
+EF03_CHILD_ERROR scoring_failed preparation []
+____________________ test_actual_unknown_sources[missing] _____________________
+backend\tests\test_evaluation_phase_ef03.py:461: in test_actual_unknown_sources
+    actual = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_CHILD_ERROR scoring_failed preparation []
+________________ test_mandatory_identity_failure_is_controlled ________________
+backend\tests\test_evaluation_phase_ef03.py:721: in test_mandatory_identity_failure_is_controlled
+    assert caught.value.code == "identity_failed"
+E   AssertionError: assert 'scoring_failed' == 'identity_failed'
+E     
+E     - identity_failed
+E     + scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 53dcffdc1f9fd8dcce84753df10264a5281985de D: unexpected failure in mandatory identity evidence
+EF03_CHILD_ERROR scoring_failed preparation []
+__________________ test_outside_sys_path_module_is_observed ___________________
+backend\tests\test_evaluation_phase_ef03.py:900: in test_outside_sys_path_module_is_observed
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT d5140b4b84cae6eb16372577167e23c93c765620 D: unexpected path actually imported
+EF03_CHILD_ERROR scoring_failed preparation []
+____________ test_observer_cannot_be_silently_disabled[setprofile] ____________
+backend\tests\test_evaluation_phase_ef03.py:951: in test_observer_cannot_be_silently_disabled
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT d7f6f44a9b7622a3e1303c7d1d96022f733a4c05 D: actual attempt to disable observer while scoring
+EF03_CHILD_ERROR scoring_failed preparation []
+_____________ test_observer_cannot_be_silently_disabled[settrace] _____________
+backend\tests\test_evaluation_phase_ef03.py:951: in test_observer_cannot_be_silently_disabled
+    assert caught.value.code == "operational_boundary_violated"
+E   AssertionError: assert 'scoring_failed' == 'operational_...dary_violated'
+E     
+E     - operational_boundary_violated
+E     + scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 96b4a4ab4734e14f122b48682ab3b37e2fc6d0b0 D: actual attempt to disable observer while scoring
+EF03_CHILD_ERROR scoring_failed preparation []
+_______________ test_import_after_snapshot_cannot_get_verified ________________
+backend\tests\test_evaluation_phase_ef03.py:1033: in test_import_after_snapshot_cannot_get_verified
+    with pytest.raises(client.ScoringProcessError, match="invalid_output"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'invalid_output'
+E     Actual message: 'scoring_failed'
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT f47a81c49d1b9545b30b8370f73a3cdc67764a8c D: actual import after inventory snapshot
+EF03_CHILD_ERROR scoring_failed preparation []
+_ test_unexercised_relative_dependency_is_not_declared_closed[from . import ef03_lazy] _
+backend\tests\test_evaluation_phase_ef03.py:1060: in test_unexercised_relative_dependency_is_not_declared_closed
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT d072b9067624b1f19a03b667762ab324879d74ae D: unexercised relative dependency is structurally visible
+EF03_CHILD_ERROR scoring_failed preparation []
+_ test_unexercised_relative_dependency_is_not_declared_closed[from apps.documents.evaluation import ef03_lazy] _
+backend\tests\test_evaluation_phase_ef03.py:1060: in test_unexercised_relative_dependency_is_not_declared_closed
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 53f644ce5aab9618d44302e625ff0f89142412ce D: unexercised relative dependency is structurally visible
+EF03_CHILD_ERROR scoring_failed preparation []
+_ test_unexercised_relative_dependency_is_not_declared_closed[import importlib; importlib.import_module('.ef03_lazy', __package__)] _
+backend\tests\test_evaluation_phase_ef03.py:1060: in test_unexercised_relative_dependency_is_not_declared_closed
+    result = run_at(other, ef03_payload[0], monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef03_support.py:87: in run_at
+    return client.run_scoring(copy.deepcopy(payload), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\scoring_client.py:196: in run_scoring
+    raise ScoringProcessError(
+E   apps.documents.evaluation.scoring_client.ScoringProcessError: scoring_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT 3f88df463c22e6452565ed6569ddd103dab99848 D: unexercised relative dependency is structurally visible
+EF03_CHILD_ERROR scoring_failed preparation []
+_______________________ test_real_UNVERIFIED_preserved ________________________
+backend\tests\test_evaluation_phase_ef04.py:607: in test_real_UNVERIFIED_preserved
+    report, _ = execute(frozen, ef04_history)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_evaluation_phase_ef04.py:65: in execute
+    return r.reevaluate(path, artifacts=history["artifacts"], git_root=ROOT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\documents\evaluation\reevaluation.py:779: in reevaluate
+    raise ReevaluationError("scorer_failed") from None
+E   apps.documents.evaluation.reevaluation.ReevaluationError: scorer_failed
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT bbe31e6ab43c54c03ecf3ed69b0f6c08d8ffc1fb A: synthetic isolated core
+_____________________ test_P1_P2_P3_real_isolated_scorer ______________________
+backend\tests\test_evaluation_phase_ef05_operation.py:126: in test_P1_P2_P3_real_isolated_scorer
+    positive(result)
+backend\tests\test_evaluation_phase_ef05_operation.py:42: in positive
+    assert result["status"] == "uniform_reproduction_established", result["reasons"]
+E   AssertionError: ['identity_unverified']
+E   assert 'not_established' == 'uniform_repr...n_established'
+E     
+E     - uniform_reproduction_established
+E     + not_established
+__________ test_P4_registered_producer_commit_does_not_define_scorer __________
+backend\tests\test_evaluation_phase_ef05_operation.py:142: in test_P4_registered_producer_commit_does_not_define_scorer
+    positive(result)
+backend\tests\test_evaluation_phase_ef05_operation.py:42: in positive
+    assert result["status"] == "uniform_reproduction_established", result["reasons"]
+E   AssertionError: ['identity_unverified']
+E   assert 'not_established' == 'uniform_repr...n_established'
+E     
+E     - uniform_reproduction_established
+E     + not_established
+_ test_N8_N9_real_producer_refusal[commit-6b86603fc7e6ab1786535ca6a882cfc5503fec2a-unknown_producer] _
+backend\tests\test_evaluation_phase_ef05_operation.py:186: in test_N8_N9_real_producer_refusal
+    refused(execute(sources, ef04_history), code, "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: unknown_producer
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+__ test_N8_N9_real_producer_refusal[dirty-True-dirty_or_unknown_provenance] ___
+backend\tests\test_evaluation_phase_ef05_operation.py:186: in test_N8_N9_real_producer_refusal
+    refused(execute(sources, ef04_history), code, "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: dirty_or_unknown_provenance
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+____________________________ test_P1_two_runs_real ____________________________
+backend\tests\test_evaluation_phase_ef05_operation.py:409: in test_P1_two_runs_real
+    positive(execute(sources, ef04_history))
+backend\tests\test_evaluation_phase_ef05_operation.py:42: in positive
+    assert result["status"] == "uniform_reproduction_established", result["reasons"]
+E   AssertionError: ['identity_unverified']
+E   assert 'not_established' == 'uniform_repr...n_established'
+E     
+E     - uniform_reproduction_established
+E     + not_established
+____________________ test_P4_irrelevant_scorer_change_real ____________________
+backend\tests\test_evaluation_phase_ef05_operation.py:438: in test_P4_irrelevant_scorer_change_real
+    positive(execute(sources, ef04_history))
+backend\tests\test_evaluation_phase_ef05_operation.py:42: in positive
+    assert result["status"] == "uniform_reproduction_established", result["reasons"]
+E   AssertionError: ['identity_missing', 'literal_missing', 'scorer_failed']
+E   assert 'not_established' == 'uniform_repr...n_established'
+E     
+E     - uniform_reproduction_established
+E     + not_established
+---------------------------- Captured stdout call -----------------------------
+EF03_COMMIT f95f1494a1ef71e5e9fbdb266e6e25ea79cc6d8d A: synthetic isolated core
+______________ test_malformed_source_provenance_sanitized[None] _______________
+backend\tests\test_evaluation_phase_ef05_operation.py:448: in test_malformed_source_provenance_sanitized
+    refused(execute(sources, ef04_history), "invalid_structure", "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: invalid_structure
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+______________ test_malformed_source_provenance_sanitized[bad1] _______________
+backend\tests\test_evaluation_phase_ef05_operation.py:448: in test_malformed_source_provenance_sanitized
+    refused(execute(sources, ef04_history), "invalid_structure", "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: invalid_structure
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+______________ test_malformed_source_provenance_sanitized[bad2] _______________
+backend\tests\test_evaluation_phase_ef05_operation.py:448: in test_malformed_source_provenance_sanitized
+    refused(execute(sources, ef04_history), "invalid_structure", "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: invalid_structure
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+______________ test_malformed_source_provenance_sanitized[bad3] _______________
+backend\tests\test_evaluation_phase_ef05_operation.py:448: in test_malformed_source_provenance_sanitized
+    refused(execute(sources, ef04_history), "invalid_structure", "not_applicable")
+backend\tests\test_evaluation_phase_ef05.py:127: in refused
+    assert result["status"] == status, f"expected {status}: {code}"
+E   AssertionError: expected not_applicable: invalid_structure
+E   assert 'not_established' == 'not_applicable'
+E     
+E     - not_applicable
+E     + not_established
+____________ test_historical_writer_comparison_1_is_still_readable ____________
+backend\tests\test_evaluation_phase_ef06.py:399: in test_historical_writer_comparison_1_is_still_readable
+    sources = h.git_sources(h.PRODUCERS[1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:126: in git_sources
+    assert git("rev-parse", commit + "^{commit}").decode().strip() == commit
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\ef06_support.py:88: in git
+    subprocess.check_output(
+..\..\Programs\Python\Python313\Lib\subprocess.py:472: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/git', '--no-optional-locks', '--git-dir', 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical', 'rev-parse', '--git-common-dir']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository: 'C:/Users/gabri_fe0vgg3/OneDrive/Documentos/Portfólio/Clarus/.git/worktrees/clarus-bk021-canonical'
+________________________ test_default_rates_and_scopes ________________________
+backend\tests\test_throttling.py:141: in test_default_rates_and_scopes
+    assert settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
+E   AssertionError: assert {'user': '120...'30/min', ...} == {'user': '120...'30/min', ...}
+E     
+E     Omitting 28 identical items, use -vv to show
+E     Left contains 3 more items:
+E     {'admin_login_account': '5/min',
+E      'admin_login_ip': '5/min',
+E      'widget_sessions_assistant': '300/hour'}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_late_import_removed_from_modules_still_detected
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import socket\nsocket.create_connection(('192.0.2.1', 9))-socket.getaddrinfo]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_operational_access_is_blocked[import sqlite3\nsqlite3.connect(':memory:')-sqlite3.connect]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_internal_scorer_error_is_sanitized
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_stale_bytecode_not_used
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_fake_operational_clients_are_actually_called[postgresql]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_fake_operational_clients_are_actually_called[openai]
+FAILED backend/tests/test_evaluation_phase_ef02.py::test_real_orm_cursor_with_fake_connection_is_detected
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_new_indirect_module_and_removed_import[False]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_new_indirect_module_and_removed_import[True]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_global_canary_x9_historical_golden
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_x9_original_mutant_is_equivalent
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_actual_unknown_sources[untracked]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_actual_unknown_sources[dynamic]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_actual_unknown_sources[shadow]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_actual_unknown_sources[unknown-origin]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_actual_unknown_sources[missing]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_mandatory_identity_failure_is_controlled
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_outside_sys_path_module_is_observed
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_observer_cannot_be_silently_disabled[setprofile]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_observer_cannot_be_silently_disabled[settrace]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_import_after_snapshot_cannot_get_verified
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_unexercised_relative_dependency_is_not_declared_closed[from . import ef03_lazy]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_unexercised_relative_dependency_is_not_declared_closed[from apps.documents.evaluation import ef03_lazy]
+FAILED backend/tests/test_evaluation_phase_ef03.py::test_unexercised_relative_dependency_is_not_declared_closed[import importlib; importlib.import_module('.ef03_lazy', __package__)]
+FAILED backend/tests/test_evaluation_phase_ef04.py::test_real_UNVERIFIED_preserved
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_P2_P3_real_isolated_scorer
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_registered_producer_commit_does_not_define_scorer
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_N8_N9_real_producer_refusal[commit-6b86603fc7e6ab1786535ca6a882cfc5503fec2a-unknown_producer]
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_N8_N9_real_producer_refusal[dirty-True-dirty_or_unknown_provenance]
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_P1_two_runs_real
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_P4_irrelevant_scorer_change_real
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_malformed_source_provenance_sanitized[None]
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_malformed_source_provenance_sanitized[bad1]
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_malformed_source_provenance_sanitized[bad2]
+FAILED backend/tests/test_evaluation_phase_ef05_operation.py::test_malformed_source_provenance_sanitized[bad3]
+FAILED backend/tests/test_evaluation_phase_ef06.py::test_historical_writer_comparison_1_is_still_readable
+FAILED backend/tests/test_throttling.py::test_default_rates_and_scopes - Asse...
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]
+ERROR backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_clean_actual_child_verified
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_pid_checkout_and_irrelevant_commit
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[metrics.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[grounding.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[answerability.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[contracts.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[extraction.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_relevant_committed_and_dirty_source[__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_cross_commit_forgery_hits_git_guard_only
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_environment_is_fingerprinted_and_corroborated[python_version-0.0 incompatible]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_environment_is_fingerprinted_and_corroborated[python_implementation-OtherPython]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_environment_is_fingerprinted_and_corroborated[unicode_version-0.0]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[root]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[component]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[partial]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[origin]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[inventory]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[dependency]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[transitive]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[contradiction]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_adulteration[legacy]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_line_endings_only_when_git_proves_checkout
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_inventory_order_does_not_change_fingerprint
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_ancestor_initializer_is_relevant[backend/apps/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_ancestor_initializer_is_relevant[backend/apps/documents/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[code-object-exec]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[code-replacement]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[function-object]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[native-library]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[stdlib-name-exec]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[subinterpreter]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[thread-exec-module]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_execution_outside_observer_is_not_verified[thread-transient]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_code_replacement_alone_blocks_verified
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_evidence_failure_keeps_valid_evaluation
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_identity_does_not_trigger_platform_subprocess
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_protocol_forged_verified_identity_rejected[origin]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_protocol_forged_verified_identity_rejected[configuration]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_protocol_forged_verified_identity_rejected[inventory]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_external_metadata_unknown_and_transitive_version
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_actual_scoring_logic_cross_commit
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_partial_nested_identity_rejected_even_unverified[environment]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_partial_nested_identity_rejected_even_unverified[dependency]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_partial_nested_identity_rejected_even_unverified[provenance]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_partial_nested_identity_rejected_even_unverified[runtime]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[context]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[environment]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[inventory-verification]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[fingerprint]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[evidence-seal]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[serialization-entry]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[serialization-json]
+ERROR backend/tests/test_evaluation_phase_ef03.py::test_late_code_replacement_reaches_final_decision[serialization-bytes]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-01]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-02]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-03]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-04]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-05]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-06]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-07]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-08]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-09]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-10]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-11]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-12]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-13]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-14]
+ERROR backend/tests/test_evaluation_phase_ef03_mutations.py::test_focused_mutation[M03-15]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_registered_source_invariance
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/config/settings/base.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/assistants/generation.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/assistants/models.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/chunking.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/indexing.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/models.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/processing.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/rag.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/tasks.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/institutions/models.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/celery.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/jobs.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/settings/__init__.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/settings/base.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/config/settings/evaluation.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_new_dependency_cannot_be_silently_omitted
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_unjustified_exclusion_detected[exclude]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_unjustified_exclusion_detected[shrink]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_unjustified_exclusion_detected[compare_branch]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_source_and_registry_mutations[M06-02]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_source_and_registry_mutations[M06-03]
+ERROR backend/tests/test_evaluation_phase_ef06_sut.py::test_source_and_registry_mutations[M06-04]
+42 failed, 4572 passed, 66 skipped, 2 deselected, 137 errors in 3427.49s (0:57:07)

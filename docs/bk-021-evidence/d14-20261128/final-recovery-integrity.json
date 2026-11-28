@@ -1,0 +1,15 @@
+{
+  "verified_utc": "2026-11-28T14:39:25.204709+00:00",
+  "summary": "4845 passed, 66 skipped, 2 deselected in 4888.21s (1:21:28)",
+  "runner_exit_code": 0,
+  "runner_changed_under_test": [],
+  "verified_snapshot_files": 595,
+  "missing": [],
+  "changed": [],
+  "added_non_cache_files": [],
+  "primary_changed_since_overlay": [],
+  "start_utc": "2026-11-28T05:54:37.560927+00:00",
+  "end_utc": "2026-11-28T07:16:09.811705+00:00",
+  "global_log_sha256": "7a4a7c75bd3e12aeaea2a8e6cef515af8108b5b2f7f0f7bcd06c783d58b3f431",
+  "snapshot_metadata_sha256": "bce6a6e1df64b0cc0c896df544b4f0f7d5ed107453b842c5e91221358f09754d"
+}

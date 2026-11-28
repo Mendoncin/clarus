@@ -1,0 +1,10 @@
+F
+================================== FAILURES ===================================
+___________________ test_AT02_AT05_provider_boundary[chat] ____________________
+backend\tests\test_security_adversarial.py:127: in test_AT02_AT05_provider_boundary
+    assert params["store"] is False
+E   assert True is False
+=========================== short test summary info ===========================
+FAILED backend/tests/test_security_adversarial.py::test_AT02_AT05_provider_boundary[chat]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 3.98s

@@ -19,6 +19,8 @@ from django.core.exceptions import ImproperlyConfigured
 from django.utils.log import DEFAULT_LOGGING
 from dotenv import load_dotenv
 
+from config.rates import positive_rate
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR.parent / ".env")
@@ -33,6 +35,12 @@ CLARUS_GENERATION_MAX_OUTPUT_TOKENS = 1024
 CLARUS_RAG_TOP_K = 5
 CLARUS_RAG_MIN_SCORE = 0.30
 CLARUS_RAG_MAX_CONTEXT_CHARS = 8000
+
+# No product-approved production quota: absence is allowed only locally/tests.
+CLARUS_INSTITUTION_AI_REQUIRED = False
+CLARUS_INSTITUTION_AI_RATE = positive_rate(
+    os.environ.get("CLARUS_INSTITUTION_AI_RATE"), name="CLARUS_INSTITUTION_AI_RATE"
+)
 
 # BK-019 v4: no environment switch can override the pending code release locks.
 CLARUS_ANALYTICS_ACTIVITY_ENABLED = False
@@ -108,7 +116,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
     "django.contrib.postgres",
-    "django.contrib.admin",
+    "config.admin_apps.SecurityAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -159,6 +167,8 @@ REST_FRAMEWORK = {
         "institution_invitation": os.environ.get("CLARUS_INVITATION_RATE", "30/hour"),
         "institution_analytics": os.environ.get("CLARUS_ANALYTICS_RATE", "30/min"),
         "auth": "5/min",
+        "admin_login_ip": "5/min",
+        "admin_login_account": "5/min",
         "conversation_messages": "10/min",
         "conversation_feedback": "30/min",
         "widget_feedback_attempts_session": "60/min",
@@ -178,6 +188,10 @@ REST_FRAMEWORK = {
         "integration_message_attempts_session": "60/min",
         "integration_message_attempts_ip": "180/min",
         "widget_sessions": "20/hour",
+        "widget_sessions_assistant": positive_rate(
+            os.environ.get("CLARUS_WIDGET_SESSION_ASSISTANT_RATE", "300/hour"),
+            name="CLARUS_WIDGET_SESSION_ASSISTANT_RATE",
+        ),
         "widget_messages_session": "6/minute",
         "widget_messages_ip": "30/minute",
         "widget_messages_assistant": "300/hour",

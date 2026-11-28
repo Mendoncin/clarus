@@ -1,0 +1,6 @@
+import os, runpy, sys
+os.environ['CLARUS_SECURITY_TEST_CACHE_URL']='redis://127.0.0.1:55461/1'
+os.environ['CLARUS_INTEGRATION_BROKER_URL']='redis://127.0.0.1:55461/0'
+runner='C:/Users/gabri_fe0vgg3/AppData/Local/Temp/clarus-bk021-run.py'
+sys.argv=[runner,'backend/tests/test_jobs_integration.py','backend/tests/test_security_cache_integration.py','-m','integration','-q','--tb=short']
+runpy.run_path(runner,run_name='__main__')

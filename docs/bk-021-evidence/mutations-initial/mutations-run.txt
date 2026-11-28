@@ -1,0 +1,14 @@
+institution_filter DETECTED
+assistant_filter DETECTED
+ownership DETECTED
+admin_throttle DETECTED
+token_revocation DETECTED
+extracted_characters DETECTED
+chunk_limit DETECTED
+pdf_pages DETECTED
+institution_quota DETECTED
+quota_per_assistant DETECTED
+widget_session_assistant DETECTED
+integration_reads DETECTED
+provider_store DETECTED
+development_fallback DETECTED
