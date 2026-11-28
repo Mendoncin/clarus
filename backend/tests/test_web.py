@@ -328,6 +328,8 @@ def test_no_institution_redirect_loop(people, inactive):
 
 
 def test_production_browser_security(monkeypatch):
+    monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
+    monkeypatch.delenv("CLARUS_TRUST_PROXY_SSL_HEADER", raising=False)
     import runpy
 
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
@@ -346,7 +348,7 @@ def test_production_browser_security(monkeypatch):
     assert config["CSRF_COOKIE_SAMESITE"] == "Lax"
     assert config["SESSION_COOKIE_AGE"] == 43200
     assert config["STATIC_ROOT"]
-    assert "SECURE_PROXY_SSL_HEADER" not in config
+    assert config["SECURE_PROXY_SSL_HEADER"] is None
 
 
 def test_anonymous_api_keeps_token_challenge_and_authentication_order():

@@ -4,7 +4,18 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if (
+    not SECRET_KEY
+    or SECRET_KEY.startswith("django-insecure-")
+    or SECRET_KEY.lower() in {"change-me", "changeme"}
+):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be an explicit production secret."
+    )
+
+if os.environ.get("DJANGO_DEBUG", "false").lower() not in {"0", "false"}:
+    raise ImproperlyConfigured("DJANGO_DEBUG must be false in production.")
 
 DEBUG = False
 
@@ -47,3 +58,43 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 12 * 60 * 60
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or BASE_DIR.parent / "staticfiles"  # noqa: F405
+
+CLARUS_INSTITUTION_AI_REQUIRED = True
+CLARUS_INSTITUTION_AI_RATE = positive_rate(  # noqa: F405
+    os.environ.get("CLARUS_INSTITUTION_AI_RATE"),
+    name="CLARUS_INSTITUTION_AI_RATE",
+    required=True,
+)
+
+
+def _deployment_bool(name):
+    value = os.environ.get(name, "false").lower()
+    if value not in {"0", "1", "true", "false"}:
+        raise ImproperlyConfigured(f"{name} must be true or false.")
+    return value in {"1", "true"}
+
+
+# Explicit deployment controls: these do not provision TLS or a trusted proxy.
+SECURE_SSL_REDIRECT = _deployment_bool("DJANGO_SECURE_SSL_REDIRECT")
+try:
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "0"))
+except ValueError as error:
+    raise ImproperlyConfigured(
+        "DJANGO_SECURE_HSTS_SECONDS must be non-negative."
+    ) from error
+if SECURE_HSTS_SECONDS < 0:
+    raise ImproperlyConfigured("DJANGO_SECURE_HSTS_SECONDS must be non-negative.")
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _deployment_bool(
+    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS"
+)
+SECURE_HSTS_PRELOAD = _deployment_bool("DJANGO_SECURE_HSTS_PRELOAD")
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if _deployment_bool("CLARUS_TRUST_PROXY_SSL_HEADER")
+    else None
+)
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
