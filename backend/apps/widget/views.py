@@ -47,6 +47,7 @@ from .throttling import (
     WidgetFeedbackThrottle,
     WidgetMessageReadThrottle,
     WidgetMessageThrottle,
+    WidgetSessionAssistantThrottle,
     WidgetSessionCreationThrottle,
 )
 
@@ -97,7 +98,7 @@ def frame(request, public_id):
 class WidgetSessionView(generics.GenericAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [WidgetSessionCreationThrottle]
+    throttle_classes = [WidgetSessionCreationThrottle, WidgetSessionAssistantThrottle]
     serializer_class = WidgetSessionSerializer
     http_method_names = ["post", "options"]
 
