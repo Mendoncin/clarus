@@ -9,6 +9,8 @@ import math
 from dataclasses import dataclass
 from html import escape
 
+from config.observability.events import emit
+from config.observability.turns import note
 from django.conf import settings
 
 from apps.assistants.generation import GenerationError, GenerationUsage, generate_text
@@ -138,19 +140,41 @@ def answer_question(
     failures propagate unchanged; insufficient evidence is a normal result.
     """
     top_k, min_score, max_chars = _validate(assistant, question)
+    note(outcome="retrieval_failed", failed_stage="search")
     chunks = search_chunks(
         institution_id=assistant.institution_id,
         assistant_id=assistant.pk,
         query=question,
         limit=top_k,
     )
+    note(failed_stage="selection")
     selected = _select_context(chunks, min_score=min_score, max_context_chars=max_chars)
     sources = _sources(selected)
+    invalid = any(
+        type(chunk.score) not in (int, float) or not math.isfinite(chunk.score)
+        for chunk in chunks
+    )
+    note(anomaly_code="invalid_score" if invalid else None)
+    fallback = (
+        "invalid_score"
+        if invalid
+        else "no_candidates"
+        if not chunks
+        else "context_budget"
+        if any(chunk.score >= min_score for chunk in chunks)
+        else "below_threshold"
+    )
     if not selected:
+        note(outcome=fallback, failed_stage=None, usage_status="not_called")
         result = RAGResult(
             INSUFFICIENT_CONTEXT, INSUFFICIENT_CONTEXT_ANSWER, (), None, None
         )
     else:
+        note(
+            outcome="generation_failed",
+            failed_stage="generation",
+            usage_status="not_called",
+        )
         generated = generate_text(
             assistant=assistant,
             input=_build_input(question, selected),
@@ -159,24 +183,32 @@ def answer_question(
             temperature=temperature,
             max_output_tokens=max_output_tokens,
         )
+        # A discarded invalid candidate is an anomaly, not a failed delivered turn.
+        note(outcome="answered", failed_stage=None)
         result = RAGResult(
             ANSWERED, generated.text, sources, generated.usage, generated.model
         )
     top_score = max((chunk.score for chunk in selected), default=None)
     lowest_selected_score = min((chunk.score for chunk in selected), default=None)
     context_chars = sum(len(chunk.text) for chunk in selected)
-    logger.info(
-        "RAG completed assistant_id=%s status=%s candidates=%s selected=%s "
-        "sources=%s top_score=%s lowest_selected_score=%s context_chars=%s",
-        assistant.pk,
-        result.status,
-        len(chunks),
-        len(selected),
-        len(sources),
-        f"{top_score:.4f}" if top_score is not None else None,
-        f"{lowest_selected_score:.4f}" if lowest_selected_score is not None else None,
-        context_chars,
-        extra={
+    emit(
+        "rag.retrieval",
+        component="rag",
+        outcome="invalid_score" if invalid else "answered" if selected else fallback,
+        level="WARNING" if invalid else "INFO",
+        logger=logger,
+        institution_id=assistant.institution_id,
+        assistant_id=assistant.pk,
+        legacy_message=(
+            f"RAG completed assistant_id={assistant.pk} status={result.status} candidates={len(chunks)} selected={len(selected)} sources={len(sources)} top_score={f'{top_score:.4f}' if top_score is not None else None} lowest_selected_score={f'{lowest_selected_score:.4f}' if lowest_selected_score is not None else None} context_chars={context_chars}"
+        ),
+        retrieved_chunk_count=len(chunks),
+        selected_chunk_count=len(selected),
+        source_document_count=len(sources),
+        context_chars=context_chars,
+        top_score=top_score,
+        lowest_selected_score=lowest_selected_score,
+        legacy_extra={
             "assistant_id": assistant.pk,
             "rag_status": result.status,
             "retrieved_chunk_count": len(chunks),

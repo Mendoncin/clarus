@@ -6,14 +6,24 @@ events survive downstream failures. No history is passed to RAG.
 
 import secrets
 
+from config.observability.events import (
+    ERROR_CODES,
+    bind_http_institution,
+    emit,
+    exception_fields,
+    scoped_context,
+)
+from config.observability.operations import Stages
+from config.observability.turns import diagnosis, note
 from config.throttling import enforce_institution_ai_limit
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.assistants.generation import GenerationError
+from apps.assistants.generation import GenerationError, TransientGenerationError
 from apps.assistants.models import Assistant
+from apps.documents.embeddings import EmbeddingError
 from apps.documents.rag import INSUFFICIENT_CONTEXT, answer_question
 
 from .models import Conversation, Message, WidgetSession
@@ -65,40 +75,138 @@ def ask(*, user: User, conversation_id: int, question: str) -> tuple[Message, Me
 
 
 def _run_turn(*, conversation, question):
-    enforce_institution_ai_limit(conversation.institution_id)
-    with transaction.atomic():
-        user_message = Message.objects.create(
-            conversation=conversation, role=Message.Role.USER, content=question
-        )
-        Conversation.objects.filter(pk=conversation.pk).update(
-            updated_at=timezone.now()
-        )
-    result = answer_question(assistant=conversation.assistant, question=question)
-    sources = [
-        {
-            "document_id": source.document_id,
-            "document_name": source.document_name,
-            "chunk_ids": list(source.chunk_ids),
-        }
-        for source in result.sources
-    ]
-    with transaction.atomic():
-        assistant_message = Message.objects.create(
-            conversation=conversation,
-            role=Message.Role.ASSISTANT,
-            content=result.answer,
-            sources=sources,
-        )
-        Conversation.objects.filter(pk=conversation.pk).update(
-            updated_at=timezone.now()
-        )
-        if getattr(result, "status", None) == INSUFFICIENT_CONTEXT:
-            from .knowledge_gaps import capture
-
-            capture(
-                conversation=conversation, question=question, response=assistant_message
+    bind_http_institution(conversation.institution_id)
+    channel = (
+        "widget"
+        if conversation.widget_session_id is not None
+        else "integration"
+        if conversation.integration_id is not None
+        else "chat"
+    )
+    with (
+        scoped_context(
+            institution_id=conversation.institution_id,
+            assistant_id=conversation.assistant_id,
+            channel=channel,
+        ),
+        diagnosis() as technical,
+    ):
+        stages = Stages()
+        failure = None
+        try:
+            note(outcome="dependency_unavailable", failed_stage="throttle")
+            enforce_institution_ai_limit(conversation.institution_id)
+            note(failed_stage="user_persistence")
+            with transaction.atomic():
+                user_message = Message.objects.create(
+                    conversation=conversation, role=Message.Role.USER, content=question
+                )
+                Conversation.objects.filter(pk=conversation.pk).update(
+                    updated_at=timezone.now()
+                )
+            note(outcome="retrieval_failed", failed_stage="search")
+            with stages.stage("search"):
+                result = answer_question(
+                    assistant=conversation.assistant, question=question
+                )
+            note(
+                outcome="answered"
+                if technical["outcome"] == "retrieval_failed"
+                else technical["outcome"],
+                failed_stage="persistence",
             )
-    return user_message, assistant_message
+            sources = [
+                {
+                    "document_id": source.document_id,
+                    "document_name": source.document_name,
+                    "chunk_ids": list(source.chunk_ids),
+                }
+                for source in result.sources
+            ]
+            with transaction.atomic():
+                assistant_message = Message.objects.create(
+                    conversation=conversation,
+                    role=Message.Role.ASSISTANT,
+                    content=result.answer,
+                    sources=sources,
+                )
+                Conversation.objects.filter(pk=conversation.pk).update(
+                    updated_at=timezone.now()
+                )
+                if getattr(result, "status", None) == INSUFFICIENT_CONTEXT:
+                    from .knowledge_gaps import capture
+
+                    capture(
+                        conversation=conversation,
+                        question=question,
+                        response=assistant_message,
+                    )
+            return user_message, assistant_message
+        except Exception as error:
+            from rest_framework.exceptions import Throttled
+
+            failure = error
+            if isinstance(error, Throttled):
+                note(outcome="throttled", failed_stage=None)
+            elif isinstance(error, GenerationError) and error.args == (
+                "generation_assistant_inactive",
+            ):
+                note(outcome="conflict", failed_stage=None)
+            elif technical.get("failed_stage") in {"persistence", "user_persistence"}:
+                note(outcome="persistence_failed")
+            elif isinstance(error, EmbeddingError):
+                note(outcome="retrieval_failed", failed_stage="embedding")
+            elif isinstance(error, TransientGenerationError):
+                note(outcome="generation_unavailable")
+            elif isinstance(error, GenerationError):
+                note(outcome="generation_failed", failed_stage="generation")
+            raise
+        except BaseException as error:
+            failure = error
+            note(outcome="unknown")
+            raise
+        finally:
+            outcome = technical["outcome"]
+            emit(
+                "rag.turn",
+                component="rag",
+                outcome=outcome,
+                anomaly_code=technical.get("anomaly_code"),
+                level="INFO"
+                if failure is None
+                and outcome != "invalid_score"
+                or outcome in {"throttled", "conflict"}
+                else "WARNING"
+                if outcome in {"invalid_score", "unknown"}
+                else "ERROR",
+                error_code=(
+                    "interrupted"
+                    if not isinstance(failure, Exception)
+                    else failure.args[0]
+                    if failure is not None
+                    and failure.args
+                    and type(failure.args[0]) is str
+                    and failure.args[0] in ERROR_CODES
+                    else outcome
+                    if outcome in ERROR_CODES
+                    else "internal_error"
+                )
+                if failure is not None
+                else "invalid_score"
+                if outcome == "invalid_score"
+                else None,
+                duration_ms=stages.fields()["duration_ms"],
+                failed_stage=technical.get("failed_stage")
+                if failure is not None
+                else None,
+                operation="generation"
+                if technical.get("usage_status") == "not_called"
+                else None,
+                usage_status="not_called"
+                if technical.get("usage_status") == "not_called"
+                else None,
+                **(exception_fields(failure) if failure is not None else {}),
+            )
 
 
 def start_visitor_session(*, assistant):

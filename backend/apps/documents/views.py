@@ -1,5 +1,6 @@
 import logging
 
+from config.observability.events import emit, exception_fields
 from django.db import IntegrityError, transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
@@ -175,8 +176,19 @@ class DocumentViewSet(
             return self.no_file()
         try:
             stream = attached.file.open("rb")
-        except FileNotFoundError:
-            logger.error("Document file blob missing for Document %s.", document.pk)
+        except FileNotFoundError as error:
+            emit(
+                "storage.failure",
+                component="documents",
+                outcome="failure",
+                level="ERROR",
+                logger=logger,
+                legacy_message="Document file blob missing",
+                document_id=document.pk,
+                institution_id=document.institution_id,
+                error_code="file_missing",
+                **exception_fields(error),
+            )
             return Response(
                 {"detail": "Stored file is unavailable.", "code": "file_blob_missing"},
                 status=404,
@@ -229,12 +241,23 @@ class DocumentViewSet(
             stored_name = storage.save(
                 attempted_name, upload, max_length=field.max_length
             )
-        except OSError:
-            logger.exception(
-                "Document file storage write failed: document_id=%s storage_key=%s",
-                document.pk,
-                attempted_name,
-                extra={"document_id": document.pk, "storage_key": attempted_name},
+        except OSError as error:
+            emit(
+                "storage.failure",
+                component="documents",
+                outcome="failure",
+                level="ERROR",
+                logger=logger,
+                legacy_message="Document file storage write failed",
+                legacy_extra={
+                    "document_id": document.pk,
+                    "storage_key": attempted_name,
+                },
+                legacy_exc_info=True,
+                document_id=document.pk,
+                institution_id=document.institution_id,
+                error_code="storage_unavailable",
+                **exception_fields(error),
             )
             delete_blob(storage, attempted_name, document_id=document.pk)
             return Response(
