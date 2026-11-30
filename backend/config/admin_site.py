@@ -54,6 +54,10 @@ class SecurityAdminSite(AdminSite):
                 bucket for bucket in buckets if not bucket.allow_request(request, self)
             ]
             if denied:
+                from config.observability.throttling import annotate_denial
+
+                for bucket in denied:
+                    annotate_denial(request, bucket.scope)
                 wait = max(bucket.wait() or 1 for bucket in denied)
                 return HttpResponse(
                     "Too many login attempts. Try again later.",

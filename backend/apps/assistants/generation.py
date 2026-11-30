@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from json import JSONDecodeError
 
 import openai
+from config.observability.events import scoped_context
+from config.observability.providers import ProviderCall
 from django.conf import settings
 
 from .models import Assistant
@@ -40,15 +42,6 @@ class GenerationResult:
 
 
 def _provider_failure(assistant_id, code, error, *, transient=False):
-    logger.warning(
-        "Generation provider failure",
-        extra={
-            "assistant_id": assistant_id,
-            "generation_error_code": code,
-            "provider_exception_class": type(error).__name__,
-            "status_code": getattr(error, "status_code", None),
-        },
-    )
     error_type = TransientGenerationError if transient else GenerationError
     return error_type(code)
 
@@ -82,11 +75,6 @@ def _result(response, assistant_id):
         ]
         if all(type(value) is int and value >= 0 for value in counters):
             usage = GenerationUsage(*counters)
-        else:
-            logger.warning(
-                "Generation usage metadata invalid",
-                extra={"assistant_id": assistant_id},
-            )
     return GenerationResult(text=text, model=model, usage=usage)
 
 
@@ -166,7 +154,18 @@ def generate_text(
         with openai.OpenAI(
             api_key=key.strip(), timeout=timeout, max_retries=0
         ) as client:
-            response = client.responses.create(**params)
+            with (
+                scoped_context(
+                    institution_id=assistant.__dict__.get("institution_id"),
+                    assistant_id=assistant_id,
+                ),
+                ProviderCall(
+                    "generation", model, logger=logger, assistant_id=assistant_id
+                ) as observation,
+            ):
+                response = client.responses.create(**params)
+                observation.response = response
+                return _result(response, assistant_id)
     except openai.APITimeoutError as error:
         raise _provider_failure(
             assistant_id, "generation_timeout", error, transient=True
@@ -197,11 +196,3 @@ def generate_text(
         raise _provider_failure(
             assistant_id, "generation_provider_error", error
         ) from None
-    try:
-        return _result(response, assistant_id)
-    except GenerationError as error:
-        logger.warning(
-            "Generation response unusable",
-            extra={"assistant_id": assistant_id, "generation_error_code": str(error)},
-        )
-        raise

@@ -1,0 +1,404 @@
+{
+  "base": "83da0fc322807b1604d8a1361a07b60967dbd779",
+  "core.autocrlf": false,
+  "test_copy": "<TEMP>/clarus-bk022-lf-remediation",
+  "method": "same approved Git base plus current authorized changes; text LF only in disposable copy; binaries unchanged",
+  "files": [
+    {
+      "path": ".github/workflows/bk022-contracts.yml",
+      "working_sha256": "7c3e62977f293aee725f5be7f3b9081e79866a0d9e7dd9767a3a84b554597299",
+      "lf_sha256": "7c3e62977f293aee725f5be7f3b9081e79866a0d9e7dd9767a3a84b554597299",
+      "bytes": 674
+    },
+    {
+      "path": "README.md",
+      "working_sha256": "831e336f522cf9c5fad98cfedae4841ff996abdc657bd846bdeaa6b802579209",
+      "lf_sha256": "831e336f522cf9c5fad98cfedae4841ff996abdc657bd846bdeaa6b802579209",
+      "bytes": 9394
+    },
+    {
+      "path": "backend/apps/accounts/institution_views.py",
+      "working_sha256": "c22865cebe9625768392cec250a54d83408fd27b2d9f48a02bf5d7c18944352a",
+      "lf_sha256": "c22865cebe9625768392cec250a54d83408fd27b2d9f48a02bf5d7c18944352a",
+      "bytes": 6836
+    },
+    {
+      "path": "backend/apps/accounts/invitation_logging.py",
+      "working_sha256": "85e1cff4eda8292768f6ebf72c48e3a8a9d368eabbe48c7efdcdccc4f4ebd1e1",
+      "lf_sha256": "f780f4422ea4ad2266fd03a926546726be313b7f5b869f9dd705d9302939e343",
+      "bytes": 879
+    },
+    {
+      "path": "backend/apps/accounts/permissions.py",
+      "working_sha256": "6a6b413f363616bebe57bf3509d6a40564b18dca88c7877a71ebb9bfd98f9d51",
+      "lf_sha256": "6a6b413f363616bebe57bf3509d6a40564b18dca88c7877a71ebb9bfd98f9d51",
+      "bytes": 847
+    },
+    {
+      "path": "backend/apps/accounts/views.py",
+      "working_sha256": "0705711cc15bd8ff903ff840ddcbaa6d61a2fb8c9fd48749f499484964a196b2",
+      "lf_sha256": "0705711cc15bd8ff903ff840ddcbaa6d61a2fb8c9fd48749f499484964a196b2",
+      "bytes": 3347
+    },
+    {
+      "path": "backend/apps/assistants/generation.py",
+      "working_sha256": "b3353fcb3e97a6dd5b80eb97e37bcba96d83899abe27fb080e39ba1d68c57efc",
+      "lf_sha256": "b3353fcb3e97a6dd5b80eb97e37bcba96d83899abe27fb080e39ba1d68c57efc",
+      "bytes": 7601
+    },
+    {
+      "path": "backend/apps/conversations/turns.py",
+      "working_sha256": "47d1233018fbfba368f806d9ee0261d6728b221fd16703b1dd4912d2c781b673",
+      "lf_sha256": "47d1233018fbfba368f806d9ee0261d6728b221fd16703b1dd4912d2c781b673",
+      "bytes": 10907
+    },
+    {
+      "path": "backend/apps/conversations/views.py",
+      "working_sha256": "bfc578fec4dc43484c65cf9a9333e9165c117491d6d1998fb00564458a201c2c",
+      "lf_sha256": "bfc578fec4dc43484c65cf9a9333e9165c117491d6d1998fb00564458a201c2c",
+      "bytes": 12671
+    },
+    {
+      "path": "backend/apps/documents/embeddings.py",
+      "working_sha256": "c6c591045c4dd6e79887602615d7f6290942e864e39cb904712b9887336bb6e3",
+      "lf_sha256": "c6c591045c4dd6e79887602615d7f6290942e864e39cb904712b9887336bb6e3",
+      "bytes": 3508
+    },
+    {
+      "path": "backend/apps/documents/indexing.py",
+      "working_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+      "lf_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+      "bytes": 8832
+    },
+    {
+      "path": "backend/apps/documents/management/commands/index_documents.py",
+      "working_sha256": "bf854880650430384139a4716ea27c67936b8a43c664cad881c52211c662372e",
+      "lf_sha256": "bf854880650430384139a4716ea27c67936b8a43c664cad881c52211c662372e",
+      "bytes": 3166
+    },
+    {
+      "path": "backend/apps/documents/management/commands/operational_metrics.py",
+      "working_sha256": "a82ec2882fedef4310128fefde54c2facf74961445644ed89af911febe967951",
+      "lf_sha256": "a82ec2882fedef4310128fefde54c2facf74961445644ed89af911febe967951",
+      "bytes": 2556
+    },
+    {
+      "path": "backend/apps/documents/operational_backlog.py",
+      "working_sha256": "9ae6340de3ff49cc0423faaf1d65ed40c84e86d69d7f8ca0fd1741770f6404a8",
+      "lf_sha256": "9ae6340de3ff49cc0423faaf1d65ed40c84e86d69d7f8ca0fd1741770f6404a8",
+      "bytes": 2274
+    },
+    {
+      "path": "backend/apps/documents/processing.py",
+      "working_sha256": "832a31a53a593d625085bfe615ce28245d69ccf7bb57359a21aca6e9e5ef6138",
+      "lf_sha256": "832a31a53a593d625085bfe615ce28245d69ccf7bb57359a21aca6e9e5ef6138",
+      "bytes": 17602
+    },
+    {
+      "path": "backend/apps/documents/rag.py",
+      "working_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+      "lf_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+      "bytes": 8493
+    },
+    {
+      "path": "backend/apps/documents/signals.py",
+      "working_sha256": "6e52c6920aae330d5ad2f179180c17183d983290cd337f3bae5fc419cc81efb9",
+      "lf_sha256": "6e52c6920aae330d5ad2f179180c17183d983290cd337f3bae5fc419cc81efb9",
+      "bytes": 1563
+    },
+    {
+      "path": "backend/apps/documents/views.py",
+      "working_sha256": "56ab752d7865f0a45c9ea1a223dddc10bbc1caa9fffc45835fe5a5bace2f2f47",
+      "lf_sha256": "56ab752d7865f0a45c9ea1a223dddc10bbc1caa9fffc45835fe5a5bace2f2f47",
+      "bytes": 12318
+    },
+    {
+      "path": "backend/apps/institutions/analytics.py",
+      "working_sha256": "428dff196089487db9c28426c0f8ed6498cee1f8d21b351aa9fa6bc82a95a95f",
+      "lf_sha256": "428dff196089487db9c28426c0f8ed6498cee1f8d21b351aa9fa6bc82a95a95f",
+      "bytes": 13887
+    },
+    {
+      "path": "backend/apps/integrations/authentication.py",
+      "working_sha256": "9084d540cecfae5a39320f53f9be7ceb7da42644fb77a8ae622b7d13958d2f44",
+      "lf_sha256": "9084d540cecfae5a39320f53f9be7ceb7da42644fb77a8ae622b7d13958d2f44",
+      "bytes": 4069
+    },
+    {
+      "path": "backend/apps/integrations/throttling.py",
+      "working_sha256": "e3b8d684e9237827bdcd4d2c699af0f3d5fb9510aef77872e07efbdbc3ad92e7",
+      "lf_sha256": "e3b8d684e9237827bdcd4d2c699af0f3d5fb9510aef77872e07efbdbc3ad92e7",
+      "bytes": 3676
+    },
+    {
+      "path": "backend/apps/web/views.py",
+      "working_sha256": "c73b254cd6eac066d43bc0011d235b79f08695f7b4448ccf382e4ec89761115f",
+      "lf_sha256": "81e6e982e8f5dbe31a57bf9fe5dd0d1528f08d4ef5246047a347b51ca76fe8b9",
+      "bytes": 4291
+    },
+    {
+      "path": "backend/apps/widget/authentication.py",
+      "working_sha256": "828070bf6a0bf68bd390bab88b001f09e7611040e7d6cd4b23cd564795efc798",
+      "lf_sha256": "828070bf6a0bf68bd390bab88b001f09e7611040e7d6cd4b23cd564795efc798",
+      "bytes": 2973
+    },
+    {
+      "path": "backend/apps/widget/throttling.py",
+      "working_sha256": "efe8ea6ebf50876cb32aff59ab81b982129698625de965cb6daa4d4f8454b78a",
+      "lf_sha256": "efe8ea6ebf50876cb32aff59ab81b982129698625de965cb6daa4d4f8454b78a",
+      "bytes": 5171
+    },
+    {
+      "path": "backend/config/admin_site.py",
+      "working_sha256": "f44726b03ad711b95885e0b801dd981486504a4218d713a6a2ecfff4766001cb",
+      "lf_sha256": "7b2b92c7be3ffae0f42b639053561bc0ba10bcdba35f281e9d8399dd26bd3590",
+      "bytes": 2546
+    },
+    {
+      "path": "backend/config/observability/__init__.py",
+      "working_sha256": "950df91730e4d9f57ee8285719e34e805b36571ef057bb39d79a8cf894165c4d",
+      "lf_sha256": "950df91730e4d9f57ee8285719e34e805b36571ef057bb39d79a8cf894165c4d",
+      "bytes": 80
+    },
+    {
+      "path": "backend/config/observability/apps.py",
+      "working_sha256": "aad8cd0ac91f207289a0e7bb5a837ac04647676039f6b3bd87959bc26ce99884",
+      "lf_sha256": "aad8cd0ac91f207289a0e7bb5a837ac04647676039f6b3bd87959bc26ce99884",
+      "bytes": 467
+    },
+    {
+      "path": "backend/config/observability/celery_signals.py",
+      "working_sha256": "d31c4bc34f15db182d1880461478426b4bd19f83608b93cb21e20234559680fb",
+      "lf_sha256": "d31c4bc34f15db182d1880461478426b4bd19f83608b93cb21e20234559680fb",
+      "bytes": 6793
+    },
+    {
+      "path": "backend/config/observability/events.py",
+      "working_sha256": "0dae0629167944d65502ccc9316c58c1db3b072bf106fbbeca9110f5784addc4",
+      "lf_sha256": "0dae0629167944d65502ccc9316c58c1db3b072bf106fbbeca9110f5784addc4",
+      "bytes": 17787
+    },
+    {
+      "path": "backend/config/observability/exceptions.py",
+      "working_sha256": "bff450fdaabf9e107c5d64d2c3503a48ce0962b5d3803fbfd238572157daab37",
+      "lf_sha256": "bff450fdaabf9e107c5d64d2c3503a48ce0962b5d3803fbfd238572157daab37",
+      "bytes": 1275
+    },
+    {
+      "path": "backend/config/observability/failures.py",
+      "working_sha256": "397f7df68c5e841f417fc788fb1c89d978a27e402762a59d5c59c2dfcb0859ec",
+      "lf_sha256": "397f7df68c5e841f417fc788fb1c89d978a27e402762a59d5c59c2dfcb0859ec",
+      "bytes": 1439
+    },
+    {
+      "path": "backend/config/observability/formatting.py",
+      "working_sha256": "5e0ad4cc1b5a61e250d7dd2820ae3475bc81073b50936c7b64b9e16c4912c43b",
+      "lf_sha256": "5e0ad4cc1b5a61e250d7dd2820ae3475bc81073b50936c7b64b9e16c4912c43b",
+      "bytes": 3423
+    },
+    {
+      "path": "backend/config/observability/jobs.py",
+      "working_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+      "lf_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+      "bytes": 1119
+    },
+    {
+      "path": "backend/config/observability/metrics.py",
+      "working_sha256": "9737b41c3e85cbfec5ed6ca1ba333bdea459f6c411ca8a37461157e702946c93",
+      "lf_sha256": "9737b41c3e85cbfec5ed6ca1ba333bdea459f6c411ca8a37461157e702946c93",
+      "bytes": 14392
+    },
+    {
+      "path": "backend/config/observability/middleware.py",
+      "working_sha256": "a7943688b0b92ac22dbb6c7923933b2e6072e0806455615ee730021e1ebf7ace",
+      "lf_sha256": "a7943688b0b92ac22dbb6c7923933b2e6072e0806455615ee730021e1ebf7ace",
+      "bytes": 3731
+    },
+    {
+      "path": "backend/config/observability/operations.py",
+      "working_sha256": "96ad0790f6e57ae1d57b306e65faf8e527153c37afca25ebb7d95750c6bbc61e",
+      "lf_sha256": "96ad0790f6e57ae1d57b306e65faf8e527153c37afca25ebb7d95750c6bbc61e",
+      "bytes": 1157
+    },
+    {
+      "path": "backend/config/observability/providers.py",
+      "working_sha256": "501d6c437a7fbfd44edd1ba3edc2c5ae6e11b06f2999c5ac10021be22a06b7e4",
+      "lf_sha256": "501d6c437a7fbfd44edd1ba3edc2c5ae6e11b06f2999c5ac10021be22a06b7e4",
+      "bytes": 6167
+    },
+    {
+      "path": "backend/config/observability/query.py",
+      "working_sha256": "4adf1980e2a798355365657a1182c768cb9b2dbb82cfd51a759328e180bc3c0e",
+      "lf_sha256": "4adf1980e2a798355365657a1182c768cb9b2dbb82cfd51a759328e180bc3c0e",
+      "bytes": 1033
+    },
+    {
+      "path": "backend/config/observability/throttling.py",
+      "working_sha256": "9a8743a3b1e877786c3494fc0465342bbc8731f31711a20324aadad0c33fd62b",
+      "lf_sha256": "9a8743a3b1e877786c3494fc0465342bbc8731f31711a20324aadad0c33fd62b",
+      "bytes": 1330
+    },
+    {
+      "path": "backend/config/observability/turns.py",
+      "working_sha256": "d7446aa5530f09523f584bd826934e1c1d07aaf0f9c7ec5576988570eee03d89",
+      "lf_sha256": "d7446aa5530f09523f584bd826934e1c1d07aaf0f9c7ec5576988570eee03d89",
+      "bytes": 985
+    },
+    {
+      "path": "backend/config/settings/base.py",
+      "working_sha256": "fa5bfc063b5b325dad5d4d233f914a0f517aaa85d379532a215b98e7d3c41f95",
+      "lf_sha256": "fa5bfc063b5b325dad5d4d233f914a0f517aaa85d379532a215b98e7d3c41f95",
+      "bytes": 12746
+    },
+    {
+      "path": "backend/config/settings/observability.py",
+      "working_sha256": "925c0013a28d1950d1f8a03b517e28bcf60734715cadf842234992838fe39c7f",
+      "lf_sha256": "925c0013a28d1950d1f8a03b517e28bcf60734715cadf842234992838fe39c7f",
+      "bytes": 1998
+    },
+    {
+      "path": "backend/config/throttling.py",
+      "working_sha256": "63a16fdffff213c33caf83973c269275a78445d0047b753b9a2a79fcb5d641fd",
+      "lf_sha256": "63a16fdffff213c33caf83973c269275a78445d0047b753b9a2a79fcb5d641fd",
+      "bytes": 1852
+    },
+    {
+      "path": "backend/tests/bk022_capture_contract.py",
+      "working_sha256": "61e90d3dc261fc94cfe967eb030c8ecb8d3dfc3ee26d29f359cbb0ee4855535a",
+      "lf_sha256": "61e90d3dc261fc94cfe967eb030c8ecb8d3dfc3ee26d29f359cbb0ee4855535a",
+      "bytes": 4178
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "working_sha256": "e961d945d58c142badf45ec567928e5eebfdc6d053dcda00fd867c25e9a994f2",
+      "lf_sha256": "e961d945d58c142badf45ec567928e5eebfdc6d053dcda00fd867c25e9a994f2",
+      "bytes": 7980
+    },
+    {
+      "path": "backend/tests/ef06_support.py",
+      "working_sha256": "21b5bc804c9a6ef41142636416295a562607b7024f8963a09cd6afc970c53dca",
+      "lf_sha256": "21b5bc804c9a6ef41142636416295a562607b7024f8963a09cd6afc970c53dca",
+      "bytes": 12637
+    },
+    {
+      "path": "backend/tests/fixtures/bk022_capture_v1.json",
+      "working_sha256": "9e688e7116c3348fc79ce380069017e0c133b2ad6a6d0b3dd5c7a31c921bb4b6",
+      "lf_sha256": "9e688e7116c3348fc79ce380069017e0c133b2ad6a6d0b3dd5c7a31c921bb4b6",
+      "bytes": 15579
+    },
+    {
+      "path": "backend/tests/observability_worker.py",
+      "working_sha256": "ee507fa018a80a1e107134366b5e6396b3a0a60d860b6e61cbdd73dfd7e139d7",
+      "lf_sha256": "ee507fa018a80a1e107134366b5e6396b3a0a60d860b6e61cbdd73dfd7e139d7",
+      "bytes": 835
+    },
+    {
+      "path": "backend/tests/observability_x01_worker.py",
+      "working_sha256": "26a2cd4695eac0ceb3ed23b374279b74a1a16089d02900609d192f661a85689e",
+      "lf_sha256": "26a2cd4695eac0ceb3ed23b374279b74a1a16089d02900609d192f661a85689e",
+      "bytes": 1770
+    },
+    {
+      "path": "backend/tests/test_bk021_capture_contract.py",
+      "working_sha256": "b318fe79123b32427365f203b5607ac6d341eddb154308f125e5935a8fdb92ef",
+      "lf_sha256": "b318fe79123b32427365f203b5607ac6d341eddb154308f125e5935a8fdb92ef",
+      "bytes": 3062
+    },
+    {
+      "path": "backend/tests/test_bk022_capture_contract.py",
+      "working_sha256": "8876d892f1f95e97ede851c02ed4556866ef4a78dbca1614efaece103ea592d8",
+      "lf_sha256": "8876d892f1f95e97ede851c02ed4556866ef4a78dbca1614efaece103ea592d8",
+      "bytes": 2470
+    },
+    {
+      "path": "backend/tests/test_evaluation_phase_ef06_sut.py",
+      "working_sha256": "2af1fdf173d2d8a9bff4cd0b070c8f70e153a51d05c8cb5dd33cd5ebc59cee55",
+      "lf_sha256": "2af1fdf173d2d8a9bff4cd0b070c8f70e153a51d05c8cb5dd33cd5ebc59cee55",
+      "bytes": 7687
+    },
+    {
+      "path": "backend/tests/test_knowledge_gap_coverage.py",
+      "working_sha256": "dbe367082058fa9caaf54a8317d7bcf7df7e95a7d8ad1fbd90c0800cf0d62dfb",
+      "lf_sha256": "5d5ed88af5fa58cd98bb07edf94f9c68d3c12712caf35bb6dce367afcba7c796",
+      "bytes": 24669
+    },
+    {
+      "path": "backend/tests/test_observability_ai.py",
+      "working_sha256": "b65431839cc90902a62e987ff979c7333780fe9ec66c933ee505538ba1faf37d",
+      "lf_sha256": "b65431839cc90902a62e987ff979c7333780fe9ec66c933ee505538ba1faf37d",
+      "bytes": 9984
+    },
+    {
+      "path": "backend/tests/test_observability_checkpoint.py",
+      "working_sha256": "9683552377954c64adba5aa3c8528bc1a329c94d001517fc04722afafb5cdc6d",
+      "lf_sha256": "9683552377954c64adba5aa3c8528bc1a329c94d001517fc04722afafb5cdc6d",
+      "bytes": 24001
+    },
+    {
+      "path": "backend/tests/test_observability_documents.py",
+      "working_sha256": "b9befd57ac3feae66c01de3572f58048f51c85ca50be843b9aae5f3c21dfebb2",
+      "lf_sha256": "b9befd57ac3feae66c01de3572f58048f51c85ca50be843b9aae5f3c21dfebb2",
+      "bytes": 7287
+    },
+    {
+      "path": "backend/tests/test_observability_errors.py",
+      "working_sha256": "014f4d961ea34808db36816ddd9261fd490bed123d1d99ccff2eb8436b928ccb",
+      "lf_sha256": "014f4d961ea34808db36816ddd9261fd490bed123d1d99ccff2eb8436b928ccb",
+      "bytes": 7999
+    },
+    {
+      "path": "backend/tests/test_observability_foundation.py",
+      "working_sha256": "6ec03478171793252aa50931d2662ee71738c28264a59a9d69ad82d2b57c1bc1",
+      "lf_sha256": "6ec03478171793252aa50931d2662ee71738c28264a59a9d69ad82d2b57c1bc1",
+      "bytes": 15128
+    },
+    {
+      "path": "backend/tests/test_observability_metrics.py",
+      "working_sha256": "abbd03845a54e60eaf68e80ca970da0e8cfb96f8573fdfb8b9c3858693299179",
+      "lf_sha256": "abbd03845a54e60eaf68e80ca970da0e8cfb96f8573fdfb8b9c3858693299179",
+      "bytes": 9619
+    },
+    {
+      "path": "backend/tests/test_observability_operational_proof.py",
+      "working_sha256": "179919266adc35928ca910d3c02e83f1dd134637c81d1c34063c88ba145f3688",
+      "lf_sha256": "179919266adc35928ca910d3c02e83f1dd134637c81d1c34063c88ba145f3688",
+      "bytes": 8527
+    },
+    {
+      "path": "backend/tests/test_observability_x01.py",
+      "working_sha256": "43a07edbde8bad450d4364c6431afc409314e293c7d6d8a1fbe80e62032dac0d",
+      "lf_sha256": "43a07edbde8bad450d4364c6431afc409314e293c7d6d8a1fbe80e62032dac0d",
+      "bytes": 10804
+    },
+    {
+      "path": "backend/tests/verify_bk022_sources.py",
+      "working_sha256": "1293bd7a7d269e26fb27277e891c405d93193fe04fcd8f4ff3a4e1bf1cbf0cdd",
+      "lf_sha256": "1293bd7a7d269e26fb27277e891c405d93193fe04fcd8f4ff3a4e1bf1cbf0cdd",
+      "bytes": 682
+    },
+    {
+      "path": "docs/architecture/jobs.md",
+      "working_sha256": "1db57d158ca4163d58179d37d5b17a09c80e4d7bf4be7dbcc1e476e0eb88974e",
+      "lf_sha256": "1db57d158ca4163d58179d37d5b17a09c80e4d7bf4be7dbcc1e476e0eb88974e",
+      "bytes": 11575
+    },
+    {
+      "path": "docs/bk-022-implementation-report.md",
+      "working_sha256": "fe0e37f62de7e17576868bab63e15d481f6b94dfa7eec61da3ba39559a80382c",
+      "lf_sha256": "fe0e37f62de7e17576868bab63e15d481f6b94dfa7eec61da3ba39559a80382c",
+      "bytes": 39448
+    },
+    {
+      "path": "docs/bk-022-observability-runbook.md",
+      "working_sha256": "d8e886c738efef1b327874d16ab13a4b0c29995edee7bdfaaf960120cc5634fb",
+      "lf_sha256": "d8e886c738efef1b327874d16ab13a4b0c29995edee7bdfaaf960120cc5634fb",
+      "bytes": 17476
+    },
+    {
+      "path": "docs/security.md",
+      "working_sha256": "16ac290fe4ef24f6aabe4a326d03fc5f0639936c64ea7545f107c449507ba922",
+      "lf_sha256": "16ac290fe4ef24f6aabe4a326d03fc5f0639936c64ea7545f107c449507ba922",
+      "bytes": 19244
+    }
+  ]
+}

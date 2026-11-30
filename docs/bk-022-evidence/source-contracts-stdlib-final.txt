@@ -1,0 +1,1 @@
+{'version': 'clarus.capture-source/bk-022/1', 'sha256': '9db942ac2a92ddb0f5dd7bd4a7c430dc8f9931699f2c24450f9f5f15b2c4d4da', 'kind': 'static-source-inventory'}

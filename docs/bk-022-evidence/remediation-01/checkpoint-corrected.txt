@@ -1,0 +1,34 @@
+...........F.......F.F.F.F..................................             [100%]
+================================== FAILURES ===================================
+___________________ test_F08_non_drf_throttle_scopes[admin] ___________________
+backend\tests\test_observability_checkpoint.py:534: in test_F08_non_drf_throttle_scopes
+    monkeypatch.setattr(AdminLoginIPThrottle, "rate", "1/min")
+E   AttributeError: <class 'config.admin_site.AdminLoginIPThrottle'> has no attribute 'rate'
+_____ test_F03_index_and_turn_interrupt_not_success[SystemExit-False-rag] _____
+backend\tests\test_observability_checkpoint.py:129: in test_F03_index_and_turn_interrupt_not_success
+    institution=a.institution, assistant=a.assistants[0], user=a.member
+                                                               ^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'member'
+_____ test_F03_index_and_turn_interrupt_not_success[SystemExit-True-rag] ______
+backend\tests\test_observability_checkpoint.py:129: in test_F03_index_and_turn_interrupt_not_success
+    institution=a.institution, assistant=a.assistants[0], user=a.member
+                                                               ^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'member'
+_ test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-rag] __
+backend\tests\test_observability_checkpoint.py:129: in test_F03_index_and_turn_interrupt_not_success
+    institution=a.institution, assistant=a.assistants[0], user=a.member
+                                                               ^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'member'
+__ test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-rag] __
+backend\tests\test_observability_checkpoint.py:129: in test_F03_index_and_turn_interrupt_not_success
+    institution=a.institution, assistant=a.assistants[0], user=a.member
+                                                               ^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'member'
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_checkpoint.py::test_F08_non_drf_throttle_scopes[admin]
+FAILED backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-False-rag]
+FAILED backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-True-rag]
+FAILED backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-rag]
+FAILED backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-rag]
+5 failed, 55 passed in 25.23s
+BK022_EXIT 1 ELAPSED_SECONDS 28.712

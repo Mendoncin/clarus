@@ -1,0 +1,16 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_F13_queue_delay_is_not_reported_for_retry ________________
+backend\tests\test_observability_checkpoint.py:321: in test_F13_queue_delay_is_not_reported_for_retry
+    assert "queue_delay_ms" not in rows[1]
+E   AssertionError: assert 'queue_delay_ms' not in {'service': 'worker', 'task_id': '10362964-b343-42f5-98c3-9735a0d68380', 'task_name': 'apps.documents.tasks.index_document', 'attempt': 2, ...}
+---------------------------- Captured stderr call -----------------------------
+{"service":"worker","task_id":"ef34105d-5362-46af-813b-d1389faeea22","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"7eb47b6a-ba6b-488f-8e3e-bfbdea893aa7","correlation_origin":"propagated","queue_delay_ms":1000.096,"ts":"2026-11-30T03:37:13.873698+00:00","event_id":"0ce47716-5e27-4015-8a87-f0004ae44e3f","event":"task.started","component":"celery","outcome":"started","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"10362964-b343-42f5-98c3-9735a0d68380","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"7eb47b6a-ba6b-488f-8e3e-bfbdea893aa7","correlation_origin":"propagated","queue_delay_ms":1001.072,"ts":"2026-11-30T03:37:13.874674+00:00","event_id":"d3872f38-2a83-4def-bfb9-5fac99f2cc03","event":"task.started","component":"celery","outcome":"started","level":"INFO","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     clarus.events:events.py:554 task.started
+INFO     clarus.events:events.py:554 task.started
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_checkpoint.py::test_F13_queue_delay_is_not_reported_for_retry
+1 failed in 1.70s
+BK022_EXIT 1 ELAPSED_SECONDS 4.447

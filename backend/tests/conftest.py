@@ -213,3 +213,28 @@ def external_checkpoint(monkeypatch):
         ledger_integrity, "require_publication_integrity", isolated_permit
     )
     monkeypatch.setattr(ledger_integrity, "complete_publication", lambda **kwargs: None)
+
+
+@pytest.fixture
+def observed_events():
+    import io
+    import json
+    import logging
+
+    from config.observability.formatting import JsonFormatter, SafeStderrHandler
+
+    stream = io.StringIO()
+    handler = SafeStderrHandler(stream)
+    handler.setFormatter(JsonFormatter())
+    logger = logging.getLogger()
+    logger.addHandler(handler)
+    try:
+
+        def read():
+            return [json.loads(line) for line in stream.getvalue().splitlines()]
+
+        read.handler = handler
+        read.stream = stream
+        yield read
+    finally:
+        logger.removeHandler(handler)

@@ -1,0 +1,454 @@
+....F......EEEEEEEE................................                      [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[SystemExit-False-indexing] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[SystemExit-False-rag] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[SystemExit-True-indexing] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[SystemExit-True-rag] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-indexing] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-rag] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-indexing] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+_ ERROR at setup of test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-rag] _
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_conversations.py:19: in people
+    Institution.objects.create(name=slug, slug=slug) for slug in ("a", "b")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:752: in create
+    obj.save(force_insert=True, using=self.db)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:904: in save
+    self.save_base(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:996: in save_base
+    updated = self._save_table(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1201: in _save_table
+    results = self._do_insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\base.py:1253: in _do_insert
+    return manager._insert(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\query.py:2166: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\models\sql\compiler.py:1954: in execute_sql
+    cursor.execute(sql, params)
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\psycopg\cursor.py:117: in execute
+    raise ex.with_traceback(None)
+E   django.db.utils.IntegrityError: duplicate key value violates unique constraint "institutions_institution_slug_key"
+E   DETAIL:  Key (slug)=(a) already exists.
+================================== FAILURES ===================================
+__________________ test_F13_processing_retry_limit_is_policy __________________
+backend\apps\documents\processing.py:395: in process_document
+    data = _read_file(attached)
+           ^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py:1169: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py:1173: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py:1234: in _execute_mock_call
+    raise effect
+E   apps.documents.processing.TransientProcessingError: BK022_CHECKPOINT_PRIVATE
+
+During handling of the above exception, another exception occurred:
+backend\tests\test_observability_checkpoint.py:359: in test_F13_processing_retry_limit_is_policy
+    processing.process_document(doc.pk, attached.pk, 0)
+backend\apps\documents\processing.py:415: in process_document
+    exhausted = not retry_pending("apps.documents.tasks.process_document")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\config\observability\operations.py:20: in retry_pending
+    if task is not None and task.name == task_name
+                            ^^^^^^^^^
+..\..\..\..\AppData\Local\Temp\clarus-bk022-test-env\Lib\site-packages\celery\local.py:143: in __getattr__
+    return getattr(self._get_current_object(), name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'name'
+---------------------------- Captured stderr call -----------------------------
+{"task_name":"apps.documents.tasks.process_document","attempt":2,"document_id":1180,"document_file_id":317,"processing_generation":0,"institution_id":3186,"processing_attempt":1,"error_code":"storage_unavailable","recovery":"none","failed_stage":"read","duration_ms":11.233,"stage_durations_ms":{"claim":11.018,"read":0.054},"exception_type":"TransientProcessingError","stack":["backend/apps/documents/processing.py:395:process_document","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-30T01:34:47.119364+00:00","event_id":"8fed52e9-76bf-4041-9cdf-c04ac8628ed1","event":"document.processing","component":"documents","outcome":"unknown","level":"WARNING","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+WARNING  apps.documents.processing:events.py:528 document.processing
+=========================== short test summary info ===========================
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-False-indexing]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-False-rag]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-True-indexing]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[SystemExit-True-rag]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-indexing]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-False-rag]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-indexing]
+ERROR backend/tests/test_observability_checkpoint.py::test_F03_index_and_turn_interrupt_not_success[KeyboardInterrupt-True-rag]
+FAILED backend/tests/test_observability_checkpoint.py::test_F13_processing_retry_limit_is_policy
+1 failed, 42 passed, 8 errors in 68.42s (0:01:08)
+BK022_EXIT 1 ELAPSED_SECONDS 81.736

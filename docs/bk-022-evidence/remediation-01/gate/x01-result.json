@@ -1,0 +1,1028 @@
+{
+  "status": "passed",
+  "request_id": "772689fc-e120-4554-9b46-6a8e2b9fbba1",
+  "source": "actual HTTP + Redis + subprocess Celery + real domain tasks + fake provider",
+  "index_attempts": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "provider_calls": 8,
+  "reported_calls": 4,
+  "unknown_calls": 4,
+  "known_total_tokens": 68,
+  "failed_stage": "embed",
+  "recovery": "reindex",
+  "document_status": "ready",
+  "chunks": 0,
+  "institution_b_http_operations": 12,
+  "sensitive_marker_found": false,
+  "metrics": {
+    "schema": "clarus.operational-metrics/1",
+    "metrics": [
+      {
+        "name": "document_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "code": "embedding_provider_unavailable",
+          "operation": "indexing",
+          "outcome": "failure",
+          "stage": "embed"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 58.83,
+          "min_ms": 58.83,
+          "max_ms": 58.83,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "document_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "code": "embedding_provider_unavailable",
+          "operation": "indexing",
+          "outcome": "retry",
+          "stage": "embed"
+        },
+        "value": {
+          "count": 3,
+          "sum_ms": 210.058,
+          "min_ms": 59.672,
+          "max_ms": 78.197,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 3
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 3
+            }
+          ]
+        }
+      },
+      {
+        "name": "document_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "code": "none",
+          "operation": "processing",
+          "outcome": "success",
+          "stage": "none"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 108.039,
+          "min_ms": 108.039,
+          "max_ms": 108.039,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "document_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "code": "embedding_provider_unavailable",
+          "operation": "indexing",
+          "outcome": "failure",
+          "stage": "embed"
+        },
+        "value": 1
+      },
+      {
+        "name": "document_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "code": "embedding_provider_unavailable",
+          "operation": "indexing",
+          "outcome": "retry",
+          "stage": "embed"
+        },
+        "value": 3
+      },
+      {
+        "name": "document_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "code": "none",
+          "operation": "processing",
+          "outcome": "success",
+          "stage": "none"
+        },
+        "value": 1
+      },
+      {
+        "name": "http_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "route": "documents"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 57.796,
+          "min_ms": 57.796,
+          "max_ms": 57.796,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "http_requests_total",
+        "type": "counter",
+        "labels": {
+          "method": "POST",
+          "outcome": "success",
+          "route": "documents",
+          "status_class": "2xx"
+        },
+        "value": 1
+      },
+      {
+        "name": "provider_calls_total",
+        "type": "counter",
+        "labels": {
+          "model": "text-embedding-3-small",
+          "operation": "embedding",
+          "outcome": "failure"
+        },
+        "value": 4
+      },
+      {
+        "name": "provider_calls_total",
+        "type": "counter",
+        "labels": {
+          "model": "text-embedding-3-small",
+          "operation": "embedding",
+          "outcome": "success"
+        },
+        "value": 4
+      },
+      {
+        "name": "provider_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "model": "text-embedding-3-small",
+          "operation": "embedding",
+          "outcome": "failure"
+        },
+        "value": {
+          "count": 4,
+          "sum_ms": 4.922,
+          "min_ms": 0.882,
+          "max_ms": 1.708,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 2
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "provider_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "model": "text-embedding-3-small",
+          "operation": "embedding",
+          "outcome": "success"
+        },
+        "value": {
+          "count": 4,
+          "sum_ms": 118.354,
+          "min_ms": 28.201,
+          "max_ms": 31.909,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "task_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": {
+          "count": 4,
+          "sum_ms": 321.223,
+          "min_ms": 64.769,
+          "max_ms": 92.251,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 4
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "task_duration",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "task": "apps.documents.tasks.process_document"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 109.192,
+          "min_ms": 109.192,
+          "max_ms": 109.192,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "failed",
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": 1
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "published",
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": 4
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "published",
+          "task": "apps.documents.tasks.process_document"
+        },
+        "value": 1
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "retry",
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": 3
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "started",
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": 4
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "started",
+          "task": "apps.documents.tasks.process_document"
+        },
+        "value": 1
+      },
+      {
+        "name": "task_outcomes_total",
+        "type": "counter",
+        "labels": {
+          "outcome": "succeeded",
+          "task": "apps.documents.tasks.process_document"
+        },
+        "value": 1
+      },
+      {
+        "name": "task_queue_delay",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "task": "apps.documents.tasks.index_document"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 59.631,
+          "min_ms": 59.631,
+          "max_ms": 59.631,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "task_queue_delay",
+        "type": "histogram",
+        "unit": "ms",
+        "labels": {
+          "task": "apps.documents.tasks.process_document"
+        },
+        "value": {
+          "count": 1,
+          "sum_ms": 3264.871,
+          "min_ms": 3264.871,
+          "max_ms": 3264.871,
+          "buckets": [
+            {
+              "upper_bound_ms": 1,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 10,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 25,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 50,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 100,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 250,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 500,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 1000,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 2500,
+              "count": 0
+            },
+            {
+              "upper_bound_ms": 5000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 10000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 30000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 60000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": 120000,
+              "count": 1
+            },
+            {
+              "upper_bound_ms": "+Inf",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "tokens_reported_total",
+        "type": "counter",
+        "labels": {
+          "kind": "prompt_tokens",
+          "model": "text-embedding-3-small",
+          "operation": "embedding"
+        },
+        "value": 68
+      },
+      {
+        "name": "tokens_reported_total",
+        "type": "counter",
+        "labels": {
+          "kind": "total_tokens",
+          "model": "text-embedding-3-small",
+          "operation": "embedding"
+        },
+        "value": 68
+      },
+      {
+        "name": "usage_unknown_calls_total",
+        "type": "counter",
+        "labels": {
+          "operation": "embedding",
+          "usage_status": "unknown"
+        },
+        "value": 4
+      }
+    ],
+    "coverage": {
+      "lines_received": 50,
+      "valid_lines": 50,
+      "invalid_lines": 0,
+      "duplicates_detected": 0,
+      "conflicting_duplicates": 0,
+      "events_without_stable_id": 0,
+      "collection_completeness": "unknown",
+      "totals_scope": "observed_only",
+      "unique_valid_events": 50,
+      "events_selected": 29,
+      "selection": "causal_chain",
+      "usable_events": 29,
+      "ignored_events": 0,
+      "rejected_labels": 0,
+      "queue_delays_observed": 2,
+      "telemetry_degraded_events": 0,
+      "usage": {
+        "calls_observed": 8,
+        "by_status": {
+          "invalid": 0,
+          "not_returned": 0,
+          "reported": 4,
+          "unknown": 4
+        },
+        "reported_fraction": 0.5
+      },
+      "inferable_gaps": {
+        "published_without_start": 0,
+        "started_without_terminal": 0,
+        "terminal_without_start": 0
+      }
+    }
+  }
+}

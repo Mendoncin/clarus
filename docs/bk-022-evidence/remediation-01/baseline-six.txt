@@ -1,0 +1,12 @@
+...F..........                                                           [100%]
+================================== FAILURES ===================================
+____________ test_C01_real_pg_dump_restore_keeps_authority_current ____________
+backend\tests\test_f07_remediation.py:732: in test_C01_real_pg_dump_restore_keeps_authority_current
+    dump = subprocess.run(
+..\..\Programs\Python\Python313\Lib\subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['docker.exe', 'exec', 'clarus-bk012-postgres', 'pg_dump', '-Fc', '-U', 'postgres', 'test_clarus_f07_bk022_baseline']' returned non-zero exit status 1.
+=========================== short test summary info ===========================
+FAILED backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current
+1 failed, 13 passed in 19.02s
+BK022_EXIT 1 ELAPSED_SECONDS 22.463

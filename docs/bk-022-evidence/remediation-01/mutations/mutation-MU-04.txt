@@ -1,0 +1,21 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_G01_G06_H01_H05_all_channels[no_candidates-chat] ____________
+backend\tests\test_observability_ai.py:244: in test_G01_G06_H01_H05_all_channels
+    assert row["outcome"] == expected
+E   AssertionError: assert 'generation_failed' == 'no_candidates'
+E     
+E     - no_candidates
+E     + generation_failed
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_origin":"http","service":"web","institution_id":3240,"assistant_id":3861,"channel":"chat","retrieved_chunk_count":0,"selected_chunk_count":0,"source_document_count":0,"context_chars":0,"ts":"2026-11-30T03:36:44.330366+00:00","event_id":"b38b6c33-8c18-4edb-b9c8-169bf622c1fd","event":"rag.retrieval","component":"rag","outcome":"no_candidates","level":"INFO","schema":"clarus.events/1"}
+{"request_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_origin":"http","service":"web","institution_id":3240,"assistant_id":3861,"channel":"chat","duration_ms":66.011,"operation":"generation","usage_status":"not_called","ts":"2026-11-30T03:36:44.379074+00:00","event_id":"7f91ce26-5db2-4add-ba16-f4e10c7dfa69","event":"rag.turn","component":"rag","outcome":"generation_failed","level":"INFO","schema":"clarus.events/1"}
+{"request_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_id":"0297ce27-7f42-4da6-892f-17cb3cbfec64","correlation_origin":"http","service":"web","institution_id":3240,"method":"POST","route":"api/conversations/(?P<pk>[^/.]+)/messages/$","status_code":201,"duration_ms":536.495,"ts":"2026-11-30T03:36:44.387040+00:00","event_id":"281a699b-d68f-40c3-820f-ee332f0309cf","event":"http.request","component":"http","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     apps.documents.rag:events.py:554 RAG completed assistant_id=3861 status=insufficient_context candidates=0 selected=0 sources=0 top_score=None lowest_selected_score=None context_chars=0
+INFO     clarus.events:events.py:554 rag.turn
+INFO     clarus.events:events.py:554 http.request
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[no_candidates-chat]
+1 failed in 3.13s
+BK022_EXIT 1 ELAPSED_SECONDS 5.746

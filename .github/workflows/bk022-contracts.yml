@@ -1,0 +1,20 @@
+name: BK-022 historical source contracts
+on: [push, pull_request]
+jobs:
+  source-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Require approved reachable BK-021 history
+        run: |
+          git cat-file -e b913b03e4a043fdc5865bd44da98366860f031ec^{commit}
+          git merge-base --is-ancestor b913b03e4a043fdc5865bd44da98366860f031ec HEAD
+      - name: Verify BK-020, BK-021 and BK-022 independently
+        env:
+          PYTHONPATH: backend
+        run: python -m tests.verify_bk022_sources

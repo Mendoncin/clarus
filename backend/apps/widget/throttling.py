@@ -1,4 +1,7 @@
-from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
+from config.observability.throttling import (
+    ObservedSimpleRateThrottle as SimpleRateThrottle,
+)
+from rest_framework.throttling import BaseThrottle
 
 
 class WidgetSessionCreationThrottle(SimpleRateThrottle):
@@ -39,7 +42,12 @@ class _WidgetMessageBucket(SimpleRateThrottle):
             for timestamp in self.cache.get(self.key, [])
             if timestamp > self.now - self.duration
         ]
-        return len(self.history) < self.num_requests
+        allowed = len(self.history) < self.num_requests
+        if not allowed:
+            from config.observability.throttling import annotate_denial
+
+            annotate_denial(request, self.scope)
+        return allowed
 
     def record(self):
         if self.rate is not None:

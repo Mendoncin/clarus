@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_F13_institution_never_in_publication_headers ______________
+backend\tests\test_observability_checkpoint.py:400: in test_F13_institution_never_in_publication_headers
+    assert "institution_id" not in headers and "clarus_institution_id" not in headers
+E   AssertionError: assert ('institution_id' not in {'institution_id': 91, 'clarus_correlation_id': '90eeb251-8c6d-48ba-aa54-d99ef052f48f', 'clarus_published_at': '2026-11-30T03:38:07.371290+00:00'})
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_checkpoint.py::test_F13_institution_never_in_publication_headers
+1 failed in 1.63s
+BK022_EXIT 1 ELAPSED_SECONDS 4.216

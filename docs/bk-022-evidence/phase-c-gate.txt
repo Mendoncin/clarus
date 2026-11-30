@@ -1,0 +1,51 @@
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+..............................F..F...F........F.F....................... [ 82%]
+..............................................................           [100%]
+================================== FAILURES ===================================
+__________________ test_J07_current_and_historical_separate ___________________
+backend\tests\test_bk022_capture_contract.py:21: in test_J07_current_and_historical_separate
+    assert current.guard_sources(sources)["version"] == current.VERSION
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\bk022_capture_contract.py:91: in guard_sources
+    assert historical.sha(sources[path]) == digest, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: BK-022 protected blob changed: backend/config/observability/formatting.py
+___ test_J07_missing_changed_sources[backend/config/settings/evaluation.py] ___
+backend\tests\test_bk022_capture_contract.py:38: in test_J07_missing_changed_sources
+    with pytest.raises(AssertionError, match="missing"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'missing'
+E     Actual message: 'BK-022 protected blob changed: backend/config/observability/formatting.py'
+_ test_J07_missing_changed_sources[backend/config/observability/middleware.py] _
+backend\tests\test_bk022_capture_contract.py:38: in test_J07_missing_changed_sources
+    with pytest.raises(AssertionError, match="missing"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'missing'
+E     Actual message: 'BK-022 protected blob changed: backend/config/observability/formatting.py'
+_________________ test_J07_closure_even_after_importer_review _________________
+backend\tests\test_bk022_capture_contract.py:62: in test_J07_closure_even_after_importer_review
+    with pytest.raises(AssertionError, match="dependency inventory changed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'dependency inventory changed'
+E     Actual message: 'BK-022 protected blob changed: backend/config/observability/formatting.py'
+________________ test_current_capture_inventory_still_matches _________________
+backend\tests\test_evaluation_phase_ef06_sut.py:36: in test_current_capture_inventory_still_matches
+    assert current.guard_sources(sources) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\bk022_capture_contract.py:91: in guard_sources
+    assert historical.sha(sources[path]) == digest, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: BK-022 protected blob changed: backend/config/observability/formatting.py
+=========================== short test summary info ===========================
+FAILED backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate
+FAILED backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]
+FAILED backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]
+FAILED backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review
+FAILED backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches
+5 failed, 345 passed in 106.95s (0:01:46)
+BK022_EXIT 1 ELAPSED_SECONDS 110.551

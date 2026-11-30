@@ -1,3 +1,4 @@
+from config.observability.events import new_id, scoped_context
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Exists, OuterRef
@@ -17,6 +18,12 @@ class Command(BaseCommand):
         selector.add_argument("--all", action="store_true", dest="all_documents")
 
     def handle(self, *args, **options):
+        with scoped_context(
+            service="command", correlation_id=new_id(), correlation_origin="command"
+        ):
+            return self._handle(*args, **options)
+
+    def _handle(self, *args, **options):
         document_id = options["document_id"]
         if document_id is not None and options["all_documents"]:
             raise CommandError("--document-id and --all cannot be used together.")

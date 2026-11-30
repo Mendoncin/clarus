@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock
+from uuid import UUID
 
 import pytest
 from apps.conversations import knowledge_gaps, turns
@@ -280,13 +281,23 @@ def neighboring_worlds(
     return worlds
 
 
+def assert_neighbor_headers(left, right):
+    # D-02/F-01 approved exception: independent server randomness only.
+    left, right = dict(left), dict(right)
+    for headers in (left, right):
+        value = headers.pop("X-Request-ID")
+        parsed = UUID(value)
+        assert parsed.version == 4 and str(parsed) == value
+    assert left == right
+
+
 def test_n1_a_failed_contribution_has_identical_thematic_joint_output(
     institution_env, approved_themes, capture_enabled, monkeypatch
 ):
     a, _ = institution_env
     (left, left_headers), (right, right_headers) = neighboring_worlds(a, monkeypatch, 1)
     assert left == right  # Chosen base keeps the protected activity bands equal.
-    assert left_headers == right_headers
+    assert_neighbor_headers(left_headers, right_headers)
     assert left["knowledge"]["state"] == "classified"
     assert left["knowledge"] == right["knowledge"]
     assert left["month"] == right["month"]
@@ -313,7 +324,8 @@ def test_n1_k_storage_and_diagnostic_errors_add_no_public_error_indicator(
     (left, headers), (right, other_headers) = neighboring_worlds(
         a, monkeypatch, 1, failure_kind=failure_kind
     )
-    assert left == right and headers == other_headers
+    assert left == right
+    assert_neighbor_headers(headers, other_headers)
     assert "Synthetic private" not in caplog.text
     assert FAULT not in str(right)
     assert right["knowledge"]["coverage"] == "partial"

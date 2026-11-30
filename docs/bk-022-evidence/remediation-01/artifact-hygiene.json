@@ -1,0 +1,67 @@
+{
+  "scope": "BK-022 evidence only; BK-020/BK-021 evidence unchanged",
+  "private_archive": "%TEMP%/clarus-bk022-evidence-originals",
+  "modified_artifacts": [
+    {
+      "artifact": "environment-copy.json",
+      "original_sha256": "52e48b8669f2865d3b473c48a9f16ac5108ce7aba21acbb6e3edcc096ee34a6a",
+      "original_bytes": 4240,
+      "sanitized_sha256": "293126d9ef431232a01fc23fba4e133f5a52357f4f8114a4185ed119b1691c1f",
+      "sanitized_bytes": 4220,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/environment-copy.json"
+    },
+    {
+      "artifact": "global-preflight.json",
+      "original_sha256": "0ceaac7ae879bf1373daccef43807ed8e851793a53399469b9ef33343bb216ec",
+      "original_bytes": 123819,
+      "sanitized_sha256": "53003d303dded0da0c08bfb809dd77cf68511317ae968e1a95b16df4042a2407",
+      "sanitized_bytes": 123799,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/global-preflight.json"
+    },
+    {
+      "artifact": "remediation-01/lf-clone.txt",
+      "original_sha256": "ea47d8e70958e47cc18114c965aa08ba957cc6ad673f1b06668468639ee96cec",
+      "original_bytes": 3326,
+      "sanitized_sha256": "8e59fecaa98e860f5c2c013bb4dbf65d08b1edb42a785e7cf96a53315733b860",
+      "sanitized_bytes": 3314,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/remediation-01/lf-clone.txt"
+    },
+    {
+      "artifact": "remediation-01/mutations/mutation-MU-05.txt",
+      "original_sha256": "4e5b48a67088ffa682a055e99cb3bde2564f2cde3674ef2b64f212ee7b0fecd6",
+      "original_bytes": 1869,
+      "sanitized_sha256": "730c93ba2bb35b2a40773a78b0d8e8f8d1bbef8e6980c35998bb8039f0e2d10f",
+      "sanitized_bytes": 1861,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/remediation-01/mutations/mutation-MU-05.txt"
+    },
+    {
+      "artifact": "remediation-01/mutations/mutation-MU-12.txt",
+      "original_sha256": "fcd967abc2a74b2c6f08a539ad9b1cc97775d7a83776a6235343f6af6015a60d",
+      "original_bytes": 3233,
+      "sanitized_sha256": "9d1233fdb9dffc3beb5d94efab31249e49bf0b15e67b1616997f752ad037c0bc",
+      "sanitized_bytes": 3201,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/remediation-01/mutations/mutation-MU-12.txt"
+    },
+    {
+      "artifact": "remediation-01/overlay-update.txt",
+      "original_sha256": "63804e072aac4011bb205b5cd44edccf027485eb994406ac54296cdb410fa4dc",
+      "original_bytes": 363944,
+      "sanitized_sha256": "23d4e583ce7b059fe556612d0f2970c96d4c4087957b02a714a8adb8bbc9cf50",
+      "sanitized_bytes": 9524,
+      "summarized": true,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/remediation-01/overlay-update.txt"
+    }
+  ],
+  "remaining_personal_paths": [
+    "global.txt",
+    "mutation-MU-05.txt",
+    "phase-c-regression.txt"
+  ],
+  "exact_disposable_db_secret_matches": [],
+  "limitations": "Local originals retained in OS temporary directory; no production retention or independent durable storage is claimed"
+}

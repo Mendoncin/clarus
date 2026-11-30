@@ -11,6 +11,13 @@ from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
 from zlib import error as ZlibError
 
+from config.observability.events import (
+    bind_context,
+    emit,
+    exception_fields,
+    scoped_context,
+)
+from config.observability.operations import Stages, retry_pending
 from django.db import transaction
 from django.utils import timezone
 from docx import Document as DocxDocument
@@ -78,21 +85,25 @@ def dispatch_after_commit(
     """Publication failure leaves committed pending state recoverable via /process/."""
 
     def publish():
+        from config.observability.jobs import publish as publish_task
+
         from .tasks import process_document
 
-        try:
-            process_document.delay(document_id, document_file_id, processing_generation)
-        except Exception:
-            logger.exception(
-                "Processing publication failed: document_id=%s document_file_id=%s",
-                document_id,
-                document_file_id,
-                extra={
-                    "document_id": document_id,
-                    "document_file_id": document_file_id,
-                },
-            )
-            raise
+        publish_task(
+            process_document,
+            document_id,
+            document_file_id,
+            processing_generation,
+            logger=logger,
+            legacy_message=f"Processing publication failed: document_id={document_id} document_file_id={document_file_id}",
+            legacy_extra={
+                "document_id": document_id,
+                "document_file_id": document_file_id,
+            },
+            document_id=document_id,
+            document_file_id=document_file_id,
+            processing_generation=processing_generation,
+        )
 
     transaction.on_commit(publish, robust=True)
 
@@ -125,7 +136,13 @@ def _claim(document_id, document_file_id, processing_generation):
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
-            .only("pk", "status", "processing_generation", "processing_attempt")
+            .only(
+                "pk",
+                "status",
+                "institution_id",
+                "processing_generation",
+                "processing_attempt",
+            )
             .filter(pk=document_id)
             .first()
         )
@@ -139,7 +156,6 @@ def _claim(document_id, document_file_id, processing_generation):
             or document.status
             not in (Document.Status.PENDING, Document.Status.PROCESSING)
         ):
-            _obsolete(document_id, document_file_id)
             return None
         attempt = document.processing_attempt + 1
         Document.objects.filter(pk=document_id).update(
@@ -147,16 +163,8 @@ def _claim(document_id, document_file_id, processing_generation):
             processing_attempt=attempt,
             updated_at=timezone.now(),
         )
+        attached._clarus_institution_id = document.institution_id
         return attached, attempt
-
-
-def _obsolete(document_id, document_file_id):
-    logger.info(
-        "Obsolete processing execution: document_id=%s document_file_id=%s",
-        document_id,
-        document_file_id,
-        extra={"document_id": document_id, "document_file_id": document_file_id},
-    )
 
 
 def _current(document_id, document_file_id, processing_generation, processing_attempt):
@@ -182,8 +190,6 @@ def mark_failed(
         processed_at=None,
         updated_at=timezone.now(),
     )
-    if not changed:
-        _obsolete(document_id, document_file_id)
     return changed
 
 
@@ -201,9 +207,7 @@ def _finalize(
         processed_at=now,
         updated_at=now,
     )
-    if not changed:
-        _obsolete(document_id, document_file_id)
-    else:
+    if changed:
         indexing.dispatch_after_commit(document_id, processing_attempt)
     return changed
 
@@ -360,50 +364,122 @@ def _extract(data, content_type):
 def process_document(
     document_id: int, document_file_id: int, processing_generation: int
 ):
-    claim = _claim(document_id, document_file_id, processing_generation)
-    if claim is None:
-        return
-    attached, attempt = claim
-    try:
-        raw = check_text(_extract(_read_file(attached), attached.content_type))
-        text = check_text(normalize_text(raw))
-        if not text:
-            raise DocumentProcessingError("no_extractable_text")
-        check_chunks(chunk_text(text))
-        _finalize(document_id, document_file_id, processing_generation, attempt, text)
-    except TransientProcessingError as error:
-        # Internal attempt context only; never passed through the Celery payload.
-        error.processing_attempt = attempt
-        raise
-    except DocumentProcessingError as error:
-        mark_failed(
-            document_id, document_file_id, processing_generation, attempt, error.code
-        )
-        logger.warning(
-            "Document processing failed: document_id=%s document_file_id=%s code=%s",
-            document_id,
-            document_file_id,
-            error.code,
-            exc_info=True,
-            extra={
-                "document_id": document_id,
-                "document_file_id": document_file_id,
-                "processing_code": error.code,
-            },
-        )
-    except Exception:
+    with scoped_context(
+        document_id=document_id,
+        document_file_id=document_file_id,
+        processing_generation=processing_generation,
+    ):
+        stages = Stages()
+        result = "unknown"
+        failure = None
+        state_update = {}
+        code = None
+        recovery = "none"
         try:
-            mark_failed(
-                document_id,
-                document_file_id,
-                processing_generation,
-                attempt,
+            with stages.stage("claim"):
+                claim = _claim(document_id, document_file_id, processing_generation)
+            if claim is None:
+                result = "obsolete"
+                return
+            attached, attempt = claim
+            bind_context(
+                institution_id=attached._clarus_institution_id,
+                processing_attempt=attempt,
+            )
+            with stages.stage("read"):
+                data = _read_file(attached)
+            with stages.stage("extract"):
+                raw = check_text(_extract(data, attached.content_type))
+            with stages.stage("normalize"):
+                text = check_text(normalize_text(raw))
+                if not text:
+                    raise DocumentProcessingError("no_extractable_text")
+            with stages.stage("chunk_check"):
+                check_chunks(chunk_text(text))
+            with stages.stage("finalize"):
+                changed = _finalize(
+                    document_id, document_file_id, processing_generation, attempt, text
+                )
+                if not changed:
+                    result = "obsolete"
+                else:
+                    result = "success"
+        except TransientProcessingError as error:
+            error.processing_attempt = locals().get("attempt")
+            failure, code = error, "storage_unavailable"
+            exhausted = not retry_pending("apps.documents.tasks.process_document")
+            result = "failure" if exhausted else "retry"
+            recovery = "reprocess" if exhausted else "retry"
+            raise
+        except DocumentProcessingError as error:
+            failure, code, result, recovery = (
+                error,
+                error.code,
+                "failure",
+                "correct_file",
+            )
+            try:
+                changed = mark_failed(
+                    document_id,
+                    document_file_id,
+                    processing_generation,
+                    attempt,
+                    error.code,
+                )
+            except Exception as secondary:
+                state_update = {
+                    "state_update_failed": True,
+                    "state_update_exception_type": type(secondary).__name__,
+                }
+                raise error from secondary
+            if not changed:
+                result, recovery = "obsolete", "none"
+        except Exception as error:
+            failure, code, result, recovery = (
+                error,
                 "internal_error",
+                "failure",
+                "reprocess",
             )
-        except Exception:
-            logger.exception(
-                "Unable to mark internal failure: document_id=%s document_file_id=%s",
-                document_id,
-                document_file_id,
+            if "attempt" in locals():
+                try:
+                    mark_failed(
+                        document_id,
+                        document_file_id,
+                        processing_generation,
+                        attempt,
+                        "internal_error",
+                    )
+                except Exception as secondary:
+                    # Primary exception and stage remain authoritative.
+                    state_update = {
+                        "state_update_failed": True,
+                        "state_update_exception_type": type(secondary).__name__,
+                    }
+            raise
+        except BaseException as error:
+            failure, result, code = error, "unknown", "interrupted"
+            raise
+        finally:
+            emit(
+                "document.processing",
+                component="documents",
+                outcome=result,
+                level="ERROR"
+                if result == "failure"
+                else "WARNING"
+                if result in {"retry", "unknown"}
+                else "INFO",
+                logger=logger,
+                legacy_extra={
+                    "document_id": document_id,
+                    "document_file_id": document_file_id,
+                    "processing_code": code,
+                },
+                error_code=code,
+                recovery=recovery,
+                failed_stage=stages.current if failure is not None else None,
+                **stages.fields(),
+                **state_update,
+                **(exception_fields(failure) if failure is not None else {}),
             )
-        raise

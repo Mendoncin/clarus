@@ -1,0 +1,37 @@
+{
+  "scope": "complement to artifact-hygiene.json; only the three artifacts its UTF-8 decode skipped",
+  "reason": "clarus-bk022-hygiene.py ignores non-UTF-8 files (cp1252 bytes), then fails its own final assertion; it was executed unmodified and exited 1 with these three in remaining_personal_paths",
+  "method": "same redaction and summary rules, byte-preserving; originals archived before rewrite",
+  "modified_artifacts": [
+    {
+      "artifact": "global.txt",
+      "original_sha256": "28aa657339429fa3b08f4447c4fba16ac117edbeda87a4f1d2cf33fa68519830",
+      "original_bytes": 694726,
+      "sanitized_sha256": "306c41675fcbff832b27b3fc3ee193807e5509cddbed0c25998eee2ac99db6bb",
+      "sanitized_bytes": 694716,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/global.txt"
+    },
+    {
+      "artifact": "mutation-MU-05.txt",
+      "original_sha256": "207310bec0767c3e5183f14ffb566c89c6445267a3e1214f4df301a9d9ded97b",
+      "original_bytes": 1865,
+      "sanitized_sha256": "4cee53aafa8e900baa13aaa9841f8eee45dab198e9ba482d50f97100ad83e1fd",
+      "sanitized_bytes": 1857,
+      "summarized": false,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/mutation-MU-05.txt"
+    },
+    {
+      "artifact": "phase-c-regression.txt",
+      "original_sha256": "a8e8ea2fb41bdffaff1cff80601273c18fff8fe46f6b87ff9f645db82d5f188e",
+      "original_bytes": 1139235,
+      "sanitized_sha256": "7fb7e11d5fd01f7bd25fbc56f098df28b40352d40b907c78e4470b39ea0c3344",
+      "sanitized_bytes": 12968,
+      "summarized": true,
+      "archive": "<PRIVATE_EVIDENCE_ARCHIVE>/phase-c-regression.txt"
+    }
+  ],
+  "final_remaining_personal_paths": [],
+  "final_exact_disposable_db_secret_matches": [],
+  "limitations": "Originals retained in OS temporary directory; not durable storage"
+}

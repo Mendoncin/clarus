@@ -1,5 +1,3 @@
-import logging
-
 from config.throttling import ConversationFeedbackThrottle, ConversationMessageThrottle
 from django.db.models import Prefetch
 from drf_spectacular.utils import (
@@ -37,7 +35,6 @@ from .serializers import (
     TurnSerializer,
 )
 
-logger = logging.getLogger(__name__)
 DOMAIN_RESPONSES = {code: DomainErrorSerializer for code in (409, 502, 503)}
 HTTP_ERRORS = {
     400: OpenApiResponse(description="Standard DRF field validation errors."),
@@ -140,12 +137,6 @@ class ConversationViewSet(
                 "retrieval_unavailable",
                 "Retrieval is temporarily unavailable.",
             )
-        logger.warning(
-            "Conversation operation failed conversation_id=%s code=%s exception_class=%s",
-            conversation_id,
-            code,
-            type(error).__name__,
-        )
         return Response({"detail": detail, "code": code}, status=status)
 
     @extend_schema(

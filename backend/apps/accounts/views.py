@@ -1,3 +1,6 @@
+from config.observability.throttling import (
+    ObservedScopedRateThrottle as ScopedRateThrottle,
+)
 from django.contrib.auth import logout
 from django.db import transaction
 from django.utils.crypto import constant_time_compare
@@ -6,7 +9,6 @@ from rest_framework import serializers, status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import User

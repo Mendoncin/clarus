@@ -4,6 +4,7 @@ import math
 from json import JSONDecodeError
 
 import openai
+from config.observability.providers import ProviderCall
 from django.conf import settings
 
 
@@ -63,13 +64,17 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
         with openai.OpenAI(api_key=key, timeout=30.0, max_retries=0) as client:
             for offset in range(0, len(texts), batch_size):
                 batch = texts[offset : offset + batch_size]
-                response = client.embeddings.create(
-                    input=batch,
-                    model=settings.CLARUS_EMBEDDING_MODEL,
-                    dimensions=settings.CLARUS_EMBEDDING_DIMENSIONS,
-                    encoding_format="float",
-                )
-                vectors.extend(_vectors(response, len(batch)))
+                with ProviderCall(
+                    "embedding", settings.CLARUS_EMBEDDING_MODEL
+                ) as observation:
+                    response = client.embeddings.create(
+                        input=batch,
+                        model=settings.CLARUS_EMBEDDING_MODEL,
+                        dimensions=settings.CLARUS_EMBEDDING_DIMENSIONS,
+                        encoding_format="float",
+                    )
+                    observation.response = response
+                    vectors.extend(_vectors(response, len(batch)))
     except (openai.APIConnectionError, openai.RateLimitError):
         raise TransientEmbeddingError("embedding_provider_unavailable") from None
     except openai.APIStatusError as error:

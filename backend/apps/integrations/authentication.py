@@ -60,6 +60,9 @@ class IntegrationCredentialAuthentication(BaseAuthentication):
             raise credential_failure() from None
         except IntegrationUnavailable:
             raise unavailable() from None
+        from config.observability.events import bind_http_institution
+
+        bind_http_institution(credential.integration.institution_id)
         return AnonymousUser(), credential
 
 
@@ -80,6 +83,9 @@ class IntegrationSessionAuthentication(BaseAuthentication):
             raise session_failure() from None
         except IntegrationUnavailable:
             raise unavailable() from None
+        from config.observability.events import bind_http_institution
+
+        bind_http_institution(session.institution_id)
         return AnonymousUser(), session
 
 

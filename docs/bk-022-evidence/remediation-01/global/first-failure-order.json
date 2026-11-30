@@ -1,0 +1,8 @@
+{
+  "current_completed_markers": 3731,
+  "current_case_from_order": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[dev36]",
+  "failure_position_one_based": 1955,
+  "collection_size": 5106,
+  "candidate_from_identical_collection_order": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+  "method": "read-only collection; no tests executed; final failure summary remains authoritative"
+}

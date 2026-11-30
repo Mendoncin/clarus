@@ -13,12 +13,8 @@ PINNED_FILES = tuple(current.read_contract()["files"])
 
 @pytest.fixture(scope="module")
 def sources():
-    return {
-        p.relative_to(historical.ROOT).as_posix(): p.read_bytes().replace(
-            b"\r\n", b"\n"
-        )
-        for p in (historical.ROOT / "backend").rglob("*.py")
-    }
+    # D-16: the frozen BK-021 contract attests the approved historical objects.
+    return historical.git_sources("b913b03e4a043fdc5865bd44da98366860f031ec")
 
 
 def test_current_contract_and_historical_registry(sources):

@@ -1,6 +1,9 @@
 """Trusted identities and BK-015's read-only admission / deferred accounting."""
 
-from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
+from config.observability.throttling import (
+    ObservedSimpleRateThrottle as SimpleRateThrottle,
+)
+from rest_framework.throttling import BaseThrottle
 
 # Preserve the approved BK-015 snapshot and boundary behavior without changing
 # Widget policies. This helper does no accounting until record() is called.

@@ -1,0 +1,82 @@
+BK-022 compact evidence; exact original preserved locally.
+Original SHA-256: 63804e072aac4011bb205b5cd44edccf027485eb994406ac54296cdb410fa4dc
+Original bytes: 363944
+Original archive: <PRIVATE_EVIDENCE_ARCHIVE>/remediation-01/overlay-update.txt
+Method: first 55 / last 85 lines; maximum 600 characters per excerpt line; personal path prefixes redacted.
+This compaction does not change the recorded exit/result; see implementation report for the corrected later run.
+
+FIRST EXCERPT
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/institution_views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/permissions.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/assistants/generation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/conversations/turns.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/conversations/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/embeddings.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/indexing.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/management/commands/index_documents.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/processing.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/rag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/signals.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/institutions/analytics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/integrations/authentication.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/integrations/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/widget/authentication.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/widget/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/config/settings/base.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/config/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/conftest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/ef06_support.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_bk021_capture_contract.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_evaluation_phase_ef06_sut.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/jobs.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/security.md', LF will be replaced by CRLF the next time Git touches it
+Traceback (most recent call last):
+  File "/tmp/bk022_overlay_lf.py", line 19, in <module>
+    shutil.copytree(root/'../Clarus/.git/objects',target/'.git/objects',dirs_exist_ok=True)
+  File "/usr/lib/python3.12/shutil.py", line 600, in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/shutil.py", line 554, in _copytree
+    raise Error(errors)
+shutil.Error: [('<USER_PROFILE>/OneDrive/Documentos/Portfólio/clarus-bk022/../Clarus/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545', '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remediation/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545', "[Errno 13] Permission denied: '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remediation/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545'"), ('<USER_PROFILE>/OneDrive/Documentos/Portfólio/clarus-bk022/../Clarus/.git/objects/00/89349cfdc2b59a43dfae8f0149fb26417cb71c', '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remedia
+
+LAST EXCERPT
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/institution_views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/permissions.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/accounts/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/assistants/generation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/conversations/turns.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/conversations/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/embeddings.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/indexing.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/management/commands/index_documents.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/processing.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/rag.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/signals.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/documents/views.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/institutions/analytics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/integrations/authentication.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/integrations/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/widget/authentication.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/apps/widget/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/config/settings/base.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/config/throttling.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/conftest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/ef06_support.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_bk021_capture_contract.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/tests/test_evaluation_phase_ef06_sut.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/jobs.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/security.md', LF will be replaced by CRLF the next time Git touches it
+Traceback (most recent call last):
+  File "/tmp/bk022_overlay_lf.py", line 19, in <module>
+    shutil.copytree(root/'../Clarus/.git/objects',target/'.git/objects',dirs_exist_ok=True)
+  File "/usr/lib/python3.12/shutil.py", line 600, in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/shutil.py", line 554, in _copytree
+    raise Error(errors)
+shutil.Error: [('<USER_PROFILE>/OneDrive/Documentos/Portfólio/clarus-bk022/../Clarus/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545', '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remediation/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545', "[Errno 13] Permission denied: '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remediation/.git/objects/00/1675ada6dfc7b7e2b4ec0add10711bb6fca545'"), ('<USER_PROFILE>/OneDrive/Documentos/Portfólio/clarus-bk022/../Clarus/.git/objects/00/89349cfdc2b59a43dfae8f0149fb26417cb71c', '<USER_PROFILE>/AppData/Local/Temp/clarus-bk022-lf-remedia

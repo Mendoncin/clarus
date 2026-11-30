@@ -61,6 +61,9 @@ class WidgetSessionAuthentication(BaseAuthentication):
             raise session_failure(
                 error if isinstance(error, InvalidWidgetSession) else None
             ) from None
+        from config.observability.events import bind_http_institution
+
+        bind_http_institution(session.institution_id)
         return AnonymousUser(), session
 
 

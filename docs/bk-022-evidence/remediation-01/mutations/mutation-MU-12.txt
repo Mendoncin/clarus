@@ -1,0 +1,35 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_F13_storage_upload_failure_is_observed _________________
+backend\tests\test_observability_checkpoint.py:392: in test_F13_storage_upload_failure_is_observed
+    row = terminal(observed_events, "storage.failure")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_observability_checkpoint.py:44: in terminal
+    assert len(rows) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"ee1a7b26-ee2e-41e2-a0ad-7503e2b01fed","correlation_id":"ee1a7b26-ee2e-41e2-a0ad-7503e2b01fed","correlation_origin":"http","service":"web","institution_id":3248,"document_id":1272,"error_code":"storage_unavailable","exception_type":"OSError","stack":["backend/apps/documents/views.py:241:upload_file","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-30T03:38:01.927300+00:00","event_id":"f73ec409-d4af-41a7-a056-5704910cc264","event":"logger.event","component":"documents","outcome":"failure","level":"ERROR","schema":"clarus.events/1"}
+{"request_id":"ee1a7b26-ee2e-41e2-a0ad-7503e2b01fed","correlation_id":"ee1a7b26-ee2e-41e2-a0ad-7503e2b01fed","correlation_origin":"http","service":"web","institution_id":3248,"method":"POST","route":"api/documents/(?P<pk>[^/.]+)/file/$","status_code":503,"duration_ms":725.813,"error_code":"dependency_unavailable","ts":"2026-11-30T03:38:01.933639+00:00","event_id":"e22f4053-2fbf-4ab3-ad8c-a8a3eaefeb4d","event":"http.request","component":"http","outcome":"dependency_unavailable","level":"WARNING","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+ERROR    apps.documents.views:events.py:554 Document file storage write failed
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\Temp\clarus-bk022-lf-remediation\backend\apps\documents\views.py", line 241, in upload_file
+    stored_name = storage.save(
+        attempted_name, upload, max_length=field.max_length
+    )
+  File "<USER_PROFILE>\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "<USER_PROFILE>\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "<USER_PROFILE>\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py", line 1234, in _execute_mock_call
+    raise effect
+OSError: BK022_CHECKPOINT_PRIVATE
+WARNING  clarus.events:events.py:554 http.request
+ERROR    django.request:log.py:283 Service Unavailable: /api/documents/1272/file/
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_checkpoint.py::test_F13_storage_upload_failure_is_observed
+1 failed in 3.12s
+BK022_EXIT 1 ELAPSED_SECONDS 7.25

@@ -1,0 +1,47 @@
+{
+  "method": "warm-process perf_counter_ns, synthetic HTTP and actual RAG turn persistence with fake answer; no real provider",
+  "http_view_without_middleware": {
+    "samples": 500,
+    "median_ms": 0.0082,
+    "p95_ms": 0.023
+  },
+  "http_with_observability": {
+    "samples": 500,
+    "median_ms": 0.2612,
+    "p95_ms": 1.0432
+  },
+  "formatter_only": {
+    "samples": 1000,
+    "median_ms": 0.031,
+    "p95_ms": 0.113
+  },
+  "emitter_to_StringIO": {
+    "samples": 1000,
+    "median_ms": 0.13025,
+    "p95_ms": 0.4171
+  },
+  "rag_logger_disabled_metadata_still_enabled": {
+    "samples": 20,
+    "median_ms": 25.04225,
+    "p95_ms": 69.9955
+  },
+  "rag_json_to_StringIO": {
+    "samples": 20,
+    "median_ms": 19.11185,
+    "p95_ms": 29.8276
+  },
+  "slow_handler_1ms_requested_sleep": {
+    "samples": 10,
+    "median_ms": 1.53995,
+    "p95_ms": 1.8286
+  },
+  "formatted_lines": 1520,
+  "formatted_bytes": 428323,
+  "limitations": [
+    "No production collector/disk/IPC measurement",
+    "RAG disabled mode still constructs telemetry metadata",
+    "Sequential modes subject to DB/OS/cache variance",
+    "Synchronous stderr can block indefinitely; this benchmark is not an upper bound",
+    "No overhead acceptance threshold or SLO approved"
+  ]
+}

@@ -1,0 +1,3 @@
+............                                                             [100%]
+12 passed in 19.39s
+BK022_EXIT 0 ELAPSED_SECONDS 35.977

@@ -11,12 +11,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
-from django.utils.log import DEFAULT_LOGGING
 from dotenv import load_dotenv
 
 from config.rates import positive_rate
@@ -340,19 +338,15 @@ MAILERS = {
     },
 }
 
-LOGGING = deepcopy(DEFAULT_LOGGING)
-LOGGING["filters"]["redact_invitations"] = {
-    "()": "apps.accounts.invitation_logging.RedactInvitationURL"
-}
-LOGGING["loggers"]["django.server"]["filters"] = ["redact_invitations"]
-LOGGING["loggers"]["django.request"] = {
-    "handlers": [],
-    "propagate": True,
-    "filters": ["redact_invitations"],
-}
+# Shared content-free telemetry; no stdout handler or request email.
+from config.settings.observability import OBSERVABILITY_LOGGING  # noqa: E402
 
-LOGGING["loggers"]["django.security.csrf"] = {
-    "handlers": [],
-    "propagate": True,
-    "filters": ["redact_invitations"],
-}
+LOGGING = OBSERVABILITY_LOGGING
+INSTALLED_APPS.append("config.observability.apps.ObservabilityConfig")
+MIDDLEWARE.insert(0, "config.observability.middleware.ObservabilityMiddleware")
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+CELERY_WORKER_REDIRECT_STDOUTS = False
+
+REST_FRAMEWORK["EXCEPTION_HANDLER"] = (
+    "config.observability.exceptions.exception_handler"
+)

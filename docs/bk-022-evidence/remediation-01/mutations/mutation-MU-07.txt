@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_G01_G06_H01_H05_all_channels[embedding-widget] _____________
+backend\tests\test_observability_ai.py:240: in test_G01_G06_H01_H05_all_channels
+    assert len(terminal) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stderr setup ----------------------------
+{"request_id":"1fa3ed5e-3e65-45b0-90c5-3db20082a9e1","correlation_id":"1fa3ed5e-3e65-45b0-90c5-3db20082a9e1","correlation_origin":"http","service":"web","method":"POST","route":"api/widget/<uuid:public_id>/sessions/","status_code":201,"duration_ms":761.204,"ts":"2026-11-30T03:37:07.305750+00:00","event_id":"f7a8de55-bc34-44ff-a933-27c1476e7e40","event":"http.request","component":"http","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+----------------------------- Captured log setup ------------------------------
+INFO     clarus.events:events.py:554 http.request
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"034d89bf-2c5c-45b0-b461-d9fd005e488c","correlation_id":"034d89bf-2c5c-45b0-b461-d9fd005e488c","correlation_origin":"http","service":"web","institution_id":3243,"assistant_id":3866,"channel":"widget","error_code":"retrieval_failed","duration_ms":16.7,"failed_stage":"embedding","operation":"generation","usage_status":"not_called","exception_type":"TransientEmbeddingError","stack":["backend/apps/conversations/turns.py:109:_run_turn","backend/apps/documents/rag.py:144:answer_question","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-30T03:37:07.529691+00:00","event_id":"d769f04f-b56a-4b82-a532-7ae7a2dfb827","event":"rag.retrieval","component":"rag","outcome":"retrieval_failed","level":"ERROR","schema":"clarus.events/1"}
+{"request_id":"034d89bf-2c5c-45b0-b461-d9fd005e488c","correlation_id":"034d89bf-2c5c-45b0-b461-d9fd005e488c","correlation_origin":"http","service":"web","institution_id":3243,"method":"POST","route":"api/widget/<uuid:public_id>/messages/","status_code":503,"duration_ms":62.16,"error_code":"dependency_unavailable","ts":"2026-11-30T03:37:07.531268+00:00","event_id":"5b0dece6-d83c-47c5-a338-0e64f43a59ea","event":"http.request","component":"http","outcome":"dependency_unavailable","level":"WARNING","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+ERROR    clarus.events:events.py:554 rag.retrieval
+WARNING  clarus.events:events.py:554 http.request
+ERROR    django.request:log.py:283 Service Unavailable: /api/widget/7d8fac39-ef2d-4186-936d-a0e9bf2bee7e/messages/
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[embedding-widget]
+1 failed in 4.21s
+BK022_EXIT 1 ELAPSED_SECONDS 8.517

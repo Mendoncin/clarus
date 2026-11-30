@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________________ test_F13_processing_retry_limit_is_policy __________________
+backend\tests\test_observability_checkpoint.py:371: in test_F13_processing_retry_limit_is_policy
+    assert terminal(observed_events, "document.processing")["outcome"] == "failure"
+E   AssertionError: assert 'retry' == 'failure'
+E     
+E     - failure
+E     + retry
+---------------------------- Captured stderr call -----------------------------
+{"task_name":"apps.documents.tasks.process_document","attempt":2,"document_id":1268,"document_file_id":325,"processing_generation":0,"institution_id":3246,"processing_attempt":1,"error_code":"storage_unavailable","recovery":"retry","failed_stage":"read","duration_ms":19.773,"stage_durations_ms":{"claim":19.254,"read":0.112},"exception_type":"TransientProcessingError","stack":["backend/apps/documents/processing.py:390:process_document","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-30T03:37:47.981849+00:00","event_id":"7f7ee910-977b-4deb-b1cd-72818c64a93e","event":"document.processing","component":"documents","outcome":"retry","level":"WARNING","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+WARNING  apps.documents.processing:events.py:554 document.processing
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_checkpoint.py::test_F13_processing_retry_limit_is_policy
+1 failed in 10.46s
+BK022_EXIT 1 ELAPSED_SECONDS 13.345

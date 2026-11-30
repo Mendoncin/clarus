@@ -153,3 +153,8 @@ See [F08 acceptance, risks and two independent milestones](docs/bk-019-f08-accep
 [F05 structural contract](docs/bk-019-f05-structural-contract.md),
 [F06 historical report](docs/bk-019-f06-implementation-report.md) and
 [F07 operations runbook](docs/bk-019-f07-operations-runbook.md).
+
+
+## BK-022 — Observabilidade operacional
+
+Eventos `clarus.events/1` em JSONL/stderr, correlação HTTP/Celery, diagnóstico documental e de IA e métricas derivadas por `operational_metrics`. [Runbook](docs/bk-022-observability-runbook.md) e [relatório/evidências](docs/bk-022-implementation-report.md). Não há endpoint público, dashboard ou infraestrutura produtiva de coleta/retencão provisionada por esta implementação. Logs exatos são para operação de plataforma, fora do Analytics institucional.

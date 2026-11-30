@@ -1,0 +1,15 @@
+Baseline assertions passed before fourteen isolated source mutations.
+MU-01 DETECTED restored: True
+MU-02 DETECTED restored: True
+MU-03 DETECTED restored: True
+MU-04 DETECTED restored: True
+MU-05 DETECTED restored: True
+MU-06 DETECTED restored: True
+MU-07 DETECTED restored: True
+MU-08 DETECTED restored: True
+MU-09 DETECTED restored: True
+MU-10 DETECTED restored: True
+MU-11 DETECTED restored: True
+MU-12 DETECTED restored: True
+MU-13 DETECTED restored: True
+MU-14 DETECTED restored: True
