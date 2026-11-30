@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-29T20:00:20.684365+00:00",
+  "owned_runner": {
+    "ProcessId": 20672,
+    "ParentProcessId": 5880
+  },
+  "status": "interrupted_without_final_pytest_summary",
+  "reason": "Reschedule full unchanged scorer regression to the required final global suite; phase C gate will run affected flows, source contracts and AccountedClient seams. No test removed or declared passed from this incomplete run.",
+  "log": "phase-c-gate-final.txt",
+  "termination_exit": 0
+}

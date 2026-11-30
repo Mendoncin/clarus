@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________________ test_B02_valid_client_uuid_never_adopted ___________________
+backend\tests\test_observability_foundation.py:386: in test_B02_valid_client_uuid_never_adopted
+    assert response["X-Request-ID"] != supplied, "client identity was adopted"
+E   AssertionError: client identity was adopted
+E   assert '1cc96372-0d3e-4a20-a946-15755e1bdd16' != '1cc96372-0d3e-4a20-a946-15755e1bdd16'
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"1cc96372-0d3e-4a20-a946-15755e1bdd16","correlation_id":"1cc96372-0d3e-4a20-a946-15755e1bdd16","correlation_origin":"http","service":"web","method":"GET","status_code":200,"duration_ms":0.075,"ts":"2026-11-29T20:37:25.389872+00:00","event_id":"3f98438d-b6da-4e8b-8c07-b14ba8306715","event":"http.request","component":"http","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     clarus.events:events.py:486 http.request
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_foundation.py::test_B02_valid_client_uuid_never_adopted
+1 failed in 1.22s
+BK022_EXIT 1 ELAPSED_SECONDS 3.743

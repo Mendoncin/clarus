@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________________ test_F01_F05_F07_usage[unknown] _______________________
+backend\tests\test_observability_ai.py:61: in test_F01_F05_F07_usage
+    assert row["usage_status"] == ("reported" if state == "incomplete" else state)
+E   AssertionError: assert 'reported' == 'unknown'
+E     
+E     - unknown
+E     + reported
+---------------------------- Captured stderr call -----------------------------
+{"operation":"generation","model":"gpt-6-luna","call_id":"6d165ed9-bef8-4194-8c07-64542bea471c","duration_ms":2.047,"error_category":"timeout","error_code":"generation_timeout","usage_status":"reported","input_tokens":0,"output_tokens":0,"total_tokens":0,"exception_type":"APITimeoutError","stack":["backend/apps/assistants/generation.py:166:generate_text","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-30T03:36:35.869965+00:00","event_id":"d6576a51-8d76-47a5-a4e5-2387d6d9465d","event":"provider.call","component":"provider","outcome":"failure","level":"WARNING","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+WARNING  apps.assistants.generation:events.py:554 Generation provider failure
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_ai.py::test_F01_F05_F07_usage[unknown]
+1 failed in 5.05s
+BK022_EXIT 1 ELAPSED_SECONDS 8.091

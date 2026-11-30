@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________________ test_H01_admin_backend_institution ______________________
+backend\tests\test_observability_documents.py:133: in test_H01_admin_backend_institution
+    assert row["institution_id"] == a.institution.pk, "untrusted institution source"
+E   AssertionError: untrusted institution source
+E   assert 1848 == 1847
+E    +  where 1847 = <Institution: a>.pk
+E    +    where <Institution: a> = namespace(institution=<Institution: a>, admin=<User: admin-a@example.com>, assistants=[<Assistant: Assistant-a-0>, <As....test.APIClient object at 0x0000029221CFE7B0>, member_api=<rest_framework.test.APIClient object at 0x0000029226A6F110>).institution
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"6eb6c062-cceb-45dc-8140-b8c23ef7733a","correlation_id":"6eb6c062-cceb-45dc-8140-b8c23ef7733a","correlation_origin":"http","service":"web","institution_id":1848,"method":"GET","route":"api/documents/$","status_code":200,"duration_ms":247.568,"ts":"2026-11-29T20:37:49.781789+00:00","event_id":"918e8515-5477-417e-8945-96e985b16770","event":"http.request","component":"http","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     clarus.events:events.py:486 http.request
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_documents.py::test_H01_admin_backend_institution
+1 failed in 2.26s
+BK022_EXIT 1 ELAPSED_SECONDS 4.695

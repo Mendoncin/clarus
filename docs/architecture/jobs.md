@@ -20,21 +20,22 @@ From `backend/`, with the virtual environment activated:
 
 ```powershell
 # Windows native development; prefork is not supported on Windows.
+$env:DJANGO_SETTINGS_MODULE="config.settings.development"
 celery -A config worker -l info --pool=solo
 ```
 
 ```sh
 # Linux / WSL development
-celery -A config worker -l info
+DJANGO_SETTINGS_MODULE=config.settings.development celery -A config worker -l info
 # Linux production (with all required environment variables supplied)
 DJANGO_SETTINGS_MODULE=config.settings.production celery -A config worker -l info
 ```
 
 Windows is a development convenience, not an officially supported Celery
 platform; use Linux/WSL for deployment. The default settings module is
-`config.settings.development`. Domain tasks are autodiscovered; `CELERY_IMPORTS`
+`config.settings.production`. Select `config.settings.development` explicitly for local workers. Domain tasks are autodiscovered; `CELERY_IMPORTS`
 explicitly loads `config.tasks` because config is not an installed domain app.
-Worker logging uses Celery's normal logging, including tracebacks for failures.
+Worker logging uses the shared BK-022 JSON formatter on stderr, sanitized technical stacks and explicit lifecycle events. Root logging is not hijacked; stdout is not redirected. See [the operational runbook](../bk-022-observability-runbook.md).
 
 ## Task and dispatch contract
 

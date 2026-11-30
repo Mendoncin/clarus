@@ -1,0 +1,43 @@
+{
+  "scope": "execution trace of clarus-bk022-cleanup.py, run unmodified; complements cleanup.json",
+  "precondition": "hygiene scan with the secret still present: zero personal paths, zero secret matches",
+  "ownership_check": "IDs equal to services.json, label clarus.purpose=bk022-tests, AutoRemove=true, zero other PostgreSQL client sessions",
+  "runs": [
+    {
+      "run": 1,
+      "exit": 1,
+      "effect": "clarus-bk022-postgres stopped and auto-removed",
+      "reason": "assert checked absence before asynchronous --rm removal finished; cleanup.json not written, secret kept"
+    },
+    {
+      "run": 2,
+      "utc_start": "2026-11-30T05:30:41Z",
+      "exit": 1,
+      "effect": "clarus-bk022-redis stopped and auto-removed",
+      "reason": "same race"
+    },
+    {
+      "run": 3,
+      "utc_start": "2026-11-30T05:30:44Z",
+      "exit": 0,
+      "effect": "both found absent; secret deleted; cleanup.json written"
+    }
+  ],
+  "docker_before_after_diff": {
+    "containers_removed": {
+      "clarus-bk022-postgres": "3e702816b8191ee10141f18763202e8038f3243208d60950d6ceebc457aac915",
+      "clarus-bk022-redis": "7e619db700f608524049219a0539fc9223538edafae4aa14a176c27381f5bcfe"
+    },
+    "anonymous_volumes_auto_removed_with_containers": {
+      "clarus-bk022-postgres": "dce5cd92ba66f3cdf6ed7c27f5683337367a8c3c771d7c53605b425488bb5cbf",
+      "clarus-bk022-redis": "698154a564bb64b90763973cd3cb83c726acbb7160326cbf648d819e2f47cfd9"
+    },
+    "other_containers_or_volumes_changed": false
+  },
+  "retained_in_temp": [
+    "LF copy",
+    "test environment copy",
+    "evidence originals",
+    "helper scripts"
+  ]
+}

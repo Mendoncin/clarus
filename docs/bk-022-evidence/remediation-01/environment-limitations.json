@@ -1,0 +1,12 @@
+{
+  "fixed_pg_dump_container": "clarus-bk012-postgres",
+  "inspected_state": "exited",
+  "container_changed_or_started": false,
+  "baseline_control": "baseline-six.txt: 13 passed / 1 failed",
+  "affected_test": "test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+  "classification": "pre-existing environmental limitation; no test relaxation",
+  "own_services": "../services.json only; separate loopback PG/Redis",
+  "production_collector_acl_retention_ntp": "not verified",
+  "prefork_sigkill": "not executed; Windows/solo worker profile",
+  "github_actions": "not executed"
+}

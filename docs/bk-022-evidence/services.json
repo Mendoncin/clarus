@@ -1,0 +1,16 @@
+[
+  {
+    "name": "clarus-bk022-postgres",
+    "id": "3e702816b8191ee10141f18763202e8038f3243208d60950d6ceebc457aac915",
+    "image": "pgvector/pgvector:pg18",
+    "port": "127.0.0.1:55482:5432",
+    "cluster_marker": "clarus_hc_bk022_c1eff6d54370"
+  },
+  {
+    "name": "clarus-bk022-redis",
+    "id": "7e619db700f608524049219a0539fc9223538edafae4aa14a176c27381f5bcfe",
+    "image": "redis:7.4.11",
+    "port": "127.0.0.1:55481:6379",
+    "cluster_marker": null
+  }
+]

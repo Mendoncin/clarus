@@ -1,0 +1,19 @@
+{
+  "historical_commit": "b913b03e4a043fdc5865bd44da98366860f031ec",
+  "modified_historically_protected_sources": [
+    "backend/apps/assistants/generation.py",
+    "backend/apps/documents/embeddings.py",
+    "backend/apps/documents/indexing.py",
+    "backend/apps/documents/processing.py",
+    "backend/apps/documents/rag.py",
+    "backend/config/settings/base.py"
+  ],
+  "separate_historical_bytes_unchanged": {
+    "backend/tests/fixtures/bk021_capture_v1.json": true,
+    "backend/tests/bk021_capture_contract.py": true,
+    "backend/apps/documents/evaluation/reevaluation.py": true,
+    "backend/apps/documents/evaluation/scoring_protocol.py": true,
+    "backend/apps/documents/evaluation/scoring_process.py": true
+  },
+  "note": "Working candidate; no final reviewed commit or CI attestation."
+}

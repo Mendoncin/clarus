@@ -1,0 +1,89 @@
+{
+  "method": "AST inspection only, no mutations or tests executed",
+  "cases": [
+    {
+      "id": "MU-01",
+      "source": "backend/config/observability/middleware.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_foundation.py::test_B05_reset_after_exception"
+    },
+    {
+      "id": "MU-02",
+      "source": "backend/config/observability/middleware.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_foundation.py::test_B02_valid_client_uuid_never_adopted"
+    },
+    {
+      "id": "MU-03",
+      "source": "backend/config/observability/providers.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_ai.py::test_F01_F05_F07_usage[unknown]"
+    },
+    {
+      "id": "MU-04",
+      "source": "backend/apps/documents/rag.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[no_candidates-chat]"
+    },
+    {
+      "id": "MU-05",
+      "source": "backend/config/observability/events.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_foundation.py::test_H07_foreign_exception_sanitized"
+    },
+    {
+      "id": "MU-06",
+      "source": "backend/apps/accounts/permissions.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_documents.py::test_H01_admin_backend_institution"
+    },
+    {
+      "id": "MU-07",
+      "source": "backend/apps/conversations/turns.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[embedding-widget]"
+    },
+    {
+      "id": "MU-08",
+      "source": "backend/config/observability/celery_signals.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_queue_delay_is_not_reported_for_retry"
+    },
+    {
+      "id": "MU-09",
+      "source": "backend/apps/widget/authentication.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_widget_auth_context_before_turn"
+    },
+    {
+      "id": "MU-10",
+      "source": "backend/apps/integrations/authentication.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_integration_credential_context_before_turn"
+    },
+    {
+      "id": "MU-11",
+      "source": "backend/config/observability/operations.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_processing_retry_limit_is_policy"
+    },
+    {
+      "id": "MU-12",
+      "source": "backend/apps/documents/views.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_storage_upload_failure_is_observed"
+    },
+    {
+      "id": "MU-13",
+      "source": "backend/config/observability/celery_signals.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_institution_never_in_publication_headers"
+    },
+    {
+      "id": "MU-14",
+      "source": "backend/apps/documents/indexing.py",
+      "unique_target": true,
+      "test": "backend/tests/test_observability_checkpoint.py::test_F13_retrieval_search_duration_actual_query"
+    }
+  ]
+}

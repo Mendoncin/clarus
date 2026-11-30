@@ -1,0 +1,10 @@
+{
+  "case_from_frozen_collection_order": "test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[dev36]",
+  "fixture": "ef04_results evaluates nine modes including dev36 through scoring subprocesses",
+  "observed_global_parent_cpu_seconds": 793.890625,
+  "database_waiting_sessions_observed": 0,
+  "progress_resumed_during_inspection": true,
+  "global_process_interrupted": false,
+  "source_modified": false,
+  "method": "read-only collection order, source reading and process/database activity inspection"
+}

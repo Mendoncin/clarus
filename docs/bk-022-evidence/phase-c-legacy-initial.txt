@@ -1,0 +1,34 @@
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 52%]
+..........................................FF............................ [ 70%]
+........................................................................ [ 88%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_ test_provider_errors[APIStatusError-408-generation_provider_unavailable-True] _
+backend\tests\test_generation.py:399: in test_provider_errors
+    assert caplog.records[0].generation_error_code == code
+E   AssertionError: assert 'generation_timeout' == 'generation_p...r_unavailable'
+E     
+E     - generation_provider_unavailable
+E     + generation_timeout
+---------------------------- Captured stderr call -----------------------------
+{"operation":"generation","model":"gpt-6-luna","call_id":"bd219254-6f20-45f6-9c2b-c699f4324ed9","duration_ms":0.117,"error_category":"timeout","error_code":"generation_timeout","status_code":408,"usage_status":"unknown","exception_type":"APIStatusError","stack":["backend/apps/assistants/generation.py:166:generate_text","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-29T19:08:07.963919+00:00","event_id":"62ccccf2-7f4d-4d04-9635-418f9d1e79f3","event":"provider.call","component":"provider","outcome":"failure","level":"WARNING","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+WARNING  apps.assistants.generation:events.py:407 Generation provider failure
+_ test_provider_errors[APIStatusError-409-generation_provider_unavailable-True] _
+backend\tests\test_generation.py:399: in test_provider_errors
+    assert caplog.records[0].generation_error_code == code
+E   AssertionError: assert 'generation_provider_rejected' == 'generation_p...r_unavailable'
+E     
+E     - generation_provider_unavailable
+E     + generation_provider_rejected
+---------------------------- Captured stderr call -----------------------------
+{"operation":"generation","model":"gpt-6-luna","call_id":"af2e77d3-2114-43c1-9389-843e08d8a1c3","duration_ms":0.097,"error_category":"rejected","error_code":"generation_provider_rejected","status_code":409,"usage_status":"unknown","exception_type":"APIStatusError","stack":["backend/apps/assistants/generation.py:166:generate_text","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1234:_execute_mock_call"],"ts":"2026-11-29T19:08:08.595119+00:00","event_id":"c3e7175f-2fe8-414f-b0a2-3dab36816e9f","event":"provider.call","component":"provider","outcome":"failure","level":"WARNING","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+WARNING  apps.assistants.generation:events.py:407 Generation provider failure
+=========================== short test summary info ===========================
+FAILED backend/tests/test_generation.py::test_provider_errors[APIStatusError-408-generation_provider_unavailable-True]
+FAILED backend/tests/test_generation.py::test_provider_errors[APIStatusError-409-generation_provider_unavailable-True]
+2 failed, 406 passed in 22.48s
+BK022_EXIT 1 ELAPSED_SECONDS 27.098

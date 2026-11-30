@@ -1,0 +1,9 @@
+unformatted: File would be reformatted
+   --> docs\bk-022-observability-runbook.md:105:1
+    |
+104 | from apps.documents.models import Document
+105 +
+106 | Document.objects.filter(pk=document_id_observado).values(
+    |
+
+1 file would be reformatted, 501 files already formatted

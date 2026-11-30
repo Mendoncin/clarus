@@ -1,0 +1,37 @@
+{
+  "source": "actual captured final formatter output from X-01",
+  "input_sha256": "1a52fadb40175b74ba603466574482a3f5576db91986010ca12e87e00c8ec729",
+  "lines": 57,
+  "valid_contract_events": 57,
+  "forbidden_keys_found": [],
+  "synthetic_sensitive_marker_found": false,
+  "root_input": "91448fe8-5af2-4a1f-91a5-505f8cc9c274",
+  "reconstructed_events": 29,
+  "institution_ids_in_chain": [
+    3226
+  ],
+  "institution_ids_in_full_capture": [
+    3226,
+    3227
+  ],
+  "celery_error_count_in_chain": 1,
+  "duplicate_native_error_count": 0,
+  "metric_label_names": [
+    "code",
+    "kind",
+    "method",
+    "model",
+    "operation",
+    "outcome",
+    "route",
+    "stage",
+    "status_class",
+    "task",
+    "usage_status"
+  ],
+  "high_cardinality_labels_found": [],
+  "limitations": [
+    "Local captured output and synthetic markers only; production proxy/collector/access controls unverified",
+    "Missing institution before domain authorization is intentional"
+  ]
+}

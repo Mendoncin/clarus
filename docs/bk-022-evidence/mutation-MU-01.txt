@@ -1,0 +1,22 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________________ test_B05_reset_after_exception ________________________
+backend\tests\test_observability_foundation.py:146: in test_B05_reset_after_exception
+    assert events.context() == {}
+E   AssertionError: assert {'request_id'...': 'web', ...} == {}
+E     
+E     Left contains 5 more items:
+E     {'correlation_id': 'e89c315d-c351-4447-906d-5c4d6b3bd3c2',
+E      'correlation_origin': 'http',
+E      'institution_id': 123,
+E      'request_id': 'e89c315d-c351-4447-906d-5c4d6b3bd3c2',
+E      'service': 'web'}
+E     Use -v to get more diff
+---------------------------- Captured stderr call -----------------------------
+{"request_id":"e89c315d-c351-4447-906d-5c4d6b3bd3c2","correlation_id":"e89c315d-c351-4447-906d-5c4d6b3bd3c2","correlation_origin":"http","service":"web","institution_id":123,"method":"GET","status_code":500,"duration_ms":0.403,"exception_type":"ValueError","stack":["backend/config/observability/middleware.py:73:__call__","backend/tests/test_observability_foundation.py:142:bad"],"error_code":"http_500","ts":"2026-11-29T20:37:20.533548+00:00","event_id":"d78c4cf5-bff7-47a5-9169-a49453811f41","event":"http.request","component":"http","outcome":"internal_error","level":"ERROR","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+ERROR    clarus.events:events.py:486 http.request
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_foundation.py::test_B05_reset_after_exception
+1 failed in 1.10s
+BK022_EXIT 1 ELAPSED_SECONDS 3.794

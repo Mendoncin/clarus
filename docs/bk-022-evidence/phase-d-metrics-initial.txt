@@ -1,0 +1,17 @@
+.F.....F...                                                              [100%]
+================================== FAILURES ===================================
+_____________ test_K01_K02_K04_exact_reported_unknown_retry_dedup _____________
+backend\tests\test_observability_metrics.py:103: in test_K01_K02_K04_exact_reported_unknown_retry_dedup
+    }
+E   assert 1 == 3
+__________ test_K03_invalid_model_and_injected_label_are_not_output ___________
+backend\tests\test_observability_metrics.py:131: in test_K03_invalid_model_and_injected_label_are_not_output
+    ???
+backend\tests\test_observability_metrics.py:53: in provider
+    return event(
+E   TypeError: tests.test_observability_metrics.event() got multiple values for keyword argument 'model'
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_metrics.py::test_K01_K02_K04_exact_reported_unknown_retry_dedup
+FAILED backend/tests/test_observability_metrics.py::test_K03_invalid_model_and_injected_label_are_not_output
+2 failed, 9 passed in 62.50s (0:01:02)
+BK022_EXIT 1 ELAPSED_SECONDS 84.49

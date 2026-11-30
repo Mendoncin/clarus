@@ -1,0 +1,21 @@
+{
+  "utc": "2026-11-30T05:30:45.280368+00:00",
+  "scope": "exact two owned IDs from services.json only",
+  "resources": [
+    {
+      "name": "clarus-bk022-postgres",
+      "id": "3e702816b8191ee10141f18763202e8038f3243208d60950d6ceebc457aac915",
+      "already_absent": true
+    },
+    {
+      "name": "clarus-bk022-redis",
+      "id": "7e619db700f608524049219a0539fc9223538edafae4aa14a176c27381f5bcfe",
+      "already_absent": true
+    }
+  ],
+  "test_db_secret_deleted": true,
+  "fixed_legacy_pg_dump_container_touched": false,
+  "docker_desktop_stopped": false,
+  "private_lf_copy_and_evidence_archives": "retained locally for review; OS temporary directory is not durable retention",
+  "production_resources_modified": false
+}

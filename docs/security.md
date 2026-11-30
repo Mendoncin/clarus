@@ -272,3 +272,10 @@ module or a runtime identity. It does not attest human review, institutional
 approval, production eligibility, external dependencies, or provider retention.
 The BK-020 runtime producer registry and its provenance/comparability gates are
 unchanged; the current dirty checkout is not registered as a new producer.
+
+
+## BK-022 — Limite da telemetria operacional
+
+O contrato `clarus.events/1` usa allowlist, IDs causais do servidor e stacks técnicas sem mensagens, SQL, parâmetros, args de task ou conteúdo de usuário. Institution vem de autorização backend/Document recarregado e não é enviada por header Celery. Não há API de consulta ou disponibilização ao admin institucional; os eventos não podem substituir a divulgação protegida do BK-019.
+
+[Runbook](bk-022-observability-runbook.md) e [relatório BK-022](bk-022-implementation-report.md) documentam falhas fail-open, dados desconhecidos e limites. Coleta, ACL, retenção, rotação, alertas e overhead aceitável permanecem dependências operacionais, sem política nova de 30 dias. O inventário histórico BK-021 e PRODUCERS BK-020 permanecem separados do novo inventário estático `clarus.capture-source/bk-022/1`; um working tree aprovado por teste não é uma atestação de commit/CI.

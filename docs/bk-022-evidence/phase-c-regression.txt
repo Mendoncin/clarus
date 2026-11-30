@@ -1,0 +1,150 @@
+BK-022 compact evidence; exact original preserved locally.
+Original SHA-256: a8e8ea2fb41bdffaff1cff80601273c18fff8fe46f6b87ff9f645db82d5f188e
+Original bytes: 1139235
+Original archive: <PRIVATE_EVIDENCE_ARCHIVE>/phase-c-regression.txt
+Method: first 55 / last 85 lines; maximum 600 characters per excerpt line; personal path prefixes redacted.
+This compaction does not change the recorded exit/result; see implementation report for the corrected later run.
+
+FIRST EXCERPT
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+..................................F.............FFFFFFFFFFFFFFFFFFFFFFFF [ 37%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFF....FFFFFFFFFFFFFFFFFFFFFFF................ [ 46%]
+FFFFFF........FFFFF..E..E..E..E..E..E..E..E..E.......................... [ 56%]
+............FFFFF....................................................... [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+.................................................                        [100%]
+=================================== ERRORS ====================================
+__ ERROR at setup of test_G01_G06_H01_H05_all_channels[answered-integration] __
+..\Clarus\venv\Lib\site-packages\rest_framework\request.py:78: in wrap_attributeerrors
+    yield
+..\Clarus\venv\Lib\site-packages\rest_framework\request.py:236: in user
+    self._authenticate()
+..\Clarus\venv\Lib\site-packages\rest_framework\request.py:393: in _authenticate
+    user_auth_tuple = authenticator.authenticate(self)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\apps\integrations\authentication.py:65: in authenticate
+    bind_http_institution(credential.institution_id)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'IntegrationCredential' object has no attribute 'institution_id'. Did you mean: 'integration_id'?
+
+During handling of the above exception, another exception occurred:
+backend\tests\test_observability_ai.py:152: in flow
+    client, _ = session_client(env, identity=MARKER)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_integrations.py:65: in session_client
+    response = exchange(env, identity, **extra)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_integrations.py:61: in exchange
+    return client.post(EXCHANGE, {"external_user_id": identity, **extra}, format="json")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:302: in post
+    response = super().post(
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:216: in post
+    return self.generic('POST', path, data, content_type, **extra)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:240: in generic
+    return super().generic(
+..\Clarus\venv\Lib\site-packages\django\test\client.py:671: in generic
+    return self.request(**r)
+           ^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:292: in request
+    return super().request(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\rest_framework\test.py:244: in request
+    request = super().request(**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+..\Clarus\venv\Lib\site-packages\django\test\client.py:1091: in request
+    self.check_exception(response)
+..\Clarus\venv\Lib\site-packages\django\test\client.py:805: in check_exception
+    raise exc_value
+
+LAST EXCERPT
+FAILED backend/tests/test_integrations.py::test_invalid_external_identity[value10]
+FAILED backend/tests/test_integrations.py::test_invalid_external_identity[value11]
+FAILED backend/tests/test_integrations.py::test_invalid_external_identity[None]
+FAILED backend/tests/test_integrations.py::test_valid_literal_identity[A] - r...
+FAILED backend/tests/test_integrations.py::test_valid_literal_identity[a.B_1-2:3@4]
+FAILED backend/tests/test_integrations.py::test_valid_literal_identity[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata0]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata1]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata2]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata3]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata4]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata5]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata6]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata7]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata8]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata9]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata10]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata11]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata12]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata13]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata14]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[metadata15]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[text]
+FAILED backend/tests/test_integrations.py::test_metadata_rejects_unknown_nested_nonstring_blank_control_and_oversize[None]
+FAILED backend/tests/test_integrations.py::test_availability_checked_on_exchange_and_every_session_request[integration]
+FAILED backend/tests/test_integrations.py::test_availability_checked_on_exchange_and_every_session_request[assistant]
+FAILED backend/tests/test_integrations.py::test_availability_checked_on_exchange_and_every_session_request[institution]
+FAILED backend/tests/test_integrations.py::test_history_persists_across_sessions_without_metadata_authority
+FAILED backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes[user]
+FAILED backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes[case]
+FAILED backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes[integration]
+FAILED backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes[institution]
+FAILED backend/tests/test_integrations.py::test_cross_channel_credentials_and_conversations
+FAILED backend/tests/test_integrations.py::test_rotation_normal_then_emergency_revocation_and_unrelated_session
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[expired]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[revoked]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[unknown]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[malformed]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[wrong_institution]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[wrong_assistant]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[wrong_credential]
+FAILED backend/tests/test_integrations.py::test_invalid_session_state_rechecked_from_db[wrong_integration]
+FAILED backend/tests/test_integrations.py::test_ttl_exact_boundary_and_absolute_not_sliding
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[payload0]
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[payload1]
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[payload2]
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[payload3]
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[payload4]
+FAILED backend/tests/test_integrations.py::test_create_conversation_accepts_only_empty_object[None]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload0]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload1]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload2]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload3]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload4]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload5]
+FAILED backend/tests/test_integrations.py::test_question_validation_before_side_effects[payload6]
+FAILED backend/tests/test_integrations.py::test_pagination_order_activity_and_restricted_methods
+FAILED backend/tests/test_integrations.py::test_exchange_exact_top_level_object[payload0]
+FAILED backend/tests/test_integrations.py::test_exchange_exact_top_level_object[payload1]
+FAILED backend/tests/test_integrations.py::test_exchange_exact_top_level_object[payload2]
+FAILED backend/tests/test_integrations.py::test_exchange_exact_top_level_object[None]
+FAILED backend/tests/test_integrations.py::test_exchange_exact_top_level_object[payload4]
+FAILED backend/tests/test_integrations.py::test_no_metadata_and_literal_json_null_conversation_body
+FAILED backend/tests/test_integrations.py::test_emergency_revocation_is_atomic_on_session_update_failure
+FAILED backend/tests/test_integrations.py::test_sensitive_values_absent_from_authentication_and_validation_logs
+FAILED backend/tests/test_integrations.py::test_model_protection_and_index - ...
+FAILED backend/tests/test_integrations.py::test_assistant_disabled_between_authorization_checks_is_unavailable
+FAILED backend/tests/test_integrations.py::test_reserved_origins_neither_authorize_nor_restrict_api_calls
+FAILED backend/tests/test_integrations.py::test_shared_turn_transactions_persistence_errors_and_logs[answered]
+FAILED backend/tests/test_integrations.py::test_shared_turn_transactions_persistence_errors_and_logs[insufficient_context]
+FAILED backend/tests/test_integrations.py::test_shared_turn_transactions_persistence_errors_and_logs[generation]
+FAILED backend/tests/test_integrations.py::test_shared_turn_transactions_persistence_errors_and_logs[transient]
+FAILED backend/tests/test_integrations.py::test_shared_turn_transactions_persistence_errors_and_logs[retrieval]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[answered-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[no_candidates-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[below_threshold-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[context_budget-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[invalid_score-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[embedding-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[sql-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[generation-integration]
+ERROR backend/tests/test_observability_ai.py::test_G01_G06_H01_H05_all_channels[persistence-integration]
+93 failed, 667 passed, 9 errors in 98.37s (0:01:38)
+BK022_EXIT 1 ELAPSED_SECONDS 101.992
+

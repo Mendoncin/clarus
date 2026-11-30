@@ -1,0 +1,23 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________________ test_H07_foreign_exception_sanitized _____________________
+backend\tests\test_observability_foundation.py:397: in test_H07_foreign_exception_sanitized
+    assert MARKER not in json.dumps(row), "exception message leaked"
+E   AssertionError: exception message leaked
+E   assert 'PRIVATE_MARKER_bk022' not in '{"ts": "202...s.events/1"}'
+E     
+E     'PRIVATE_MARKER_bk022' is contained here:
+E       n_type": "PRIVATE_MARKER_bk022", "stack": ["backend/tests/test_observability_foundation.py:392:test_H07_foreign_exception_sanitized"], "schema": "clarus.events/1"}
+E     ?           ++++++++++++++++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-11-30T03:36:50.357841+00:00","level":"ERROR","event":"logger.event","component":"library","logger_name":"pypdf","outcome":"failure","service":"command","exception_type":"PRIVATE_MARKER_bk022","stack":["backend/tests/test_observability_foundation.py:392:test_H07_foreign_exception_sanitized"],"schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+ERROR    pypdf:test_observability_foundation.py:394 PRIVATE_MARKER_bk022
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\Temp\clarus-bk022-lf-remediation\backend\tests\test_observability_foundation.py", line 392, in test_H07_foreign_exception_sanitized
+    raise ValueError(MARKER)
+ValueError: PRIVATE_MARKER_bk022
+=========================== short test summary info ===========================
+FAILED backend/tests/test_observability_foundation.py::test_H07_foreign_exception_sanitized
+1 failed in 1.05s
+BK022_EXIT 1 ELAPSED_SECONDS 3.875
