@@ -80,40 +80,41 @@ def sha(data):
 def git(*args, data=None):
     # WSL Git also when pytest runs under the existing Windows Python. Read the
     # common object database explicitly; never rewrite WSL worktree metadata.
-    dot = (ROOT / ".git").read_text(encoding="utf-8").strip().removeprefix("gitdir: ")
+    dot = ROOT / ".git"
+    admin = (
+        dot.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")
+        if dot.is_file()
+        else str(dot)
+    )
     if os.name == "nt":
         command = ["wsl.exe", "--exec", "/usr/bin/git"]
-        admin = dot
-        common = (
-            subprocess.check_output(
-                command
-                + [
-                    "--no-optional-locks",
-                    "--git-dir",
-                    admin,
-                    "rev-parse",
-                    "--git-common-dir",
-                ]
+        if len(admin) > 2 and admin[1] == ":":
+            admin = (
+                subprocess.check_output(
+                    ["wsl.exe", "--exec", "/usr/bin/wslpath", "-u", admin]
+                )
+                .decode()
+                .strip()
             )
-            .decode()
-            .strip()
-        )
     else:
         command = ["git"]
-        common = (
-            subprocess.check_output(
-                command
-                + [
-                    "--no-optional-locks",
-                    "-C",
-                    str(ROOT),
-                    "rev-parse",
-                    "--git-common-dir",
-                ]
-            )
-            .decode()
-            .strip()
+        if len(admin) > 2 and admin[1] == ":":
+            admin = "/mnt/" + admin[0].lower() + admin[2:]
+    common = (
+        subprocess.check_output(
+            command
+            + [
+                "--no-optional-locks",
+                "--git-dir",
+                admin,
+                "rev-parse",
+                "--git-common-dir",
+            ]
         )
+        .decode()
+        .strip()
+    )
+    if not common.startswith("/"):
         common = str((ROOT / common).resolve())
     return subprocess.check_output(
         command + ["--no-optional-locks", "--git-dir", common, *args],
