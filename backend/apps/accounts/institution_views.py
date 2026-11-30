@@ -1,5 +1,9 @@
 """Institutional users; separate from global operator provisioning in Django Admin."""
 
+from config.observability.throttling import (
+    ObservedScopedRateThrottle as ScopedRateThrottle,
+)
+from config.observability.throttling import ObservedUserRateThrottle as UserRateThrottle
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
@@ -7,7 +11,6 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 
 from .institution_serializers import (
     ExactFieldsSerializer,

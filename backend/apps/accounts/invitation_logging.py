@@ -13,8 +13,13 @@ INVITATION_PATH = re.compile(r"(/acesso/)[^/\s?]+/[^/\s?]+/")
 class RedactInvitationURL(logging.Filter):
     def filter(self, record):
         # Resolve lazy formatting once; preserve logging metadata/exception behavior.
-        record.msg = INVITATION_PATH.sub(
-            r"\1[redigido]/[redigido]/", record.getMessage()
-        )
+        try:
+            record.msg = INVITATION_PATH.sub(
+                r"\1[redigido]/[redigido]/", record.getMessage()
+            )
+        except Exception:
+            # A malformed logging argument must not break a request or expose
+            # the original argument through a secondary handler.
+            record.msg = "[redigido]"
         record.args = ()
         return True

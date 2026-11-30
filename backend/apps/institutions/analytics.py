@@ -4,6 +4,10 @@ import re
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 
+from config.observability.throttling import (
+    ObservedScopedRateThrottle as ScopedRateThrottle,
+)
+from config.observability.throttling import ObservedUserRateThrottle as UserRateThrottle
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -11,7 +15,6 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_sche
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin

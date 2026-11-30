@@ -70,6 +70,9 @@ class BrowserLoginView(LoginView):
         throttle = ScopedRateThrottle()
         # Login is always IP scoped, including an existing session. No authentication runs here.
         if not throttle.allow_request(Request(request), self):
+            from config.observability.throttling import annotate_denial
+
+            annotate_denial(request, self.throttle_scope)
             wait = math.ceil(throttle.wait() or 0)
             response = self.render_to_response(
                 self.get_context_data(
@@ -123,4 +126,7 @@ def panel(request):
             "Acesso restrito à administração da instituição.",
             content_type="text/plain; charset=utf-8",
         )
+    from config.observability.events import bind_http_institution
+
+    bind_http_institution(request.user.institution_id)
     return render(request, "web/panel.html")

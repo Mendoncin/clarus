@@ -4,14 +4,15 @@ from django.conf import settings
 from rest_framework.exceptions import Throttled
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
+from config.observability.throttling import ObservedThrottleMixin
 from config.rates import positive_rate
 
 
-class ConversationMessageThrottle(UserRateThrottle):
+class ConversationMessageThrottle(ObservedThrottleMixin, UserRateThrottle):
     scope = "conversation_messages"
 
 
-class ConversationFeedbackThrottle(UserRateThrottle):
+class ConversationFeedbackThrottle(ObservedThrottleMixin, UserRateThrottle):
     scope = "conversation_feedback"
 
 
@@ -40,4 +41,15 @@ def enforce_institution_ai_limit(institution_id):
         raise ValueError("Institution scope must be a positive integer")
     throttle = InstitutionAIThrottle()
     if not throttle.allow_request(SimpleNamespace(institution_id=institution_id), None):
-        raise Throttled(wait=throttle.wait())
+        from config.observability.events import emit
+
+        emit(
+            "throttle.denied",
+            component="throttle",
+            outcome="throttled",
+            scope="institution_ai",
+            institution_id=institution_id,
+        )
+        error = Throttled(wait=throttle.wait())
+        error._clarus_recorded = True
+        raise error
