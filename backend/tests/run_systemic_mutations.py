@@ -1,0 +1,177 @@
+"""Four P1 mutations in disposable copies; never edits legitimate production."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--only", choices=["M-P1-01", "M-P1-02", "M-P1-03", "M-P1-04"])
+    args = parser.parse_args()
+    from .systemic_provider import install
+    from .systemic_support import configure, preflight
+
+    m = configure(args.manifest)
+    install(m)
+    preflight()
+    root = Path(__file__).resolve().parents[2]
+    evidence = root / "docs" / "bk-023-evidence"
+    evidence.mkdir(exist_ok=True)
+    scenarios = [
+        (
+            "M-P1-01",
+            "apps/documents/indexing.py",
+            [
+                (
+                    "        institution_id=institution_id,\n        document__institution_id=institution_id,\n",
+                    "",
+                ),
+                (
+                    "chunks = chunks.filter(document__assistant_id=assistant_id)",
+                    "chunks = chunks",
+                ),
+            ],
+            "test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+            "UNAUTHORIZED_SOURCE",
+        ),
+        (
+            "M-P1-02",
+            "apps/documents/indexing.py",
+            [
+                (
+                    "chunks = chunks.filter(document__assistant_id=assistant_id)",
+                    "chunks = chunks",
+                ),
+            ],
+            "test_systemic_isolation.py::test_S08_reassign_assistant",
+            "UNAUTHORIZED_SOURCE",
+        ),
+        (
+            "M-P1-03",
+            "apps/documents/indexing.py",
+            [
+                (
+                    "institution_id=document.institution_id,",
+                    "institution_id=Document.objects.exclude(institution_id=document.institution_id).values_list('institution_id', flat=True).first(),",
+                ),
+            ],
+            "test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+            "CHUNK_INSTITUTION_MISMATCH",
+        ),
+        (
+            "M-P1-04",
+            "apps/documents/rag.py",
+            [
+                ("sources = _sources(selected)", "sources = _sources(chunks)"),
+            ],
+            "test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+            "SOURCES_NOT_SELECTED",
+        ),
+    ]
+    summary = evidence / "mutations.json"
+    results = json.loads(summary.read_text()) if args.only and summary.exists() else []
+    if args.only:
+        results = [row for row in results if row["mutation"] != args.only]
+    for name, relative, edits, test, assertion in scenarios:
+        if args.only and name != args.only:
+            continue
+        preflight()
+        with tempfile.TemporaryDirectory(
+            prefix=".bk023-mutant-", dir=root
+        ) as directory:
+            copy = Path(directory)
+            shutil.copytree(
+                root / "backend",
+                copy / "backend",
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            )
+            shutil.copyfile(root / "pyproject.toml", copy / "pyproject.toml")
+            target = copy / "backend" / relative
+            original = target.read_text(encoding="utf-8-sig")
+            altered = original
+            for old, new in edits:
+                assert altered.count(old) == 1, (name, "mutation target not unique")
+                altered = altered.replace(old, new)
+            assert original != altered
+            target.write_text(altered, encoding="utf-8")
+            env = dict(
+                os.environ,
+                PYTHONPATH=str(copy / "backend"),
+                PYTHONDONTWRITEBYTECODE="1",
+            )
+            command = [
+                sys.executable,
+                "-m",
+                "tests.run_systemic",
+                "--manifest",
+                str(Path(args.manifest).resolve()),
+                "backend/tests/" + test,
+            ]
+            started = time.monotonic()
+            mutant = subprocess.run(
+                command,
+                cwd=copy,
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=300,
+            )
+            output = mutant.stdout + mutant.stderr
+            (evidence / (name + ".txt")).write_text(output, encoding="utf-8")
+            detected = (
+                mutant.returncode == 1
+                and assertion in output
+                and "1 failed" in output
+                and "ERROR at" not in output
+            )
+            target.write_text(original, encoding="utf-8")
+            assert target.read_text(encoding="utf-8") == original
+            restored = subprocess.run(
+                command,
+                cwd=copy,
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=300,
+            )
+            (evidence / (name + "-restored.txt")).write_text(
+                restored.stdout + restored.stderr, encoding="utf-8"
+            )
+            result = {
+                "mutation": name,
+                "source": relative,
+                "test": test,
+                "expected_assertion": assertion,
+                "detected": detected,
+                "exit": mutant.returncode,
+                "restored_exit": restored.returncode,
+                "seconds": round(time.monotonic() - started, 2),
+                "original_sha256": hashlib.sha256(original.encode()).hexdigest(),
+                "mutant_sha256": hashlib.sha256(altered.encode()).hexdigest(),
+                "environment": "owned P1 containers; disposable source copy",
+            }
+            results.append(result)
+            (evidence / "mutations.json").write_text(
+                json.dumps(results, indent=2), encoding="utf-8"
+            )
+            print(json.dumps(result), flush=True)
+            if not detected or restored.returncode:
+                return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
