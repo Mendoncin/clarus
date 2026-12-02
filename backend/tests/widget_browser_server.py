@@ -14,11 +14,27 @@ from threading import Thread
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
-os.environ["OPENAI_API_KEY"] = ""
+if "--systemic-manifest" not in sys.argv:
+    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+    os.environ["OPENAI_API_KEY"] = ""
 
 
 def main():
+    if "--systemic-manifest" in sys.argv:
+        # Explicit P3 entry point. The approved runner installs the SDK/network
+        # guards before Django; the legacy fixture below is never initialized.
+        from tests.run_systemic import main as systemic_main
+
+        index = sys.argv.index("--systemic-manifest")
+        manifest_path = sys.argv[index + 1]
+        sys.argv = [
+            sys.argv[0],
+            "--manifest",
+            manifest_path,
+            "backend/tests/test_systemic_browser.py",
+        ]
+        raise SystemExit(systemic_main())
+
     import django
 
     django.setup()
