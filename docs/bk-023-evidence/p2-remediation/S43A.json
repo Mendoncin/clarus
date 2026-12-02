@@ -1,0 +1,103 @@
+{
+  "scenario": "S43A",
+  "status": "PASSED",
+  "visibility_timeout": 20,
+  "environment_controls": {
+    "egress_blocked": true,
+    "code_readonly": true,
+    "host_evidence_and_git_not_mounted": true,
+    "python": "3.13.18",
+    "django": "6.1.2",
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis_py": "6.4.0",
+    "openai": "3.39.0",
+    "uid": 10001
+  },
+  "pool": "celery.concurrency.prefork",
+  "settings": {
+    "identity": {
+      "pid": 19,
+      "ppid": 0,
+      "pgid": 19,
+      "start_ticks": "246093"
+    },
+    "pool": "celery.concurrency.prefork",
+    "acks_late": true,
+    "acks_on_failure_or_timeout": true,
+    "reject_on_worker_lost": null,
+    "visibility_timeout": 20
+  },
+  "initial_message": {
+    "tag": "8742b93a-5060-4598-8295-9f6ea576370c",
+    "id": "4c7529ec-c3cb-4781-970d-96f22eb3ea9f",
+    "body_sha256": "38aaf00402966af449e316e03c1f65755d1f33ff540ecb0f0522fba4803c5add",
+    "reserved_at": 1796214484.159918,
+    "redelivered": false
+  },
+  "death": {
+    "signal": "SIGKILL",
+    "target": {
+      "pid": 26,
+      "ppid": 19,
+      "pgid": 19,
+      "start_ticks": "246579"
+    },
+    "group": false
+  },
+  "initial_executor": {
+    "pid": 26,
+    "kind": "embedding",
+    "identity": {
+      "pid": 26,
+      "ppid": 19,
+      "pgid": 19,
+      "start_ticks": "246579"
+    },
+    "task_id": "4c7529ec-c3cb-4781-970d-96f22eb3ea9f",
+    "attempt": 1,
+    "redelivered": false
+  },
+  "reserved_before_kill": true,
+  "worker_lost_error": true,
+  "acknowledgement_observed": true,
+  "redelivery_observed": false,
+  "absence_window_seconds": 42,
+  "broker_samples": 14,
+  "state_after_ack": {
+    "status": "ready",
+    "generation": 0,
+    "attempt": 1,
+    "text_present": true,
+    "chunks": 0
+  },
+  "final": {
+    "unacked": [],
+    "queue_depth": 0,
+    "redis_time": 1796214550.865823,
+    "document": {
+      "status": "ready",
+      "generation": 0,
+      "attempt": 1,
+      "text_present": true,
+      "chunks": 2
+    }
+  },
+  "integrity": {
+    "integrity": "passed",
+    "chunks": 2,
+    "generation": 0,
+    "attempt": 1
+  },
+  "seconds": 95.685,
+  "cleanup": {
+    "containers_removed": [
+      "worker",
+      "pg",
+      "redis"
+    ],
+    "network_removed": true,
+    "root_removed": true,
+    "raw_local_only": "s43-S43A-e37588d4970c"
+  }
+}

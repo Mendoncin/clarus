@@ -1,0 +1,30 @@
+[
+  {
+    "scenario": "S43A",
+    "formatted_json_lines": 7,
+    "valid": true,
+    "synthetic_payload_absent": true,
+    "source_sha256": "e224a07b84bbcf0b26006fc47ee46353314d00ddca6b90261de00934da6ab0e6"
+  },
+  {
+    "scenario": "S43B",
+    "formatted_json_lines": 9,
+    "valid": true,
+    "synthetic_payload_absent": true,
+    "source_sha256": "147d3bb136d19fbde8cb0982665e8958f7f0b100e3ac765ac3551d00cb2d82a8"
+  },
+  {
+    "scenario": "cleanup-assertion",
+    "formatted_json_lines": 5,
+    "valid": true,
+    "synthetic_payload_absent": true,
+    "source_sha256": "9b3e186b8835943fb21c4e5ecc8d1cdc03b985ddaca0ee73b54c3325e4e4000b"
+  },
+  {
+    "scenario": "cleanup-timeout",
+    "formatted_json_lines": 5,
+    "valid": true,
+    "synthetic_payload_absent": true,
+    "source_sha256": "727dbbdbbb45faf8185a353b90cc9e142b8c71cbfe3ea1e6eab2457575d7646a"
+  }
+]

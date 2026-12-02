@@ -1,0 +1,206 @@
+{
+  "C16-ambiguous": {
+    "publication_failure_observed": true,
+    "accepted_messages": 2,
+    "logical_task_ids": 1,
+    "final_chunks": 2,
+    "processing_attempt": 1,
+    "conclusion": "timeout is not proof of non-delivery; duplicate delivery converges"
+  },
+  "C16": {
+    "idle_seconds": 12.07,
+    "brpop_timeout": 1,
+    "brpop_idle_cycles": 12,
+    "brpop_deliveries": 10,
+    "consumer_reconnections": 4,
+    "ping_max_ms": 4.652,
+    "ping_median_ms": 0.949,
+    "transport_options": {
+      "socket_connect_timeout": 4.0,
+      "socket_timeout": 5.0
+    }
+  },
+  "S04": {
+    "concurrent_upload_barrier": true,
+    "concurrent_generation_barrier": true,
+    "request_ids_distinct": true,
+    "unscoped_winner": "B"
+  },
+  "S16": {
+    "schedule": [
+      [
+        "delete_completed_before_insert",
+        123677.942509
+      ],
+      [
+        "reader_during_swap",
+        123677.961075
+      ]
+    ],
+    "independent_connections": true,
+    "writer_open_transaction": true,
+    "old_count": 2,
+    "new_count": 2
+  },
+  "S17": {
+    "schedule": [
+      [
+        "context_captured",
+        123684.042898
+      ],
+      [
+        "reset_committed",
+        123684.079666
+      ],
+      [
+        "generation_resumed",
+        123684.079724
+      ]
+    ],
+    "http": 201,
+    "snapshot_preserved": true,
+    "historical_sources": true,
+    "final_status": "ready"
+  },
+  "S18": {
+    "schedule": [
+      [
+        "old_index_snapshot",
+        123693.812739
+      ],
+      [
+        "new_processing_finalized",
+        123693.949781
+      ]
+    ],
+    "generation": 1,
+    "processing_attempt": 2,
+    "obsolete_index_fenced": true
+  },
+  "S20": {
+    "http": 201,
+    "elapsed": 4.437,
+    "document_status": "pending",
+    "events": [
+      "task.publish_failed"
+    ],
+    "worker_absent": true,
+    "failure": "real loopback ECONNREFUSED"
+  },
+  "S21": {
+    "classification": "REMEDIATED",
+    "accepted": true,
+    "redis_handshake_bytes": 14,
+    "seconds_observed": 5.656,
+    "safety_deadline_seconds": 120,
+    "termination": "completed",
+    "child_pid": 19396,
+    "child_exit": 0,
+    "http": 201,
+    "status": "pending",
+    "file_committed": true,
+    "chunks": 0,
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis": "6.4.0",
+    "transport_options": {
+      "socket_connect_timeout": 4.0,
+      "socket_timeout": 5.0
+    },
+    "publish_failed_observed": true,
+    "recovery": "POST /process/ after restoring broker",
+    "note": "finite observation; watchdog is not a product SLA"
+  },
+  "S40": {
+    "task_attempts": [
+      1,
+      2
+    ],
+    "same_task_id": true,
+    "chunks": 2,
+    "outcomes": [
+      "retry",
+      "success"
+    ]
+  },
+  "S44": {
+    "classification": "REMEDIATED_OBSERVABILITY",
+    "first_publication": true,
+    "initial_execution": true,
+    "retry_publish_attempted": true,
+    "retry_publish_confirmed": false,
+    "task_attempts": [
+      1
+    ],
+    "lifecycle": [
+      "task.published",
+      "task.started",
+      "provider.call",
+      "document.indexing",
+      "logger.event",
+      "task.publish_failed"
+    ],
+    "document_outcome": "retry",
+    "document_recovery": "retry",
+    "pending": 0,
+    "recovered_by": "index_documents",
+    "recovered_chunks": 2,
+    "celery_state": [
+      "REJECTED"
+    ],
+    "original_acknowledged": true,
+    "failure_event": {
+      "service": "worker",
+      "task_id": "7ff14992-5937-48b7-a0b5-80920652f88c",
+      "task_name": "apps.documents.tasks.index_document",
+      "attempt": 1,
+      "correlation_id": "39d37537-aa1c-45de-a39f-5c8829a4f372",
+      "correlation_origin": "propagated",
+      "request_id": "39d37537-aa1c-45de-a39f-5c8829a4f372",
+      "task_state": "REJECTED",
+      "retry_status": "publish_failed",
+      "error_code": "publish_failed",
+      "error_category": "connection",
+      "recovery": "reindex",
+      "document_id": 110,
+      "processing_attempt": 1,
+      "institution_id": 43,
+      "processing_generation": 0,
+      "exception_type": "OperationalError",
+      "stack": [
+        "<external>:478:_reraise_as_library_errors",
+        "<external>:474:_reraise_as_library_errors",
+        "<external>:580:_ensured",
+        "<external>:461:_ensure_connection",
+        "<external>:318:retry_over_time",
+        "<external>:941:_connection_factory",
+        "<external>:863:_establish_connection",
+        "<external>:975:establish_connection",
+        "<external>:953:create_channel",
+        "<external>:757:__init__",
+        "<external>:1219:ping",
+        "<external>:621:execute_command",
+        "<external>:627:_execute_command",
+        "<external>:195:wrapper",
+        "<external>:1533:get_connection",
+        "<external>:380:connect",
+        "<external>:397:connect_check_health",
+        "<external>:389:connect_check_health",
+        "<external>:105:call_with_retry",
+        "<external>:390:<lambda>",
+        "backend/tests/systemic_p2_support.py:101:connect",
+        "<external>:803:_connect",
+        "<external>:787:_connect",
+        "<external>:951:create_channel"
+      ],
+      "ts": "2026-12-02T12:27:40.516245+00:00",
+      "event_id": "e592c2fc-d7be-4a26-9693-2f73ed672d4e",
+      "event": "task.publish_failed",
+      "component": "celery",
+      "outcome": "rejected",
+      "level": "ERROR",
+      "schema": "clarus.events/1"
+    },
+    "limitation": "No result backend; absence is bounded by terminal/queue evidence"
+  }
+}

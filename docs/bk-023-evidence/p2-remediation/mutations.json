@@ -1,0 +1,15 @@
+[
+  {
+    "mutation": "M-R-01",
+    "source": "config/observability/jobs.py",
+    "test": "test_systemic_broker.py::test_S20_real_connection_refused",
+    "expected_assertion": "PUBLISH_FAILURE_EVENT_MISSING",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 29.85,
+    "original_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+    "mutant_sha256": "0770a0da3e992994b3aabcc0f1b014262e7a3592be835278753d017bf34553ef",
+    "environment": "owned P1 containers; disposable source copy"
+  }
+]

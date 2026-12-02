@@ -1,0 +1,123 @@
+{
+  "scenario": "S43B",
+  "status": "PASSED",
+  "visibility_timeout": 20,
+  "environment_controls": {
+    "egress_blocked": true,
+    "code_readonly": true,
+    "python": "3.13.18",
+    "django": "6.1.2",
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis_py": "6.4.0",
+    "openai": "3.39.0",
+    "uid": 10001
+  },
+  "pool": "celery.concurrency.prefork",
+  "settings": {
+    "identity": {
+      "pid": 19,
+      "ppid": 0,
+      "pgid": 19,
+      "start_ticks": "230537"
+    },
+    "pool": "celery.concurrency.prefork",
+    "acks_late": true,
+    "acks_on_failure_or_timeout": true,
+    "reject_on_worker_lost": null,
+    "visibility_timeout": 20
+  },
+  "initial_message": {
+    "tag": "6ac373f6-d619-418a-badc-b9bae9f23ed3",
+    "id": "be6844b9-7b83-40e3-8e97-2734f2851219",
+    "body_sha256": "38aaf00402966af449e316e03c1f65755d1f33ff540ecb0f0522fba4803c5add",
+    "reserved_at": 1796214327.7492309,
+    "redelivered": false
+  },
+  "death": {
+    "signal": "SIGKILL",
+    "target": {
+      "pid": 19,
+      "ppid": 0,
+      "pgid": 19,
+      "start_ticks": "230537"
+    },
+    "group": true
+  },
+  "initial_executor": {
+    "pid": 26,
+    "kind": "embedding",
+    "identity": {
+      "pid": 26,
+      "ppid": 19,
+      "pgid": 19,
+      "start_ticks": "230938"
+    },
+    "task_id": "be6844b9-7b83-40e3-8e97-2734f2851219",
+    "attempt": 1,
+    "redelivered": false
+  },
+  "reserved_before_kill": true,
+  "principal_and_group_killed": true,
+  "original_unacked_preserved": true,
+  "eligible_redis_time": 1796214351.715603,
+  "redelivery_redis_time": 1796214359.610987,
+  "redelivered_reservation": {
+    "tag": "6ac373f6-d619-418a-badc-b9bae9f23ed3",
+    "id": "be6844b9-7b83-40e3-8e97-2734f2851219",
+    "body_sha256": "38aaf00402966af449e316e03c1f65755d1f33ff540ecb0f0522fba4803c5add",
+    "reserved_at": 1796214356.4588058,
+    "redelivered": true
+  },
+  "redelivery": {
+    "pid": 76,
+    "kind": "embedding",
+    "identity": {
+      "pid": 76,
+      "ppid": 69,
+      "pgid": 69,
+      "start_ticks": "233829"
+    },
+    "task_id": "be6844b9-7b83-40e3-8e97-2734f2851219",
+    "attempt": 1,
+    "redelivered": true
+  },
+  "same_body_sha256": true,
+  "manual_republications": 0,
+  "index_publications": [
+    {
+      "task": "apps.documents.tasks.index_document",
+      "id": "be6844b9-7b83-40e3-8e97-2734f2851219",
+      "retries": 0
+    }
+  ],
+  "final": {
+    "unacked": [],
+    "queue_depth": 0,
+    "redis_time": 1796214363.306494,
+    "document": {
+      "status": "ready",
+      "generation": 0,
+      "attempt": 1,
+      "text_present": true,
+      "chunks": 2
+    }
+  },
+  "integrity": {
+    "integrity": "passed",
+    "chunks": 2,
+    "generation": 0,
+    "attempt": 1
+  },
+  "seconds": 58.667,
+  "cleanup": {
+    "containers_removed": [
+      "worker",
+      "pg",
+      "redis"
+    ],
+    "network_removed": true,
+    "root_removed": true,
+    "raw_local_only": "s43-S43B-58bc8b9e662b"
+  }
+}

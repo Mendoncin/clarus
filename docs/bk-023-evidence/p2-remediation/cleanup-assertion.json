@@ -1,0 +1,32 @@
+{
+  "scenario": "cleanup-assertion",
+  "status": "PASSED",
+  "visibility_timeout": 20,
+  "environment_controls": {
+    "egress_blocked": true,
+    "code_readonly": true,
+    "host_evidence_and_git_not_mounted": true,
+    "python": "3.13.18",
+    "django": "6.1.2",
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis_py": "6.4.0",
+    "openai": "3.39.0",
+    "uid": 10001
+  },
+  "pool": "celery.concurrency.prefork",
+  "control": "assertion",
+  "child_blocked": true,
+  "external_supervisor": true,
+  "seconds": 24.312,
+  "cleanup": {
+    "containers_removed": [
+      "worker",
+      "pg",
+      "redis"
+    ],
+    "network_removed": true,
+    "root_removed": true,
+    "raw_local_only": "s43-cleanup-assertion-0f7edeacb0c0"
+  }
+}

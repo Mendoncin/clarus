@@ -1,0 +1,38 @@
+{
+  "real_clarus_app": "config",
+  "redis_py_connection": {
+    "socket_connect_timeout": 4.0,
+    "socket_timeout": 5.0,
+    "connected_socket_gettimeout": 5.0,
+    "brpop_timeout": 1
+  },
+  "task_publish_retry_policy": {
+    "max_retries": 3,
+    "interval_start": 0,
+    "interval_max": 1,
+    "interval_step": 0.2
+  },
+  "broker_connection_timeout": 4,
+  "visibility_timeout_production_default": 3600,
+  "restore_visible_default_interval": 10,
+  "python": "3.13.15",
+  "os": "Windows",
+  "sources": {
+    "Channel._connparams": {
+      "sha256": "6fdb315af5a2dce2d15c8a3bbddd3ceb9a403f1753f5dacc0e11fba0f3fdbc72",
+      "lines": 87
+    },
+    "Connection._connect": {
+      "sha256": "0efd8df398733be0b12da5b67d82920aa657c00355177a1e3e5b10e1a52b0f41",
+      "lines": 44
+    },
+    "Channel._brpop_start": {
+      "sha256": "f2f311d862e9db9ba24cd06129f47dcb5204fb86bd99a66c2f541c3206cea57a",
+      "lines": 15
+    },
+    "Task.retry": {
+      "sha256": "cb1d4ebe79019132ba3d17c839dcbb114fe2eed3c9e15a837f1226226812ba8c",
+      "lines": 112
+    }
+  }
+}

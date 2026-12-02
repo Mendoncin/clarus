@@ -1,0 +1,17 @@
+{
+  "host_os": "Windows",
+  "host_python": "3.13.15",
+  "postgresql": "18.6 (Debian 18.6-1.pgdg12+2)",
+  "pgvector_available": "0.8.7",
+  "redis_server": "7.4.11",
+  "docker_engine": "29.8.0",
+  "services_owned": true,
+  "broker_cache_separate_databases": true,
+  "native_formatted_events": 643,
+  "linux_image": {
+    "id": "sha256:24f460d90292d29f76a31888e21fa6009ab59e8606972abafe4da0df9884a8dc",
+    "os": "linux",
+    "architecture": "amd64",
+    "uid": "10001:10001"
+  }
+}

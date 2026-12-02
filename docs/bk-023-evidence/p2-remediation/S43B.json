@@ -1,0 +1,124 @@
+{
+  "scenario": "S43B",
+  "status": "PASSED",
+  "visibility_timeout": 20,
+  "environment_controls": {
+    "egress_blocked": true,
+    "code_readonly": true,
+    "host_evidence_and_git_not_mounted": true,
+    "python": "3.13.18",
+    "django": "6.1.2",
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis_py": "6.4.0",
+    "openai": "3.39.0",
+    "uid": 10001
+  },
+  "pool": "celery.concurrency.prefork",
+  "settings": {
+    "identity": {
+      "pid": 19,
+      "ppid": 0,
+      "pgid": 19,
+      "start_ticks": "255654"
+    },
+    "pool": "celery.concurrency.prefork",
+    "acks_late": true,
+    "acks_on_failure_or_timeout": true,
+    "reject_on_worker_lost": null,
+    "visibility_timeout": 20
+  },
+  "initial_message": {
+    "tag": "3c9a244f-0786-4ab9-be21-e2bef5502de1",
+    "id": "7a941d99-3eb0-48bb-a198-930bfb1ea259",
+    "body_sha256": "38aaf00402966af449e316e03c1f65755d1f33ff540ecb0f0522fba4803c5add",
+    "reserved_at": 1796214578.8015766,
+    "redelivered": false
+  },
+  "death": {
+    "signal": "SIGKILL",
+    "target": {
+      "pid": 19,
+      "ppid": 0,
+      "pgid": 19,
+      "start_ticks": "255654"
+    },
+    "group": true
+  },
+  "initial_executor": {
+    "pid": 26,
+    "kind": "embedding",
+    "identity": {
+      "pid": 26,
+      "ppid": 19,
+      "pgid": 19,
+      "start_ticks": "256049"
+    },
+    "task_id": "7a941d99-3eb0-48bb-a198-930bfb1ea259",
+    "attempt": 1,
+    "redelivered": false
+  },
+  "reserved_before_kill": true,
+  "principal_and_group_killed": true,
+  "original_unacked_preserved": true,
+  "eligible_redis_time": 1796214601.829959,
+  "redelivery_redis_time": 1796214610.989569,
+  "redelivered_reservation": {
+    "tag": "3c9a244f-0786-4ab9-be21-e2bef5502de1",
+    "id": "7a941d99-3eb0-48bb-a198-930bfb1ea259",
+    "body_sha256": "38aaf00402966af449e316e03c1f65755d1f33ff540ecb0f0522fba4803c5add",
+    "reserved_at": 1796214607.1218305,
+    "redelivered": true
+  },
+  "redelivery": {
+    "pid": 70,
+    "kind": "embedding",
+    "identity": {
+      "pid": 70,
+      "ppid": 63,
+      "pgid": 63,
+      "start_ticks": "258895"
+    },
+    "task_id": "7a941d99-3eb0-48bb-a198-930bfb1ea259",
+    "attempt": 1,
+    "redelivered": true
+  },
+  "same_body_sha256": true,
+  "manual_republications": 0,
+  "index_publications": [
+    {
+      "task": "apps.documents.tasks.index_document",
+      "id": "7a941d99-3eb0-48bb-a198-930bfb1ea259",
+      "retries": 0
+    }
+  ],
+  "final": {
+    "unacked": [],
+    "queue_depth": 0,
+    "redis_time": 1796214614.495952,
+    "document": {
+      "status": "ready",
+      "generation": 0,
+      "attempt": 1,
+      "text_present": true,
+      "chunks": 2
+    }
+  },
+  "integrity": {
+    "integrity": "passed",
+    "chunks": 2,
+    "generation": 0,
+    "attempt": 1
+  },
+  "seconds": 60.887,
+  "cleanup": {
+    "containers_removed": [
+      "worker",
+      "pg",
+      "redis"
+    ],
+    "network_removed": true,
+    "root_removed": true,
+    "raw_local_only": "s43-S43B-89aca6e9fb67"
+  }
+}

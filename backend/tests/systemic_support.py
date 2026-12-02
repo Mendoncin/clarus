@@ -94,6 +94,10 @@ def validate_container(m, kind, info):
 def resources(m=None):
     """Must precede even the first connection to either service."""
     m = m or manifest()
+    if m.get("profile") == "linux-prefork":
+        from .systemic_linux_support import resources_local
+
+        return resources_local(m)
     validate_config(m, os.environ)
     for kind in ("pg", "redis"):
         info = json.loads(docker("inspect", m[f"{kind}_id"]))[0]
@@ -123,7 +127,7 @@ def preflight():
     import redis
 
     with psycopg.connect(
-        host="127.0.0.1",
+        host=m["pg_host"] if m.get("profile") == "linux-prefork" else "127.0.0.1",
         port=m["pg_port"],
         dbname="bk023",
         user="bk023",
@@ -144,7 +148,12 @@ def preflight():
                 cursor.fetchone() == ("bk023", "bk023"),
                 "PostgreSQL credentials/database",
             )
-    client = redis.Redis(host="127.0.0.1", port=m["redis_port"], db=2, socket_timeout=5)
+    client = redis.Redis(
+        host=m["redis_host"] if m.get("profile") == "linux-prefork" else "127.0.0.1",
+        port=m["redis_port"],
+        db=2,
+        socket_timeout=5,
+    )
     try:
         require(
             client.info("server")["run_id"] == m["redis_run_id"],
@@ -165,6 +174,10 @@ def guarded(operation, *args, **kwargs):
 
 def configure(path):
     m = json.loads(Path(path).read_text(encoding="utf-8"))
+    if m.get("profile") == "linux-prefork":
+        from .systemic_linux_support import configure_linux
+
+        return configure_linux(path)
     os.environ.update(
         BK023_MANIFEST=str(Path(path).resolve()),
         DB_HOST="127.0.0.1",
