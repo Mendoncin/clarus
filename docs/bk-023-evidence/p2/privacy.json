@@ -1,0 +1,14 @@
+{
+  "source": "formatted JSON event lines in completed p2-final round",
+  "lines_checked": 336,
+  "markers_checked": [
+    "PRIVATE-EXCEPTION",
+    "PRIVATE-CREDENTIAL",
+    "PRIVATE-PROVIDER-METADATA",
+    "PRIVATE-QUESTION",
+    "EVID-PRIVATE-DOCUMENT",
+    "bk023-synthetic-only"
+  ],
+  "sensitive_marker_found": false,
+  "note": "Provider payload traces are separate, local-only synthetic data; no public raw logs."
+}

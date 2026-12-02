@@ -1,0 +1,20 @@
+{
+  "scenario": "S43",
+  "platform": "Windows host; WSL Ubuntu-24.04 /usr/bin/python3",
+  "probe_exit": 0,
+  "dependencies": {
+    "celery": false,
+    "kombu": false,
+    "redis": false,
+    "psycopg": false,
+    "django": false,
+    "openai": false,
+    "pytest": false,
+    "pgvector": false
+  },
+  "status": "NOT EXECUTED - ENVIRONMENTAL LIMITATION",
+  "reason": "Configured Linux interpreter lacks required packages; native Windows solo cannot establish prefork/redelivery. No Linux test environment with D-12 identity has been established.",
+  "prevented_stage": "prefork bootstrap before publishing or killing any executor",
+  "redelivery_observed": false,
+  "decision": "D-14 pending; not approved or silently skipped"
+}

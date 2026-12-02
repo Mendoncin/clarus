@@ -23,7 +23,15 @@ def main():
         help="existing eager tests on the same owned services",
     )
     parser.add_argument("tests", nargs="*")
+    parser.add_argument("--fail-fast", action="store_true")
+    parser.add_argument(
+        "--native-settings",
+        action="store_true",
+        help="historical configuration/SDK guard regressions on unchanged test settings",
+    )
     args = parser.parse_args()
+    if args.native_settings and not args.regression:
+        parser.error("--native-settings requires --regression")
     from .systemic_provider import install
     from .systemic_support import cleanup_media, configure, preflight
 
@@ -32,6 +40,27 @@ def main():
         configure_profile(args.regression)
         install(m)
         preflight()
+        # A previous interrupted consumer must not poison a later serial run.
+        # This is a read-only entry condition, never an automatic purge.
+        import redis
+
+        from .systemic_support import require
+
+        with redis.Redis.from_url(
+            os.environ["BK023_BROKER"], socket_timeout=5
+        ) as client:
+            require(
+                client.hlen("unacked") == 0 and client.zcard("unacked_index") == 0,
+                "broker reservations left by a previous run",
+            )
+        if args.native_settings:
+            os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+            import django
+
+            django.setup()
+            from .systemic_guards import install_database_guards
+
+            install_database_guards()
     except Exception as error:
         print(f"ENV: {error}", file=sys.stderr)
         return 3
@@ -61,6 +90,21 @@ def main():
             if report.skipped:
                 self.skipped.append(report.nodeid)
 
+    class OwnedRegressionMedia:
+        @pytest.fixture
+        def tmp_path(self):
+            # Historical tests inspect tmp_path as their media directory. Keep
+            # that assertion meaningful without escaping the P1 owned root.
+            from .systemic_guards import WORKERS
+            from .systemic_support import require
+
+            require(
+                not any(w.poll() is None for w in WORKERS),
+                "live worker before media cleanup",
+            )
+            cleanup_media()
+            return Path(os.environ["MEDIA_ROOT"])
+
     audit = NoSilentSkips()
     try:
         result = int(
@@ -73,9 +117,10 @@ def main():
                     "-v",
                     "--tb=short",
                     "-rP",
+                    *(["-x"] if args.fail_fast else []),
                     *selected,
                 ],
-                plugins=[audit],
+                plugins=[audit, *([OwnedRegressionMedia()] if args.regression else [])],
             )
         )
     finally:

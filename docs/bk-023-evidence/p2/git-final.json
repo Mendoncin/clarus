@@ -1,0 +1,124 @@
+{
+  "branch": "feat/bk-023-systemic-tests",
+  "HEAD": "12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e",
+  "P1_commits": {
+    "8b3fc67": "8b3fc6774cc77b4fbf64a85f83da1892cbdeed99",
+    "4e6ca76": "4e6ca76899c94b733fa3d9505c2d12d60384d9ab",
+    "bb6902e": "bb6902e785f5224984ae56fb63a321092ddb8eb9",
+    "12a6e3e": "12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e"
+  },
+  "staging": [],
+  "tracked_changes": [
+    "backend/tests/run_systemic.py",
+    "backend/tests/run_systemic_mutations.py",
+    "backend/tests/systemic_fixtures.py",
+    "backend/tests/systemic_provider.py",
+    "backend/tests/systemic_worker.py"
+  ],
+  "new_files": [
+    "backend/tests/systemic_p2_http.py",
+    "backend/tests/systemic_p2_mutations.py",
+    "backend/tests/systemic_p2_support.py",
+    "backend/tests/systemic_x01_bootstrap.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_concurrency.py",
+    "backend/tests/test_systemic_provider_failures.py",
+    "backend/tests/test_systemic_regressions.py",
+    "backend/tests/test_systemic_retry.py",
+    "docs/bk-023-evidence/p2/checks.json",
+    "docs/bk-023-evidence/p2/cleanup.json",
+    "docs/bk-023-evidence/p2/diagnostic-snapshots-final.json",
+    "docs/bk-023-evidence/p2/diagnostic-snapshots.json",
+    "docs/bk-023-evidence/p2/mutations.json",
+    "docs/bk-023-evidence/p2/prefork-environment.json",
+    "docs/bk-023-evidence/p2/privacy.json",
+    "docs/bk-023-evidence/p2/regression-consolidation.json",
+    "docs/bk-023-evidence/p2/residual-recovery.json",
+    "docs/bk-023-evidence/p2/resources.json",
+    "docs/bk-023-evidence/p2/retry-transport.json",
+    "docs/bk-023-evidence/p2/runs.json",
+    "docs/bk-023-p2-diagnostic-checkpoint.md",
+    "docs/bk-023-p2-implementation-report.md"
+  ],
+  "production_diff": [],
+  "worktrees": [
+    {
+      "name": "Clarus",
+      "HEAD": "ff07f4b270c0254d44f657cd40268d360167ebd8",
+      "branch": "refs/heads/feat/bk-020-ai-evaluation"
+    },
+    {
+      "name": "clarus-bk020-e-f01",
+      "HEAD": "b77ce5d86525e84bf30841b7a3eb6ace68bdd048",
+      "branch": "refs/heads/feat/bk-020-e-f01-evaluator-boundary",
+      "locked": true
+    },
+    {
+      "name": "clarus-bk020-e-f04",
+      "HEAD": "6b86603fc7e6ab1786535ca6a882cfc5503fec2a",
+      "branch": "refs/heads/feat/bk-020-e-f04-offline-reevaluation",
+      "prunable": true
+    },
+    {
+      "name": "clarus-bk020-e-f05",
+      "HEAD": "0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d",
+      "branch": "refs/heads/feat/bk-020-e-f05-evaluator-uniformity",
+      "prunable": true
+    },
+    {
+      "name": "clarus-bk020-e-f05-c01",
+      "HEAD": "bcffa557bf44846fe1b06d9b837d332f85f256b5",
+      "branch": "refs/heads/fix/bk-020-e-f05-c01",
+      "prunable": true
+    },
+    {
+      "name": "clarus-bk020-e-f06",
+      "HEAD": "481ff7a90921d6910ee4b51cb317eaefe56dbbd2",
+      "branch": "refs/heads/feat/bk-020-e-f06-report-compatibility",
+      "prunable": true
+    },
+    {
+      "name": "clarus-bk020-e-f08",
+      "HEAD": "ebdd70b35d0761d509c12077ee0cee07d5bde6fd",
+      "branch": "refs/heads/feat/bk-020-e-f08-technical-closure",
+      "prunable": true
+    },
+    {
+      "name": "clarus-bk022",
+      "HEAD": "2faf52f7c5e191f698fbf53442287574b2cb9055",
+      "branch": "refs/heads/feat/bk-022-observability"
+    },
+    {
+      "name": "clarus-bk023",
+      "HEAD": "12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e",
+      "branch": "refs/heads/feat/bk-023-systemic-tests"
+    },
+    {
+      "name": "clarus-main",
+      "HEAD": "b913b03e4a043fdc5865bd44da98366860f031ec",
+      "branch": "refs/heads/feat/bk-021-security-hardening"
+    }
+  ],
+  "protected_status_observed_final": {
+    "clarus-main": [],
+    "clarus-bk022": [],
+    "Clarus": [
+      "M .gitignore",
+      " M backend/apps/documents/evaluation/comparison.py",
+      " M backend/apps/documents/evaluation/comparison_schema.py",
+      " M backend/apps/documents/evaluation/runner.py",
+      " M backend/evaluation/PHASE_D.md",
+      " M backend/tests/test_evaluation_phase_d.py",
+      " M backend/tests/test_evaluation_phase_d2.py",
+      "?? backend/apps/documents/evaluation/identity.py",
+      "?? backend/evaluation/PHASE_E.md",
+      "?? backend/evaluation/PHASE_E_REPORT.md",
+      "?? backend/tests/test_evaluation_phase_e.py",
+      "?? backend/tests/test_evaluation_phase_e1.py",
+      "?? backend/tests/test_evaluation_phase_e1_mutations.py",
+      "?? backend/tests/test_evaluation_phase_e_mutations.py"
+    ]
+  },
+  "Clarus_status_limitation": "Detailed initial dirty status was not recorded; timing/origin unknown. Evaluation changes were not edited by P2. HEAD unchanged.",
+  "git_history_operations_performed": false
+}

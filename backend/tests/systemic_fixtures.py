@@ -1,6 +1,7 @@
 """P1 composition fixtures; domain services remain real."""
 
 import json
+import logging
 import os
 import site
 import struct
@@ -46,7 +47,7 @@ class Worker:
         self.m, self.queue, self.process, self.log = m, queue, None, None
         self.log_path = Path(m["root"]) / (queue + ".log")
 
-    def start(self):
+    def start(self, *, extra_env=None):
         preflight()
         assert self.process is None
         env = dict(
@@ -54,12 +55,13 @@ class Worker:
             DB_NAME=connection.settings_dict["NAME"],
             BK023_QUEUE=self.queue,
         )
+        env.update(extra_env or {})
         # Windows venv launchers can spawn a second PID. Launch the actual
         # interpreter and expose the existing dependencies explicitly.
         env["PYTHONPATH"] = os.pathsep.join(
             [str(Path(__file__).resolve().parents[1]), *site.getsitepackages()]
         )
-        self.log = self.log_path.open("w", encoding="utf-8")
+        self.log = self.log_path.open("a", encoding="utf-8")
         self.process = subprocess.Popen(
             [sys._base_executable, "-m", "tests.systemic_worker"],
             cwd=Path(__file__).resolve().parents[1],
@@ -194,6 +196,8 @@ def systemic(tenants, settings, monkeypatch, observed_events):
         app.loader.import_default_modules()
         app.autodiscover_tasks(force=True)
         app.finalize()
+        # Celery Django fixup can reconfigure logging during loader bootstrap.
+        logging.getLogger().addHandler(observed_events.handler)
         world = SimpleNamespace(
             a=tenants[0],
             b=tenants[1],

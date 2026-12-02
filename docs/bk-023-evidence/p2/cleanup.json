@@ -1,0 +1,32 @@
+{
+  "preflight_before_disposal": "PASSED",
+  "owned_workers_observed_alive_before_cleanup": 0,
+  "listeners_proxies": "contexts closed; owning pytest processes exited",
+  "broker_db0_keys": 0,
+  "cache_db1_keys": 0,
+  "unacked": 0,
+  "unacked_index": 0,
+  "test_database_exists": false,
+  "media_entries": 0,
+  "legacy_exact_x01_bindings_removed": [
+    "_kombu.binding.bk022-x01-bb29c73d-1f77-49df-a050-15742b652be4"
+  ],
+  "private_trace_archive": "p2-synthetic-traces-final.zip",
+  "trace_files": 380,
+  "trace_archive_sha256": "a8b935b6b5456d0257f0e1e21c4e03ff5066a497d2da3c69e387bc970393fe8c",
+  "manifest_exported": false,
+  "shared_resources_affected": false,
+  "containers_removed": [
+    {
+      "kind": "pg",
+      "id_prefix": "31bb40fc6a55",
+      "ownership_revalidated_immediately": true
+    },
+    {
+      "kind": "redis",
+      "id_prefix": "5fd4e616db5b",
+      "ownership_revalidated_immediately": true
+    }
+  ],
+  "owned_temporary_root_removed": true
+}

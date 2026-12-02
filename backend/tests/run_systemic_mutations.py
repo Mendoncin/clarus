@@ -15,7 +15,8 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", required=True)
-    parser.add_argument("--only", choices=["M-P1-01", "M-P1-02", "M-P1-03", "M-P1-04"])
+    parser.add_argument("--package", choices=["P1", "P2", "Remediation"], default="P1")
+    parser.add_argument("--only")
     args = parser.parse_args()
     from .systemic_provider import install
     from .systemic_support import configure, preflight
@@ -25,7 +26,22 @@ def main():
     preflight()
     root = Path(__file__).resolve().parents[2]
     evidence = root / "docs" / "bk-023-evidence"
+    if args.package == "P2":
+        evidence = evidence / "p2"
+    elif args.package == "Remediation":
+        evidence = evidence / "p2-remediation"
     evidence.mkdir(exist_ok=True)
+    raw = (
+        evidence
+        if args.package == "P1"
+        else root
+        / (
+            "docs/bk-023-evidence/local-only/remediation-mutations"
+            if args.package == "Remediation"
+            else "docs/bk-023-evidence/local-only/p2-mutations"
+        )
+    )
+    raw.mkdir(parents=True, exist_ok=True)
     scenarios = [
         (
             "M-P1-01",
@@ -77,6 +93,22 @@ def main():
             "SOURCES_NOT_SELECTED",
         ),
     ]
+    if args.package == "P2":
+        from .systemic_p2_mutations import P2_SCENARIOS
+
+        scenarios = P2_SCENARIOS
+    elif args.package == "Remediation":
+        scenarios = [
+            (
+                "M-R-01",
+                "config/observability/jobs.py",
+                [('"task.publish_failed"', '"task.published"')],
+                "test_systemic_broker.py::test_S20_real_connection_refused",
+                "PUBLISH_FAILURE_EVENT_MISSING",
+            ),
+        ]
+    if args.only and args.only not in {row[0] for row in scenarios}:
+        parser.error("Unknown mutation for selected package")
     summary = evidence / "mutations.json"
     results = json.loads(summary.read_text()) if args.only and summary.exists() else []
     if args.only:
@@ -128,7 +160,7 @@ def main():
                 timeout=300,
             )
             output = mutant.stdout + mutant.stderr
-            (evidence / (name + ".txt")).write_text(output, encoding="utf-8")
+            (raw / (name + ".txt")).write_text(output, encoding="utf-8")
             detected = (
                 mutant.returncode == 1
                 and assertion in output
@@ -147,7 +179,7 @@ def main():
                 errors="replace",
                 timeout=300,
             )
-            (evidence / (name + "-restored.txt")).write_text(
+            (raw / (name + "-restored.txt")).write_text(
                 restored.stdout + restored.stderr, encoding="utf-8"
             )
             result = {

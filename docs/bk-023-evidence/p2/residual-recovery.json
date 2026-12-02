@@ -1,0 +1,29 @@
+{
+  "classification": "harness: historical X01 abrupt worker stop left reservations",
+  "owned_resource_preflight": "passed",
+  "all_owned_suite_processes_stopped": true,
+  "records_removed": [
+    {
+      "queue": "bk022-x01-7861518b-5ffb-4294-99f8-c33a5b0805c3",
+      "task_id": "6e750ead-c25a-49f7-9c3d-f5140961febe",
+      "retries": 3
+    },
+    {
+      "queue": "bk022-x01-6c31a67b-1a82-4f5e-a1f2-0101e4e3a00c",
+      "task_id": "9af904fd-6955-4729-864f-c8968b827fea",
+      "retries": 2
+    },
+    {
+      "queue": "bk022-x01-6c31a67b-1a82-4f5e-a1f2-0101e4e3a00c",
+      "task_id": "9af904fd-6955-4729-864f-c8968b827fea",
+      "retries": 3
+    },
+    {
+      "queue": "bk022-x01-7861518b-5ffb-4294-99f8-c33a5b0805c3",
+      "task_id": "6e750ead-c25a-49f7-9c3d-f5140961febe",
+      "retries": 2
+    }
+  ],
+  "product_code_changed": false,
+  "repeat_round": "interrupted; not acceptance evidence"
+}

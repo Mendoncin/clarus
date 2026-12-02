@@ -7,6 +7,10 @@ from .systemic_provider import install
 from .systemic_support import manifest, preflight, publish_ready
 
 m = manifest()
+if os.environ.get("BK023_P2_PORT"):
+    from .systemic_provider import allow_test_port
+
+    allow_test_port(int(os.environ["BK023_P2_PORT"]))
 install(m)
 preflight()
 
@@ -19,6 +23,10 @@ from celery import Celery, signals  # noqa: E402
 app = Celery("bk023-worker")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
+if os.environ.get("BK023_P2"):
+    from .systemic_p2_support import install_worker
+
+    install_worker(app)
 
 
 @signals.worker_ready.connect
