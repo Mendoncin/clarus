@@ -1,0 +1,33 @@
+{
+  "branch": "feat/bk-023-systemic-tests",
+  "head": "5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3",
+  "status": [
+    "M .gitignore",
+    " M backend/tests/conftest.py",
+    "?? backend/tests/run_systemic.py",
+    "?? backend/tests/run_systemic_mutations.py",
+    "?? backend/tests/systemic_fixtures.py",
+    "?? backend/tests/systemic_guards.py",
+    "?? backend/tests/systemic_provider.py",
+    "?? backend/tests/systemic_settings.py",
+    "?? backend/tests/systemic_support.py",
+    "?? backend/tests/systemic_worker.py",
+    "?? backend/tests/test_systemic_bootstrap.py",
+    "?? backend/tests/test_systemic_integration.py",
+    "?? backend/tests/test_systemic_isolation.py",
+    "?? backend/tests/test_systemic_pipeline.py",
+    "?? backend/tests/test_systemic_preflight.py",
+    "?? backend/tests/test_systemic_provider.py",
+    "?? docs/bk-023-evidence/",
+    "?? docs/bk-023-p1-implementation-report.txt",
+    "?? docs/bk-023-p1-preparation-report.txt",
+    "?? docs/bk-023-p1-remediation-report.txt",
+    "?? docs/bk-023-p1-runbook.txt"
+  ],
+  "staging": [],
+  "production_diff": [],
+  "other_worktrees_status": {
+    "clarus-main": "",
+    "clarus-bk022": ""
+  }
+}

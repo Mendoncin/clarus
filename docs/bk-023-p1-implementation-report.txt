@@ -1,0 +1,182 @@
+BK-023 P1 — Relatório de implementação para revisão independente
+Data da retomada: 2026-12-01. Resultados desta rodada separados dos resultados preservados anteriores.
+
+1. Executive Summary
+Fundação e cenários T01/T03/T05 implementados no worktree autorizado. A execução preservada bk-023-p1-final.txt comprova 13 testes aprovados em 67,36 s, com um warning de plugin. As quatro mutações focalizadas foram executadas e detectadas; cada versão restaurada passou. O fechamento inclui regressões, repetição dos cenários e auditoria ambiental, detalhados no complemento de resultados ao final.
+Este relatório não é aprovação técnica independente nem encerramento do BK-023.
+
+2. Git Baseline
+Branch feat/bk-023-systemic-tests; worktree clarus-bk023.
+HEAD/base origin/main após fetch na preparação: 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3.
+BK-021 e BK-022 presentes e ancestralidade verificada na preparação. Nenhum novo fetch/base move necessário na retomada: preservada a implementação existente.
+
+3. Decisões
+Aplicadas somente D-01 (B+C2+D+E aprovada; P1 exercita B+C2+D, E reservado aos cenários de navegador do P3), D-02 (PG descartável), D-04 (SDK fake), D-07 (tenants), D-12 (runner mínimo/preflight/comandos docker run) e D-15 (worktree dedicado).
+
+4. Decisões pendentes
+D-03/D-05/D-06/D-08/D-09/D-10/D-11/D-13/D-14 permanecem pendentes. Sem prefork, navegador, experimentos SY-01/SY-07, CI, novos mecanismos de concorrência ou política definitiva de JUnit/JSON.
+
+5. Infraestrutura existente reutilizada
+Fixture tenants de test_documents_api, APIClient/autenticação real, padrão Celery solo/subprocesso X-01, observed_events/read_events BK-022, pdf_bytes da suíte documental e serviços do produto. Fixture tenants continua criando documentos vazios históricos; os documentos utilizados nas provas novas são criados/uploadados por API, sem chunks ORM.
+
+6. Preflight
+systemic_support valida manifesto explícito, root temporário com owner, media, IDs imutáveis, labels de propriedade/descartabilidade, imagens, tmpfs, bind 127.0.0.1, portas e ausência de volumes/binds persistentes. Só depois conecta aos serviços e compara PostgreSQL system_identifier, usuário/banco, pgvector disponível, Redis run_id e sentinela de propriedade DB2.
+Broker DB0, cache DB1; DB2 reservado à identidade. configure substitui DB_* herdados antes de Django; .env não é fonte de autoridade. Guardas revalidam antes da criação/destruição de test DB, flush de teardown, cache.clear, remoção de filas e media. Falha encerra sem skip ou limpeza do alvo rejeitado. Worker encerrado antes do teardown com privilégios de owner.
+Recursos desta rodada: PostgreSQL 18.6 / pgvector disponível 0.8.7; Redis 7.4.11. Snapshot sem senha: bk-023-evidence/resources.json.
+
+7. Provider Fake
+Somente openai.OpenAI substituída. Embeddings bag-of-words SHA256, 1536 dimensões, normalizados e quantizados float32, sem hash() e sem vetor constante. Prova entre processos em test_systemic_provider; bytes float32 do banco comparados com fake recalculado. Adapter pgvector retorna decimal, razão da comparação binária.
+responses.create captura input e parâmetros, retorna marcadores sintéticos do contexto, model/status/usage compatíveis. Não modifica resultado do domínio após retorno.
+Audit hook Python bloqueia DNS, connect e sendto fora das duas portas loopback autorizadas. install testa uma tentativa externa bloqueada em cada processo. A garantia é para chamadas de rede Python da aplicação/SDK neste perfil; não constitui sandbox contra código nativo arbitrário ou processo malicioso. Docker CLI é usado somente para inspeção/identificação de recursos.
+Logs de conteúdo são exclusivamente sintéticos e locais, separados dos eventos de produção.
+
+8. Worker
+Bootstrap instala rede/fake/chave sintética antes de Django/Celery. Pool solo, Redis real, fila UUID exclusiva, ambiente explicitamente filtrado, mesmo MEDIA_ROOT e DB de teste. Lança interpretador real no Windows para evitar PID do launcher venv; prontidão inclui fila+PID para impedir colisão por reutilização de PID. finally encerra processo criado; kill somente após timeout. Aguarda acknowledgements, confere unacked e remove/verifica fila e binding próprios após preflight.
+
+9. T01 — Pipeline
+S-01: POST Document e multipart TXT, blob e DocumentFile reais, task observada na fila Redis antes do worker; processamento/indexação reais em PID separado. Texto contém tab/CRLF e múltiplos chunks para provar normalização e posições. Eventos confirmam extract/normalize/finalize e index success; vetores e textos exatos.
+S-02: cadeia eager in-process para diagnóstico, sem alegação de Redis/subprocesso.
+S-05: PDF truncado atravessa extração, termina failed/corrupted_file; nenhum embedding/chunk para inválido. Documento B legítimo funciona.
+S-06: PDF e DOCX sintéticos extraídos/indexados pelo worker; resposta, contexto e fontes verificadas.
+S-07: /process/ reindexa com generation incrementada; worker parado para reset/DELETE/novo upload sem corrida. Novos chunks/vetores/texto e fontes atuais; snapshot histórico de fontes preservado.
+
+10. Pré-indexação
+Mesma Conversation/pergunta antes de iniciar worker: zero chunks, resposta insufficient_context, fontes vazias, zero geração. Após worker e indexação: resposta positiva e fontes. Não usa falha ambiental como controle negativo.
+
+11. T03 — Isolamento
+S-03 em Chat/Widget API/Integração: documentos A1/A2/B1 criados e indexados pelo pipeline, wrappers passivos observam retrieval/seleção reais; LIMIT 1 exige filtro antes do limite. Fontes/PKs e input não incluem B ou A2 no turno A1. Controle recíproco B positivo. IDs reais nos controles documentais/Conversations/sessões.
+S-08 reatribui documento A1 para A2 por API; Institution/chunks preservados, A1 perde retrieval, A2 recupera, B continua isolado. Sem nova política documental intra-institucional.
+
+12. Competição vetorial
+Consulta pgvector de teste sem escopo exige B como primeiro candidato, score B>=A e score A2>=A. Última restauração focal registrou: B≈0,999792; A2≈0,999532; A≈0,992583. Valores exatos dependem do marcador UUID projetado; assert recalculado em cada execução. Não basta fixture nominal A/B.
+
+13. Mutações
+Ambiente: mesmos contêineres comprovadamente descartáveis, fonte em cópia temporária dentro do worktree. Uma mutação por vez, hashes antes/depois, restauração e repetição legítima.
+M-P1-01: todos os filtros Institution/Assistant retirados conjuntamente; S-03 Chat falha UNAUTHORIZED_SOURCE, versão restaurada passa. Repetida com B obrigatoriamente primeiro candidato.
+M-P1-02: somente filtro Assistant retirado; S-08 falha UNAUTHORIZED_SOURCE, restauração passa.
+M-P1-03: Institution incorreta nos chunks gravados; S-01 falha CHUNK_INSTITUTION_MISMATCH, restauração passa.
+M-P1-04: fontes construídas de ranking bruto; cenário com decoy abaixo do threshold falha SOURCES_NOT_SELECTED, restauração passa.
+Evidência individual: bk-023-evidence/M-P1-xx.txt, -restored.txt e mutations.json. Falhas são asserts da propriedade, sem erro de fixture como detecção.
+
+14. T05 — Integração
+S-12 cria Integration/admin, ativa por API, emite credencial por API, executa exchange real, cria Conversation e turno com RAG real sobre documento do pipeline. S-13 usa sessões Widget reais dos dois tenants, positivos e tokens cruzados 404; sem navegador.
+
+15. Autorização institucional
+S-12 verifica Institution/integration/external_user_id/user nulo, outra instituição e outra identidade sem leitura/escrita ou geração; campo institution no exchange retorna 400; revogação com revoke_sessions impede exchange/turno (401). Metadata nos campos descritivos permitidos não aparece no input/instructions. Não altera exchange, modelos ou contratos BK-016.
+
+16. Testes e warning
+Resultados e comandos exatos constam no complemento ao final e arquivos de evidência. Não somar rodadas repetidas como testes distintos.
+Warning preservado: PytestAssertRewriteWarning: anyio já importado. Causa: SDK carrega anyio antes de pytest.main; autoload tenta registrar o plugin depois. Não é aviso de domínio/segurança nem skip. Runner passou a desabilitar autoload de plugins opcionais e carregar explicitamente pytest-django; cenários síncronos não dependem de anyio. Warnings HTTP 404/401 esperados nos logs dos negativos não são warnings de pytest.
+
+17. Regressões
+Seleção diretamente relacionada: test_documents_api.py, test_indexing.py, test_rag.py, test_integrations.py, test_security_adversarial.py, test_conversations.py. Estes testes antigos mantêm seus mocks especializados; não são apresentados como provas C2 novas. Contratos históricos BK-020/BK-021/BK-022 verificados por tests.verify_bk022_sources.
+
+18. Fronteiras reais versus substituídas
+Cenário | API/auth | FS/extração | PG/vector | Redis/worker | retrieval/seleção/geração/persistência | substituição
+S-01/S-03/S-05/S-06/S-07/S-08/S-12/S-13 | reais | reais | reais | reais, solo outro PID | reais | classe OpenAI
+S-02 | reais | reais | reais | eager no processo | reais | classe OpenAI; transporte não exercitado
+S-51 | validações/fakes de inspeção | temp real | identidade real no preflight operacional | identidade real no preflight operacional | não aplicável | recursos falsos nos testes negativos sem destruição
+M-P1 | cadeia do cenário sensível | reais | reais | reais | produção mutada apenas na cópia | SDK + mutação específica documentada
+
+19. Riscos e limitações
+Qualidade/compatibilidade da OpenAI real não avaliada. Windows/solo não prova prefork/redelivery/SIGKILL. Nenhum navegador, TLS/proxy, carga, broker silencioso, storage remoto ou Redis cluster. Runner exige execução serial; não é orquestrador. Manifesto/identidades são confiança local do operador, não atestado contra administrador malicioso. Duração de preflight por teste inclui docker inspect; prioriza segurança, sem cache de identidade que esconda troca de alvo.
+Timeout fornece estágio, duração, PID/status, fila e log; classificação produto/teste exige investigação. ENV do preflight, skip inesperado e cleanup sai 3. Não existe classificação automática perfeita de falhas após coleta.
+
+20. Contratos preservados
+Nenhum arquivo de produção modificado. Hashes históricos preservados. BK-016 autenticação/metadata/ownership, BK-020 gates, BK-021 limites/isolamento e BK-022 clarus.events/1/correlação/privacidade continuam vigentes. API pública não expõe chunk_ids; prova usa fontes persistidas via ORM somente leitura e confere redaction na resposta.
+
+21. Escopo não implementado
+P2/P3/P4, decisões pendentes, CI, browser, resiliência de broker, novas políticas, novos endpoints/features/migrations/refatoração de produção. A execução de regressões existentes não amplia a implementação para esses pacotes.
+
+22. Inventário de arquivos
+Modificado: backend/tests/conftest.py (media/provider/teardown opt-in sistêmico).
+Criados: backend/tests/systemic_provider.py, systemic_worker.py, systemic_support.py, systemic_guards.py, systemic_settings.py, systemic_fixtures.py; run_systemic.py; run_systemic_mutations.py; test_systemic_pipeline.py, test_systemic_isolation.py, test_systemic_integration.py, test_systemic_preflight.py, test_systemic_provider.py.
+Documentação: docs/bk-023-p1-runbook.txt; este relatório; relatório de preparação histórico. Evidências: logs bk-023-*.txt e diretório bk-023-evidence. Inventário completo anexado em bk-023-evidence/files.txt no fechamento. Manifesto com senha sintética fica em temp, fora do Git; docs/bk-023-runtime-path.txt guarda somente seu caminho operacional.
+
+23. Critérios AC-P1
+01 base: comprovada na preparação; 02 outros worktrees: preservados nas consultas Git; 03 preflight: implementado/testado; 04 PG real: comprovado; 05 Redis/DBs: comprovados; 06 worker/PID: comprovado; 07 SDK único: comprovado por leitura e execução; 08 determinismo: comprovado; 09 rede: bloqueada/testada nos processos Python.
+10 pipeline, 11 pré-indexação, 12 conteúdo, 13 vetores, 14 fontes, 15 PDF/DOCX, 16 inválido, 17 reprocessamento: comprovados pelos testes T01.
+18 A/B, 19 potência, 20 A1/A2, 21 recíproco, 22 contexto: comprovados por T03; 23 mutantes: quatro detectados/restaurados; 24 integração, 25 autoridade, 26 ownership, 27 metadata: T05; 28 Widget API: S-13.
+29 cleanup, 30 diagnóstico, 31 regressões: ver resultados e resíduos finais no complemento.
+32 escopo, 33 produção, 34 Git sem staging/commit/push/PR: preservados, sujeitos à revisão independente.
+
+24. Git final
+HEAD/branch mantidos. Staging vazio; alterações locais para revisão. Nunca executados commit, push, merge, rebase, PR, reset/clean destrutivos, prune, remoção de locks ou alteração em outros worktrees. Somente criação da branch/worktree e fetch autorizados na preparação.
+
+25. Status final
+Consultar complemento de fechamento abaixo: status depende das verificações restantes, não é aprovação independente.
+
+Auditoria explícita de falsos positivos (30 itens)
+1 Sim, S-01 verifica fila Redis real antes do worker. 2 Sim, PID do interpretador/worker distinto do pytest, prontidão com fila+PID.
+3 Não houve inserção manual de chunks nos cenários novos. Regressões antigas mantêm fixtures próprias e são identificadas como regressão.
+4 search_chunks somente wrapper passivo; chama original. 5 answer_question intacto. 6 generate_text intacto.
+7 Fake e rede antes de Django/Celery no worker. 8 Tentativa real externa do SDK seria barrada por rede, além da classe fake/chave sintética.
+9 Vetores determinísticos entre processos e bytes float32 do banco conferidos. 10 B competitivo e primeiro sem escopo. 11 Marcadores distinguíveis por tenant/assistant/run.
+12 Sim, S-03 falha sem filtros. 13 Remoção conjunta detectada. 14 A1/A2 testado por reatribuição e mutação Assistant.
+15 Input SDK capturado na fronteira real. 16 Fontes persistidas usam PKs reais indexadas/selecionadas, sem ampliar API pública.
+17 Controle pré-indexação antes do worker e antes de chunks. 18 Nenhuma falha ambiental usada como resposta negativa bem-sucedida.
+19 Nenhum skip crítico aceito pelo runner. 20 Nenhum recurso compartilhado limpo; somente broker/cache/media descartáveis próprios.
+21 DB_HOST explícito substitui herdado e é validado antes de Django. 22 Broker DB0/cache DB1. 23 Worker em finally antes do flush, guarda confirma ausência.
+24 Autenticação integração real por admin/credencial/exchange. 25 Metadata tratada como descrição, não autoridade/prompt.
+26 Nenhum navegador. 27 Nenhum contrato de produção alterado. 28 Mutantes falham pela propriedade nomeada, restauração passa.
+29 Repetição/ordem: ver complemento final; não confundir com S-52 completo, fora do escopo. 30 Outros worktrees preservados conforme status/locks Git; nenhuma edição neles.
+
+COMPLEMENTO FINAL — resultados consolidados da retomada
+
+Comandos (PowerShell no worktree; $manifest = conteúdo de docs/bk-023-runtime-path.txt durante a execução; $env:PYTHONPATH = Join-Path (Get-Location) backend):
+1) python -m unittest tests.test_systemic_preflight tests.test_systemic_provider -v
+   13 passed, 0 failed/skipped; 1,675 s (11 de segurança, 2 de provider). Evidência bk-023-infrastructure.txt.
+2) python -m tests.run_systemic_mutations --manifest $manifest
+   Quatro mutantes detectados, cada um exit 1 por assert específico; quatro restaurações exit 0. Primeira execução M-P1-01 durou 57,09 s para mutante+restauração; M-P1-02 49,98 s, M-P1-03 43,85 s, M-P1-04 37,79 s.
+3) python -m tests.run_systemic_mutations --manifest $manifest --only M-P1-01
+   Repetição com B primeiro candidato: detectado/restaurado, 110,49 s (inclui inicialização/cópia/duas execuções). bk-023-mutation-b-winner.txt e mutations.json. Não somar repetição como quinto mutante.
+4) python -m tests.run_systemic --manifest $manifest --regression backend/tests/test_documents_api.py backend/tests/test_indexing.py backend/tests/test_rag.py backend/tests/test_integrations.py backend/tests/test_security_adversarial.py backend/tests/test_conversations.py
+   345 passed, 0 failed, 40 erros de teardown, 0 skipped; 225,08 s. NÃO é uma rodada integral verde. Causa dos 40 erros: preflight comparava classe SDK exclusivamente com FakeOpenAI, rejeitando MagicMock de testes antigos ainda ativo durante cache.clear. Falha da infraestrutura nova, sem falha de asserção do produto. Evidência bk-023-regressions.txt.
+5) Correção de infraestrutura: apenas em --regression/BK023_EAGER=1, aceitar factories unittest.mock.Mock como fake de SDK. Perfil P1 continua exigindo FakeOpenAI. Guarda de rede e identidade de recurso continuam obrigatórias nos dois perfis. Teste fake ausente agora cobre também modo regressão e rejeita classe não fake mesmo com rede instalada.
+6) python -m tests.run_systemic --manifest $manifest --regression backend/tests/test_security_adversarial.py
+   38 passed, 0 failed/errors/skipped/warnings; 34,74 s. bk-023-regression-corrected.txt.
+7) python -m tests.run_systemic --manifest $manifest --regression backend/tests/test_indexing.py::test_transient_second_batch_retries_without_partial_writes backend/tests/test_rag.py::test_conflicting_assistant_is_wrapped_in_grounding
+   2 passed, 0 failed/errors/skipped/warnings; 6,75 s. bk-023-regression-final-two.txt.
+   Os 40 erros originais correspondem exatamente a esses 38+2 casos. Assim, a seleção tem 345 testes únicos aprovados, com os teardowns afetados revalidados. A seleção inteira não foi repetida após a correção: 305 casos sem erro de teardown na rodada ampla + 40 casos corrigidos/reexecutados. Não ocultar a rodada ambiental vermelha.
+8) python -m tests.run_systemic --manifest $manifest backend/tests/test_systemic_integration.py backend/tests/test_systemic_isolation.py backend/tests/test_systemic_pipeline.py
+   13 passed, 0 failed/errors/skipped/warnings; 82,60 s. bk-023-p1-resume-final.txt. Ordem dos módulos invertida em relação à rodada preservada (13 passed/67,36 s/1 warning). Banco de teste recriado pelo Django e media limpa pelo runner. S-01/S-03/S-12 repetidos, sem dependência de ordem observada neste perfil. Isso não implementa S-52 ou runner global R1–R5.
+9) python -m tests.verify_bk022_sources
+   Exit 0; manifesto clarus.capture-source/bk-022/1, sha256 9e688e7116c3348fc79ce380069017e0c133b2ad6a6d0b3dd5c7a31c921bb4b6. bk-023-source-contracts.txt. Verifica produtores históricos BK-020/BK-021 e fontes atuais BK-022; sem executar a suíte histórica global.
+10) python -m ruff check . ; python -m ruff format --check . ; git diff --check
+    Todos exit 0; 518 arquivos Python formatados no fechamento, sem cópias de mutação presentes. bk-023-ruff-check.txt / bk-023-ruff-format.txt / bk-023-diff-check.txt. Contagens maiores em checks intermediários incluíam cópias temporárias durante mutações; não eram arquivos adicionais de implementação.
+11) Django check por script inline: configure(manifest), install(m), preflight(), django.setup(), call_command('check').
+    Exit 0: System check identified no issues (0 silenced). bk-023-django-check.txt. Sem usar settings de produção.
+12) Revalidação/cleanup por script inline: preflight, consulta de resíduos Redis DB0/DB1 e existência de test_bk023, cleanup_media, arquivo ZIP dos traces sintéticos (excluindo manifesto/senha), preflight, inspect/validate_container imediatamente antes de cada docker rm -f <ID próprio> e remoção de root temporário após conferir caminho absoluto/owner/ausência de symlinks.
+    Exit 0; broker e cache vazios, banco test_bk023 inexistente, media vazia, dois contêineres próprios removidos, root removido. Nenhum worker systemic restante na inspeção de processos. bk-023-cleanup.txt / bk-023-evidence/cleanup.json.
+    Os nove contêineres anteriores continuam parados; nenhum iniciado, limpo ou removido. O manifesto temporário foi destruído com o root. O caminho em bk-023-runtime-path.txt é somente registro histórico; nova reprodução requer recursos novos conforme runbook.
+
+Artefatos e diagnósticos anteriores preservados
+bk-023-s01-initial.txt e bk-023-p1-{first,second,third,fourth,final}.txt pertencem à implementação anterior desta mesma tarefa, não a testes reexecutados na retomada. Registram evolução de falhas do harness (launcher/PID, representação float32, redaction pública de fontes, metadata permitida e marcador de prontidão) e rodadas aprovadas. Não são evidência de defeito do produto, nem devem ser somados para inflar contagem de aceite.
+Relatório de preparação bloqueado é histórico e está substituído por este fechamento. A pré-análise foi recebida/lida integralmente e o Docker foi restabelecido.
+
+Evidências de contexto/worker
+bk-023-evidence/synthetic-traces.zip preserva arquivos .log, .jsonl e .ready dos processos desta execução, incluindo tentativas anteriores. Não contém manifesto, owner, arquivos de media ou credenciais. As chamadas SDK têm pid/queue; use a fila/PID e os logs de pytest da rodada correspondente para correlacionar. Não interpretar todos os registros do ZIP como uma única rodada.
+
+Limitações de validação adicionais
+Não reexecutados: suíte global, smokes de navegador, X-01 legado e sua matriz completa de retries. P1 percorre as fronteiras documentais de sucesso/falha autorizadas e preserva o contrato BK-022 por hashes. Não existe alegação de aprovação das hipóteses SY-01/SY-07 ou de redelivery. O helper CLI --identify foi documentado a partir das primitivas de bootstrap executadas; a retomada revalidou/reutilizou os contêineres próprios existentes e não provisionou outra dupla desnecessária.
+
+Critérios finais 29–31
+AC-P1-29 atendido: resíduos e descarte seguros comprovados no cleanup.
+AC-P1-30 atendido com limite explícito: rejeição ENV antes de coleta/cleanup e diagnósticos de worker/timeout; defeito de domínio versus assert de teste exige análise humana. Falha inicial de regressão corretamente atribuída ao harness e corrigida.
+AC-P1-31 atendido por seleção ampla + reexecução focal de todos os 40 teardowns afetados, conforme itens 4–7, sem falha residual conhecida.
+Todos os critérios AC-P1-01–AC-P1-34 têm evidência descrita neste relatório; não constituem aprovação independente.
+
+Status final escolhido
+BK-023 P1 IMPLEMENTATION COMPLETE — READY FOR INDEPENDENT REVIEW
+Significa implementação P1 pronta para auditoria técnica separada. Não significa aprovação independente, aprovação de produção, conclusão do BK-023 ou resolução das decisões pendentes.
+
+
+Atualização após revisão independente — CHANGES REQUIRED
+O veredito anterior de prontidão foi devolvido pela revisão, que confirmou T01/T03/T05 e consolidou regressão 345 passed/0 errors. Finding F-01: publicação não atômica do JSON de prontidão, reproduzida em 2/5 rodadas. A remediação e os novos resultados estão em bk-023-p1-remediation-report.txt. Não interpretar os resultados anteriores como prova de estabilidade da versão anterior.
+D-01 formal: B+C2+D+E. P1 cobre B+C2+D; E continua aplicável ao P3, sem antecipar navegador nesta rodada.
+Pré-análise: conteúdo recebido integralmente na conversa original, mas arquivo original com identidade verificável não está disponível neste worktree. Nenhum documento foi reconstruído ou apresentado como original. Preservar o original com seu hash quando disponibilizado; esta ausência documental continua explicitada para auditoria.
+Higiene F-02: logs brutos redundantes e caminho operacional obsoleto foram preservados em bk-023-evidence/local-only (ignorado). Resultados/resumos e hashes anteriores estão em hygiene.json; evidência de remediação é sanitizada. Referências históricas aos logs neste relatório correspondem agora ao arquivo de mesmo nome em local-only. O runtime-path antigo não é configuração utilizável.
+
+Fechamento da remediação: F-01/F-02/F-03 corrigidos; dez rodadas P1 completas consecutivas aprovadas, sem failures/errors/skips/warnings. Consulte bk-023-p1-remediation-report.txt e bk-023-evidence/remediation/stability.json. F-04 corrigido quanto à D-01, com indisponibilidade do original explicitada. Veredito Codex: REMEDIATION IMPLEMENTED — READY FOR INDEPENDENT RE-REVIEW. Aprovação continua com Claude Code.
+
+Segunda remediação focalizada: a revisão seguinte confirmou que a escrita atômica estava correta, mas encontrou PermissionError transitório na abertura durante rename no Windows. O leitor agora aguarda leitura bem-sucedida e mantém JSON inválido como falha explícita. Consulte bk-023-p1-remediation-02-report.txt e bk-023-evidence/remediation-02 para os controles nativos e resultados atuais. Os fatos e resultados históricos acima foram preservados.

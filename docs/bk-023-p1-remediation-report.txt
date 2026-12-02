@@ -1,0 +1,90 @@
+BK-023 P1 — Remediação da revisão independente
+Veredito recebido: CHANGES REQUIRED. Este documento complementa o relatório P1 e não substitui a revisão do Claude Code.
+
+Escopo e baseline
+Worktree clarus-bk023, branch feat/bk-023-systemic-tests, HEAD 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3. Estado inicial conferido: alterações P1 existentes preservadas, sem mudanças inesperadas identificadas. Sem nova branch/worktree. Sem alterações de produção, endpoints, contratos ou pacotes P2–P4.
+Comparação com o snapshot SHA256 do fechamento P1 confirmou alterações somente em run_systemic.py, systemic_support.py e systemic_worker.py entre as fontes existentes. Novo arquivo de teste: test_systemic_bootstrap.py. conftest.py permanece com a implementação P1 anterior.
+
+F-01 — causa e correção
+A existência de um arquivo não prova a conclusão de write_text. O sinal worker_ready publicava diretamente no destino e o leitor podia executar json.loads durante a escrita. A revisão reproduziu JSONDecodeError em 2/5 rodadas e causalidade por escrita retardada.
+Correção pontual: publish_ready em systemic_support cria NamedTemporaryFile exclusivo no MESMO diretório, grava JSON completo com encoding explícito, fecha o stream, chama os.replace e remove o temporário em finally. systemic_worker usa o helper; destino, PID, fila e leitor estrito continuam iguais. Nenhum sleep ou tolerância a JSON inválido adicionados ao leitor.
+Controle determinístico: json.dump é retardado por Event depois de gravar e fazer flush de um fragmento inválido. O teste confirma que o temporário realmente contém JSON parcial; faz 100 observações do destino durante a janela bloqueada. Com destino novo, ele permanece ausente; com destino anterior, permanece legível e intacto. Só após liberar o Event o destino apresenta JSON completo novo. Também injeta falha em dump e replace e confere preservação do destino anterior e ausência de temporários. Esperas têm deadline e thread é encerrada no finally.
+
+F-03 — perfil herdado
+configure_profile remove explicitamente os.environ.pop("BK023_EAGER", None) no perfil normal e define 1 somente em --regression, antes do preflight/instalação Django. Testes começam com BK023_EAGER=1 herdada: perfil normal aceita FakeOpenAI oficial e rejeita Mock; regressão aceita Mock histórico e rejeita classe arbitrária. Preflight de recursos permanece igual. Subprocessos dos dois perfis exercitam install e confirmam PermissionError para API OpenAI, IP externo e porta loopback não autorizada.
+
+Controles focados
+Comando: PYTHONPATH=backend; python -m unittest tests.test_systemic_bootstrap tests.test_systemic_preflight tests.test_systemic_provider -v
+Resultado: 18 testes, OK, 5,134 s. Cinco testes novos; demais guardas ambientais/provider reaproveitadas. Evidência: bk-023-evidence/remediation/focused-tests.txt. Não contar subcasos/repetições como testes distintos.
+
+D-12 e preparação ambiental
+Os recursos P1 anteriores estavam removidos; os nove contêineres antigos continuavam parados e não foram reutilizados. Criada nova dupla com IDs exclusivos, labels owner/disposable, tmpfs sem volumes/binds persistentes e portas próprias 127.0.0.1. resources validou propriedade/identidade antes da primeira operação nos serviços. O primeiro SELECT de identificação encontrou PostgreSQL ainda inicializando e foi rejeitado; após inspeção/tempo de inicialização, a mesma dupla foi revalidada e a identificação completada. Nenhum flush/migração ocorreu nessa falha de inicialização.
+Preflight completo confirmou system_identifier, usuário/banco, pgvector, Redis run_id e sentinela DB2, media temporária própria, fake e bloqueio de rede antes de iniciar a série. Broker DB0 e cache DB1 preservados.
+
+Sequência de estabilidade
+Primeira invocação do controlador não propagou PYTHONPATH ao subprocesso e terminou antes da coleta: ModuleNotFoundError: tests. Causa investigada, corrigida somente na invocação e preservada como invocation-failure.{txt,json}. Não é um resultado de cenário P1. Uma nova série completa foi iniciada após a correção, exigindo dez rodadas completas consecutivas sem failures/errors/skips/warnings. O controlador interrompe se uma rodada falhar; cada subprocesso recebe BK023_EAGER=1 deliberadamente. Banco de teste é criado/destruído e media limpa pelo runner em cada rodada.
+Comando de cada rodada: python -m tests.run_systemic --manifest <manifesto local comprovado> (seleção P1 padrão, 13 cenários). PYTHONPATH aponta ao backend deste worktree. Resultado individual em stability.json e round-01.txt a round-10.txt; logs sanitizados. stability-control.py.txt preserva o controle finito utilizado, com o manifesto passado por BK023_MANIFEST em vez de caminho operacional literal. Não é uma nova política de runner/evidências R1–R5.
+Resultados finais serão acrescentados após terminar a série; não interpretar uma rodada verde como dez.
+
+F-02 — higiene
+Logs brutos redundantes, caminho operacional obsoleto, snapshot de worktrees e ZIP de traces históricos foram preservados em docs/bk-023-evidence/local-only, agora ignorado pelo Git. Nada foi apagado indiscriminadamente. hygiene.json registra origem, hash, tamanho, resumo disponível e disposição de cada artefato. Recursos publicados tiveram o caminho de media substituído por <RUN_ROOT>/media, com original preservado localmente. Relatório histórico de preparação foi sanitizado, com original preservado. Arquivo runtime-path não permanece como configuração publicável. Evidências novas removem caminhos de usuário/worktree/root temporário; não incluem manifesto/senha/sentinela de ownership.
+Para commits futuros: manter relatórios/runbook, resumos, mutações, provas de estabilidade/cleanup sanitizadas e inventário curado; excluir local-only, runtime-path, manifestos e logs brutos redundantes. Nada foi staged.
+
+F-04 — D-01 e pré-análise
+D-01 formalmente aprovada = B+C2+D+E. P1 exercita B+C2+D. E permanece nos cenários de navegador do P3 e não amplia P1. Corrigido no relatório de implementação e no runbook.
+A pré-análise integral foi fornecida como texto na conversa anterior. Não foi encontrado arquivo original verificável no repositório/worktree, e nenhum arquivo original foi anexado nesta remediação. Não foi reconstruída nem inventada uma cópia com integridade alegada. Preservar o original e seu hash quando disponibilizado; essa ausência fica como limitação documental explícita, sem bloquear a correção técnica autorizada.
+
+Verificações adicionais
+Ruff check: passou. Ruff format --check: 519 arquivos já formatados. git diff --check: passou. Não reexecutar mutações ou 345 regressões sem necessidade: a revisão independente já consolidou 345 passed/0 errors; esta remediação altera somente prontidão, perfil e documentação, cobertos pelos controles focados e pela série P1. Nenhuma mudança nos serviços reais ou na fronteira de domínio.
+
+Status provisório
+Série de estabilidade e cleanup ainda em execução; ver complemento de fechamento para o resultado final. Aprovação técnica permanece com Claude Code.
+
+
+RESULTADOS FINAIS INDIVIDUAIS — mesma seleção P1, 13 cenários por rodada
+Rodada | pytest | failures | errors | skips | warnings | exit
+01 | 13 passed in 93.38s (0:01:33) | 0 | 0 | 0 | 0 | 0
+02 | 13 passed in 84.68s (0:01:24) | 0 | 0 | 0 | 0 | 0
+03 | 13 passed in 83.12s (0:01:23) | 0 | 0 | 0 | 0 | 0
+04 | 13 passed in 77.01s (0:01:17) | 0 | 0 | 0 | 0 | 0
+05 | 13 passed in 79.08s (0:01:19) | 0 | 0 | 0 | 0 | 0
+06 | 13 passed in 75.22s (0:01:15) | 0 | 0 | 0 | 0 | 0
+07 | 13 passed in 81.24s (0:01:21) | 0 | 0 | 0 | 0 | 0
+08 | 13 passed in 89.45s (0:01:29) | 0 | 0 | 0 | 0 | 0
+09 | 13 passed in 82.12s (0:01:22) | 0 | 0 | 0 | 0 | 0
+10 | 13 passed in 82.48s (0:01:22) | 0 | 0 | 0 | 0 | 0
+
+Todas as dez rodadas completas são consecutivas após a correção da invocação pré-coleta. A fonte permaneceu igual durante a série; somente documentação/higiene foi ajustada em paralelo. Não houve falha de cenário na série aceita. Nenhum Warning de Python/pytest foi encontrado também na varredura dos dez logs. Eventos WARNING de HTTP negativo são esperados e não são warnings de pytest.
+
+F-03 — controle adicional pelo runner real
+Comando: python -m tests.run_systemic --manifest <manifesto próprio> --regression backend/tests/test_indexing.py::test_transient_second_batch_retries_without_partial_writes backend/tests/test_rag.py::test_conflicting_assistant_is_wrapped_in_grounding
+Resultado: 2 passed, 0 failures/errors/skips/warnings, 5,61 s; exit 0. Evidência regression-profile.txt sanitizada. Confirma compatibilidade das factories históricas além dos testes de perfil/preflight isolados. As 345 regressões já aprovadas pela revisão não foram repetidas indiscriminadamente.
+
+Cleanup D-12
+preflight completo aprovado antes do cleanup; zero workers systemic vivos; Redis DB0 e DB1 vazios; banco test_bk023 inexistente; media vazia. Os 130 arquivos de prontidão produzidos pelos workers nas dez rodadas eram JSON válido, sem temporário .tmp residual (contagem de arquivos, não testes distintos). IDs Docker/identidades dos serviços e propriedade revalidados imediatamente antes de cada remoção. Somente a dupla criada para a remediação foi removida; os nove contêineres anteriores foram preservados. Root temporário próprio e manifesto removidos após validar caminho absoluto/owner/ausência de symlinks. cleanup.json registra as provas sem caminho operacional ou senha.
+Traces brutos da remediação preservados em local-only/remediation-traces.zip, ignorado. Evidências publicáveis são sanitizadas; local-only não deve ser forçado para commits.
+
+Arquivos efetivamente alterados nesta remediação
+- backend/tests/systemic_support.py: helper publish_ready atômico.
+- backend/tests/systemic_worker.py: uso do helper mantendo PID/fila/destino.
+- backend/tests/run_systemic.py: configure_profile remove BK023_EAGER herdado no perfil normal.
+- backend/tests/test_systemic_bootstrap.py: novo controle focado de escrita retardada, falhas e perfis/rede.
+- .gitignore: exclusões locais específicas para logs históricos e runtime-path obsoleto.
+- docs/bk-023-p1-implementation-report.txt, bk-023-p1-preparation-report.txt, bk-023-p1-runbook.txt: correção/atualização/higiene descritas.
+- docs/bk-023-p1-remediation-report.txt e bk-023-evidence/{hygiene.json,resources.json,remediation/*}: relatório e evidência curada. Inventário completo: published-files.txt. Fontes existentes comparadas com o snapshot anterior: somente os três arquivos Python acima mudaram; conftest e demais testes P1 foram preservados.
+
+Findings e limites finais
+F-01: resolvido; publicação atômica, controle determinístico e dez rodadas completas aprovadas.
+F-02: resolvido; artefatos auditáveis preservados/sanitizados, originais redundantes excluídos de commits futuros por ignore, sem remoção indiscriminada.
+F-03: resolvido; ambiente normal limpo, fake estrito, regressão compatível, rede bloqueada em ambos os perfis.
+F-04: decisão D-01 corrigida e cobertura P1/P3 explicitada. Arquivo original da pré-análise não disponível; preservação com hash permanece condicionada ao recebimento do original. Nenhuma reconstrução não verificada foi produzida.
+A estabilidade comprovada é do perfil local Windows/solo e dos 13 cenários P1. Não é certificação de prefork, navegador, carga, crash durability de arquivos ou outros pacotes. os.replace garante publicação atômica no mesmo filesystem; não se alega persistência após perda de energia. Decisões pendentes continuam pendentes.
+
+Git final
+Branch feat/bk-023-systemic-tests; HEAD 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3; staging vazio. Sem commits/push/merge/rebase/amend/PR, sem mudança de branch/worktree e sem edição de outros worktrees. Alterações P1 anteriores preservadas. Snapshot sanitizado: remediation/git-final.json. Ruff check/format e git diff --check aprovados no fechamento; nenhuma alteração de produção.
+
+VEREDITO DO CODEX
+REMEDIATION IMPLEMENTED — READY FOR INDEPENDENT RE-REVIEW
+A aprovação técnica permanece responsabilidade do Claude Code.
+
+Nota da segunda revisão: as dez rodadas anteriores e a prova contra JSON parcial permanecem válidas como registros da execução, mas não comprovavam ausência da corrida de abertura do Windows. O bloqueio remanescente foi tratado exclusivamente no leitor, preservando publish_ready. O relatório corrente é bk-023-p1-remediation-02-report.txt. F-03 e F-04 foram encerrados pela revisão independente e não foram reabertos. Acentuação restaurada em UTF-8 sem alterar resultados históricos.

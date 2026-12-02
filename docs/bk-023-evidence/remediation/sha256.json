@@ -1,0 +1,6 @@
+{
+  "status": "superseded after R-01 and evidence consolidation",
+  "prior_snapshot_sha256": "8db91610dfee99612a3e7d3b9268846c8c4d96388efbb61d005bf57170ee2728",
+  "prior_snapshot_retained_locally": true,
+  "current_inventory": "../remediation-02/sha256.json"
+}

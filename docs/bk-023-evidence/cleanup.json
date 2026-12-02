@@ -1,0 +1,31 @@
+{
+  "preflight": "passed",
+  "broker_keys": [],
+  "cache_keys": [],
+  "test_database_exists": false,
+  "containers_removed": [
+    {
+      "kind": "redis",
+      "id": "f18a60b134f6fd74c2c2f7fa696a37264319b0ae788fd7df2b16036e59b29da8",
+      "revalidated": true
+    },
+    {
+      "kind": "pg",
+      "id": "d1930faf9bb219b231759196083c21b8ae1db2cc134de0c393c4de2a16bb9278",
+      "revalidated": true
+    }
+  ],
+  "media_empty": true,
+  "remaining_containers": [
+    "4e66ec522cea clarus-bk020-phasec-postgres Exited (0) 2 weeks ago",
+    "f66f052e3390 clarus-bk012-postgres Exited (255) 44 hours ago",
+    "fc494e230faf libraryservice-celery-beat-1 Exited (255) 5 weeks ago",
+    "c256c9edce7e libraryservice-celery-1 Exited (255) 5 weeks ago",
+    "a8ce352523b0 libraryservice-web-1 Exited (255) 5 weeks ago",
+    "389306a5a37a libraryservice-db-1 Exited (255) 5 weeks ago",
+    "20675559c7e6 libraryservice-redis-1 Exited (255) 5 weeks ago",
+    "ab3e22b7cee7 py-dockerize-cinema-app-1 Exited (255) 8 weeks ago",
+    "3de2f739e5bf py-dockerize-cinema-db-1 Exited (255) 8 weeks ago"
+  ],
+  "temporary_root_removed": true
+}

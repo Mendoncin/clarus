@@ -1,0 +1,27 @@
+--- before/backend/tests/systemic_fixtures.py
++++ after/backend/tests/systemic_fixtures.py
+@@ -70,8 +70,22 @@
+         WORKERS.add(self.process)
+         assert self.process.pid != os.getpid()
+         ready = Path(self.m["root"]) / f"worker-{self.queue}-{self.process.pid}.ready"
+-        poll(ready.exists, stage="worker ready", worker=self)
+-        assert json.loads(ready.read_text())["queue"] == self.queue
++        self.wait_ready(ready)
++
++    def wait_ready(self, ready):
++        def published():
++            try:
++                payload = ready.read_text(encoding="utf-8")
++            except (FileNotFoundError, PermissionError):
++                return None
++            # A readable empty file is invalid JSON, not transient unavailability.
++            return (payload,)
++
++        (payload,) = poll(published, stage="worker ready", worker=self)
++        data = json.loads(payload)
++        assert data["pid"] == self.process.pid
++        assert data["queue"] == self.queue
++        return data
+
+     def stop(self):
+         error = None

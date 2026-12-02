@@ -1,0 +1,207 @@
+BK-023 P1 — Relatório de preparação e impedimentos
+Data: 2026-12-01
+
+1. Executive Summary
+Preparação Git concluída. Implementação sistêmica não iniciada: pré-análise completa requerida pelo briefing não localizada; Docker Engine inacessível nas consultas realizadas. Nenhum resultado histórico foi tratado como execução atual.
+
+2. Git Baseline
+Worktree: <USER_HOME>/OneDrive/Documentos/Portfólio/clarus-bk023
+Branch: feat/bk-023-systemic-tests
+Base e HEAD: 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3
+origin/main após git fetch origin: mesmo SHA.
+Ancestralidade confirmada com git merge-base --is-ancestor para 2faf52f (BK-022) e b913b03 (BK-021).
+Branch criada diretamente de origin/main. Main local não alterada.
+Teste de acesso: arquivo .bk023-access-probe criado, lido, editado, relido e removido com sucesso no novo worktree. Não há impedimento de acesso que exija reabrir a sessão.
+
+3. Decisões
+D-15 executada. D-01, D-02, D-04, D-07 e D-12 permanecem requisitos para implementação; ainda não comprovadas por suíte nova.
+
+4. Decisões pendentes
+D-03, D-05, D-06, D-08, D-09, D-10, D-11, D-13 e D-14 não foram antecipadas.
+
+5. Infraestrutura existente reutilizável
+Inspecionados pyproject.toml, backend/config/settings/test.py, trechos de base.py, backend/tests/conftest.py, test_documents_api.py, test_observability_x01.py e observability_x01_worker.py.
+Fixture tenants efetiva em test_documents_api.py: instituições A/B, admin/member, dois assistants e documentos por instituição. Segundo assistant inativo por padrão; extensão deverá respeitar essa condição.
+X-01 fornece padrão de Celery solo em subprocesso e publicação Redis, mas tem skip sem broker e cleanup sem a prova S-51 requerida pelo P1. Não pode ser copiado sem adaptação.
+Conftest limpa cache automaticamente e muda MEDIA_ROOT por teste. Runner/preflight deverão atuar antes de qualquer fixture ou criação de banco.
+settings.test usa memory://, eager e LocMemCache; essas configurações não comprovam C2.
+
+6. Preflight
+Não implementado. Nenhuma identidade PostgreSQL/Redis descartável foi estabelecida. Nenhum serviço herdado de .env foi utilizado. Nenhuma migração, flush, remoção de fila/volume/contêiner foi executada.
+Docker Windows: pipe dockerDesktopLinuxEngine ausente. WSL Ubuntu-24.04: integração Docker indisponível. São diagnósticos de ambiente, não falhas do produto.
+Media sistêmica não criada; somente probe temporário de acesso ao worktree, já removido.
+
+7. Provider Fake
+Não implementado. Determinismo, captura de input e bloqueio de egresso ainda não verificados. Nenhuma chamada OpenAI foi executada nesta preparação.
+
+8. Worker
+Não implementado nem iniciado. PID separado, bootstrap seguro, Redis e cleanup ainda não comprovados.
+
+9. T01 — Pipeline
+S-01, S-02, S-05, S-06 e S-07: não implementados/não executados.
+
+10. Pré-indexação
+Controle negativo e transição após indexação não executados.
+
+11. T03 — Isolamento
+S-03, S-08 e respectivos controles não executados.
+
+12. Competição vetorial
+Não demonstrada. Não há alegação de aprovação de isolamento.
+
+13. Mutações
+M-P1-01, M-P1-02, M-P1-03 e M-P1-04: não aplicadas; ambiente/teste sensível/falha observada/restauração não exercitados. Nenhum mutante declarado detectado.
+
+14. T05 — Integração
+S-12 e S-13 não implementados/não executados.
+
+15. Autorização institucional
+Credenciais, exchange, ownership e metadata não exercitados nesta preparação.
+
+16. Testes e comandos
+Testes: nenhum coletado ou executado; passed/failed/skipped e duração de suíte: não aplicáveis. Nenhum skip foi emitido.
+Comandos Git executados (no diretório inicial salvo indicação):
+ git status --short
+ git branch --show-current
+ git rev-parse HEAD
+ git worktree list --porcelain
+ git branch -avv
+ git log -8 --oneline
+ git diff --name-status
+ git diff --cached --name-status
+ git fetch origin
+ git rev-parse origin/main
+ git log -5 --oneline origin/main
+ git ls-tree -r --name-only origin/main
+ git merge-base --is-ancestor 2faf52f origin/main
+ git merge-base --is-ancestor b913b03 origin/main
+ git show-ref --verify --quiet refs/heads/feat/bk-023-systemic-tests
+ git worktree add -b feat/bk-023-systemic-tests ../clarus-bk023 origin/main
+Verificação prévia: diretório BK-023 e branch ausentes. show-ref retornou ausência esperada. Fetch e worktree add concluídos.
+Comandos posteriores no novo worktree:
+ git status --porcelain=v1
+ git diff --cached --name-status
+ git -C ../clarus-main status --porcelain=v1
+ git -C ../clarus-bk022 status --porcelain=v1
+ git branch --show-current
+ git rev-parse HEAD
+ git diff --check
+Status dos três worktrees consultados: limpos antes deste relatório. Diff check sem erro.
+Diagnósticos:
+ docker info --format '{{.ServerVersion}}' — exit 1, pipe do Engine ausente.
+ wsl --list --quiet — Ubuntu-24.04 e docker-desktop presentes.
+ wsl -d Ubuntu-24.04 -- sh -lc 'command -v docker; docker info --format "{{.ServerVersion}}"' — integração Docker indisponível.
+Buscas com rg --files por AGENTS.md, nomes contendo 023, analysis/analise e inspeção de docs dos worktrees Clarus/BK-022 não localizaram a pré-análise completa.
+Ruff e Django checks não executados; não há código novo nesta etapa e serviços não foram autorizados por preflight.
+
+17. Regressões
+Nenhuma suíte antiga executada. Não se declara ausência de regressões com base em testes.
+
+18. Fronteiras
+Fronteira                         Estado nesta execução
+Git remoto/origin/main            Real, fetch e ancestralidade verificados
+Filesystem do novo worktree       Real, leitura/edição verificadas
+API/storage/extração               Não exercitados
+PostgreSQL/pgvector                Não exercitados
+Redis/Celery                       Não exercitados
+Retrieval/seleção/geração           Não exercitados
+OpenAI fake                        Não implementado
+Persistência/fontes                Não exercitadas
+Nenhum cenário sistêmico pode ser classificado como aprovado.
+
+19. Riscos e limitações
+Pré-análise integral é referência obrigatória anterior à implementação e não foi fornecida/localizada. Solicitado seu caminho ao usuário.
+Não há infraestrutura descartável comprovada. Docker Desktop está instalado, mas o Engine não respondeu; isso não demonstra impossibilidade permanente de habilitá-lo.
+Há metadados de worktrees WSL marcados prunable pelo Git Windows e um lock administrativo explícito. Não foram removidos/reparados/prunados.
+
+20. Contratos preservados
+Nenhum arquivo de produção, autenticação, RAG, observabilidade, migrations ou settings foi alterado. Nenhuma alteração dos contratos BK-016/BK-020/BK-021/BK-022.
+
+21. Escopo não implementado
+P2/P3/P4 não iniciados. P1 ainda pendente além da preparação D-15 e inspeção inicial.
+
+22. Arquivos criados/modificados
+Único arquivo persistente: docs/bk-023-p1-preparation-report.txt (este relatório).
+Probe de acesso removido. Nenhuma implementação dentro de clarus-main.
+
+23. Critérios de aceite
+AC-P1-01: atendido.
+AC-P1-02: nenhuma alteração de conteúdo nos worktrees anteriores realizada; locks preservados; main/BK-022 continuam limpos nas consultas.
+AC-P1-03: nenhuma operação destrutiva executada; preflight ainda não implementado, aceite pendente.
+AC-P1-04–AC-P1-08: pendentes.
+AC-P1-09: nenhuma chamada externa de provider executada; proteção futura não comprovada.
+AC-P1-10–AC-P1-28: pendentes.
+AC-P1-29: probe removido; nenhum recurso sistêmico criado, cleanup de suíte não comprovado.
+AC-P1-30: diagnóstico ambiental registrado; runner ainda pendente.
+AC-P1-31: pendente.
+AC-P1-32: respeitado.
+AC-P1-33: respeitado.
+AC-P1-34: respeitado.
+
+24. Git final
+Branch e HEAD conforme seção 2. Staging vazio. Nenhum commit, push, PR, merge, rebase, reset ou clean. Única alteração local prevista: relatório não versionado. Main local e branches existentes não foram movidas. Metadados compartilhados receberam somente fetch e registro normal do novo worktree/branch.
+
+25. Status final
+BK-023 P1 BLOCKED — ENVIRONMENT OR CRITICAL INVARIANT NOT ESTABLISHED
+Não constitui conclusão do P1 ou do BK-023. Próximo passo: obter a pré-análise integral e retomar preparação/preflight de recursos descartáveis, sem reutilizar serviços institucionais.
+
+Auditoria de falsos positivos (itens 1–30 do briefing)
+1–2: Redis/PID separado não exercitados.
+3: nenhum chunk inserido.
+4–6: nenhum serviço substituído.
+7–8: worker não iniciado; segurança de bootstrap ainda não comprovada.
+9–10: determinismo/competição não comprovados.
+11–17: cenários não implementados; nenhum resultado positivo alegado.
+18: falha ambiental não contada como sucesso.
+19: nenhum teste coletado ou skipped.
+20: nenhum recurso compartilhado limpo.
+21–23: preflight, separação de DBs e ordem worker/flush ainda não exercitados; nenhum flush executado.
+24–25: integração/metadata não exercitadas.
+26: nenhum teste de navegador.
+27: nenhum contrato de produção alterado.
+28: nenhuma mutação aplicada.
+29: independência de ordem não comprovada.
+30: nenhum conteúdo de outros worktrees alterado por esta execução; locks mantidos.
+
+ATUALIZAÇÃO — Reavaliação após recebimento da pré-análise integral
+Esta atualização substitui o impedimento documental e o próximo passo anteriormente registrados.
+
+A pré-análise foi fornecida integralmente na conversa e lida, incluindo as seções 1–33, matrizes, decisões propostas e limitações. O bloqueio por ausência dessa referência está resolvido. Resultados [H] continuam históricos, não reexecutados.
+Prevalecem exclusivamente D-01, D-02, D-04, D-07, D-12 e D-15 do briefing aprovado. As recomendações da pré-análise não autorizam prefork, proxy TCP, experimentos de broker, navegador, concorrência P2, CI ou política definitiva de artefatos.
+
+Git revalidado:
+- Branch: feat/bk-023-systemic-tests.
+- HEAD: 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3.
+- Único arquivo não versionado: este relatório.
+- Staging vazio; git diff --check sem erro.
+- clarus-main e clarus-bk022 sem alterações nas consultas de status.
+- Nenhum novo worktree criado, nenhuma branch movida.
+
+Reavaliação Docker (comandos somente de diagnóstico):
+1. docker info --format '{{.ServerVersion}}'
+   Falhou: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+2. docker context show
+   desktop-linux.
+3. docker context inspect desktop-linux --format '{{.Endpoints.docker.Host}}'
+   npipe:////./pipe/dockerDesktopLinuxEngine.
+4. Get-Process -Name 'Docker Desktop','com.docker.backend' -ErrorAction SilentlyContinue
+   Nenhum processo correspondente retornado.
+5. Get-Service -Name 'com.docker.service' -ErrorAction SilentlyContinue
+   Nenhum serviço correspondente retornado; isso não prova ausência da instalação per-user.
+6. wsl -d Ubuntu-24.04 -- sh -lc 'docker info --format "{{.ServerVersion}}"'
+   Retornou diagnóstico: comando Docker indisponível nessa distribuição WSL 2; integração Docker Desktop necessária.
+
+Segurança ambiental:
+A verificação preliminar encerra no requisito de acesso ao Engine. Identidade, propriedade, portas, labels, volumes e descartabilidade de PostgreSQL/Redis não puderam ser estabelecidas. Isso NÃO equivale à implementação ou aprovação do teste S-51: o preflight automatizado continua pendente.
+Nenhuma conexão PostgreSQL/Redis, criação de contêiner, migração, flush, exclusão de fila/volume ou inicialização de worker foi executada. Nenhuma infraestrutura compartilhada foi usada como alternativa. Nenhuma chamada OpenAI.
+
+Implementação e validação:
+Conforme a instrução de prosseguir quando ambos os bloqueios estivessem resolvidos, a implementação sistêmica não foi iniciada nesta reavaliação. Nenhum teste executado; nenhum passed/failed/skipped de suíte alegado. Critérios sistêmicos e auditoria do relatório original permanecem pendentes.
+
+Próxima condição necessária:
+Docker Engine acessível. Após sua disponibilização, revalidar o Engine e executar a preparação/preflight fail-closed de recursos comprovadamente descartáveis antes de qualquer operação de banco/cache/worker. Não há necessidade de recriar o worktree ou reenviar a pré-análise.
+
+Status mantido:
+BK-023 P1 BLOCKED — ENVIRONMENT OR CRITICAL INVARIANT NOT ESTABLISHED
+
+Nota de fechamento: os bloqueios descritos acima são históricos. Consulte docs/bk-023-p1-implementation-report.txt para os resultados atuais, recursos descartáveis comprovados, validação e cleanup. Nenhuma implementação foi realizada no worktree inicial.

@@ -1,0 +1,9 @@
+{
+  "changed_existing_python": [
+    "backend/tests/systemic_fixtures.py"
+  ],
+  "new_control": "backend/tests/test_systemic_readiness.py",
+  "atomic_writer_unchanged": true,
+  "provider_preflight_and_profiles_unchanged": true,
+  "systemic_scenarios_unchanged": true
+}

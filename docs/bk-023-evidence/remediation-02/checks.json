@@ -1,0 +1,9 @@
+{
+  "ruff_check": "passed",
+  "ruff_format": "520 files already formatted",
+  "git_diff_check": "passed",
+  "published_personal_paths": [],
+  "utf8_documents_valid": true,
+  "existing_python_changed_only_reader": true,
+  "F03_F04_not_reopened": true
+}
