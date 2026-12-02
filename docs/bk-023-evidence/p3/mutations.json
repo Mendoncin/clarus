@@ -1,0 +1,65 @@
+[
+  {
+    "mutation": "M-P3-artificial-network",
+    "source": "tests/js/systemic-browser.mjs",
+    "expected_assertion": "P3_REAL_NETWORK_EVENT_MISSING",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "9acb0ff3c1b8b67a8daa56c1f63846a3df1327f7d42291e551300d4a25018d47",
+    "mutant_sha256": "300ed8be140444db0265f1c08382d760c4b79de47166b7ed6f63e4b5e900e33d",
+    "secondary_source": "apps/widget/static/widget/js/api.js",
+    "secondary_original_sha256": "b0a4bc341ba0e5a78b1ca20b03c08aaf318f4c75947b7787cc64d30363c08760",
+    "secondary_mutant_sha256": "5d41d51245d07b7c30a880f90ee926c1653cc50770a625423cab3d46406e8f04",
+    "restored_exit": 0
+  },
+  {
+    "mutation": "M-P3-bypass-generation",
+    "source": "apps/documents/rag.py",
+    "expected_assertion": "P3_REAL_SDK_GENERATION_MISSING",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+    "mutant_sha256": "6397fd5f1175ed8f2502efa87905ff72e3ea3b0529a68ac7800ea146f4d2e246",
+    "restored_exit": 0
+  },
+  {
+    "mutation": "M-P3-feedback-association",
+    "source": "apps/conversations/feedback.py",
+    "expected_assertion": "P3_FEEDBACK_MESSAGE_MISSING",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "326e4dcb742e8203a8ff47eba427044495dd2e28343bd12bc73b335bfd69e8e7",
+    "mutant_sha256": "2dca695a71f2f16767ad94d9446fc51e6720c1f34d559aae7615154147d3a365",
+    "restored_exit": 0
+  },
+  {
+    "mutation": "M-P3-fixed-answer",
+    "source": "apps/documents/rag.py",
+    "expected_assertion": "P3_DOM_EVIDENCE_MISSING",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+    "mutant_sha256": "87a98724d4ac03f79a29a27dc783f8d4f642861477acdf1a7b796e2f19f83be0",
+    "restored_exit": 0
+  },
+  {
+    "mutation": "M-P3-foreign-source",
+    "source": "apps/documents/rag.py",
+    "expected_assertion": "P3_SOURCES_NOT_SELECTED",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+    "mutant_sha256": "cd7a8dcf42ebc4f8237394a300b419918ea9bb1181e6e2fb4a58786476947341",
+    "restored_exit": 0
+  },
+  {
+    "mutation": "M-P3-host-csp",
+    "source": "tests/systemic_browser_support.py",
+    "expected_assertion": "P3_HOST_CSP_NOT_BLOCKED",
+    "exit": 1,
+    "detected": true,
+    "original_sha256": "dbb98961fd29778f9fa8f462388a100960ba98482e913ec8370a6003951bc42b",
+    "mutant_sha256": "36222d7871373dddad89c14767b83407f521f53f777739d3438f94483d103b0a",
+    "restored_exit": 0
+  }
+]
