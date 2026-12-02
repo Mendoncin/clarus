@@ -67,6 +67,28 @@ turning the successful upload into HTTP 500. Rollback cancels publication.
 
 ## Retry and failure contract
 
+### Redis transport bounds (BK-023 D-16)
+
+The Redis transport uses `socket_connect_timeout=4.0` and `socket_timeout=5.0`.
+Four seconds aligns TCP establishment with Celery's existing connection budget;
+five seconds covers Kombu 5.6.2's one-second BRPOP plus that four-second margin.
+Neither setting is a task time limit. Redis heartbeats are not supported by this
+transport. Publisher/task retry counts, backoff, late acknowledgments and the
+production visibility timeout are unchanged.
+
+Connection and publication have existing retry layers; these are per-I/O limits,
+not a total request SLA. A silent handshake reached the five-second read bound
+in the controlled experiment. Commands after connection establishment can enter
+producer retries (default three retries with 0/0.2/0.4-second intervals), and
+reconnection uses its own existing intervals. Monitor observed latency; do not
+derive a universal end-to-end deadline from one socket setting. The systemic
+consumer control exercises idle BRPOP, delivery after idle and reconnection.
+
+**Publication timeout does not prove non-delivery.** Redis may commit LPUSH and
+lose the reply. A retry can deliver the same logical task more than once; retain
+document fencing/idempotency and investigate broker/task identity before manual
+recovery. No exactly-once or outbox guarantee exists.
+
 `config.jobs.RETRY_POLICY` supplies exponential backoff, jitter, a 300-second
 maximum backoff and `max_retries=3` (at most four attempts including the original).
 Each task opts in with an explicit transient exception tuple, for example
