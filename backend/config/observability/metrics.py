@@ -312,6 +312,12 @@ def aggregate(lines, *, request_id=None):
             terminal.add(task_key)
         elif name == "task.revoked" and all(task_key):
             revoked.add(task_key)
+        elif (
+            name == "task.publish_failed"
+            and event.get("task_state") == "REJECTED"
+            and all(task_key)
+        ):
+            terminal.add(task_key)
         try:
             if name == "http.request":
                 route = route_group(event.get("route"))

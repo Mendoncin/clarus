@@ -45,11 +45,37 @@ def before_publish(sender=None, headers=None, **kwargs):
     if valid_id(request_id):
         headers["clarus_request_id"] = request_id
     headers["clarus_published_at"] = datetime.now(timezone.utc).isoformat()
+    request = retry_publication(sender, headers)
+    if request is not None:
+        request._clarus_retry_publication = "attempted"
+
+
+def retry_publication(sender, headers):
+    """Match an executing task to its own retry, never an arbitrary child job."""
+    from celery import current_task
+
+    task = current_task._get_current_object()
+    if (
+        headers.get("retries", 0) > 0
+        and task is not None
+        and task.name == sender
+        and task.request.id == headers.get("id")
+    ):
+        return task.request
+    return None
 
 
 @safe_signal
 def after_publish(sender=None, headers=None, **kwargs):
     headers = headers or {}
+    request = retry_publication(sender, headers)
+    diagnostic = {}
+    if request is not None:
+        request._clarus_retry_publication = "published"
+        diagnostic = {
+            **getattr(request, "_clarus_retry_context", {}),
+            "retry_status": "published",
+        }
     emit(
         "task.published",
         component="celery",
@@ -59,6 +85,7 @@ def after_publish(sender=None, headers=None, **kwargs):
         correlation_id=headers.get("clarus_correlation_id"),
         request_id=headers.get("clarus_request_id"),
         attempt=(headers.get("retries") or 0) + 1,
+        **diagnostic,
     )
 
 
@@ -117,6 +144,11 @@ def retried(sender=None, reason=None, **kwargs):
         level="WARNING",
         duration_ms=duration(sender),
         recovery="retry",
+        retry_status="published"
+        if getattr(sender.request, "_clarus_retry_publication", None) == "published"
+        else "requested",
+        task_state="RETRY",
+        **getattr(sender.request, "_clarus_retry_context", {}),
         **(exception_fields(error) if error is not None else {}),
     )
 
@@ -158,11 +190,49 @@ def failed(sender=None, task_id=None, exception=None, **kwargs):
 
 
 @safe_signal
-def finished(sender=None, **kwargs):
-    token = getattr(sender.request, "_clarus_token", None)
-    if token is not None:
-        reset_context(token)
-        del sender.request._clarus_token
+def finished(sender=None, state=None, retval=None, **kwargs):
+    from celery.exceptions import Reject
+    from kombu.exceptions import OperationalError
+
+    request = sender.request
+    trusted = getattr(request, "_clarus_retry_context", None)
+    try:
+        # Task.retry converts a failed S.apply_async into Reject(requeue=False).
+        # Observe the actual postrun state; never alter that delivery decision.
+        if (
+            state == "REJECTED"
+            and isinstance(retval, Reject)
+            and retval.requeue is False
+            and isinstance(retval.reason, OperationalError)
+            and trusted is not None
+            and getattr(request, "_clarus_retry_publication", None) != "published"
+        ):
+            emit(
+                "task.publish_failed",
+                component="celery",
+                outcome="rejected",
+                level="ERROR",
+                task_id=request.id,
+                task_name=sender.name,
+                attempt=request.retries + 1,
+                task_state="REJECTED",
+                retry_status="publish_failed",
+                error_code="publish_failed",
+                error_category="connection",
+                recovery="reindex"
+                if sender.name == "apps.documents.tasks.index_document"
+                else "reprocess",
+                **trusted,
+                **exception_fields(retval.reason),
+            )
+    finally:
+        token = getattr(request, "_clarus_token", None)
+        if token is not None:
+            reset_context(token)
+            del request._clarus_token
+        for field in ("_clarus_retry_context", "_clarus_retry_publication"):
+            if hasattr(request, field):
+                delattr(request, field)
 
 
 @safe_signal

@@ -21,7 +21,27 @@ def retry_pending(task_name):
         if task is not None and task.name == task_name
         else RETRY_POLICY["max_retries"]
     )
-    return maximum is None or context().get("attempt", 1) <= maximum
+    pending = maximum is None or context().get("attempt", 1) <= maximum
+    if pending:
+        from .events import bind_context
+
+        # Eligibility is not proof of a broker publication. Preserve only the
+        # trusted, DB-bound identifiers before the domain scope unwinds.
+        bind_context(retry_status="requested")
+        if task is not None and task.name == task_name:
+            task.request._clarus_retry_context = {
+                key: value
+                for key, value in context().items()
+                if key
+                in {
+                    "institution_id",
+                    "document_id",
+                    "document_file_id",
+                    "processing_generation",
+                    "processing_attempt",
+                }
+            }
+    return pending
 
 
 class Stages:
