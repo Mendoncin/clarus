@@ -3,7 +3,12 @@
 import os
 
 from .systemic_provider import install
-from .systemic_support import manifest, preflight
+from .systemic_support import manifest, preflight, require
+
+require(
+    manifest().get("profile") not in {"pg-only", "ci-pg", "r5-f07"},
+    "systemic settings require proven Redis",
+)
 
 install(manifest())
 preflight()

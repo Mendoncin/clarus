@@ -15,7 +15,7 @@ os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
 
 def main():
     import tempfile
-    from datetime import timedelta
+    from datetime import UTC, datetime, timedelta
     from threading import Thread
     from wsgiref.simple_server import WSGIRequestHandler, make_server
 
@@ -42,9 +42,12 @@ def main():
     from django.db import connection
     from django.http import JsonResponse
     from django.test.utils import setup_databases, teardown_databases
-    from django.urls import path
+    from django.urls import clear_url_caches, path
     from django.utils import timezone
     from django.views.decorators.csrf import csrf_exempt
+    from rest_framework.test import APIClient
+
+    from tests.panel_fixture_calendar import eligible_feedback_month
 
     def forbidden(*args, **kwargs):
         raise AssertionError("Real OpenAI clients forbidden in panel smoke tests")
@@ -150,11 +153,36 @@ def main():
                         "document": ready.pk,
                     }
 
-            closed_month = (
-                timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-                - timedelta(days=1)
-            ).replace(day=15)
-            Feedback.objects.update(created_at=closed_month)
+            # One captured UTC instant, with explicit verification against both
+            # real APIs. No server clock override or month forced into the UI.
+            probe = APIClient(HTTP_HOST="127.0.0.1")
+            probe.force_authenticate(User.objects.get(pk=primary_ids["admin"]))
+            for _ in range(2):
+                calendar_instant = timezone.now()
+                month = eligible_feedback_month(
+                    calendar_instant, first_month=settings.CLARUS_ANALYTICS_FIRST_MONTH
+                )
+                Feedback.objects.update(
+                    created_at=datetime(month.year, month.month, 15, tzinfo=UTC)
+                )
+                v4 = probe.get("/api/institution/analytics/")
+                v5 = probe.get("/api/institution/analytics/cohorts/")
+                # If initialization straddled the eligibility boundary, prepare
+                # the fixture again using the new instant, never alter the clock.
+                if month == eligible_feedback_month(
+                    timezone.now(), first_month=settings.CLARUS_ANALYTICS_FIRST_MONTH
+                ):
+                    break
+            assert v4.status_code == v5.status_code == 200
+            assert v4.data["available_months"][0] == month.strftime("%Y-%m")
+            assert (
+                v4.data["month"] == v5.data["cohort_month"] == month.strftime("%Y-%m")
+            )
+            assert (
+                v4.data["quality"]["feedback"]["total"]
+                == v5.data["feedback"]["total"]
+                == 3
+            )
 
             def fixture(request):
                 # Test-only mailbox observation, not an application/admin API.
@@ -169,6 +197,8 @@ def main():
                 return JsonResponse(
                     {
                         "ids": primary_ids,
+                        "analytics_month": month.strftime("%Y-%m"),
+                        "calendar_utc_instant": calendar_instant.isoformat(),
                         "invitation": re.search(
                             r"http://[^\s]+", invitation.body
                         ).group()
@@ -186,6 +216,9 @@ def main():
                 path("__panel_fixture__/", fixture),
                 path("__panel_shutdown__/", shutdown),
             ] + config.urls.urlpatterns
+            # The real API calendar probes above may already have populated
+            # Django's resolver. Publish the newly registered fixture routes.
+            clear_url_caches()
             cache.clear()
 
             class SafeRequestHandler(WSGIRequestHandler):

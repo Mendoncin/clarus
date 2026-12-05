@@ -52,7 +52,13 @@ def validate_config(m, env):
     }
     for key, value in expected.items():
         require(env.get(key) == value, f"explicit {key}")
-    require(env.get("DB_NAME") in {"bk023", "test_bk023"}, "database identity")
+    if m.get("profile") == "r5-f07":
+        from .systemic_r5 import BASE, TEST, validate_scope
+
+        validate_scope(m, env)
+        require(env.get("DB_NAME") in {BASE, TEST}, "R5 exact database identity")
+    else:
+        require(env.get("DB_NAME") in {"bk023", "test_bk023"}, "database identity")
     require(1024 < int(m["pg_port"]) < 65536, "PostgreSQL port")
     require(1024 < int(m["redis_port"]) < 65536, "Redis port")
     require(m["pg_port"] != m["redis_port"], "separate endpoints")
@@ -98,8 +104,14 @@ def resources(m=None):
         from .systemic_linux_support import resources_local
 
         return resources_local(m)
+    if m.get("profile") in {"ci-pg", "ci-redis"}:
+        from .systemic_ci import validate_resources
+
+        return validate_resources(m)
     validate_config(m, os.environ)
-    for kind in ("pg", "redis"):
+    for kind in (
+        ("pg",) if m.get("profile") in {"pg-only", "r5-f07"} else ("pg", "redis")
+    ):
         info = json.loads(docker("inspect", m[f"{kind}_id"]))[0]
         validate_container(m, kind, info)
     return m
@@ -148,6 +160,12 @@ def preflight():
                 cursor.fetchone() == ("bk023", "bk023"),
                 "PostgreSQL credentials/database",
             )
+    if m.get("profile") == "r5-f07":
+        from .systemic_r5 import validate_database
+
+        validate_database(m)
+    if m.get("profile") in {"pg-only", "ci-pg", "r5-f07"}:
+        return m
     client = redis.Redis(
         host=m["redis_host"] if m.get("profile") == "linux-prefork" else "127.0.0.1",
         port=m["redis_port"],
@@ -178,11 +196,16 @@ def configure(path):
         from .systemic_linux_support import configure_linux
 
         return configure_linux(path)
+    database = "bk023"
+    if m.get("profile") == "r5-f07":
+        from .systemic_r5 import validate_scope
+
+        database = validate_scope(m, os.environ)
     os.environ.update(
         BK023_MANIFEST=str(Path(path).resolve()),
         DB_HOST="127.0.0.1",
         DB_PORT=str(m["pg_port"]),
-        DB_NAME="bk023",
+        DB_NAME=database,
         DB_USER="bk023",
         DB_PASSWORD=m["run"],
         MEDIA_ROOT=str(Path(m["root"]) / "media"),
@@ -236,6 +259,11 @@ def child_environment():
         "BK023_BROKER",
         "BK023_CACHE",
         "DJANGO_SETTINGS_MODULE",
+        "GITHUB_ACTIONS",
+        "GITHUB_RUN_ID",
+        "GITHUB_RUN_ATTEMPT",
+        "GITHUB_JOB",
+        "BK023_PROFILE",
     )
     return {key: os.environ[key] for key in names if key in os.environ}
 
@@ -259,6 +287,13 @@ def publish_ready(path, payload):
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+
+
+def record_owned_worker(process, module):
+    """Cross-process cleanup corroboration; never authorizes killing a PID."""
+    root = Path(manifest()["root"])
+    with (root / "owned-worker-pids.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"pid": process.pid, "module": module}) + "\n")
 
 
 def main():

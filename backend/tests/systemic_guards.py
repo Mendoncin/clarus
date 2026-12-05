@@ -29,7 +29,19 @@ def install_database_guards():
                 not any(w.poll() is None for w in WORKERS),
                 "live worker before DB lifecycle",
             )
-            preflight()
+            m = preflight()
+            if m.get("profile") == "r5-f07":
+                from .systemic_r5 import BASE, TEST
+
+                # Django lifecycle methods must never target a third database
+                # just because an otherwise valid R5 manifest is installed.
+                creation = args[0]
+                configured = getattr(creation, "connection", None)
+                if configured is not None:
+                    require(
+                        configured.settings_dict["NAME"] in {BASE, TEST},
+                        "R5 lifecycle database identity",
+                    )
             return original(*args, **kwargs)
 
         return wrapped

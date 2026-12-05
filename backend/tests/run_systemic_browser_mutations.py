@@ -96,6 +96,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--only")
+    parser.add_argument(
+        "--evidence-root", help="separate P4 summaries; preserve historical evidence"
+    )
     args = parser.parse_args()
     from .systemic_provider import install
     from .systemic_support import configure, preflight, publish_ready
@@ -105,6 +108,8 @@ def main():
     preflight()
     source = Path(__file__).resolve().parents[2]
     raw = source / "docs/bk-023-evidence/local-only/p3"
+    if args.evidence_root:
+        raw = source / "docs/bk-023-evidence/local-only/p4/browser-mutations"
     raw.mkdir(parents=True, exist_ok=True)
     selected = [s for s in scenarios() if not args.only or s[0] == args.only]
     if not selected:
@@ -145,6 +150,9 @@ def main():
                     "      if (globalThis.__artificial && path === 'messages/' && method === 'POST') {globalThis.__artificialObserved=true;throw new TypeError('Artificial lost response');}\n      let data;",
                 )
                 secondary.write_text(code, encoding="utf-8")
+            worktree_sha = hashlib.sha256(
+                (source / "backend" / relative).read_bytes()
+            ).hexdigest()
             command = [
                 sys.executable,
                 "-m",
@@ -158,6 +166,12 @@ def main():
                 PYTHONPATH=str(copy / "backend"),
                 PYTHONDONTWRITEBYTECODE="1",
             )
+            mutant_evidence = raw / (name + "-executor")
+            mutant_evidence.mkdir(exist_ok=True)
+            command += ["--evidence-dir", str(mutant_evidence)]
+            mode = "S10" if "S10" in test else "S11"
+            browser_result = Path(m["root"]) / (mode + "-browser-result.json")
+            browser_result.unlink(missing_ok=True)
             run = subprocess.run(
                 command,
                 cwd=copy,
@@ -170,15 +184,48 @@ def main():
             )
             output = run.stdout + run.stderr
             (raw / f"{name}.log").write_text(output, encoding="utf-8")
+            from .systemic_evidence import assertion_detected
+
+            actual = json.loads(
+                (mutant_evidence / "pytest-results.json").read_text(encoding="utf-8")
+            )
+            browser = (
+                json.loads(browser_result.read_text(encoding="utf-8"))
+                if browser_result.exists()
+                else {}
+            )
+            failure = browser.get("failure", {})
+            raised_browser_assertion = (
+                failure.get("code") == "ERR_ASSERTION"
+                and failure.get("message", "").splitlines()[0] == assertion
+            )
+            exercised_deadline = (
+                failure.get("observedCheck") == assertion
+                and failure.get("message") == "P3_DEADLINE " + assertion
+            )
+            detected = assertion_detected(actual, assertion) or (
+                run.returncode == 1
+                and actual["counts"]["errors"] == 0
+                and (raised_browser_assertion or exercised_deadline)
+            )
             result = {
                 "mutation": name,
                 "source": relative,
                 "expected_assertion": assertion,
                 "exit": run.returncode,
-                "detected": run.returncode == 1
-                and assertion in output
-                and "1 failed" in output
-                and "ERROR at" not in output,
+                "detected": detected,
+                "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+                "browser_failure": {
+                    k: failure.get(k) for k in ("name", "code", "observedCheck")
+                },
+                "executed_failures": [
+                    r
+                    for r in actual["reports"]
+                    if r["status"] == "failed"
+                    and r.get("exception_message", "").startswith(
+                        "AssertionError: " + assertion
+                    )
+                ],
                 "original_sha256": hashlib.sha256(original).hexdigest(),
                 "mutant_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
             }
@@ -192,7 +239,22 @@ def main():
                     secondary.read_bytes()
                 ).hexdigest()
                 secondary.write_bytes(secondary_original)
+                assert secondary.read_bytes() == secondary_original
+                result["secondary_restored_sha256"] = hashlib.sha256(
+                    secondary.read_bytes()
+                ).hexdigest()
+                result["secondary_worktree_preserved"] = (
+                    hashlib.sha256(
+                        (
+                            source / "backend/apps/widget/static/widget/js/api.js"
+                        ).read_bytes()
+                    ).hexdigest()
+                    == result["secondary_original_sha256"]
+                )
             # Restoration run separates mutation detection from a broken baseline.
+            restored_evidence = raw / (name + "-restored-executor")
+            restored_evidence.mkdir(exist_ok=True)
+            command[-1] = str(restored_evidence)
             restored = subprocess.run(
                 command,
                 cwd=copy,
@@ -207,12 +269,23 @@ def main():
                 restored.stdout + restored.stderr, encoding="utf-8"
             )
             result["restored_exit"] = restored.returncode
+            result["restored_sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
+            result["worktree_preserved"] = (
+                hashlib.sha256((source / "backend" / relative).read_bytes()).hexdigest()
+                == worktree_sha
+            )
             results.append(result)
             publish_ready(raw / f"{name}.json", result)
             print(json.dumps(result), flush=True)
             if not result["detected"] or restored.returncode:
                 return 1
-    publish_ready(Path(m["root"]) / "P3-mutations.evidence.json", results)
+    output_path = (
+        Path(args.evidence_root) / "mutations.json"
+        if args.evidence_root
+        else Path(m["root"]) / "P3-mutations.evidence.json"
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    publish_ready(output_path, results)
     return 0
 
 

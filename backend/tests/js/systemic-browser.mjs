@@ -30,7 +30,9 @@ async function until(check, label, timeout = 15000) {
     if (value) return value;
     await pause(40);
   }
-  throw Error(`P3_DEADLINE ${label}`);
+  const error = Error(`P3_DEADLINE ${label}`);
+  error.observedCheck = label;
+  throw error;
 }
 async function localFetch(url, options) {
   assert.ok(origins.has(new URL(url).origin) || new URL(url).origin === debug, 'P3_NODE_NONLOOPBACK');
@@ -227,6 +229,10 @@ try {
   assert.ok(evidence.requests.some(r => r.method === 'POST' && r.path.endsWith('/sessions/') && r.status === 201));
   assert.ok(evidence.requests.some(r => r.method === 'POST' && r.path.endsWith('/messages/') && r.status === 201));
   console.log(`PASS ${config.mode}: real Chrome, HTTP, DOM, isolated storage and network evidence`);
+} catch (error) {
+  // D-13: the actually raised exception/check, separate from printed source.
+  evidence.failure = { name: error.name, code: error.code ?? null, message: error.message, observedCheck: error.observedCheck ?? null };
+  throw error;
 } finally {
   // Popen handle + live PID, CDP port file and command-line profile all identify
   // this process. Never enumerate or terminate somebody else's Chrome.

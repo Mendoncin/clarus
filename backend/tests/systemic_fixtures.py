@@ -70,6 +70,9 @@ class Worker:
             stderr=subprocess.STDOUT,
         )
         WORKERS.add(self.process)
+        from .systemic_support import record_owned_worker
+
+        record_owned_worker(self.process, "tests.systemic_worker")
         assert self.process.pid != os.getpid()
         ready = Path(self.m["root"]) / f"worker-{self.queue}-{self.process.pid}.ready"
         self.wait_ready(ready)

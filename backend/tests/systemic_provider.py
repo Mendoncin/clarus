@@ -18,6 +18,7 @@ _INSTALLED = False
 _TEST_PORTS = set()
 _SCRIPT_COUNTS = {}
 _SCRIPT_LOCK = threading.Lock()
+_RECORD_LOCK = threading.Lock()
 
 
 def vector(text):
@@ -37,10 +38,16 @@ def record(kind, params):
         "queue": os.environ.get("BK023_QUEUE", "pytest"),
         **params,
     }
-    CALLS.append(row)
     root = Path(os.environ["MEDIA_ROOT"]).parent
-    with (root / f"provider-{os.getpid()}.jsonl").open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(row, ensure_ascii=True) + "\n")
+    # S-04 has concurrent HTTP threads in one PID. Independent Windows append
+    # handles can overlap; keep the complete test-trace record under one lock.
+    # Each PID already has a separate file; no domain/provider behavior changes.
+    with _RECORD_LOCK:
+        CALLS.append(row)
+        with (root / f"provider-{os.getpid()}.jsonl").open(
+            "a", encoding="utf-8"
+        ) as stream:
+            stream.write(json.dumps(row, ensure_ascii=True) + "\n")
 
 
 def allow_test_port(port):
@@ -181,8 +188,9 @@ def install_network(m):
     else:
         allowed = {
             ("127.0.0.1", int(m["pg_port"])),
-            ("127.0.0.1", int(m["redis_port"])),
         }
+        if m.get("profile") not in {"pg-only", "ci-pg", "r5-f07"}:
+            allowed.add(("127.0.0.1", int(m["redis_port"])))
 
     def audit(event, args):
         if event in {"socket.connect", "socket.sendto"}:
