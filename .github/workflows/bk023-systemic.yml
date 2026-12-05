@@ -1,0 +1,122 @@
+name: BK-023 critical regression profiles
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  r1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+      - name: Install the repository pins and approved transport versions
+        run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
+      - name: R1 without services
+        env:
+          PYTHONPATH: backend
+        run: python -m tests.run_systemic --profile R1 --output docs/bk-023-evidence/ci/r1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bk023-r1
+          path: docs/bk-023-evidence/ci/r1
+          if-no-files-found: error
+  r2:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+        env:
+          POSTGRES_USER: bk023
+          POSTGRES_PASSWORD: ci-bootstrap-only
+          POSTGRES_DB: bk023
+        options: >-
+          --tmpfs /var/lib/postgresql
+          --publish 127.0.0.1::5432
+          --label clarus.bk023.ci-owner=${{ github.run_id }}-${{ github.run_attempt }}-r2
+          --label clarus.bk023.disposable=true
+          --health-cmd "pg_isready -h 127.0.0.1 -U bk023 -d bk023"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
+      - name: Prove disposable job-service identity
+        env:
+          PYTHONPATH: backend
+          PG_ID: ${{ job.services.postgres.id }}
+        run: python -m tests.systemic_ci --job r2 --pg-id "$PG_ID" --output "$RUNNER_TEMP/bk023-manifest-path"
+      - name: R2 PostgreSQL only
+        env:
+          PYTHONPATH: backend
+        run: python -m tests.run_systemic --profile R2 --manifest "$(cat "$RUNNER_TEMP/bk023-manifest-path")" --output docs/bk-023-evidence/ci/r2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bk023-r2
+          path: docs/bk-023-evidence/ci/r2
+          if-no-files-found: error
+  r3:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+        env:
+          POSTGRES_USER: bk023
+          POSTGRES_PASSWORD: ci-bootstrap-only
+          POSTGRES_DB: bk023
+        options: >-
+          --tmpfs /var/lib/postgresql --publish 127.0.0.1::5432
+          --label clarus.bk023.ci-owner=${{ github.run_id }}-${{ github.run_attempt }}-r3
+          --label clarus.bk023.disposable=true
+          --health-cmd "pg_isready -h 127.0.0.1 -U bk023 -d bk023"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7.4.11@sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b
+        options: >-
+          --tmpfs /data --publish 127.0.0.1::6379
+          --label clarus.bk023.ci-owner=${{ github.run_id }}-${{ github.run_attempt }}-r3
+          --label clarus.bk023.disposable=true
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
+      - name: Prove disposable job-service identities
+        env:
+          PYTHONPATH: backend
+          PG_ID: ${{ job.services.postgres.id }}
+          REDIS_ID: ${{ job.services.redis.id }}
+        run: python -m tests.systemic_ci --job r3 --pg-id "$PG_ID" --redis-id "$REDIS_ID" --output "$RUNNER_TEMP/bk023-manifest-path"
+      - name: R3 serial real-worker scenarios and historical integrations
+        env:
+          PYTHONPATH: backend
+        run: python -m tests.run_systemic --profile R3 --manifest "$(cat "$RUNNER_TEMP/bk023-manifest-path")" --output docs/bk-023-evidence/ci/r3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bk023-r3
+          path: docs/bk-023-evidence/ci/r3
+          if-no-files-found: error
