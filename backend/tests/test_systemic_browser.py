@@ -35,6 +35,7 @@ def run_browser(w, settings, mode, markers):
         root / f"{mode}-browser-result.json",
     )
     with browser_servers(w) as surfaces:
+        result.unlink(missing_ok=True)
         config.write_text(
             json.dumps(
                 {k: v for k, v in surfaces.items() if k != "requests"}

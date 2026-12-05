@@ -43,6 +43,7 @@ def failed_publish(w, doc):
     assert rows and rows[-1]["error_code"] == "publish_failed", (
         "PUBLISH_FAILURE_EVENT_MISSING"
     )
+    assert_publication_failure(rows, doc, w.a.institution.pk)
     doc.refresh_from_db()
     assert doc.status == "pending" and doc.file.file.size > 0
     assert doc.processing_attempt == 0 and not doc.chunks.exists()
@@ -50,6 +51,24 @@ def failed_publish(w, doc):
     with redis.Redis.from_url(w.app.conf.broker_url) as client:
         assert client.llen(w.worker.queue) == 0
     return rows
+
+
+def assert_publication_failure(rows, doc, institution_id):
+    assert len(rows) == 1, "PUBLISH_FAILURE_EVENT_CARDINALITY"
+    row = rows[0]
+    assert (
+        row["schema"] == "clarus.events/1"
+        and row["component"] == "celery"
+        and row["outcome"] == "failure"
+        and row["error_code"] == "publish_failed"
+        and row["task_name"] == "apps.documents.tasks.process_document"
+        and row.get("task_id") is None
+        and row["attempt"] == 1
+        and row["institution_id"] == institution_id
+        and row["document_id"] == doc.pk
+        and row["processing_generation"] == doc.processing_generation
+        and row["request_id"] == row["correlation_id"]
+    ), "PUBLISH_FAILURE_EVENT_CONTRACT"
 
 
 def test_S20_real_connection_refused(systemic):
@@ -145,8 +164,26 @@ def test_S21_silent_broker_external_watchdog(systemic):
                     "socket_connect_timeout": 4.0,
                     "socket_timeout": 5.0,
                 }
-                assert "task.publish_failed" in log_path.read_text()
-                assert "OperationalError" in log_path.read_text()
+                from config.observability.metrics import read_events
+
+                formatted, _ = read_events(
+                    log_path.read_text(encoding="utf-8").splitlines()
+                )
+                failures = [
+                    e
+                    for e in formatted
+                    if e["event"] == "task.publish_failed"
+                    and e.get("document_id") == doc.pk
+                ]
+                assert failures, "SILENT_PUBLISH_EVENT_MISSING"
+                assert_publication_failure(failures, doc, w.a.institution.pk)
+                assert failures[0]["exception_type"] == "OperationalError"
+                assert any(
+                    e["event"] == "http.request"
+                    and e.get("status_code") == 201
+                    and e.get("request_id") == failures[0]["request_id"]
+                    for e in formatted
+                ), "SILENT_PUBLISH_HTTP_CORRELATION"
                 classification = (
                     "CONFIRMED" if reason == "external watchdog" else "NOT REPRODUCED"
                 )
@@ -173,8 +210,7 @@ def test_S21_silent_broker_external_watchdog(systemic):
                     kombu=kombu.__version__,
                     redis=redis.__version__,
                     transport_options=dict(w.app.conf.broker_transport_options),
-                    publish_failed_observed="task.publish_failed"
-                    in log_path.read_text(),
+                    publish_failed_observed=bool(failures),
                     recovery="POST /process/ after restoring broker",
                     note="finite observation; watchdog is not a product SLA",
                 )

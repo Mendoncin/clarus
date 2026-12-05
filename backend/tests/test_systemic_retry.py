@@ -235,7 +235,7 @@ def test_S44_retry_republication_broker_failure_diagnostic(systemic):
         assert domain[-1]["outcome"] == "retry" and domain[-1]["recovery"] == "retry"
         assert domain[-1]["retry_status"] == "requested"
         failures = [e for e in terminal if e["event"] == "task.publish_failed"]
-        assert len(failures) == 1
+        assert len(failures) == 1, "RETRY_PUBLICATION_EVENT_MISSING"
         failure = failures[0]
         assert (
             failure["retry_status"] == "publish_failed"

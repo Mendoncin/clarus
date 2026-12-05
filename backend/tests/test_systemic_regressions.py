@@ -46,6 +46,9 @@ def test_X01_unchanged_body_with_owned_guarded_worker(
         )
         process = original(command, **kwargs)
         WORKERS.add(process)
+        from .systemic_support import record_owned_worker
+
+        record_owned_worker(process, "tests.systemic_x01_bootstrap")
         owned.append((process, command[command.index("-Q") + 1]))
         return process
 
