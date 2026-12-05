@@ -1,0 +1,168 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "B1",
+  "run_id": "e0b135422daf42cdb49ece300a6bba19",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_systemic_c01_validation.py"
+  ],
+  "preflight": "passed",
+  "cleanup": "passed; owned services retained",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+      "system_identifier": "7715143505633382443",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "executor": "pytest",
+      "exit_code": 0,
+      "complete": true,
+      "collected": 3,
+      "total_collected_before_deselection": 3,
+      "selected": [
+        "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+        "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+        "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]"
+      ],
+      "deselected": [],
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 0
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+          "status": "passed"
+        }
+      ],
+      "reports": [
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 6.446636699998635
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 4.596002100000987
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.32167280000066967
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.007164500000726548
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 7.257929600000352
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.5942746000000625
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004214200000205892
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 2.505362400001104
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.4595139000011841
+        }
+      ],
+      "name": "c01-boundary",
+      "duration_seconds": 27.060880000000907,
+      "pytest_exit_code": 0
+    }
+  ],
+  "limitations": [],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 131,
+    "test_databases": [],
+    "media_empty": true
+  },
+  "services_after": [
+    {
+      "kind": "postgresql",
+      "container_id": "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+      "system_identifier": "7715143505633382443",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "exit_code": 0,
+  "duration_seconds": 30.196243,
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+    "c01-boundary/pytest-results.json": "54ea9da400f8de1d07da5c9708b946b531e83f42a139fe51de3c96aebca06f38",
+    "c01-boundary/pytest.xml": "5d1cbcd67549e1d28453d9c47b7606f12028c74f87101ded37ace38007fc422e"
+  }
+}

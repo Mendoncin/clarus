@@ -1,0 +1,9 @@
+{
+  "file": "backend/tests/test_evaluation_phase_ef06_sut.py",
+  "before_sha256": "0709363e252fdca1ece6bbbb5ec56d2bdbf2dd14a4fceaea543d949397a92111",
+  "after_sha256": "8de9e8ae13357eaacbda72a7b4a0f044e78d4d7bc4d1620939f346f3597db29c",
+  "change": "only current import: bk022_capture_contract -> bk023_capture_contract",
+  "all_other_bytes_preserved": true,
+  "pins_and_assertions_modified": false,
+  "prior_index_preserved_sha256": "27be5ed7182c1f112345e9fcffd792352b32763f11b5f02ceca0274ed9359722"
+}

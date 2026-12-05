@@ -1,0 +1,29 @@
+{
+  "scenario": "S51",
+  "cases": [
+    {
+      "resource": "pg",
+      "profile": "R2",
+      "injection": "reversible pause of the exact verified owned service",
+      "exit_code": 3,
+      "test_bodies_executed": 0,
+      "destructive_cleanup_attempted": false,
+      "cleanup": "not_attempted: preflight rejected",
+      "diagnostic": "ENV rejected: pg bound loopback port"
+    },
+    {
+      "resource": "redis",
+      "profile": "R3",
+      "injection": "reversible pause of the exact verified owned service",
+      "exit_code": 3,
+      "test_bodies_executed": 0,
+      "destructive_cleanup_attempted": false,
+      "cleanup": "not_attempted: preflight rejected",
+      "diagnostic": "ENV rejected: redis bound loopback port"
+    }
+  ],
+  "observation": "Docker Desktop reports empty runtime Ports while paused, so strict resource preflight rejects before service connection; no skip or SQL cleanup",
+  "recovery": "For reversible unpause only, verified immutable ID, saved/manifest ownership, image, mounts and authoritative HostConfig loopback bindings; normal full preflight passed again after restoration. No production preflight was weakened.",
+  "development_note": "The first standard runtime-port validation also refused unpause; resource stayed safely paused until the same owned-ID/configured-binding proof was checked. Both services are restored.",
+  "shared_resources_touched": false
+}

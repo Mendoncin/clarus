@@ -1,0 +1,18 @@
+"""Final read-only process/source/resource inventory. Does not clean historical paths."""
+import hashlib,json,os,subprocess,sys,tempfile
+from pathlib import Path
+R=Path.cwd().resolve();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation';b=json.loads((P/'baseline.json').read_text());c=json.loads((P/'final-candidate.json').read_text());C=Path(c['candidate']);sys.path.insert(0,str(C/'backend'))
+from tests.systemic_evidence import source_inventory
+assert source_inventory(C)==b['source_sha256'];assert (C/'BK023_SOURCE_OWNER').read_text()==c['owner']
+code='Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "python.exe" -or $_.Name -eq "pythonw.exe" } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress'
+raw=subprocess.check_output(['powershell','-NoProfile','-Command',code],text=True,encoding='utf-8',errors='replace');ps=json.loads(raw) if raw.strip() else [];ps=ps if isinstance(ps,list) else [ps];(P/'processes-final.json').write_text(json.dumps(ps,indent=2))
+active=[v['ProcessId'] for v in ps if any(k in (v.get('CommandLine') or '') for k in ['-m pytest','tests.run_systemic','scoring_process.py','specialized_driver.py','symlink_driver.py','session_driver.py'])];assert not active,active
+containers=[json.loads(line) for line in subprocess.check_output(['docker','ps','-a','--no-trunc','--format','{{json .}}'],text=True).splitlines()]
+expected=json.loads((R/'docs/bk-023-evidence/p4/cleanup-final.json').read_text())['protected_container_ids_preserved'];assert sorted(v['ID'] for v in containers)==sorted(expected) and all(v['State']=='exited' for v in containers)
+(P/'containers-final.json').write_text(json.dumps(containers,indent=2))
+old=[]
+for p in sorted(Path(tempfile.gettempdir()).resolve().glob('clarus-ef02-*')):
+    st=p.lstat();old.append({'name':p.name,'is_directory':p.is_dir(),'is_symlink_or_junction':p.is_symlink() or p.is_junction(),'mtime_windows_epoch_seconds':st.st_mtime,'ownership_this_round':False,'action':'read-only metadata inventory; no removal'})
+(P/'historical-EF02-temporaries-private.json').write_text(json.dumps(old,indent=2))
+(D/'historical-EF02-temporaries.json').write_text(json.dumps({'count':len(old),'entries':[{'name_sha256':hashlib.sha256(v['name'].encode()).hexdigest(),'is_directory':v['is_directory'],'is_symlink_or_junction':v['is_symlink_or_junction'],'ownership_this_round':False,'removed':False} for v in old],'scope':'F8 read-only metadata; no content inspection, no operations on historical resources','new_global_started':False},indent=2))
+(D/'final-runtime-audit.json').write_text(json.dumps({'own_test_executor_PIDs_remaining':active,'own_containers_remaining':[],'historical_nine_exact_ids_preserved':expected,'historical_nine_stopped':True,'candidate':C.name,'candidate_owner_verified':True,'source_files533_equal':True,'source_frozen_during_R1_and_admission':True,'historical_temp_directories_inventoried':len(old),'historical_temp_directories_removed':0,'external_Chrome_and_PostgreSQL_not_operated':True,'no_process_killed_by_this_round':True},indent=2));print('Final runtime audit PASS; historical EF02 roots inventoried:',len(old))

@@ -1,0 +1,20 @@
+{
+  "executor": "pytest",
+  "exit_code": 3,
+  "collected": 0,
+  "total_collected_before_deselection": 1,
+  "selected": [],
+  "deselected": [
+    "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current"
+  ],
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 1
+  },
+  "results": [],
+  "reports": []
+}

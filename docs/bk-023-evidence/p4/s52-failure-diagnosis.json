@@ -1,0 +1,38 @@
+{
+  "failed_run": "r3-02",
+  "source_hashes_equal_to_first": true,
+  "corrupt_traces": [
+    {
+      "file": "provider-18880.jsonl",
+      "size": 123125,
+      "sha256": "ebb36de10711bc1adca600a3d5162479ae250d74e575895449df0cd07f8bb203",
+      "invalid": [
+        {
+          "line": 105,
+          "length": 798,
+          "nul_bytes": 0,
+          "error": "Expecting value: line 1 column 1 (char 0)",
+          "prefix_hex": "4e542d423c2f74726563686f3e5c6e3c2f646f63756d656e"
+        }
+      ]
+    }
+  ],
+  "product_classification": "not established; investigating concurrent test trace writer",
+  "cleanup_passed": true,
+  "no_automatic_retry": true,
+  "classification": "Defeito de harness: append concorrente sem lock no trace JSONL por PID; corrup??o persistida ap?s S04 contaminou o leitor estrito de filas posteriores",
+  "treatment": "Serialized whole trace records under a process-local lock; SDK/domain behavior unchanged. New deterministic delayed-write/thread control passed.",
+  "interrupted_services_disposed": true,
+  "cleanup": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 133,
+    "test_databases": [],
+    "unacked": 0,
+    "unacked_index": 0,
+    "broker_keys": 0,
+    "cache_keys": 0,
+    "media_empty": true
+  },
+  "private_trace_archive_sha256": "ddad1df320c48a2293543725c090469b9aa0203d83c9f91cb7b8143885ba8f2f"
+}

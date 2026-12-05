@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="R3" tests="1" failures="0" errors="1" skipped="0" time="1.184527"><testcase classname="R3" name="environment"><error message="ENV rejected: redis bound loopback port" /></testcase></testsuite>

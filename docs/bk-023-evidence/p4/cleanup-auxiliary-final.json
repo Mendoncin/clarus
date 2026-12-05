@@ -1,0 +1,61 @@
+{
+  "resource_set": "auxiliary-final",
+  "preflight": "passed",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 27,
+    "test_databases": [],
+    "unacked": 0,
+    "unacked_index": 0,
+    "broker_keys": 0,
+    "cache_keys": 0,
+    "media_empty": true
+  },
+  "services_before": [
+    {
+      "kind": "postgresql",
+      "container_id": "3a01d42d3f6437cfaa951033d41ab91c623dd0ca02a5f054dc88b2fe532454c9",
+      "system_identifier": "7714793690634137643",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "04b3edfe3d6fda2c415d43f2d90ac3ce60373a3df81f9e7013e5fda8c33d69fd",
+      "run_id": "5ea3180b48b150c230bba803a9654c2afae0c57a",
+      "version": "7.4.11",
+      "broker_db": 0,
+      "cache_db": 1,
+      "sentinel_db": 2,
+      "disposable_verified": true
+    }
+  ],
+  "removal_proof": [
+    {
+      "kind": "pg",
+      "container_id": "3a01d42d3f6437cfaa951033d41ab91c623dd0ca02a5f054dc88b2fe532454c9",
+      "image_id": "sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11",
+      "image_reference": "pgvector/pgvector:pg18",
+      "owner_label_verified": true,
+      "disposable_label_verified": true,
+      "tmpfs_verified": true,
+      "loopback_binding_verified": true,
+      "runtime_service_identity_verified_immediately_before_removal": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "04b3edfe3d6fda2c415d43f2d90ac3ce60373a3df81f9e7013e5fda8c33d69fd",
+      "image_id": "sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b",
+      "image_reference": "redis:7.4.11",
+      "owner_label_verified": true,
+      "disposable_label_verified": true,
+      "tmpfs_verified": true,
+      "loopback_binding_verified": true,
+      "runtime_service_identity_verified_immediately_before_removal": true
+    }
+  ],
+  "owned_service_ids_absent": true,
+  "shared_resource_mutations": false
+}

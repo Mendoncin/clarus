@@ -1,0 +1,9 @@
+{
+  "services_provisioned": false,
+  "test_executors_exited": true,
+  "only_owned_external_focal_directory_removed": true,
+  "private_archive_CRC_verified": true,
+  "private_archive_sha256": "1590323b13a9828bc324e55c8c15523cb61b2f65e522ff1ed151395bd407647b",
+  "candidate_and_both_execution_evidences_retained": true,
+  "prior_candidates_and_resources_untouched": true
+}

@@ -1,0 +1,113 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "collected": 4,
+  "total_collected_before_deselection": 4,
+  "selected": [
+    "backend/tests/test_systemic_historical_integration.py::test_historical_cache_between_processes",
+    "backend/tests/test_systemic_historical_integration.py::test_historical_foundation_real_worker",
+    "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+    "backend/tests/test_systemic_regressions.py::test_X01_unchanged_body_with_owned_guarded_worker"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_cache_between_processes",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_foundation_real_worker",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_regressions.py::test_X01_unchanged_body_with_owned_guarded_worker",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_cache_between_processes",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4818894999916665
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_cache_between_processes",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 9.371809200005373
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_cache_between_processes",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.20119640001212247
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_foundation_real_worker",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.3416521000035573
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_foundation_real_worker",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.2780259999854024
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_historical_integration.py::test_historical_foundation_real_worker",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.1567302000185009
+    },
+    {
+      "nodeid": "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4207575999898836
+    },
+    {
+      "nodeid": "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.323938099987572
+    },
+    {
+      "nodeid": "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.17096700001275167
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_regressions.py::test_X01_unchanged_body_with_owned_guarded_worker",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 2.8882777000253554
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_regressions.py::test_X01_unchanged_body_with_owned_guarded_worker",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 7.964716099988436
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_regressions.py::test_X01_unchanged_body_with_owned_guarded_worker",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.0130778000166174
+    }
+  ]
+}

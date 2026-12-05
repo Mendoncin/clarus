@@ -1,0 +1,113 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "collected": 4,
+  "total_collected_before_deselection": 4,
+  "selected": [
+    "backend/tests/test_systemic_readiness.py::test_C01_real_windows_delete_handle_then_release",
+    "backend/tests/test_systemic_readiness.py::test_C02_permanent_denial_reaches_existing_deadline",
+    "backend/tests/test_systemic_readiness.py::test_C03_readable_invalid_json_is_not_transient",
+    "backend/tests/test_systemic_readiness.py::test_unexpected_exit_and_readiness_identity_remain_strict"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C01_real_windows_delete_handle_then_release",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C02_permanent_denial_reaches_existing_deadline",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C03_readable_invalid_json_is_not_transient",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_unexpected_exit_and_readiness_identity_remain_strict",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C01_real_windows_delete_handle_then_release",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.21475029998691753
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C01_real_windows_delete_handle_then_release",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.10726340001565404
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C01_real_windows_delete_handle_then_release",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.17916269999113865
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C02_permanent_denial_reaches_existing_deadline",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.19180169998435304
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C02_permanent_denial_reaches_existing_deadline",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00228909999714233
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C02_permanent_denial_reaches_existing_deadline",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.2125811000005342
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C03_readable_invalid_json_is_not_transient",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.18239500001072884
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C03_readable_invalid_json_is_not_transient",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002478300011716783
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_C03_readable_invalid_json_is_not_transient",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.17626360000576824
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_unexpected_exit_and_readiness_identity_remain_strict",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.18851819998235442
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_unexpected_exit_and_readiness_identity_remain_strict",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.005048799997894093
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_readiness.py::test_unexpected_exit_and_readiness_identity_remain_strict",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.1975174999970477
+    }
+  ]
+}

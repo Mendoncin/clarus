@@ -1,0 +1,23 @@
+{
+  "collected_nodeids": [
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]"
+  ],
+  "count": 6,
+  "test_bodies_executed": 0,
+  "source_parameters": [
+    "django",
+    "openai",
+    "psycopg",
+    "django.db.models"
+  ],
+  "goldens": [
+    "G-01",
+    "G-05"
+  ],
+  "source_map_sha256": "9bded07263cc91fa654c32bb7a4436bf7f9b6c5d2209c7a1ac404ebbeedc8a17"
+}

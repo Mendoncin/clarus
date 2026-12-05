@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="1.763" timestamp="2026-12-02T23:10:01.167069-03:00" hostname="BiosNotebooks"><testcase classname="pytest" name="internal" time="0.000"><error message="internal error">Traceback (most recent call last):
+  File "[private-path]", line 330, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+                         ~~~~^^^^^^^^^^^^^^^^^
+  File "[private-path]", line 383, in _main
+    config.hook.pytest_collection(session=session)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "[private-path]", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "[private-path]", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[private-path]", line 195, in _multicall
+    raise exception
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private-path]", line 803, in pytest_collection
+    return (yield)
+            ^^^^^
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private-path]", line 99, in pytest_collection
+    return (yield)
+            ^^^^^
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private-path]", line 1445, in pytest_collection
+    return (yield)
+            ^^^^^
+  File "[private-path]", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "[private-path]", line 394, in pytest_collection
+    session.perform_collect()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "[private-path]", line 872, in perform_collect
+    hook.pytest_collection_modifyitems(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        session=self, config=self.config, items=items
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "[private-path]", line 197, in __call__
+    return self._hookexec(
+           ~~~~~~~~~~~~~~^
+        self.name, self._hookimpls.copy(), call_kwargs, firstresult
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "[private-path]", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[private-path]", line 195, in _multicall
+    raise exception
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private-path]", line 437, in pytest_collection_modifyitems
+    res = yield
+          ^^^^^
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private-path]", line 367, in pytest_collection_modifyitems
+    res = yield
+          ^^^^^
+  File "[private-path]", line 167, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "[private]\backend\tests\systemic_evidence.py", line 147, in pytest_collection_modifyitems
+    yield
+  File "[private-path]", line 180, in _multicall
+    teardown.send(result)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "[private]\backend\tests\systemic_r5.py", line 87, in pytest_collection_modifyitems
+    require(sum(item.nodeid == ADAPTED for item in items) == 1, "R5 adapter absent/duplicated")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[private]\backend\tests\systemic_support.py", line 17, in require
+    raise EnvironmentRejected(f"ENV rejected: {resource}")
+tests.systemic_support.EnvironmentRejected: ENV rejected: R5 adapter absent/duplicated</error></testcase></testsuite></testsuites>

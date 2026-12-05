@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="15.666" timestamp="2026-12-02T16:42:58.803352-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_broker" name="test_S21_silent_broker_external_watchdog" time="14.809"><failure message="AssertionError: SILENT_PUBLISH_EVENT_MISSING&#10;assert []">backend\tests\test_systemic_broker.py:178: in test_S21_silent_broker_external_watchdog
+    assert failures, "SILENT_PUBLISH_EVENT_MISSING"
+E   AssertionError: SILENT_PUBLISH_EVENT_MISSING
+E   assert []</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,27 @@
+{
+  "gate": "G-D14-01 / B1",
+  "status": "passed",
+  "recorded_at_utc": "2026-12-03T17:51:10.409740+00:00",
+  "initial_order_proof": "b1-gate-initial.json",
+  "initial_order_proof_sha256": "0339c67a9c9b96882732e5c2b33b2c437dd803c6bd40446ddaa9a623b8cc346d",
+  "precedence": "Initial B1 proof preceded all F07 identity changes; current attestation revalidates the formatted boundary using DB_NAME=bk023/test_bk023",
+  "source_sha256": {
+    "backend/tests/systemic_c01.py": "f43686d036254866058de53b0c7238283d591e42faa32c40770241c137570d5c",
+    "backend/tests/test_systemic_c01_safety.py": "9272cf39615e1ef390bcad101cf9e1527306020434e6323ef081d035dde5d6a1",
+    "backend/tests/test_systemic_c01_validation.py": "60a82a5e87fa54478185f9e52dfda71420a107e0fb80e8feb0089316818fbee0"
+  },
+  "negative_controls": 14,
+  "controls_summary": "r1-final/summary.json",
+  "real_validation_summary": "b1-final-real-resource/summary.json",
+  "real_counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "real_cleanup": "passed; owned services retained",
+  "real_summary_sha256": "18655a7d3e8313e58468935f7a0944f44b305531738ab6bedef6b5ad8dc06f48",
+  "review": "same structural argv/SQL/cluster/ownership boundary; current source revalidated after formatting; original history retained"
+}

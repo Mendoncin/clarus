@@ -1,0 +1,629 @@
+{
+  "baseline": [
+    {
+      "scenario": "widget",
+      "exit_code": 0,
+      "duration": 7.231199000001652,
+      "passed": 0,
+      "failed": 0,
+      "failures": [],
+      "summary": "PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls."
+    },
+    {
+      "scenario": "feedback",
+      "exit_code": 1,
+      "duration": 7.607897399982903,
+      "passed": 32,
+      "failed": 1,
+      "failures": [
+        "FAIL browser scenario: AssertionError [ERR_ASSERTION]: initial keyboard focus: {\"tag\":\"BODY\",\"hasFocus\":false,\"disabled\":false}"
+      ],
+      "summary": "Feedback browser checks: 32 passed, 1 failed. Real Chrome/Django/PostgreSQL; mocked RAG. No screen reader was tested."
+    },
+    {
+      "scenario": "panel",
+      "exit_code": 1,
+      "duration": 12.019503799994709,
+      "passed": 55,
+      "failed": 4,
+      "failures": [
+        "FAIL canonical v5 panel separates H F T and exact Feedback: Expected values to be strictly equal:",
+        "FAIL v4 API keeps all sensitive metrics withheld and feedback live: Expected values to be strictly equal:",
+        "FAIL v5 contract keeps cohort families withheld and separately labels Feedback: Expected values to be strictly equal:",
+        "FAIL second Institution Analytics is exactly its own Feedback: Expected values to be strictly equal:"
+      ],
+      "summary": "Panel browser checks: 55 passed, 4 failed. Chrome + Django sessions + isolated PostgreSQL; test mail backend and mocked processing. No screen reader or external SMTP was tested."
+    }
+  ],
+  "diagnostic_focus": [
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BODY",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BODY",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "negative",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BUTTON",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "comment",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BUTTON",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "save",
+      "before": {
+        "tag": "TEXTAREA",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "TEXTAREA",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BUTTON",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "negative",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BUTTON",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "comment",
+      "before": {
+        "tag": "BODY",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BODY",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": false,
+        "tag": "BUTTON",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BODY",
+        "hasFocus": false
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "negative",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "comment",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "save",
+      "before": {
+        "tag": "TEXTAREA",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "negative",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "comment",
+      "before": {
+        "tag": "BODY",
+        "hasFocus": false
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    },
+    {
+      "action": "positive",
+      "before": {
+        "tag": "BUTTON",
+        "hasFocus": true
+      },
+      "host": {
+        "frame": true,
+        "tag": "IFRAME",
+        "hasFocus": true
+      }
+    }
+  ],
+  "diagnostic_logs": [
+    {
+      "channel": "chat",
+      "logs": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "channel": "widget",
+      "logs": [
+        "Permissions policy violation: focus-without-user-activation is not allowed in this document.",
+        "Permissions policy violation: focus-without-user-activation is not allowed in this document."
+      ]
+    }
+  ],
+  "diagnostic_panel": [
+    {
+      "utc": "2026-12-02T19:16:36.426Z",
+      "v4": {
+        "definitions_version": 4,
+        "policy_version": "v4-geometric-1-dfa61a1cc925:kg-op2",
+        "month": "2026-10",
+        "available_months": [
+          "2026-10"
+        ],
+        "publication": {
+          "state": "withheld_by_policy"
+        },
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "messages": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "quality": {
+          "feedback": {
+            "positive": 0,
+            "negative": 0,
+            "total": 0,
+            "positive_rate": null,
+            "negative_rate": null
+          },
+          "feedback_semantics": "current_state_by_created_at",
+          "fallback": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "knowledge": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        }
+      },
+      "v5": {
+        "definitions_version": 5,
+        "cohort_month": "2026-10",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-10",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 0,
+          "negative": 0,
+          "total": 0,
+          "positive_rate": null,
+          "negative_rate": null
+        }
+      },
+      "explicit": {
+        "definitions_version": 5,
+        "cohort_month": "2026-11",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-11",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 2,
+          "negative": 1,
+          "total": 3,
+          "positive_rate": 0.6667,
+          "negative_rate": 0.3333
+        }
+      },
+      "text": "UtilizaÃ§Ã£o Â· coorte 2026-10Conversas iniciadasDivulgaÃ§Ã£o bloqueada pela polÃ­ticaIntensidade de perguntas por conversaDivulgaÃ§Ã£o bloqueada pela polÃ­ticaFallback Â· 2026-Q4Conversas respondidas com ao menos um fallbackDivulgaÃ§Ã£o bloqueada pela polÃ­ticaConhecimento Â· 2026-Q4Tipos de lacunas recorrentesDivulgaÃ§Ã£o bloqueada pela polÃ­ticaFeedback exato Â· 2026-10AvaliaÃ§Ãµes recebidas0AvaliaÃ§Ãµes positivas0AvaliaÃ§Ãµes negativas0ProporÃ§Ã£o positivaâ€”ProporÃ§Ã£o negativaâ€”"
+    },
+    {
+      "definitions_version": 5,
+      "cohort_month": "2026-10",
+      "quarter": "2026-Q4",
+      "utilization": {
+        "conversations_started": {
+          "state": "withheld_by_policy"
+        },
+        "question_intensity": {
+          "state": "withheld_by_policy"
+        }
+      },
+      "conversation_fallback": {
+        "state": "withheld_by_policy"
+      },
+      "knowledge_gaps": {
+        "state": "withheld_by_policy",
+        "taxonomy_version": 2,
+        "coverage": "partial",
+        "themes": []
+      },
+      "feedback_month": "2026-10",
+      "feedback_semantics": "current_state_by_created_at",
+      "feedback": {
+        "positive": 0,
+        "negative": 0,
+        "total": 0,
+        "positive_rate": null,
+        "negative_rate": null
+      }
+    }
+  ],
+  "newly_exercised_pass_labels": [
+    "widget: positive Enter keeps focus while saving",
+    "widget: persistent saving announcement",
+    "widget: busy keyboard activation does not duplicate PUT",
+    "widget: positive Enter keeps focus after success",
+    "widget: positive server-confirmed selection",
+    "widget: persistent success announcement",
+    "widget: negative Enter keeps focus while saving",
+    "widget: persistent saving announcement",
+    "widget: busy keyboard activation does not duplicate PUT",
+    "widget: negative Enter keeps focus after success",
+    "widget: negative server-confirmed selection",
+    "widget: persistent success announcement",
+    "widget: Comentar Enter keeps focus within same Message",
+    "widget: unrelated rerender preserves draft and selection",
+    "widget: unrelated render does not repeat announcements",
+    "widget: Salvar Enter keeps focus during save",
+    "widget: Salvar Enter keeps focus after save",
+    "widget: comment remains literal text",
+    "widget: closing editor falls back within same Message",
+    "widget: error preserves Feedback button focus",
+    "widget: error announced through persistent region",
+    "widget: local 404 preserves chat and sources",
+    "widget: async completion respects manually moved focus",
+    "widget: reload restores persisted comment",
+    "widget: stale completion cannot steal focus",
+    "widget: stale success is not announced in another view",
+    "Widget: controls run inside iframe"
+  ],
+  "original_smokes_modified": false,
+  "diagnostic_focus_result": {
+    "passed": 59,
+    "failed": 1,
+    "failure": "widget: CSP remains intact; Permissions Policy log matched broad violat regex"
+  },
+  "classification": "Harness defects (focus preparation and calendar fixture); no implicit acceptance",
+  "final_explicit_month_diagnostic": [
+    {
+      "utc": "2026-12-02T20:01:17.780Z",
+      "v4": {
+        "definitions_version": 4,
+        "policy_version": "v4-geometric-1-dfa61a1cc925:kg-op2",
+        "month": "2026-10",
+        "available_months": [
+          "2026-10"
+        ],
+        "publication": {
+          "state": "withheld_by_policy"
+        },
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "messages": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "quality": {
+          "feedback": {
+            "positive": 0,
+            "negative": 0,
+            "total": 0,
+            "positive_rate": null,
+            "negative_rate": null
+          },
+          "feedback_semantics": "current_state_by_created_at",
+          "fallback": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "knowledge": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        }
+      },
+      "v5": {
+        "definitions_version": 5,
+        "cohort_month": "2026-10",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-10",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 0,
+          "negative": 0,
+          "total": 0,
+          "positive_rate": null,
+          "negative_rate": null
+        }
+      },
+      "explicit": {
+        "definitions_version": 5,
+        "cohort_month": "2026-11",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-11",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 2,
+          "negative": 1,
+          "total": 3,
+          "positive_rate": 0.6667,
+          "negative_rate": 0.3333
+        }
+      },
+      "v4explicit": {
+        "definitions_version": 4,
+        "policy_version": "v4-geometric-1-dfa61a1cc925:kg-op2",
+        "month": "2026-11",
+        "available_months": [
+          "2026-10"
+        ],
+        "publication": {
+          "state": "withheld_by_policy"
+        },
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "messages": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "quality": {
+          "feedback": {
+            "positive": 2,
+            "negative": 1,
+            "total": 3,
+            "positive_rate": 0.6667,
+            "negative_rate": 0.3333
+          },
+          "feedback_semantics": "current_state_by_created_at",
+          "fallback": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "knowledge": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        }
+      },
+      "text": "Utilização · coorte 2026-10Conversas iniciadasDivulgação bloqueada pela políticaIntensidade de perguntas por conversaDivulgação bloqueada pela políticaFallback · 2026-Q4Conversas respondidas com ao menos um fallbackDivulgação bloqueada pela políticaConhecimento · 2026-Q4Tipos de lacunas recorrentesDivulgação bloqueada pela políticaFeedback exato · 2026-10Avaliações recebidas0Avaliações positivas0Avaliações negativas0Proporção positiva—Proporção negativa—"
+    },
+    {
+      "default": {
+        "definitions_version": 5,
+        "cohort_month": "2026-10",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-10",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 0,
+          "negative": 0,
+          "total": 0,
+          "positive_rate": null,
+          "negative_rate": null
+        }
+      },
+      "explicit": {
+        "definitions_version": 5,
+        "cohort_month": "2026-11",
+        "quarter": "2026-Q4",
+        "utilization": {
+          "conversations_started": {
+            "state": "withheld_by_policy"
+          },
+          "question_intensity": {
+            "state": "withheld_by_policy"
+          }
+        },
+        "conversation_fallback": {
+          "state": "withheld_by_policy"
+        },
+        "knowledge_gaps": {
+          "state": "withheld_by_policy",
+          "taxonomy_version": 2,
+          "coverage": "partial",
+          "themes": []
+        },
+        "feedback_month": "2026-11",
+        "feedback_semantics": "current_state_by_created_at",
+        "feedback": {
+          "positive": 1,
+          "negative": 0,
+          "total": 1,
+          "positive_rate": 1,
+          "negative_rate": 0
+        }
+      }
+    }
+  ]
+}

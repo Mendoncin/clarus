@@ -1,0 +1,9 @@
+{
+  "original": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+  "adapted": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+  "property": "real pg_dump/restore with continuity of external authority",
+  "original_collected": false,
+  "original_deselected": false,
+  "adapted_selected": true,
+  "adapted_result": "passed"
+}

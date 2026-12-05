@@ -1,0 +1,18 @@
+{
+  "phase": "dependencies_ready",
+  "pip_bootstrap_SHA256": "356e0d0de21cdc348c3394084d90939b85e4246c4d14c76aee6ca4f46646ea98",
+  "pip_bootstrap_source": "https://bootstrap.pypa.io/get-pip.py",
+  "dependencies_exit_code": 0,
+  "dependency_steps": [
+    {
+      "step": "linux-pip-bootstrap",
+      "exit_code": 0,
+      "seconds_monotonic": 4.956128556999829
+    },
+    {
+      "step": "linux-install-pins",
+      "exit_code": 0,
+      "seconds_monotonic": 47.15559890699933
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "Historical P4 document versions as of D14 audit. Original old index remains immutable; its document entries identify these exact historical bytes. New index will bind current coordination checkpoint and remediation report.",
+  "documents": {
+    "docs/bk-023-p4-implementation-report.md": {
+      "historical_sha256": "9de88253880cfacaa5eda34d5f8c4e1494079c8a07709a995fd12503267ae32a",
+      "preserved_snapshot": "docs/bk-023-evidence/p4-d14/history/bk-023-p4-implementation-report.md.snapshot.txt",
+      "original_link_resolution_base": "docs/"
+    },
+    "docs/bk-023-p4-coordination-checkpoint.md": {
+      "historical_sha256": "322b3f81d7d90bb21c6895ca6cc001da0de20f20572f2a98482dbbf9119158eb",
+      "preserved_snapshot": "docs/bk-023-evidence/p4-d14/history/bk-023-p4-coordination-checkpoint.md.snapshot.txt",
+      "original_link_resolution_base": "docs/"
+    },
+    "docs/bk-023-p4-legacy-triage.md": {
+      "historical_sha256": "320873cfecae04d3cd2808330af40a62f2b7f960d2fa200657ad5f7d43f8edaf",
+      "preserved_snapshot": "docs/bk-023-evidence/p4-d14/history/bk-023-p4-legacy-triage.md.snapshot.txt",
+      "original_link_resolution_base": "docs/"
+    },
+    "docs/bk-023-p4-runbook.md": {
+      "historical_sha256": "1e8d1d508626a7795c22426fbe458067568ee2650a4d2a0659fb8673deecb9aa",
+      "preserved_snapshot": "docs/bk-023-evidence/p4-d14/history/bk-023-p4-runbook.md.snapshot.txt",
+      "original_link_resolution_base": "docs/"
+    }
+  }
+}

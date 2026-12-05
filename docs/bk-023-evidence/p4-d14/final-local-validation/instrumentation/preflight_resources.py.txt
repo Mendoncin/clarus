@@ -1,0 +1,58 @@
+"""Representative new PG/Redis services for environmental admission, before F07 gates."""
+import hashlib,json,os,shutil,socket,subprocess,sys,tempfile,time,uuid,zipfile
+from pathlib import Path
+R=Path.cwd().resolve();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation';state=json.loads((P/'final-candidate.json').read_text());C=Path(state['candidate'])
+sys.path.insert(0,str(C/'backend'));from tests.systemic_support import configure,resources,preflight,validate_container,docker
+from tests.systemic_provider import install
+from tests.systemic_evidence import source_inventory
+def save(p,d):p.write_text(json.dumps(d,indent=2))
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def all_containers():return json.loads('['+docker('ps','-a','--no-trunc','--format','{{json .}}').replace('\n',',')+']')
+protected=json.loads((R/'docs/bk-023-evidence/p4/cleanup-final.json').read_text())['protected_container_ids_preserved']
+phase=sys.argv[1]
+if phase=='prepare':
+    assert state['R1_exit_code']==0 and source_inventory(C)==state['source_sha256'];before=all_containers();assert set(r['ID'] for r in before)==set(protected) and all(r['State']=='exited' for r in before)
+    token=uuid.uuid4().hex;root=Path(tempfile.gettempdir()).resolve()/('clarus-bk023-'+token);root.mkdir();(root/'owner').write_text(token);(root/'media').mkdir()
+    ports=[]
+    for _ in range(2):
+        with socket.socket() as s:s.bind(('127.0.0.1',0));ports.append(s.getsockname()[1])
+    assert len(set(ports))==2 and 55432 not in ports
+    m={'run':token,'root':str(root),'pg_port':ports[0],'redis_port':ports[1],'purpose':'R5 environmental admission only; F07 not enabled'}
+    path=root/'manifest.json';save(path,m);save(P/'preflight-services-state.json',m)
+    for kind,image,internal,target,options,command in [('pg','pgvector/pgvector:pg18',5432,'/var/lib/postgresql',['-e','POSTGRES_USER=bk023','-e','POSTGRES_PASSWORD='+token,'-e','POSTGRES_DB=bk023'],[]),('redis','redis:7.4.11',6379,'/data',[],['redis-server','--appendonly','no'])]:
+        m[kind+'_id']=docker('run','-d','--name','bk023-'+kind+'-'+token,'--label','clarus.bk023.owner='+token,'--label','clarus.bk023.disposable=true','--label','clarus.bk023.purpose=final-environment-admission','--network','bridge','--tmpfs',target,'-p',f'127.0.0.1:{m[kind+"_port"]}:{internal}',*options,image,*command);save(path,m);save(P/'preflight-services-state.json',m)
+        validate_container(m,kind,json.loads(docker('inspect',m[kind+'_id']))[0])
+    start=time.monotonic()
+    while subprocess.run(['docker','exec',m['pg_id'],'pg_isready','-h','127.0.0.1','-U','bk023'],capture_output=True).returncode:
+        assert time.monotonic()-start<90;time.sleep(.25)
+    env=dict(os.environ,PYTHONPATH=str(C/'backend'),PYTHONDONTWRITEBYTECODE='1',PYTHONIOENCODING='utf-8')
+    with (P/'preflight-identify.log').open('w') as log:subprocess.run([sys.executable,'-B','-m','tests.systemic_support','--identify',str(path)],cwd=C,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+    m=json.loads(path.read_text());save(P/'preflight-services-state.json',m);configure(path);resources(m);install(m);preflight()
+    services=[]
+    for kind in ['pg','redis']:
+        info=json.loads(docker('inspect',m[kind+'_id']))[0];image=json.loads(docker('image','inspect',info['Image']))[0]
+        services.append({'kind':kind,'container_id':info['Id'],'image_tag':info['Config']['Image'],'image_id':info['Image'],'image_repo_digests':image.get('RepoDigests'),'labels_disposable_and_owner_valid':True,'label_purpose':'final-environment-admission','loopback_port':m[kind+'_port'],'tmpfs':info['HostConfig']['Tmpfs'],'new_for_this_round':True})
+    (D/'preflight').mkdir(exist_ok=True);save(D/'preflight/services.json',{'services':services,'D12_preflight_passed':True,'PG_system_identifier':m['pg_system_id'],'Redis_server_run_id':m['redis_run_id'],'owning_lab':'normal bk023, before environmental admission; not F07','representativeness':'both required service processes active with prescribed images/tmpfs/loopback; global database and workloads intentionally not enabled before admission','B1_B2_B3_final_gates_required_after_environmental_admission':True,'historical_nine_preserved':True})
+    print('Representative own PG/Redis ready; identities/sentinel and D12 verified; no F07/global enabled.',flush=True)
+elif phase=='cleanup':
+    m=json.loads((P/'preflight-services-state.json').read_text());root=Path(m['root']);configure(root/'manifest.json');resources(m);install(m);preflight()
+    import psycopg,redis
+    with psycopg.connect(host='127.0.0.1',port=m['pg_port'],dbname='bk023',user='bk023',password=m['run']) as c:
+        clients=c.execute("SELECT pid FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND backend_type='client backend'").fetchall();assert not clients
+        assert {r[0] for r in c.execute('SELECT datname FROM pg_database').fetchall()}=={'bk023','postgres','template0','template1'}
+    with redis.Redis(host='127.0.0.1',port=m['redis_port'],db=0) as c:assert c.dbsize()==0
+    with redis.Redis(host='127.0.0.1',port=m['redis_port'],db=1) as c:assert c.dbsize()==0
+    with redis.Redis(host='127.0.0.1',port=m['redis_port'],db=2) as c:assert c.keys()==[b'bk023:owner']
+    assert not list((root/'media').iterdir())
+    for kind in ['pg','redis']:
+        info=json.loads(docker('inspect',m[kind+'_id']))[0];validate_container(m,kind,info);docker('rm','-f',m[kind+'_id'])
+    after=all_containers();assert set(r['ID'] for r in after)==set(protected) and all(r['State']=='exited' for r in after)
+    assert (root/'owner').read_text()==m['run'] and root.name=='clarus-bk023-'+m['run'];assert not any(p.is_symlink() or p.is_junction() for p in root.rglob('*'))
+    archive=P/'preflight-services-raw.zip';assert not archive.exists();manifest={p.relative_to(root).as_posix():sha(p) for p in root.rglob('*') if p.is_file()}
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+        for n in manifest:z.write(root/n,n)
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        for n,h in manifest.items():assert hashlib.sha256(z.read(n)).hexdigest()==h
+    shutil.rmtree(root);save(D/'preflight/cleanup.json',{'passed':True,'exact_container_ids_removed':[m['pg_id'],m['redis_id']],'no_client_backends_or_workers':True,'no_extra_databases':True,'broker_cache_empty':True,'only_owner_sentinel_in_Redis_DB2':True,'media_empty':True,'archive_sha256':sha(archive),'archive_CRC_SHA_verified':True,'own_root_removed':True,'historical_nine_exact_ids_and_stopped_states_preserved':True,'candidate_preserved':True})
+    print('Preflight-only pair safely disposed by immutable IDs; historical nine preserved.',flush=True)

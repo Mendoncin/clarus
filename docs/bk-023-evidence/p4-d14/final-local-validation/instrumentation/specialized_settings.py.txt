@@ -1,0 +1,9 @@
+"""Infrastructure-only settings for the exact disposable evaluation laboratory."""
+import json,os
+from pathlib import Path
+from config.settings.test import *  # noqa
+m=json.loads(Path(os.environ['BK023_SPECIALIZED_MANIFEST']).read_text())
+assert m['specialized_base']=='clarus_eval_'+m['run'] and m['specialized_test']=='test_'+m['specialized_base']
+DATABASES['default']['NAME']=m['specialized_base']
+DATABASES['default']['TEST']={'NAME':m['specialized_test']}
+assert DATABASES['default']['HOST']=='127.0.0.1' and str(DATABASES['default']['PORT'])==str(m['pg_port'])

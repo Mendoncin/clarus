@@ -1,0 +1,167 @@
+# BK-023 P4 — checkpoint de retomada EF02 após a parte 1 do aditivo D-14
+
+**Primeira parte concluída; parar antes de EF02. BK-023 permanece aberto.**
+Esta sessão executou somente os focais EF06/BK-022/BK-023. Não executou os 30
+EF02, o diagnóstico de 300 segundos nem R5 global. Para iniciar a próxima fase,
+aguardar instrução que a ative e observar o escopo completo do aditivo aprovado.
+
+## Estado Git e alteração autorizada
+
+- Worktree `clarus-bk023`; branch `feat/bk-023-systemic-tests`.
+- HEAD `e6a0d5d0627d576fb1036f5071ec79b73a79cda1`; onze commits P1–P3 preservados;
+  staging vazio. Não criar commit/push/PR/merge/rebase/amend nem alterar outros worktrees.
+- Única mudança de código desta parte: em `backend/tests/test_evaluation_phase_ef06_sut.py`,
+  `from . import bk022_capture_contract as current` passou a importar
+  `bk023_capture_contract`. Asserções, pins, contratos e demais bytes/EOL do arquivo
+  foram preservados. Nenhuma alteração EF02 ou produtiva foi feita.
+- O SHA bruto atual desse arquivo no worktree é
+  `8de9e8ae13357eaacbda72a7b4a0f044e78d4d7bc4d1620939f346f3597db29c`.
+  O SHA canônico LF da candidata é
+  `7458a3e43a6993f5a2c183141e98d7638ccbff1c122f09a4e71a9e94e94b0e2c`.
+
+## Candidata que deve ser recuperada
+
+Nova cópia canônica LF, fora do OneDrive:
+`%LOCALAPPDATA%\Temp\clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a`.
+O nome é um identificador de cópia de fontes, não um banco nem credencial.
+
+A autoridade local de caminho/ambiente é o arquivo ignorado
+`docs/bk-023-evidence/local-only/p4/d14/aditivo-ef06/candidate.json`:
+
+- `candidate_path_resolved`: usar o caminho longo canônico Windows. Não reutilizar
+  o alias 8.3 de `candidate_path` como `rootdir` do pytest.
+- `python_executable`: intérprete Windows usado nos focais, do venv existente,
+  somente lido. Python 3.13.15/Unicode 15.1 no ambiente da rodada anterior;
+  confirmar versões na retomada, sem instalar/atualizar dependências por inferência.
+- `source_sha256`: mapa dos 533 arquivos; conferir todos antes de usar a candidata.
+- `selected_files`: os cinco módulos focais já executados; não é a seleção EF02.
+- `corrected_focal_exit_code=0` e `source_frozen_after_corrected_focal=true`.
+- `focal_temporary_archived_and_removed=true`: o diretório externo dos focais foi
+  arquivado/removido. A candidata e os resultados privados permanecem para revisão.
+
+[Mapa público da candidata](bk-023-evidence/p4-d14/aditivo-ef06/candidate-proof.json):
+532 hashes iguais aos da candidata `resumption-final` da R5 anterior; apenas o
+arquivo EF06 acima difere. Não editar nem reutilizar a candidata anterior como
+se ela incorporasse essa correção. R1–R4 e a R5 anteriores continuam históricos,
+com seus próprios mapas; não foram repetidos sobre esta candidata.
+
+## Focais encerrados — não repetir indiscriminadamente
+
+| Módulo | Passed |
+|---|---:|
+| `test_evaluation_phase_ef06_sut.py` | 61 |
+| `test_evaluation_phase_ef06.py` | 31 |
+| `test_evaluation_phase_ef06_mutations.py` | 9 |
+| `test_bk022_capture_contract.py` | 26 |
+| `test_bk023_capture_contract.py` | 1 |
+| **Total** | **128** |
+
+Exit 0, zero failed/errors/skips/deselected/not_run; 128 pares JUnit únicos e
+nodeids com módulo. Os guards de seleção permitiram somente esses cinco arquivos
+sem marcadores/fixtures de banco; nenhum PostgreSQL/Redis foi provisionado.
+O conftest conservou o bloqueio de clientes SDK reais e pytest-django manteve o
+bloqueio de DB para testes não autorizados a usá-lo.
+
+A primeira tentativa focal, preservada em `aditivo-ef06/focal/`, teve 127 passed
++ 1 failed: o controlador escolheu `basetemp` dentro da candidata e o writer
+recusou corretamente `Unsafe comparison destination`. Também havia identidades
+com caminho 8.3 fora do rootdir. A correção foi só no controlador: caminho longo e
+raiz externa própria, sem modificar código/asserts/pins. A mesma seleção foi
+reexecutada uma vez em `focal-final/`, 128/128 verdes.
+
+[Resumo final](bk-023-evidence/p4-d14/aditivo-ef06/focal-final/summary.json) ·
+[JSON](bk-023-evidence/p4-d14/aditivo-ef06/focal-final/pytest/pytest-results.json) ·
+[JUnit](bk-023-evidence/p4-d14/aditivo-ef06/focal-final/pytest/pytest.xml).
+
+## EF02 — estado e instruções da próxima fase
+
+O finding pendente é o da **R5 anterior**:
+`backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]`.
+A call levou 30,2266716 s e recebeu `timeout` em vez de
+`operational_boundary_violated`. A causa da latência não foi comprovada.
+As 12 mutações EF02 passaram naquela global; o finding de plugin Django ausente
+é distinto desse timeout. Não reabrir a correção de plugin como causa presumida.
+
+O pedido atual menciona uma seleção de 30 EF02 e um diagnóstico de 300 segundos,
+mas **não enumera os 30 nodeids/repetições nem transcreve o protocolo do diagnóstico**.
+Não selecionar arbitrariamente 30 casos, não tratar como 30 repetições do mesmo
+caso e não substituir por todo o módulo. Recuperar o texto/lista exatos do aditivo
+aprovado na ativação da fase. Esse dado é uma pendência da retomada, não foi
+necessário para executar a parte 1.
+
+Sequência obrigatória para a retomada, quando ativada:
+
+1. Ler este checkpoint, o relatório e os resumos/hash da candidata. Confirmar
+   Git/HEAD/staging e processos Windows/WSL. Não lançar outra suíte se houver um
+   executor próprio ativo. Não matar Chrome/PostgreSQL/Node sem ownership positivo.
+2. Carregar `candidate.json`, usar `candidate_path_resolved`, conferir o mapa
+   completo de 533 hashes contra a candidata e os arquivos de código do worktree.
+   Comparar EOL apenas para comprovar equivalência do checkout; não normalizar
+   entradas produtivas no runtime nem alterar pins. Se houver delta não explicado,
+   parar e classificar antes de atribuir novas evidências.
+3. Materializar a lista/protocolo aprovados em um manifesto novo e explícito,
+   contendo exatamente a população de 30 prevista, ordem e identidade das fontes.
+   Sem essa lista/critério, a fase EF02 fica sem comando de execução autorizado
+   e não deve ser iniciada por suposição.
+4. Usar o intérprete registrado, `PYTHONPATH=<candidata>\backend`, bytecode
+   desativado e plugin Django explícito. Com autoload fechado, não perder o plugin
+   nos subprocessos pytest que a seleção aprovada efetivamente utilize. Não usar
+   `.env`, credenciais/serviços reais ou os manifests descartados de R5.
+5. Criar raiz temporária externa própria, com owner/containment; nunca `basetemp`
+   dentro da candidata, repositório ou media. Criar diretórios novos de evidência,
+   recusando sobrescrita. Registrar comando, ambiente, seleção, exit, duração
+   monotônica, JUnit/JSON brutos privados, versões sanitizadas e SHA.
+6. Executar apenas a seleção EF02 explicitamente ativada. O timeout produtivo
+   de scoring continua **30 segundos**, com asserções e classificação preservadas.
+   O diagnóstico de 300 segundos é etapa separada: aplicar somente ao executor e
+   protocolo diagnósticos previstos no aditivo; não presumir autorização para
+   transformar 300 s em limite produtivo ou em condição de PASS do teste de 30 s.
+7. Comparar observações com o oráculo/expectativas originais, separar deadline,
+   erro de setup, falha de asserção e resultado do diagnóstico. Um focal/diagnóstico
+   verde não converte a R5 histórica vermelha em verde. Não criar skip/xfail,
+   relaxar asserção, alterar produção ou repetir global para fabricar sucesso.
+8. Ao terminar a fase autorizada, conferir fontes antes/depois e processos,
+   arquivar/remover somente recursos próprios comprovados e produzir novo
+   checkpoint. R5 global permanece uma etapa separada: só após ativação própria,
+   com recursos/gates novos, B1→B2→B3, R1 da mesma fonte, seleção e cleanup prévios.
+
+Preparação PowerShell **somente de leitura de estado/mapa**, a partir do worktree:
+
+```powershell
+$workspace = (Get-Location).Path
+$metadataFile = Join-Path $workspace 'docs\bk-023-evidence\local-only\p4\d14\aditivo-ef06\candidate.json'
+$candidateMetadata = Get-Content -Raw $metadataFile | ConvertFrom-Json
+$candidateRoot = $candidateMetadata.candidate_path_resolved
+$pythonExecutable = $candidateMetadata.python_executable
+$env:PYTHONPATH = Join-Path $candidateRoot 'backend'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+Set-Location $candidateRoot
+$verifyScript = Join-Path $workspace 'docs\bk-023-evidence\local-only\p4\d14\aditivo-ef06\verify_candidate.py'
+& $pythonExecutable -B $verifyScript $metadataFile
+```
+
+Não há comando EF02/diagnóstico/global neste checkpoint: falta a seleção/protocolo
+transcritos para preencher com precisão a próxima etapa autorizada. Os scripts
+`run_focal.py`/`run_focal_corrected.py` são controladores históricos desta parte,
+não comandos a repetir ou launchers da próxima fase.
+
+## Recursos, evidências e decisões preservadas
+
+Os nove contêineres históricos e recursos de outros worktrees não foram alterados.
+Os sete diretórios/nove contêineres próprios da rodada anterior já tinham sido
+removidos. Nenhum manifesto anterior descartado pode ser reutilizado. A cópia
+anterior `source-fe185e9b8f99408cb57afa0bb02f196a`, os brutos e o suplemento de
+identidades R5 foram preservados. A R5 completa anterior continua sendo:
+5.102 passed, 2 failed, 66 skipped, 0 errors, 0 not_run, 60 deselected, exit 1.
+
+Os 66 skips mantêm as razões originais, com requisitos/lacunas/condições em
+[bk-023-p4-skips-review.md](bk-023-p4-skips-review.md). Não foi inferida dispensa de
+cobertura. Pendências: execução da fase EF02 quando ativada, causalidade histórica
+EF04, deliberação de cobertura dos laboratórios/symlink, revisão Claude Code e
+GitHub Actions após autorização de publicação. Nenhum aceite/encerramento é emitido.
+
+O índice D-14 anterior e todos os seus artefatos permanecem intactos. Seus hashes
+de documentos referem-se às versões anteriores, agora também preservadas em
+`aditivo-ef06/history/`. O índice corrente desta parte é
+[aditivo-ef06/sha256.json](bk-023-evidence/p4-d14/aditivo-ef06/sha256.json).

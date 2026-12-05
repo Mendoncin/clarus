@@ -1,0 +1,399 @@
+{
+  "scope": "selected modules plus manually inspected auxiliary workers/launchers",
+  "modules": [
+    {
+      "module": "backend/tests/test_evaluation_phase_a.py",
+      "source_sha256": "0184dcbb487afbf5e0c7ef22697f809a9bccf45797ea507ccb6214f76383b035",
+      "external_calls": [
+        {
+          "line": 847,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_b.py",
+      "source_sha256": "270992446f02e763feb536c365e37a8f742194a53b0b45b022f37d904b35dbf1",
+      "external_calls": [
+        {
+          "line": 1041,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_d.py",
+      "source_sha256": "a84e37974c94b884bf601ad6b803916d603db940868d6d255d378569decea5fc",
+      "external_calls": [
+        {
+          "line": 539,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef02.py",
+      "source_sha256": "585b69ce4511d17c2a0cdb3ce79402cd1aff36bfa06ec01d7fafb55b18f68b7f",
+      "external_calls": [
+        {
+          "line": 626,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 664,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef02_mutations.py",
+      "source_sha256": "29088519c4830e8f890a44444acdf9b059ce553ccc6afc78e5d325cc46dd73c0",
+      "external_calls": [
+        {
+          "line": 25,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef03.py",
+      "source_sha256": "e03bd088d0614c9b46f485710fd883169aad9e87a2051376b615d0b51dca0f68",
+      "external_calls": [
+        {
+          "line": 644,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 757,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef03_mutations.py",
+      "source_sha256": "aa027e683565fbdd6da2b6cebc8ec20814fbd89215e413aee4ce8449ffdfae66",
+      "external_calls": [
+        {
+          "line": 66,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef04.py",
+      "source_sha256": "bcaa91cf9815f205144f4aee970d03d8661f7849d735a3c6c256976c774527aa",
+      "external_calls": [
+        {
+          "line": 28,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 659,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 671,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 686,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 811,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 799,
+          "call": "subprocess.check_output"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef04_mutations.py",
+      "source_sha256": "ddea792faf99e0e0af41b63da9bf27d368e7dbc4301b81536d746a72c93d0179",
+      "external_calls": [
+        {
+          "line": 354,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef05_operation.py",
+      "source_sha256": "e86740568789e58b93ce283a3d1e6ecdbeb263c410bd6f48da6ea0883ccd8404",
+      "external_calls": [
+        {
+          "line": 492,
+          "call": "subprocess.check_output"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef06.py",
+      "source_sha256": "8f6aaf43ebb639a9c200f6cffa4ba6d4652d161e584f60411f7cf89ab6a47548",
+      "external_calls": [
+        {
+          "line": 402,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_evaluation_phase_ef06_mutations.py",
+      "source_sha256": "1a8aac101c37c0355187ae58663952a39532aea9c571dbf6e95874355c6e8a44",
+      "external_calls": [
+        {
+          "line": 140,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "historical offline oracle/archival/configuration subprocesses; own temporary copies; no Docker target or shared service"
+    },
+    {
+      "module": "backend/tests/test_f05_rr1cf_evidence.py",
+      "source_sha256": "782be773114a22924717f5f09266195e2c7e387ffc529cdf4b772c1834c4ad94",
+      "external_calls": [
+        {
+          "line": 305,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "own temporary checkpoint validation subprocess"
+    },
+    {
+      "module": "backend/tests/test_f07_remediation.py",
+      "source_sha256": "7a8fcaddf72b2f529a4581ca4b22a0957895529b60b8557f4907435b2a8ef272",
+      "external_calls": [
+        {
+          "line": 615,
+          "call": "subprocess.Popen"
+        },
+        {
+          "line": 732,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 1151,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 763,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [
+        {
+          "line": 736,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 751,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 761,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 768,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 793,
+          "risk": "fixed historical target / database DDL"
+        }
+      ],
+      "treatment": "original C01 excluded; mapped boundary; F07 process facades and own PID taskkill"
+    },
+    {
+      "module": "backend/tests/test_f07_rv1.py",
+      "source_sha256": "a81dc06b100a87881b66ce49b8a755e76a074838d77836da0acf11f4c6f9a8e5",
+      "external_calls": [
+        {
+          "line": 79,
+          "call": "subprocess.Popen"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "F07 guarded process bootstrap, exact own endpoint; historical process barriers"
+    },
+    {
+      "module": "backend/tests/test_jobs.py",
+      "source_sha256": "850061a55e04efd8b54deea0a09462c15321dfd45024a52b6c1312483a60a79c",
+      "external_calls": [
+        {
+          "line": 25,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 66,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 233,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "isolated configuration subprocesses, memory broker"
+    },
+    {
+      "module": "backend/tests/test_observability_foundation.py",
+      "source_sha256": "6ec03478171793252aa50931d2662ee71738c28264a59a9d69ad82d2b57c1bc1",
+      "external_calls": [
+        {
+          "line": 363,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 262,
+          "call": "subprocess.Popen"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "configuration subprocess; real worker integration deselected"
+    },
+    {
+      "module": "backend/tests/test_security_admin.py",
+      "source_sha256": "c507a46ddf34ab2d199791375e218b43baa6f2a0ea66727a2fb6b38eee96ff54",
+      "external_calls": [
+        {
+          "line": 76,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 201,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "configuration subprocesses, no external database lifecycle"
+    },
+    {
+      "module": "backend/tests/test_systemic_bootstrap.py",
+      "source_sha256": "f7ffcf0f18e6169f0651eb1f8572c69fdbd4add3a36d6fa72ef30f50345a353b",
+      "external_calls": [
+        {
+          "line": 146,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "explicit harness controls in temporary copies or negative mocks; B1 real-resource cases remain integration-deselected"
+    },
+    {
+      "module": "backend/tests/test_systemic_c01_safety.py",
+      "source_sha256": "9272cf39615e1ef390bcad101cf9e1527306020434e6323ef081d035dde5d6a1",
+      "external_calls": [],
+      "fixed_references": [
+        {
+          "line": 61,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 70,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 98,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 158,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 159,
+          "risk": "fixed historical target / database DDL"
+        },
+        {
+          "line": 182,
+          "risk": "fixed historical target / database DDL"
+        }
+      ],
+      "treatment": "explicit harness controls in temporary copies or negative mocks; B1 real-resource cases remain integration-deselected"
+    },
+    {
+      "module": "backend/tests/test_systemic_profiles.py",
+      "source_sha256": "49fe3eebe1633e44df20d1e027b727cc434e2d65d1761a712007d280a4e26655",
+      "external_calls": [
+        {
+          "line": 265,
+          "call": "subprocess.run"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "explicit harness controls in temporary copies or negative mocks; B1 real-resource cases remain integration-deselected"
+    },
+    {
+      "module": "backend/tests/test_systemic_provider.py",
+      "source_sha256": "76a6f2e314acb4c98846cf6777cab469fa38c9eb1c9d462be7102a09fe80104c",
+      "external_calls": [
+        {
+          "line": 48,
+          "call": "subprocess.check_output"
+        },
+        {
+          "line": 25,
+          "call": "subprocess.check_output"
+        }
+      ],
+      "fixed_references": [],
+      "treatment": "explicit harness controls in temporary copies or negative mocks; B1 real-resource cases remain integration-deselected"
+    },
+    {
+      "module": "backend/tests/test_systemic_r5_safety.py",
+      "source_sha256": "98d0b1f15f5db505769dd0506c2ac16bddfa4f612a85bdc39e693094f683178d",
+      "external_calls": [
+        {
+          "line": 161,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 180,
+          "call": "subprocess.Popen"
+        }
+      ],
+      "fixed_references": [
+        {
+          "line": 120,
+          "risk": "fixed historical target / database DDL"
+        }
+      ],
+      "treatment": "explicit harness controls in temporary copies or negative mocks; B1 real-resource cases remain integration-deselected"
+    }
+  ],
+  "unreviewed_modules": [],
+  "unselected_dangerous_launchers": [
+    "f06_verify.py",
+    "f07_verify.py",
+    "f06_browsers.py"
+  ],
+  "unselected_launcher_reachability": "repository search found no selected test importing or invoking them",
+  "manual_survey": "Only original C01 performs fixed-container database dump/restore; mapped 1:1. F07 children retain historical bodies behind scoped bootstrap. No newly discovered destructive shared dependency."
+}

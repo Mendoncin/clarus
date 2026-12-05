@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="controlled diagnostic stop" tests="1" errors="1" failures="0" skipped="0"><testcase classname="external diagnostic controller" name="raw R5 stopped on proven invalid input"><error message="Owned diagnostic executor stopped; partial pytest JSON preserved; executor JUnit unavailable after process-tree termination." /></testcase></testsuite>

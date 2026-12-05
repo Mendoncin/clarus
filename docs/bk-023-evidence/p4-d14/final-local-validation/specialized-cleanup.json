@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "container_id_removed": "24e93cbc54b21c57c38cbc0b78b51ab125cc722ece9186fbe5a904dbff3ec3ef",
+  "no_client_backends_or_workers": true,
+  "only_allowed_databases_observed": true,
+  "remaining_privilege_flags_safe": true,
+  "historical_nine_ids_and_stopped_state_preserved": true,
+  "root_archived_and_removed": true,
+  "archive_sha256": "0e481b55320a0de9d6797011db6c7a30ada580bd4768b5577b4fd2a581cdd8af",
+  "archive_CRC_and_individual_SHA256_verified": true
+}

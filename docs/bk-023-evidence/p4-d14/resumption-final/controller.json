@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "step": "R1",
+      "exit_code": 0,
+      "duration_seconds": 36.57327559999999,
+      "finished_at_utc_windows": "2026-12-03T22:21:57.318767+00:00"
+    },
+    {
+      "step": "unicode-preflight",
+      "exit_code": 0,
+      "duration_seconds": 0.5137226000001647,
+      "finished_at_utc_windows": "2026-12-03T22:21:57.858652+00:00"
+    },
+    {
+      "step": "identify-B1",
+      "exit_code": 1,
+      "duration_seconds": 2.5570239999999558,
+      "finished_at_utc_windows": "2026-12-03T22:22:06.244999+00:00"
+    },
+    {
+      "step": "identify-B1-pg-only",
+      "exit_code": 0,
+      "duration_seconds": 2.314967000000024,
+      "finished_at_utc_windows": "2026-12-03T22:22:38.555895+00:00"
+    },
+    {
+      "step": "B1",
+      "exit_code": 0,
+      "duration_seconds": 23.898281300000008,
+      "finished_at_utc_windows": "2026-12-03T22:23:02.468285+00:00"
+    },
+    {
+      "step": "prepare-F07",
+      "exit_code": 0,
+      "duration_seconds": 5.099070999999867,
+      "finished_at_utc_windows": "2026-12-03T22:23:07.610144+00:00"
+    },
+    {
+      "step": "B2",
+      "exit_code": 0,
+      "duration_seconds": 49.20303160000003,
+      "finished_at_utc_windows": "2026-12-03T22:23:56.856392+00:00"
+    },
+    {
+      "step": "G07-collector",
+      "exit_code": 3,
+      "duration_seconds": 2.0191445000000385,
+      "finished_at_utc_windows": "2026-12-03T22:23:58.937572+00:00"
+    },
+    {
+      "step": "G07-collector-pg-only",
+      "exit_code": 0,
+      "duration_seconds": 4.32433849999984,
+      "finished_at_utc_windows": "2026-12-03T22:24:54.771894+00:00"
+    },
+    {
+      "step": "R5",
+      "exit_code": 1,
+      "duration_seconds": 6785.4013599,
+      "finished_at_utc_windows": "2026-12-04T00:18:00.314514+00:00"
+    }
+  ],
+  "resource_count": 2,
+  "single_global_policy": true
+}

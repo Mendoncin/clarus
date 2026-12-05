@@ -1,0 +1,5050 @@
+[
+  {
+    "session": "round-1",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490336075700,
+    "seconds": 8.65e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490336221800,
+    "seconds": 7.01e-05
+  },
+  {
+    "session": "round-1",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490336356800,
+    "seconds": 0.0001655
+  },
+  {
+    "session": "round-1",
+    "name": "append_only_database_owner_teardown",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490336557100,
+    "seconds": 0.0010873
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490337990300,
+    "seconds": 0.0001872
+  },
+  {
+    "session": "round-1",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1490338261600,
+    "seconds": 1.6187105
+  },
+  {
+    "session": "round-1",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1491957030800,
+    "seconds": 7.8778285
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835033900,
+    "seconds": 6.13e-05
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835133200,
+    "seconds": 1.85e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835161800,
+    "seconds": 4.79e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835235700,
+    "seconds": 1.52e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835263000,
+    "seconds": 1.93e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835306700,
+    "seconds": 2.85e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835356200,
+    "seconds": 2.08e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835396300,
+    "seconds": 2.01e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835436600,
+    "seconds": 2.51e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835482800,
+    "seconds": 3.89e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835538400,
+    "seconds": 1.57e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499835561200,
+    "seconds": 0.0033185
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499839110100,
+    "seconds": 6.19e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499839211400,
+    "seconds": 3.8e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499839311900,
+    "seconds": 0.0020514
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499841418800,
+    "seconds": 0.0001732
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499841629300,
+    "seconds": 0.0039991
+  },
+  {
+    "session": "round-1",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499845747500,
+    "seconds": 4.83e-05
+  },
+  {
+    "session": "round-1",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1499845822500,
+    "seconds": 7.14e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519383492300,
+    "seconds": 0.0001096
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519383670300,
+    "seconds": 5.09e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519383739600,
+    "seconds": 9.13e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519383895700,
+    "seconds": 3.64e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519383959700,
+    "seconds": 4.92e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384069900,
+    "seconds": 5.79e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384181000,
+    "seconds": 5.42e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384289100,
+    "seconds": 4.89e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384382700,
+    "seconds": 5.5e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384486000,
+    "seconds": 6.63e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384587300,
+    "seconds": 3.01e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384632100,
+    "seconds": 0.0001866
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519384905700,
+    "seconds": 5.7e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519385011000,
+    "seconds": 4.44e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519385118800,
+    "seconds": 0.0039611
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519389135800,
+    "seconds": 0.0001637
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519389333100,
+    "seconds": 3.16e-05
+  },
+  {
+    "session": "round-1",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519389421800,
+    "seconds": 2.72e-05
+  },
+  {
+    "session": "round-1",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1519389467000,
+    "seconds": 5.54e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753375600,
+    "seconds": 5.64e-05
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753467900,
+    "seconds": 1.48e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753491600,
+    "seconds": 4.29e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753564000,
+    "seconds": 1.57e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753592800,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753641800,
+    "seconds": 2.76e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753694200,
+    "seconds": 2.57e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753743700,
+    "seconds": 2.41e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753792500,
+    "seconds": 2.75e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753846100,
+    "seconds": 4.3e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753908700,
+    "seconds": 1.51e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527753932400,
+    "seconds": 0.0001093
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527754071600,
+    "seconds": 2.67e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527754123800,
+    "seconds": 2.49e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527754182700,
+    "seconds": 0.0013965
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527755615000,
+    "seconds": 0.000123
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527755765300,
+    "seconds": 2.77e-05
+  },
+  {
+    "session": "round-1",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527755844900,
+    "seconds": 2.76e-05
+  },
+  {
+    "session": "round-1",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1527755890700,
+    "seconds": 6.16e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539228993500,
+    "seconds": 5.21e-05
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229082600,
+    "seconds": 1.39e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229105200,
+    "seconds": 5.05e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229180600,
+    "seconds": 1.28e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229203800,
+    "seconds": 1.98e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229244500,
+    "seconds": 2.1e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229285200,
+    "seconds": 2.09e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229325200,
+    "seconds": 2.06e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229365000,
+    "seconds": 2.32e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229414600,
+    "seconds": 2.89e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229459000,
+    "seconds": 1.28e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229478600,
+    "seconds": 8.59e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229589400,
+    "seconds": 2.16e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229632300,
+    "seconds": 2e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539229693200,
+    "seconds": 0.0015748
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539231312700,
+    "seconds": 0.0001212
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539231457800,
+    "seconds": 2.52e-05
+  },
+  {
+    "session": "round-1",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539231534100,
+    "seconds": 2.57e-05
+  },
+  {
+    "session": "round-1",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1539231576000,
+    "seconds": 4.96e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464574700,
+    "seconds": 7.48e-05
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464686200,
+    "seconds": 1.62e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464711800,
+    "seconds": 4.45e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464787000,
+    "seconds": 2.49e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464825700,
+    "seconds": 2.53e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464878200,
+    "seconds": 2.81e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464931900,
+    "seconds": 2.69e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552464983500,
+    "seconds": 2.6e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465034400,
+    "seconds": 2.88e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465091100,
+    "seconds": 3.69e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465150400,
+    "seconds": 1.74e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465176900,
+    "seconds": 0.0001045
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465314600,
+    "seconds": 2.85e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465370800,
+    "seconds": 2.63e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552465431800,
+    "seconds": 0.0013999
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552466867400,
+    "seconds": 0.0001383
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552467034000,
+    "seconds": 3.12e-05
+  },
+  {
+    "session": "round-1",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1552467122600,
+    "seconds": 3.18e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562998756900,
+    "seconds": 5.01e-05
+  },
+  {
+    "session": "round-1",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562998840700,
+    "seconds": 1.39e-05
+  },
+  {
+    "session": "round-1",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562998863100,
+    "seconds": 3.93e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562998930700,
+    "seconds": 2.32e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562998965700,
+    "seconds": 2.25e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999020700,
+    "seconds": 2.59e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999069400,
+    "seconds": 3.16e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999120400,
+    "seconds": 2.18e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999164700,
+    "seconds": 2.29e-05
+  },
+  {
+    "session": "round-1",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999218600,
+    "seconds": 2.98e-05
+  },
+  {
+    "session": "round-1",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999264600,
+    "seconds": 1.33e-05
+  },
+  {
+    "session": "round-1",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999286800,
+    "seconds": 0.0001118
+  },
+  {
+    "session": "round-1",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999425500,
+    "seconds": 2.27e-05
+  },
+  {
+    "session": "round-1",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999474200,
+    "seconds": 2.5e-05
+  },
+  {
+    "session": "round-1",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1562999530400,
+    "seconds": 0.0437063
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1563043302700,
+    "seconds": 0.0002506
+  },
+  {
+    "session": "round-1",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1563043597500,
+    "seconds": 4.33e-05
+  },
+  {
+    "session": "round-1",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1563043725200,
+    "seconds": 4.89e-05
+  },
+  {
+    "session": "round-2",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575702842200,
+    "seconds": 6.35e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575702944100,
+    "seconds": 5.74e-05
+  },
+  {
+    "session": "round-2",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575703049100,
+    "seconds": 0.0001577
+  },
+  {
+    "session": "round-2",
+    "name": "append_only_database_owner_teardown",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575703233700,
+    "seconds": 0.0009962
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575704316200,
+    "seconds": 3.87e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1575704396500,
+    "seconds": 0.9827159
+  },
+  {
+    "session": "round-2",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1576687177100,
+    "seconds": 6.4841822
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583171881400,
+    "seconds": 0.0001507
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172119600,
+    "seconds": 6.62e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172198900,
+    "seconds": 9.73e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172347700,
+    "seconds": 4.9e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172417400,
+    "seconds": 8.33e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172542200,
+    "seconds": 8.07e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172657300,
+    "seconds": 3.92e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172728700,
+    "seconds": 3.92e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172800600,
+    "seconds": 6.96e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583172908400,
+    "seconds": 0.0001454
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583173079700,
+    "seconds": 5.47e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583173144800,
+    "seconds": 0.001587
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583174821200,
+    "seconds": 4.66e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583174903400,
+    "seconds": 3.25e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583174978500,
+    "seconds": 0.079602
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583254672500,
+    "seconds": 0.0003291
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583255078600,
+    "seconds": 0.0020564
+  },
+  {
+    "session": "round-2",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583257342700,
+    "seconds": 0.0001121
+  },
+  {
+    "session": "round-2",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1583257523200,
+    "seconds": 0.0001778
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467279000,
+    "seconds": 4.98e-05
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467364800,
+    "seconds": 1.48e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467388300,
+    "seconds": 4.13e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467458200,
+    "seconds": 1.62e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467487000,
+    "seconds": 2.48e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467537400,
+    "seconds": 2.61e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467587400,
+    "seconds": 2.51e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467635500,
+    "seconds": 2.32e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467680700,
+    "seconds": 2.63e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467731800,
+    "seconds": 3.29e-05
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467783600,
+    "seconds": 1.56e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467807500,
+    "seconds": 8.75e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467929700,
+    "seconds": 2.71e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589467981700,
+    "seconds": 2.49e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589468038600,
+    "seconds": 0.0011502
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589469217800,
+    "seconds": 0.0001093
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589469350600,
+    "seconds": 2.63e-05
+  },
+  {
+    "session": "round-2",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589469422400,
+    "seconds": 2.61e-05
+  },
+  {
+    "session": "round-2",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1589469465500,
+    "seconds": 5.3e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359048300,
+    "seconds": 5.67e-05
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359139800,
+    "seconds": 1.5e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359163700,
+    "seconds": 4.1e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359233400,
+    "seconds": 1.53e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359260800,
+    "seconds": 2.31e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359309000,
+    "seconds": 2.55e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359357300,
+    "seconds": 2.36e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359402500,
+    "seconds": 2.27e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359447100,
+    "seconds": 2.47e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359496200,
+    "seconds": 3.25e-05
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359546900,
+    "seconds": 1.49e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359569700,
+    "seconds": 9.77e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359697000,
+    "seconds": 2.61e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359748000,
+    "seconds": 2.42e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599359803400,
+    "seconds": 0.0012139
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599361045200,
+    "seconds": 0.0001287
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599361197300,
+    "seconds": 2.59e-05
+  },
+  {
+    "session": "round-2",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599361267400,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-2",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1599361311100,
+    "seconds": 5.46e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610706854900,
+    "seconds": 7.37e-05
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610706963100,
+    "seconds": 2.36e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610706995300,
+    "seconds": 4.33e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707064600,
+    "seconds": 1.35e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707088900,
+    "seconds": 2.09e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707132400,
+    "seconds": 2.36e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707177600,
+    "seconds": 2.15e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707219100,
+    "seconds": 2.04e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707259300,
+    "seconds": 2.32e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707304600,
+    "seconds": 3.12e-05
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707352700,
+    "seconds": 1.41e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707374200,
+    "seconds": 9.09e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707501900,
+    "seconds": 2.5e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707550800,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610707602500,
+    "seconds": 0.0018161
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610709455600,
+    "seconds": 0.0001125
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610709593000,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-2",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1610709667200,
+    "seconds": 2.72e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405571100,
+    "seconds": 4.9e-05
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405652100,
+    "seconds": 1.38e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405673900,
+    "seconds": 3.73e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405737100,
+    "seconds": 1.41e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405761900,
+    "seconds": 2.05e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405810500,
+    "seconds": 2.23e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405853100,
+    "seconds": 2.79e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405900300,
+    "seconds": 2.03e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405939800,
+    "seconds": 2.27e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620405984400,
+    "seconds": 2.93e-05
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620406030000,
+    "seconds": 1.36e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620406052700,
+    "seconds": 9.13e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620406171400,
+    "seconds": 2.31e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620406215500,
+    "seconds": 2.04e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620406263100,
+    "seconds": 0.0013225
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620407632300,
+    "seconds": 0.0001125
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620407766800,
+    "seconds": 2.37e-05
+  },
+  {
+    "session": "round-2",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1620407836400,
+    "seconds": 2.35e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673462900,
+    "seconds": 5.72e-05
+  },
+  {
+    "session": "round-2",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673555800,
+    "seconds": 1.46e-05
+  },
+  {
+    "session": "round-2",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673578600,
+    "seconds": 4.08e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673649100,
+    "seconds": 1.67e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673677300,
+    "seconds": 2.36e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673733000,
+    "seconds": 2.47e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673780200,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673830700,
+    "seconds": 2.62e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673879500,
+    "seconds": 2.79e-05
+  },
+  {
+    "session": "round-2",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673933600,
+    "seconds": 3.42e-05
+  },
+  {
+    "session": "round-2",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629673987800,
+    "seconds": 1.52e-05
+  },
+  {
+    "session": "round-2",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629674010900,
+    "seconds": 0.0001097
+  },
+  {
+    "session": "round-2",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629674149300,
+    "seconds": 2.41e-05
+  },
+  {
+    "session": "round-2",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629674197700,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "round-2",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629674249800,
+    "seconds": 0.0013717
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629675657200,
+    "seconds": 0.0001259
+  },
+  {
+    "session": "round-2",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629675820500,
+    "seconds": 2.89e-05
+  },
+  {
+    "session": "round-2",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629675905700,
+    "seconds": 2.99e-05
+  },
+  {
+    "session": "round-2",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1629675953900,
+    "seconds": 6.13e-05
+  },
+  {
+    "session": "round-3",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647513899400,
+    "seconds": 9.09e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647514044100,
+    "seconds": 8.53e-05
+  },
+  {
+    "session": "round-3",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647514204300,
+    "seconds": 0.0001935
+  },
+  {
+    "session": "round-3",
+    "name": "append_only_database_owner_teardown",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647514432000,
+    "seconds": 0.0009743
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647515493500,
+    "seconds": 3.68e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1647515571300,
+    "seconds": 1.0605156
+  },
+  {
+    "session": "round-3",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1648576156400,
+    "seconds": 7.0434711
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655619801300,
+    "seconds": 6.24e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655619937900,
+    "seconds": 2.79e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655619979200,
+    "seconds": 7.05e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620094600,
+    "seconds": 2.46e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620134000,
+    "seconds": 2.08e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620179900,
+    "seconds": 4.48e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620249900,
+    "seconds": 2.6e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620299600,
+    "seconds": 2.5e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620349100,
+    "seconds": 3.08e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620406900,
+    "seconds": 4.62e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620473600,
+    "seconds": 2.04e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655620502700,
+    "seconds": 0.0011774
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655621779500,
+    "seconds": 4.57e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655621857800,
+    "seconds": 2.99e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655621925600,
+    "seconds": 0.0020055
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655623978300,
+    "seconds": 0.000139
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655624145800,
+    "seconds": 0.0007075
+  },
+  {
+    "session": "round-3",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655624943300,
+    "seconds": 3.4e-05
+  },
+  {
+    "session": "round-3",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1655624996900,
+    "seconds": 4.96e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665469940200,
+    "seconds": 4.5e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470015500,
+    "seconds": 1.21e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470034800,
+    "seconds": 3.54e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470094500,
+    "seconds": 1.39e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470118400,
+    "seconds": 1.93e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470157500,
+    "seconds": 2.11e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470198000,
+    "seconds": 2.07e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470237200,
+    "seconds": 1.99e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470275900,
+    "seconds": 2.3e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470320100,
+    "seconds": 3.14e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470368100,
+    "seconds": 1.31e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470387900,
+    "seconds": 7.66e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470494900,
+    "seconds": 2.39e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470540000,
+    "seconds": 2.16e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665470589300,
+    "seconds": 0.0010526
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665471666900,
+    "seconds": 0.0001033
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665471791200,
+    "seconds": 2.43e-05
+  },
+  {
+    "session": "round-3",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665471856400,
+    "seconds": 2.23e-05
+  },
+  {
+    "session": "round-3",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1665471893200,
+    "seconds": 4.37e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689013700,
+    "seconds": 5.57e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689106700,
+    "seconds": 1.9e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689136300,
+    "seconds": 5.57e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689222700,
+    "seconds": 1.59e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689251800,
+    "seconds": 3.21e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689307900,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689356800,
+    "seconds": 2.45e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689403200,
+    "seconds": 2.26e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689448500,
+    "seconds": 2.54e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689498300,
+    "seconds": 3.37e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689550600,
+    "seconds": 1.55e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689574200,
+    "seconds": 9.55e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689698100,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689749800,
+    "seconds": 2.56e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676689807200,
+    "seconds": 0.0013901
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676691239300,
+    "seconds": 0.0001296
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676691397300,
+    "seconds": 3.01e-05
+  },
+  {
+    "session": "round-3",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1676691481700,
+    "seconds": 3.23e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427301300,
+    "seconds": 7.11e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427409700,
+    "seconds": 1.57e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427441000,
+    "seconds": 4.2e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427528700,
+    "seconds": 1.56e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427557600,
+    "seconds": 3.41e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427619400,
+    "seconds": 3.52e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427679400,
+    "seconds": 2.66e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427734100,
+    "seconds": 2.79e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427788000,
+    "seconds": 3.07e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427847500,
+    "seconds": 3.89e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427908000,
+    "seconds": 1.79e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685427935600,
+    "seconds": 0.0001068
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685428076900,
+    "seconds": 3.01e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685428136400,
+    "seconds": 2.86e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685428202400,
+    "seconds": 0.0011956
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685429427700,
+    "seconds": 0.0001094
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685429560900,
+    "seconds": 3.37e-05
+  },
+  {
+    "session": "round-3",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1685429641400,
+    "seconds": 2.74e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123082100,
+    "seconds": 4.7e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123160300,
+    "seconds": 1.28e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123180500,
+    "seconds": 3.58e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123242300,
+    "seconds": 1.36e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123267200,
+    "seconds": 2.11e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123309500,
+    "seconds": 2.22e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123351400,
+    "seconds": 2.12e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123390800,
+    "seconds": 1.98e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123428400,
+    "seconds": 2.2e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123470400,
+    "seconds": 2.87e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123515000,
+    "seconds": 1.29e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123534600,
+    "seconds": 8.9e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123650300,
+    "seconds": 2.21e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123693000,
+    "seconds": 2.1e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694123741800,
+    "seconds": 0.0013184
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694125094300,
+    "seconds": 0.0001859
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694125315700,
+    "seconds": 3.95e-05
+  },
+  {
+    "session": "round-3",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694125427900,
+    "seconds": 3.99e-05
+  },
+  {
+    "session": "round-3",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1694125493800,
+    "seconds": 8.33e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831054600,
+    "seconds": 5.91e-05
+  },
+  {
+    "session": "round-3",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831151700,
+    "seconds": 2.1e-05
+  },
+  {
+    "session": "round-3",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831196900,
+    "seconds": 4.93e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831277400,
+    "seconds": 1.64e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831307900,
+    "seconds": 3.46e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831376500,
+    "seconds": 3e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831432100,
+    "seconds": 2.88e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831485900,
+    "seconds": 3.76e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831554500,
+    "seconds": 3.05e-05
+  },
+  {
+    "session": "round-3",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831615000,
+    "seconds": 3.79e-05
+  },
+  {
+    "session": "round-3",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831673800,
+    "seconds": 1.72e-05
+  },
+  {
+    "session": "round-3",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831699800,
+    "seconds": 0.0001122
+  },
+  {
+    "session": "round-3",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831846100,
+    "seconds": 3.03e-05
+  },
+  {
+    "session": "round-3",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831904200,
+    "seconds": 2.74e-05
+  },
+  {
+    "session": "round-3",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708831964300,
+    "seconds": 0.0013156
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708833311100,
+    "seconds": 0.0001367
+  },
+  {
+    "session": "round-3",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708833475300,
+    "seconds": 2.98e-05
+  },
+  {
+    "session": "round-3",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708833560800,
+    "seconds": 3.17e-05
+  },
+  {
+    "session": "round-3",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1708833612200,
+    "seconds": 6.65e-05
+  },
+  {
+    "session": "round-4",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719056744300,
+    "seconds": 5.91e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719056839000,
+    "seconds": 6.69e-05
+  },
+  {
+    "session": "round-4",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719056952900,
+    "seconds": 0.0001438
+  },
+  {
+    "session": "round-4",
+    "name": "append_only_database_owner_teardown",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719057122100,
+    "seconds": 0.0008581
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719058069000,
+    "seconds": 3.98e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1719058153200,
+    "seconds": 1.1256001
+  },
+  {
+    "session": "round-4",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1720183845500,
+    "seconds": 7.20141
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385520800,
+    "seconds": 0.0001019
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385686100,
+    "seconds": 2.74e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385728300,
+    "seconds": 9.14e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385869300,
+    "seconds": 3.31e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385921900,
+    "seconds": 3.31e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727385992400,
+    "seconds": 4.61e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386073800,
+    "seconds": 3.65e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386144000,
+    "seconds": 3.56e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386213900,
+    "seconds": 4.37e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386295500,
+    "seconds": 6.98e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386394500,
+    "seconds": 2.66e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727386433300,
+    "seconds": 0.0015566
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727388135600,
+    "seconds": 6.96e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727388255400,
+    "seconds": 5.86e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727388385300,
+    "seconds": 0.0037089
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727392185300,
+    "seconds": 0.0005102
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727392776900,
+    "seconds": 0.0022713
+  },
+  {
+    "session": "round-4",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727395216700,
+    "seconds": 4.45e-05
+  },
+  {
+    "session": "round-4",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1727395295400,
+    "seconds": 7.39e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897567600,
+    "seconds": 5.07e-05
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897654100,
+    "seconds": 1.48e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897677400,
+    "seconds": 4.07e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897745200,
+    "seconds": 1.68e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897773900,
+    "seconds": 2.28e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897821200,
+    "seconds": 2.55e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897870200,
+    "seconds": 2.61e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897919400,
+    "seconds": 2.42e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738897966200,
+    "seconds": 3.39e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898026200,
+    "seconds": 3.49e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898080400,
+    "seconds": 1.53e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898104000,
+    "seconds": 9.3e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898232300,
+    "seconds": 2.83e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898285700,
+    "seconds": 2.41e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738898341700,
+    "seconds": 0.001355
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738899732700,
+    "seconds": 0.0001289
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738899911600,
+    "seconds": 3.25e-05
+  },
+  {
+    "session": "round-4",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1738900018800,
+    "seconds": 3.23e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682198600,
+    "seconds": 7.52e-05
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682315500,
+    "seconds": 1.87e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682344200,
+    "seconds": 5.04e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682427900,
+    "seconds": 1.77e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682458500,
+    "seconds": 2.66e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682513300,
+    "seconds": 3.03e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682577800,
+    "seconds": 2.69e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682629500,
+    "seconds": 2.74e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682682100,
+    "seconds": 3.02e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682741000,
+    "seconds": 3.87e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682800900,
+    "seconds": 1.7e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682827100,
+    "seconds": 0.0001117
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748682976400,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748683035300,
+    "seconds": 3.57e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748683103900,
+    "seconds": 0.0022725
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748685428900,
+    "seconds": 0.0001984
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748685680400,
+    "seconds": 5.23e-05
+  },
+  {
+    "session": "round-4",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1748685838500,
+    "seconds": 6.47e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764188800,
+    "seconds": 5.52e-05
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764279300,
+    "seconds": 1.55e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764304200,
+    "seconds": 4.24e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764376800,
+    "seconds": 1.51e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764404400,
+    "seconds": 2.18e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764451100,
+    "seconds": 3.28e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764506200,
+    "seconds": 2.43e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764553200,
+    "seconds": 2.32e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764599300,
+    "seconds": 2.53e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764650100,
+    "seconds": 3.43e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764703600,
+    "seconds": 1.52e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764726900,
+    "seconds": 9.71e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764855400,
+    "seconds": 2.58e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764906000,
+    "seconds": 2.85e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757764968100,
+    "seconds": 0.0012002
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757766206100,
+    "seconds": 0.0001149
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757766345100,
+    "seconds": 2.64e-05
+  },
+  {
+    "session": "round-4",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757766421800,
+    "seconds": 2.86e-05
+  },
+  {
+    "session": "round-4",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1757766469200,
+    "seconds": 5.96e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564187400,
+    "seconds": 4.82e-05
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564268300,
+    "seconds": 1.36e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564289900,
+    "seconds": 3.94e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564367300,
+    "seconds": 1.37e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564392200,
+    "seconds": 2.03e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564435500,
+    "seconds": 2.38e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564513000,
+    "seconds": 3.3e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564574600,
+    "seconds": 2.11e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564615800,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564660600,
+    "seconds": 3.15e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564708600,
+    "seconds": 1.37e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564729500,
+    "seconds": 9.19e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564851000,
+    "seconds": 2.39e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564896000,
+    "seconds": 2.14e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772564944300,
+    "seconds": 0.001278
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772566249700,
+    "seconds": 9.79e-05
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772566368900,
+    "seconds": 3.06e-05
+  },
+  {
+    "session": "round-4",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772566441200,
+    "seconds": 2.4e-05
+  },
+  {
+    "session": "round-4",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1772566483600,
+    "seconds": 4.53e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280015700,
+    "seconds": 6.88e-05
+  },
+  {
+    "session": "round-4",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280128700,
+    "seconds": 1.86e-05
+  },
+  {
+    "session": "round-4",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280158200,
+    "seconds": 6.13e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280253500,
+    "seconds": 1.65e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280283900,
+    "seconds": 2.36e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280336500,
+    "seconds": 3.05e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280394600,
+    "seconds": 2.91e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280450500,
+    "seconds": 2.75e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280504800,
+    "seconds": 3.18e-05
+  },
+  {
+    "session": "round-4",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280567500,
+    "seconds": 4.86e-05
+  },
+  {
+    "session": "round-4",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280636400,
+    "seconds": 1.71e-05
+  },
+  {
+    "session": "round-4",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280662600,
+    "seconds": 0.0001275
+  },
+  {
+    "session": "round-4",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280824900,
+    "seconds": 2.95e-05
+  },
+  {
+    "session": "round-4",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280883700,
+    "seconds": 3.5e-05
+  },
+  {
+    "session": "round-4",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779280954300,
+    "seconds": 0.001772
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779282803700,
+    "seconds": 0.0002181
+  },
+  {
+    "session": "round-4",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779283064000,
+    "seconds": 4.14e-05
+  },
+  {
+    "session": "round-4",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779283174500,
+    "seconds": 3.85e-05
+  },
+  {
+    "session": "round-4",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1779283244400,
+    "seconds": 7.2e-05
+  },
+  {
+    "session": "round-5",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792318509700,
+    "seconds": 8.61e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792318650200,
+    "seconds": 7.79e-05
+  },
+  {
+    "session": "round-5",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792318792300,
+    "seconds": 0.0001866
+  },
+  {
+    "session": "round-5",
+    "name": "append_only_database_owner_teardown",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792319012400,
+    "seconds": 0.0012925
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792320473600,
+    "seconds": 6.27e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1792320604100,
+    "seconds": 1.2042041
+  },
+  {
+    "session": "round-5",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1793524871400,
+    "seconds": 7.3506787
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800875732100,
+    "seconds": 6.79e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800875842500,
+    "seconds": 1.77e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800875869100,
+    "seconds": 4.89e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800875946700,
+    "seconds": 1.63e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800875975800,
+    "seconds": 2.07e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876021100,
+    "seconds": 3e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876074700,
+    "seconds": 2.57e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876123800,
+    "seconds": 2.79e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876174500,
+    "seconds": 2.92e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876228300,
+    "seconds": 4.19e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876289400,
+    "seconds": 1.93e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800876316700,
+    "seconds": 0.0010654
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800877464400,
+    "seconds": 4.37e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800877538900,
+    "seconds": 2.97e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800877607000,
+    "seconds": 0.0030294
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800880690400,
+    "seconds": 0.0001741
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800880902100,
+    "seconds": 0.0008821
+  },
+  {
+    "session": "round-5",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "start_perf_ns": 1800881885900,
+    "seconds": 6.17e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810802986300,
+    "seconds": 6.35e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803100000,
+    "seconds": 1.86e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803129000,
+    "seconds": 4.95e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803210900,
+    "seconds": 1.75e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803243500,
+    "seconds": 2.67e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803297300,
+    "seconds": 5.33e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803394400,
+    "seconds": 4.05e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803463100,
+    "seconds": 3.08e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803521100,
+    "seconds": 4.91e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803620600,
+    "seconds": 7.36e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803722900,
+    "seconds": 2.26e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803770600,
+    "seconds": 0.000149
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810803981800,
+    "seconds": 4.02e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810804060900,
+    "seconds": 4.87e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810804159600,
+    "seconds": 0.0016821
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810805891100,
+    "seconds": 0.0001406
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810806062900,
+    "seconds": 4.81e-05
+  },
+  {
+    "session": "round-5",
+    "name": "identity",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "start_perf_ns": 1810806174000,
+    "seconds": 3.22e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820054714500,
+    "seconds": 8.15e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820054848300,
+    "seconds": 1.83e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820054881100,
+    "seconds": 4.83e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820054962600,
+    "seconds": 1.7e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820054993300,
+    "seconds": 2.51e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055061300,
+    "seconds": 3.06e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055119000,
+    "seconds": 2.74e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055172000,
+    "seconds": 2.69e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055225600,
+    "seconds": 3.32e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055288800,
+    "seconds": 3.83e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055348900,
+    "seconds": 1.62e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055374700,
+    "seconds": 0.0001115
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055520000,
+    "seconds": 2.98e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055578000,
+    "seconds": 2.75e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820055643100,
+    "seconds": 0.0035638
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820059267000,
+    "seconds": 0.0001799
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820059483800,
+    "seconds": 3.6e-05
+  },
+  {
+    "session": "round-5",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820059590400,
+    "seconds": 3.94e-05
+  },
+  {
+    "session": "round-5",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "start_perf_ns": 1820059666600,
+    "seconds": 7.65e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096469600,
+    "seconds": 5.35e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096557700,
+    "seconds": 1.88e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096584000,
+    "seconds": 3.71e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096647000,
+    "seconds": 1.29e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096671900,
+    "seconds": 1.96e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096713100,
+    "seconds": 2.29e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096757600,
+    "seconds": 2.19e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096799200,
+    "seconds": 2.09e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096839500,
+    "seconds": 2.59e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096889000,
+    "seconds": 3.15e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096939100,
+    "seconds": 1.34e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835096960800,
+    "seconds": 0.0001015
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835097087900,
+    "seconds": 2.3e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835097131500,
+    "seconds": 2.06e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835097181000,
+    "seconds": 0.0013085
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835098541600,
+    "seconds": 0.000129
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835098693600,
+    "seconds": 2.54e-05
+  },
+  {
+    "session": "round-5",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835098767500,
+    "seconds": 2.38e-05
+  },
+  {
+    "session": "round-5",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "start_perf_ns": 1835098808000,
+    "seconds": 5.52e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841745820600,
+    "seconds": 4.66e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841745897100,
+    "seconds": 1.3e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841745917500,
+    "seconds": 3.6e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841745977900,
+    "seconds": 1.29e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746001400,
+    "seconds": 1.91e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746041300,
+    "seconds": 2.18e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746082300,
+    "seconds": 2.23e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746124000,
+    "seconds": 2.3e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746166500,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746210900,
+    "seconds": 2.92e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746256000,
+    "seconds": 1.29e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746275800,
+    "seconds": 8.61e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746389400,
+    "seconds": 2.21e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746432200,
+    "seconds": 3.19e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841746491700,
+    "seconds": 0.0012246
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841747748500,
+    "seconds": 0.0001152
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841747902000,
+    "seconds": 2.51e-05
+  },
+  {
+    "session": "round-5",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841747979000,
+    "seconds": 2.69e-05
+  },
+  {
+    "session": "round-5",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "start_perf_ns": 1841748023800,
+    "seconds": 5.16e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524054000,
+    "seconds": 7.64e-05
+  },
+  {
+    "session": "round-5",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524171900,
+    "seconds": 1.82e-05
+  },
+  {
+    "session": "round-5",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524200700,
+    "seconds": 4.94e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524283200,
+    "seconds": 1.79e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524315300,
+    "seconds": 2.55e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524370700,
+    "seconds": 3.02e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524429300,
+    "seconds": 3.01e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524487300,
+    "seconds": 3.03e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524548600,
+    "seconds": 3.35e-05
+  },
+  {
+    "session": "round-5",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524613800,
+    "seconds": 4.2e-05
+  },
+  {
+    "session": "round-5",
+    "name": "settings",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524678100,
+    "seconds": 1.92e-05
+  },
+  {
+    "session": "round-5",
+    "name": "forbid_real_embedding_client",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524707100,
+    "seconds": 0.0001094
+  },
+  {
+    "session": "round-5",
+    "name": "historical_migration_uuid_schema_owner",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524851200,
+    "seconds": 3.03e-05
+  },
+  {
+    "session": "round-5",
+    "name": "historical_v4_properties_only",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524910500,
+    "seconds": 2.87e-05
+  },
+  {
+    "session": "round-5",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852524981300,
+    "seconds": 0.0028224
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_media",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852527855800,
+    "seconds": 0.000175
+  },
+  {
+    "session": "round-5",
+    "name": "isolated_throttle_cache",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852528071600,
+    "seconds": 4.12e-05
+  },
+  {
+    "session": "round-5",
+    "name": "module",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852528179200,
+    "seconds": 2.84e-05
+  },
+  {
+    "session": "round-5",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "start_perf_ns": 1852528224500,
+    "seconds": 6.2e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1909224689300,
+    "seconds": 6.72e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1909224794000,
+    "seconds": 5.41e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1909224902300,
+    "seconds": 0.0001441
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1909225130800,
+    "seconds": 2.86e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1909225169200,
+    "seconds": 1.1630864
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1910388316900,
+    "seconds": 7.1259897
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514558600,
+    "seconds": 9.43e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514722000,
+    "seconds": 2.55e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514760200,
+    "seconds": 6.95e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514872400,
+    "seconds": 2.21e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514915400,
+    "seconds": 3.12e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917514988900,
+    "seconds": 4.46e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515069200,
+    "seconds": 4.75e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515158600,
+    "seconds": 3.62e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515239900,
+    "seconds": 5.05e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515329500,
+    "seconds": 6.18e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515421200,
+    "seconds": 8.11e-05
+  },
+  {
+    "session": "diagnostic-300",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 1917515560000,
+    "seconds": 0.0030914
+  },
+  {
+    "session": "comparison-outside",
+    "name": "django_db_blocker",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2223521982500,
+    "seconds": 5.42e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_fail_for_invalid_template_variable",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2223522066800,
+    "seconds": 4.78e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "django_test_environment",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2223522157100,
+    "seconds": 0.0001225
+  },
+  {
+    "session": "comparison-outside",
+    "name": "tmp_path_factory",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2223522334500,
+    "seconds": 2.4e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "historical_snapshot",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2223522366700,
+    "seconds": 2.3669282
+  },
+  {
+    "session": "comparison-outside",
+    "name": "golden_cases",
+    "scope": "session",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2225889349200,
+    "seconds": 8.4114251
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_django_setup_unittest",
+    "scope": "class",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301000700,
+    "seconds": 9.16e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "monkeypatch",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301147400,
+    "seconds": 2.43e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "observe_scoring",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301183400,
+    "seconds": 6.85e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_dj_autoclear_mailbox",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301291600,
+    "seconds": 2.33e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_django_clear_site_cache",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301332700,
+    "seconds": 2.61e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_django_db_marker",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301396300,
+    "seconds": 3.97e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_django_isolate_apps",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301468100,
+    "seconds": 3.26e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_django_set_urlconf",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301531200,
+    "seconds": 3.35e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_live_server_helper",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301609600,
+    "seconds": 4.04e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "_template_string_if_invalid_marker",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301683700,
+    "seconds": 8.04e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "request_payload",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301786100,
+    "seconds": 9.68e-05
+  },
+  {
+    "session": "comparison-outside",
+    "name": "tmp_path",
+    "scope": "function",
+    "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+    "start_perf_ns": 2234301920600,
+    "seconds": 0.0029312
+  }
+]

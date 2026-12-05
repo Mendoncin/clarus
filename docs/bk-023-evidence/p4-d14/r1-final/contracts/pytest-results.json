@@ -1,0 +1,2400 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 82,
+  "total_collected_before_deselection": 82,
+  "selected": [
+    "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+    "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_broker_cache_same_database",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_media_outside_owned_root",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_ownership",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_variable",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_redis_not_disposable",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_rejection_prevents_destructive_callback",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_suspicious_host",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_unidentified_database",
+    "backend/tests/test_systemic_preflight.py::PreflightTests::test_valid_owned_resources",
+    "backend/tests/test_systemic_provider.py::ProviderTests::test_network_guard_rejects_external_and_unlisted_loopback",
+    "backend/tests/test_systemic_provider.py::ProviderTests::test_vectors_are_distinct_finite_and_cross_process",
+    "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+    "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+    "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_both_profiles_block_external_and_unapproved_local_network",
+    "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_normal_profile_requires_official_fake_after_inherited_eager",
+    "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_regression_profile_accepts_historical_sdk_mock_only",
+    "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_docker_desktop_mount_normalization_is_exact",
+    "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_foreign_and_reused_pid_cannot_reach_kill",
+    "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_linux_profile_never_accepts_windows_bypass",
+    "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_network_owner_internal_and_membership",
+    "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+    "backend/tests/test_systemic_profiles.py::ProviderTraceTests::test_concurrent_complete_records_are_serialized",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_chrome_missing_is_explicit",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_invalid_manifest_cannot_reach_services",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_printed_source_marker_cannot_detect_mutation",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_postgres_before_callback",
+    "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+    "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+    "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+    "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+    "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+    "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+    "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_timezone_is_converted_before_calendar_selection",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_clone_identity_change_blocks_drop",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_database_outside_allowlist",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_direct_historical_container_command_is_never_executed",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_container_id",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_mismatched_container_label_is_rejected_before_commands",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_only_complete_historical_dump_restore_shapes_are_mapped",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_preexisting_restore_is_never_overwritten_or_cleaned",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_reserved_port_changed",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unproven_ownership",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_worker_targets_another_service",
+    "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_wrong_cluster_closes_connection_before_docker_or_writes",
+    "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+    "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_real_pytest_collection_replaces_only_original_c01",
+    "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+    "backend/tests/test_systemic_r5_safety.py::ExternalWatchdogTests::test_deadline_reaps_own_tree_and_preserves_unrelated_process"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 82,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_broker_cache_same_database",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_media_outside_owned_root",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_ownership",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_variable",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_redis_not_disposable",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_rejection_prevents_destructive_callback",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_suspicious_host",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_unidentified_database",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_valid_owned_resources",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_network_guard_rejects_external_and_unlisted_loopback",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_vectors_are_distinct_finite_and_cross_process",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_both_profiles_block_external_and_unapproved_local_network",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_normal_profile_requires_official_fake_after_inherited_eager",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_regression_profile_accepts_historical_sdk_mock_only",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_docker_desktop_mount_normalization_is_exact",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_foreign_and_reused_pid_cannot_reach_kill",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_linux_profile_never_accepts_windows_bypass",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_network_owner_internal_and_membership",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProviderTraceTests::test_concurrent_complete_records_are_serialized",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_chrome_missing_is_explicit",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_invalid_manifest_cannot_reach_services",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_printed_source_marker_cannot_detect_mutation",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_postgres_before_callback",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_timezone_is_converted_before_calendar_selection",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_clone_identity_change_blocks_drop",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_database_outside_allowlist",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_direct_historical_container_command_is_never_executed",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_container_id",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_mismatched_container_label_is_rejected_before_commands",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_only_complete_historical_dump_restore_shapes_are_mapped",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_preexisting_restore_is_never_overwritten_or_cleaned",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_reserved_port_changed",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unproven_ownership",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_worker_targets_another_service",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_wrong_cluster_closes_connection_before_docker_or_writes",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_real_pytest_collection_replaces_only_original_c01",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::ExternalWatchdogTests::test_deadline_reaps_own_tree_and_preserves_unrelated_process",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000630999999884807
+    },
+    {
+      "nodeid": "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 2.2379744999998366
+    },
+    {
+      "nodeid": "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00026479999996809056
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 1.500454100000752
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 2.254240299999765
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001878000002761837
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00032310000005963957
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0014372999994520796
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00016830000004119938
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002463999999235966
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0015610000000378932
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020390000008774223
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003374999996594852
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002385599999797705
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018760000057227444
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003237999999328167
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.003843600000436709
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002739000001383829
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000701100000696897
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002339199999369157
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020740000036312267
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003142000005027512
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0021728000001530745
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00015320000056817662
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00036330000057205325
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0028962000005776645
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00037400000019260915
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00045060000047669746
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002695099999982631
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002434999996694387
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0006117000002632267
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00215939999998227
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018350000027567148
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00025580000055924756
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0010443000001032487
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00015530000018770806
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002283000003444613
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0007476999999198597
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002023999995799386
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000309900000502239
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0027178999998795916
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018230000023322646
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002628999991429737
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0018079999999827123
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00016870000035851263
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0005842000000484404
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0021094000003358815
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00017279999974562088
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002537000000302214
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0016228999993472826
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001711999993858626
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00026679999973566737
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.001576500000737724
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001778999994712649
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003118999993603211
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0015790999996170285
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00019599999995989492
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000278700000308163
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0018536999996285886
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001720000000204891
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00025939999977708794
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0022256000002016663
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0004465000001800945
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003572000005078735
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0019228999999540974
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00016959999993559904
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002808999997796491
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0007204000003184774
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00016089999917312525
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00024279999979626155
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0006290999999691849
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00014730000020790612
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00023180000061984174
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.001492100000177743
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00014550000014423858
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00015359999997599516
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0004623000004357891
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001933999992616009
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00032470000041939784
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.4956535999999687
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0003074999995078542
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_broker_cache_same_database",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00043400000049587106
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_broker_cache_same_database",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0054260000006252085
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_broker_cache_same_database",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020990000029996736
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004046000003654626
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.737395899999683
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_fake_missing",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00024709999979677377
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_media_outside_owned_root",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002457000000504195
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_media_outside_owned_root",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.003974200000811834
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_media_outside_owned_root",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020140000015089754
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_ownership",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000316200000270328
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_ownership",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.005230599999777041
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_ownership",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00019239999983255984
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_variable",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003856999992422061
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_variable",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.004277000000001863
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_missing_variable",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00019730000076378928
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_redis_not_disposable",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003808999999819207
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_redis_not_disposable",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.005348400000002584
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_redis_not_disposable",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00028250000013940735
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_rejection_prevents_destructive_callback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003313999995953054
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_rejection_prevents_destructive_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.003813399999671674
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_rejection_prevents_destructive_callback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018900000031862874
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000252599999839731
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00538460000007035
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_shared_mount_and_wrong_identity_rejected",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020289999974920647
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_suspicious_host",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00030979999974078964
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_suspicious_host",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.004548799999611219
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_suspicious_host",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00022220000028028153
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_unidentified_database",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00033040000016626436
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_unidentified_database",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00356869999995979
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_unidentified_database",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001925999995364691
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_valid_owned_resources",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00025660000028437935
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_valid_owned_resources",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.006027899999935471
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_preflight.py::PreflightTests::test_valid_owned_resources",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.000265699999545177
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_network_guard_rejects_external_and_unlisted_loopback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004048999999213265
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_network_guard_rejects_external_and_unlisted_loopback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.2746686000000409
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_network_guard_rejects_external_and_unlisted_loopback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002612999996927101
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_vectors_are_distinct_finite_and_cross_process",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002685999997993349
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_vectors_are_distinct_finite_and_cross_process",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.2069934999999532
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider.py::ProviderTests::test_vectors_are_distinct_finite_and_cross_process",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002710999997361796
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004125000004933099
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.023255799999787996
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_delayed_partial_write_is_never_published",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018220000038127182
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00024849999954312807
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.006382800000210409
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ReadinessTests::test_failed_write_or_replace_removes_temporary_and_preserves_previous",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00022089999947638717
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_both_profiles_block_external_and_unapproved_local_network",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003175000001647277
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_both_profiles_block_external_and_unapproved_local_network",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 2.237033400000655
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_both_profiles_block_external_and_unapproved_local_network",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00019639999936771346
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_normal_profile_requires_official_fake_after_inherited_eager",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00022050000006856862
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_normal_profile_requires_official_fake_after_inherited_eager",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.20520870000018476
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_normal_profile_requires_official_fake_after_inherited_eager",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018520000048738439
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_regression_profile_accepts_historical_sdk_mock_only",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002547999993112171
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_regression_profile_accepts_historical_sdk_mock_only",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.005208800000218616
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_bootstrap.py::ProfileTests::test_regression_profile_accepts_historical_sdk_mock_only",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018619999991642544
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_docker_desktop_mount_normalization_is_exact",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00027909999971598154
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_docker_desktop_mount_normalization_is_exact",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0002795000000332948
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_docker_desktop_mount_normalization_is_exact",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001762000001690467
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_foreign_and_reused_pid_cannot_reach_kill",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002457999999023741
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_foreign_and_reused_pid_cannot_reach_kill",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0008168999993358739
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_foreign_and_reused_pid_cannot_reach_kill",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00016009999944799347
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_linux_profile_never_accepts_windows_bypass",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00023679999958403641
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_linux_profile_never_accepts_windows_bypass",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0002154000003429246
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_linux_profile_never_accepts_windows_bypass",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00014319999991130317
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_network_owner_internal_and_membership",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00020260000019334257
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_network_owner_internal_and_membership",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00019610000072134426
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_network_owner_internal_and_membership",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00013760000001639128
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002469000000928645
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.005931600000621984
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_linux_preflight.py::LinuxPreflightTests::test_owned_container_valid_and_foreign_or_unsafe_rejected",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002580999998826883
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProviderTraceTests::test_concurrent_complete_records_are_serialized",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003865999997287872
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProviderTraceTests::test_concurrent_complete_records_are_serialized",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.00580679999984568
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProviderTraceTests::test_concurrent_complete_records_are_serialized",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002682999993339763
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_chrome_missing_is_explicit",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00040159999934985535
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_chrome_missing_is_explicit",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0007800000003044261
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_chrome_missing_is_explicit",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00023010000040812884
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00033939999957510736
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0025404999996681
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_ci_rejects_foreign_shared_and_persistent_services",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00020760000006703194
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_invalid_manifest_cannot_reach_services",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00020560000029945513
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_invalid_manifest_cannot_reach_services",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0022292999992714613
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_invalid_manifest_cannot_reach_services",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002009999998335843
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_printed_source_marker_cannot_detect_mutation",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00026390000039100414
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_printed_source_marker_cannot_detect_mutation",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.5534300000008443
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_printed_source_marker_cannot_detect_mutation",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002875000000130967
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002766999996310915
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0012894000001324457
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_required_integration_variable_missing_or_crossed_fails",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002905000001192093
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_postgres_before_callback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002912999998443411
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_postgres_before_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.018161599999985
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_postgres_before_callback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00033030000031430973
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003583999996408238
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.011345300000357383
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_profiles.py::ProfilePreflightTests::test_unavailable_redis_and_invalid_sentinel_before_callback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00026900000011664815
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0006444000000556116
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.10334320000038133
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_evidence.py::BrowserSourceIdentityTests::test_frontend_changes_change_candidate_identity",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0005308999998305808
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0007292000000234111
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0016494999999849824
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_exact_first_eligible_instant",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002749999994193786
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003552999996827566
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0037350000002334127
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_first_seven_utc_days_still_use_two_months_ago",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00019659999998111743
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003130000004603062
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0019093999999313382
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_month_and_year_rollover",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002801000000545173
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00040690000059839804
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0012763999993694597
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_naive_or_unsupported_calendar_is_rejected",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00032920000012381934
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_timezone_is_converted_before_calendar_selection",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003991999992649653
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_timezone_is_converted_before_calendar_selection",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.000340900000082911
+    },
+    {
+      "nodeid": "backend/tests/test_panel_fixture_calendar.py::PanelFixtureCalendarTests::test_timezone_is_converted_before_calendar_selection",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002714000002015382
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_clone_identity_change_blocks_drop",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004678999994212063
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_clone_identity_change_blocks_drop",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002692400000341877
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_clone_identity_change_blocks_drop",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002476999998179963
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_database_outside_allowlist",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0003311000000394415
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_database_outside_allowlist",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0038332999993144767
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_database_outside_allowlist",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00027219999992667
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_direct_historical_container_command_is_never_executed",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0006536000000778586
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_direct_historical_container_command_is_never_executed",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0022364999995261314
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_direct_historical_container_command_is_never_executed",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00023049999981594738
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_container_id",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.000316200000270328
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_container_id",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0018092000000251574
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_container_id",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0001818999999159132
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002525000008972711
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0031456999995498336
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_foreign_host_port_or_credentials_in_local_facade",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002074999993055826
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_mismatched_container_label_is_rejected_before_commands",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002476999998179963
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_mismatched_container_label_is_rejected_before_commands",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0018044999997073319
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_mismatched_container_label_is_rejected_before_commands",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002731000004132511
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_only_complete_historical_dump_restore_shapes_are_mapped",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00036330000057205325
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_only_complete_historical_dump_restore_shapes_are_mapped",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0017046000002665096
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_only_complete_historical_dump_restore_shapes_are_mapped",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00023260000034497352
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_preexisting_restore_is_never_overwritten_or_cleaned",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002719000003708061
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_preexisting_restore_is_never_overwritten_or_cleaned",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.003861700000015844
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_preexisting_restore_is_never_overwritten_or_cleaned",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0003650999997262261
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_reserved_port_changed",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004741000002468354
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_reserved_port_changed",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.002481399999851419
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_reserved_port_changed",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0004492999996728031
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0010302999999112217
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0034622000002855202
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_sql_outside_exact_create_drop_allowlist",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002854000003935653
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0005034999994677491
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.004108099999939441
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unexpected_docker_command_or_options",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002989000004163245
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unproven_ownership",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004242999993948615
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unproven_ownership",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0022976000000198837
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_unproven_ownership",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00041929999952117214
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_worker_targets_another_service",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004717999991044053
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_worker_targets_another_service",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0025716000000102213
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_worker_targets_another_service",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0002715999999054475
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_wrong_cluster_closes_connection_before_docker_or_writes",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0004353000003902707
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_wrong_cluster_closes_connection_before_docker_or_writes",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.004332399999839254
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_safety.py::C01SafetyTests::test_wrong_cluster_closes_connection_before_docker_or_writes",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00044770000022253953
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0006358000000545871
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0019744000001082895
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_f07_identity_cannot_be_enabled_by_other_profiles",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00022080000053392723
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_real_pytest_collection_replaces_only_original_c01",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0007482999999410822
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_real_pytest_collection_replaces_only_original_c01",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.9646449000001667
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_real_pytest_collection_replaces_only_original_c01",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00018630000067787478
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0002583999994385522
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.008772199999839358
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::R5ScopeTests::test_worker_foreign_database_or_endpoint_is_rejected",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00022420000004785834
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::ExternalWatchdogTests::test_deadline_reaps_own_tree_and_preserves_unrelated_process",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00035620000016933773
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::ExternalWatchdogTests::test_deadline_reaps_own_tree_and_preserves_unrelated_process",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.5198070000005828
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_r5_safety.py::ExternalWatchdogTests::test_deadline_reaps_own_tree_and_preserves_unrelated_process",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.00027829999999084976
+    }
+  ]
+}

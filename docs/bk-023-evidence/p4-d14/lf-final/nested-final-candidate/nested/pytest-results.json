@@ -1,0 +1,321 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 13,
+  "total_collected_before_deselection": 13,
+  "selected": [
+    "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+    "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 13,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 11.946650500000032
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.755021299999498
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.9413128999985929
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 155.65153309999914
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 16.015002699999968
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.001082200000382727
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.004749900001115748
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 27.427663800001028
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0014380000011442462
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.003953100000217091
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 59.538531799998964
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0009664000008342555
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0035354999999981374
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 27.99508810000043
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.002326300000277115
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.004739500000141561
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 16.114471799999592
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0010105000001203734
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0059689999998226995
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 26.47745980000036
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0008741000001464272
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.005778499998996267
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 37.49255329999869
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0018474000007699942
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.018294399998922017
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 37.73280410000007
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0013056999996479135
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.006854600000224309
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 29.99620750000031
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0016141999985848088
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.00783659999979136
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 26.322566500000903
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0007666000001336215
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.030336700001498684
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 41.602523100000326
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0013614999988931231
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.1341969999994035
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 46.622992100001284
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.488634400000592
+    }
+  ]
+}

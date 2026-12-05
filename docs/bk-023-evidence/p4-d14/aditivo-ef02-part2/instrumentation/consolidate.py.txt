@@ -1,0 +1,77 @@
+"""Consolidate completed observations only; never invokes tests or modifies sources."""
+import csv, hashlib, json, math, os, re, statistics as st, subprocess
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+BASE=Path.cwd(); PRIVATE=BASE/'docs/bk-023-evidence/local-only/p4/d14/aditivo-ef02-part2'
+PUB=BASE/'docs/bk-023-evidence/p4-d14/aditivo-ef02-part2'
+state=json.loads((PRIVATE/'state.json').read_text())
+def winpath(p):return Path('/mnt/'+p[0].lower()+'/'+p[3:].replace('\\','/'))
+root=winpath(state['root'])
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,d):p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+def clean(t):return re.sub(r'%USERPROFILE%\\\r\n"<>]+',lambda m:'%USERPROFILE%',t,flags=re.I)
+def compact_runtime(r,module):
+    if not r:return None
+    expected=module if module!='django.db.models' else 'django'
+    entries=[m for m in r['modules'] if m['name'] in [module,expected]]
+    return {'phase':r['phase'],'pid':r['pid'],'isolated':r['isolated'],'bytecode_writes_disabled':r['bytecode_writes_disabled'],'blocked_operations':r['blocked_operations'],'forbidden_modules':r['forbidden_modules'],'root_module_evidence':entries,'module_count':len(r['modules']),'import_event_count':len(r['import_events'])}
+rawmap={}; rows=[]; diag=None; outside_diag=None; fixtures=[]
+for sess in state['sessions']:
+    label=sess['label']; src=root/label; dst=PUB/label
+    dst.mkdir(exist_ok=True)
+    for p in src.iterdir():
+        if p.is_file():
+            rawmap[str(p.relative_to(root))]=sha(p)
+            if label!='collection':(dst/p.name).write_text(clean(p.read_text(encoding='utf-8')),encoding='utf-8')
+    log=root/(label+'.log');rawmap[log.name]=sha(log);(dst/'pytest.log').write_text(clean(log.read_text(encoding='utf-8')),encoding='utf-8')
+    if label=='collection':continue
+    obs=json.loads((src/'observations.json').read_text()); telemetry=[json.loads(x) for x in (src/'host-telemetry.jsonl').read_text().splitlines()]
+    actual=json.loads((src/'actual-selection.json').read_text());assert actual==sess['nodeids']
+    results=json.loads((src/'pytest-results.json').read_text());assert results['complete'] and results['counts']['not_run']==0
+    junit=ET.parse(src/'pytest.xml');assert len(junit.findall('.//testcase'))==len(actual)
+    for f in obs['fixtures']:fixtures.append(dict(session=label,**f))
+    for n in actual:
+        o=obs['observations'][n];calls=o['calls'];assert len(calls)==1
+        c=calls[0];proc=c['processes'][0];wait=proc['waits'][0]
+        reports=[r for r in obs['reports'] if r['nodeid']==n];phases={r['phase']:r for r in reports}
+        diagnostic=sess['mode']=='diagnostic'
+        module=n.split('[')[-1].rstrip(']') if 'prohibited_module' in n else 'openai' if diagnostic else None
+        samples=[s for s in telemetry if c['start_perf_ns']<=s['perf_ns']<=c['finish_perf_ns']]
+        def vals(k):return [s[k] for s in samples if k in s]
+        cpu=vals('host_cpu_percent');memory=vals('memory_available_bytes');disk=vals('disk_bytes_per_second');queue=vals('disk_queue');latency=vals('disk_seconds_per_transfer')
+        row={'observation':label+':'+n,'nodeid':n,'round':sess['round'],'position':o['position'],'global_order':len(rows)+1 if label!='diagnostic-300' else None,'candidate':state['plan']['candidate_name'],'source_map_sha256':o['candidate_source_map_sha256'],'environment_id':o['environment_id'],'executor_pid':o['executor_pid'],'launcher_pid':sess['launcher_pid'],'scorer_pid':proc['pid'],'scorer_exit_code':proc['exit_code'],'status':'FAIL' if any(r['status']=='failed' for r in reports) else 'PASS','test_exception':next((r.get('exception') for r in reports if r['status']=='failed'),None),'scoring_exception_type':c.get('exception_type'),'scoring_exception_code':c.get('exception_code'),'scoring_exception_phase':c.get('exception_phase'),'expected_scoring_exception':module is not None,'timeout':c.get('exception_code')=='timeout','timeout_argument':c['exchange_timeout'],'setup_seconds':phases['setup']['seconds'],'call_seconds':phases['call']['seconds'],'teardown_seconds':phases['teardown']['seconds'],'whole_observation_seconds':(o['finish_perf_ns']-o['start_perf_ns'])/1e9,'run_scoring_seconds':(c['finish_perf_ns']-c['start_perf_ns'])/1e9,'exchange_seconds':(c['exchange_finish_perf_ns']-c['exchange_start_perf_ns'])/1e9,'child_wait_seconds':(wait['finish_perf_ns']-wait['start_perf_ns'])/1e9,'popen_creation_seconds':(proc['popen_return_perf_ns']-proc['popen_start_perf_ns'])/1e9,'process_usage':wait['process_usage'],'runtime':compact_runtime(c['runtime'],module or ''),'evaluation_sha256':c.get('evaluation_sha256'),'host_during_scoring':{'samples':len(samples),'cpu_mean_percent':st.mean(cpu) if cpu else None,'cpu_max_percent':max(cpu) if cpu else None,'memory_min_available_bytes':min(memory) if memory else None,'disk_peak_bytes_per_second':max(disk) if disk else None,'disk_queue_max':max(queue) if queue else None,'disk_transfer_seconds_max':max(latency) if latency else None},'actual_reports':reports}
+        if diagnostic:row['global_order']=None
+        assert row['timeout_argument']==(300 if diagnostic else 30)
+        if module:
+            assert c['exception_code']=='operational_boundary_violated' and module in c['runtime']['forbidden_modules']
+            assert row['runtime']['root_module_evidence']
+        if label=='diagnostic-300':diag=row
+        elif label=='comparison-outside':outside_diag=row
+        else:rows.append(row)
+assert len(rows)==30 and len({r['observation'] for r in rows})==30
+summary=[]
+for n in state['plan']['nodeids']:
+    group=[r for r in rows if r['nodeid']==n];assert len(group)==5
+    def stats(key):
+        x=[r[key] for r in group];return {'individual_seconds':x,'mean':st.mean(x),'median':st.median(x),'minimum':min(x),'maximum':max(x),'population_standard_deviation':st.pstdev(x),'range':max(x)-min(x)}
+    summary.append({'nodeid':n,'passes':sum(r['status']=='PASS' for r in group),'failures':sum(r['status']=='FAIL' for r in group),'timeouts':sum(r['timeout'] for r in group),'test_call':stats('call_seconds'),'run_scoring':stats('run_scoring_seconds'),'child_wait':stats('child_wait_seconds')})
+save(PUB/'observations.json',json.loads(clean(json.dumps(rows))))
+save(PUB/'statistics.json',summary);save(PUB/'diagnostic-300-summary.json',json.loads(clean(json.dumps(diag))))
+if outside_diag:save(PUB/'outside-comparison-summary.json',json.loads(clean(json.dumps(outside_diag))))
+save(PUB/'fixture-timings.json',fixtures);save(PRIVATE/'raw-artifacts-sha256.json',rawmap)
+with (PUB/'observations.csv').open('w',newline='') as f:
+    fields=['global_order','round','position','nodeid','status','call_seconds','run_scoring_seconds','child_wait_seconds','timeout','scoring_exception_code','executor_pid','scorer_pid'];w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore');w.writeheader();w.writerows(rows)
+git_env=dict(os.environ,GIT_OPTIONAL_LOCKS='0')
+def git(*args):return subprocess.check_output(['git.exe',*args],env=git_env)
+paths=['backend/apps/documents/'+p+'.py' for p in ['indexing','processing','embeddings','rag']]+['backend/apps/assistants/generation.py']
+evalpaths=git('ls-tree','-r','--name-only','b913b03','--','backend/apps/documents/evaluation').decode().splitlines()
+tests=['backend/tests/'+p for p in ['test_evaluation_phase_c_postgres.py','test_evaluation_phase_c_hardening_postgres.py','test_evaluation_phase_c2_postgres.py']]
+snap=json.loads((BASE/'docs/bk-021-evidence/d14-20261128/specialized-postgres-snapshot.json').read_text())
+comparison=[]
+for p in paths+evalpaths+tests:
+    old=git('show','b913b03:'+p);new=git('show','e6a0d5d:'+p);s=snap['before_sha256'].get(p)
+    comparison.append({'path':p,'bk021_b913b03_sha256':hashlib.sha256(old).hexdigest(),'bk023_HEAD_sha256':hashlib.sha256(new).hexdigest(),'unchanged_between_commits':old==new,'BK021_run_snapshot_sha256':s,'BK021_run_matches_b913b03_LF_blob':s==hashlib.sha256(old).hexdigest(),'candidate_sha256':state.get('unused') or json.loads((PRIVATE/'baseline.json').read_text())['source_sha256'].get(p)})
+diff=git('diff','--no-ext-diff','b913b03','e6a0d5d','--',*paths).decode();(PUB/'bk021-to-bk023-production.diff').write_text(diff)
+save(PUB/'bk021-applicability.json',{'historical_log':'docs/bk-021-evidence/d14-20261128/specialized-postgres.txt','historical_log_sha256':sha(BASE/'docs/bk-021-evidence/d14-20261128/specialized-postgres.txt'),'historical_snapshot_sha256':sha(BASE/'docs/bk-021-evidence/d14-20261128/specialized-postgres-snapshot.json'),'b913b03_commit':git('rev-parse','b913b03').decode().strip(),'run_predates_commit_and_did_not_record_b913b03_as_HEAD':True,'file_comparison':comparison,'outside_environment_comparison':{'historical_outside_OneDrive_venv_exists':Path('/mnt/c/%USERPROFILE%/AppData/Local/Temp/clarus-bk021-d14-env/pyvenv.cfg').exists(),'equivalent_AB_experiment_performed':False,'reason':'Historical outside venv absent; no verified equivalent dependency environment available or created; no causal location comparison.'}})
+print(json.dumps({'results':[(s['nodeid'].split('::')[-1],s['run_scoring']) for s in summary],'diagnostic_seconds':diag['run_scoring_seconds'],'historical_b913_matches':sum(x['BK021_run_matches_b913b03_LF_blob'] for x in comparison),'compared_files':len(comparison),'fixtures':[(f['session'],f['name'],round(f['seconds'],3)) for f in fixtures if f['name'] in ['historical_snapshot','golden_cases']]},indent=2))

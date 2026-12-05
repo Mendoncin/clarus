@@ -1,0 +1,56 @@
+{
+  "current_R1": {
+    "exit_code": 0,
+    "counts": {
+      "passed": 311,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "source_map_equal": true
+  },
+  "previous_profiles": [
+    {
+      "profile": "R2",
+      "previous_map": "docs/bk-023-evidence/p4-d14/lf-final/r2-final-candidate/source-sha256.json",
+      "previous_map_file_sha256": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+      "changed_paths": [
+        "backend/tests/systemic_evidence.py",
+        "backend/tests/test_evaluation_phase_ef06_sut.py",
+        "backend/tests/test_systemic_evidence.py"
+      ],
+      "production_config_UI_bytes_equivalent": true,
+      "reason_no_reexecution": "Only EF06 import outside R2/R3/R4, evidence collector captures monotonic reference to survive G07 monkeypatch, and its R1 regression test. No productive/test-body/browser-asset changes. New R1 verifies collector/source contracts.",
+      "limitations": "Previous executions remain attributed to their own candidates; no new R2/R3/R4 claim."
+    },
+    {
+      "profile": "R3/S-52",
+      "previous_map": "docs/bk-023-evidence/p4-d14/lf-final/r3-final-01/source-sha256.json",
+      "previous_map_file_sha256": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+      "changed_paths": [
+        "backend/tests/systemic_evidence.py",
+        "backend/tests/test_evaluation_phase_ef06_sut.py",
+        "backend/tests/test_systemic_evidence.py"
+      ],
+      "production_config_UI_bytes_equivalent": true,
+      "reason_no_reexecution": "Only EF06 import outside R2/R3/R4, evidence collector captures monotonic reference to survive G07 monkeypatch, and its R1 regression test. No productive/test-body/browser-asset changes. New R1 verifies collector/source contracts.",
+      "limitations": "Previous executions remain attributed to their own candidates; no new R2/R3/R4 claim."
+    },
+    {
+      "profile": "R4",
+      "previous_map": "docs/bk-023-evidence/p4-d14/lf-final/r4-final-candidate/source-sha256.json",
+      "previous_map_file_sha256": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+      "changed_paths": [
+        "backend/tests/systemic_evidence.py",
+        "backend/tests/test_evaluation_phase_ef06_sut.py",
+        "backend/tests/test_systemic_evidence.py"
+      ],
+      "production_config_UI_bytes_equivalent": true,
+      "reason_no_reexecution": "Only EF06 import outside R2/R3/R4, evidence collector captures monotonic reference to survive G07 monkeypatch, and its R1 regression test. No productive/test-body/browser-asset changes. New R1 verifies collector/source contracts.",
+      "limitations": "Previous executions remain attributed to their own candidates; no new R2/R3/R4 claim."
+    }
+  ],
+  "S52": "three historical47/47 with exact reversed order preserved; not repeated"
+}

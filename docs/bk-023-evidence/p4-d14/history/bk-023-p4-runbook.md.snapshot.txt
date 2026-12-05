@@ -1,0 +1,55 @@
+# BK-023 P4 — perfis e evidências
+
+Executar somente no worktree `clarus-bk023`, serialmente por manifesto. Não criar commits nesta rodada. A [preparação P1](bk-023-p1-runbook.txt) continua sendo a autoridade local de criação/identificação/descarte: dupla nova com labels próprios, tmpfs, portas loopback, sentinela Redis DB2, cluster PostgreSQL identificado e mídia temporária com owner. Não reutilizar os contêineres históricos ou ponteiros de manifestos já descartados.
+
+```powershell
+$env:PYTHONPATH = Join-Path (Get-Location) backend
+python -m tests.run_systemic --profile R1 --output docs/bk-023-evidence/p4/<nova-execucao-r1>
+python -m tests.run_systemic --profile R2 --manifest $manifest --output docs/bk-023-evidence/p4/<nova-execucao-r2>
+python -m tests.run_systemic --profile R3 --manifest $manifest --output docs/bk-023-evidence/p4/<nova-execucao-r3>
+python -m tests.run_systemic --profile R3 --manifest $manifest --reverse --output docs/bk-023-evidence/p4/<nova-execucao-invertida>
+python -m tests.run_systemic --profile R4 --manifest $manifest --output docs/bk-023-evidence/p4/<nova-execucao-r4>
+python -m tests.run_systemic --profile R5 --manifest $manifest --output docs/bk-023-evidence/p4/<nova-execucao-r5>
+```
+
+Cada destino deve ser novo: o runner recusa sobreposição. `--describe --profile Rn --output <destino>` imprime a seleção sem executar. Os manifestos de seleção estão em `backend/tests/systemic_profiles.py`; o JSON de execução contém também os nodeids efetivamente coletados e a ordem executada. Não usar `-n`/xdist. A inversão troca tanto as fases R3 quanto a ordem real dos itens depois dos demais hooks de coleta.
+
+| Perfil | Dependências e seleção |
+|---|---|
+| R1 | Python/dependências do repositório, Git e Node; nenhum PostgreSQL, Redis, Docker ou Chrome requerido. Pytest sem conftest/plugin Django, contratos/guardas, fonte histórica/sucessor BK-023 e todos `*.test.mjs` |
+| R2 | Somente PostgreSQL/pgvector descartável. Projeta manifesto `pg-only`, sem conectar/autorizar a porta Redis; settings históricos memory/eager. Provider/auth, SQL antes do LIMIT, locks, fencing/swap, fontes, Feedback, v5 e F08 |
+| R3 | PostgreSQL/pgvector + Redis DB0/DB1/DB2 e workers reais. 43 cenários P1/P2/T10, depois quatro integrações históricas. S-02 é explicitamente eager; a fase histórica permite seus próprios perfis, sem substituir os workers reais da fase sistêmica |
+| R4 | Chrome/CDP + Node + PostgreSQL/pgvector + Redis/worker do pipeline. Smokes originais Widget, Feedback e Panel; depois S-10/S-11. Local nesta fase; vermelhos reais preservados |
+| R5 | Inventário/coleta da seleção global padrão (`not integration`), identificação das dependências históricas e preflight de execução. C01 exige `test_clarus_f07*` e usa literalmente `clarus-bk012-postgres`; recusar execução integral quando não houver prova de ownership desse alvo. Não ligar/renomear/substituir contêiner histórico para produzir verde |
+
+As quatro integrações históricas são: `test_jobs_integration::test_redis_worker_execution_and_failure`, `test_security_cache_integration::test_redis_institution_bucket_shared_between_processes`, `test_observability_foundation::test_A06_B06_cross_process_redis_worker` e `test_observability_x01::test_X01_request_id_only_real_redis_worker`. As três últimas são chamadas por adaptadores mínimos que preservam seus corpos; o worker de correlação recebe o mesmo bloqueio de rede/fake antes do bootstrap e desativa o controle remoto que o contrato não exercita. Broker/cache são derivados do manifesto comprovado e validados antes da seleção; ausência não produz skip silencioso.
+
+O runner antigo sem `--profile` continua disponível. `--evidence-dir` acrescenta os relatórios reais de pytest/JUnit; `--reverse` exige evidência da ordem. `--regression --native-settings` é obrigatório para manifestos somente PostgreSQL. `--allow-historical-skips` serve à coleta global histórica; os perfis R3/R4 não o utilizam.
+
+## CI
+
+`bk023-systemic.yml`: push → R1; pull_request → R1/R2/R3. Ubuntu 24.04, Python 3.13, Node 24.14.0 para R1. Requirements existentes com pins exatos e transporte aprovado Kombu 5.6.2/redis-py 6.4.0. Imagens de serviços fixadas por SHA-256 aos mesmos artefatos disponíveis localmente. Service containers têm tmpfs, publicação somente loopback, labels por run/attempt/job e ciclo de vida exclusivo do job. Permissão `contents: read`.
+
+`python -m tests.systemic_ci --job r2|r3 --pg-id <ID do job> [--redis-id <ID do job>] --output <ponteiro privado>` valida IDs imutáveis, imagem, label, contexto do job, rede privada com membros exatos, tmpfs e portas antes de conectar. Só então estabelece identidades de PG/Redis e sentinela. O manifesto permanece em raiz temporária privada; upload contém apenas a pasta de evidências sanitizadas. O preflight é reexecutado nas fronteiras de DB/cache/worker. Não há limpeza ampla do host; a plataforma descarta seus serviços.
+
+O workflow histórico de fontes permanece intacto. O modo corrente BK-023 não altera nenhum pin histórico. R4/R5 não são jobs CI. Sem push autorizado, execução GitHub Actions permanece não verificada, mesmo quando YAML, comandos e paridade local passam.
+
+## Evidências, falhas e descarte
+
+`summary.json` identifica perfil/run/HEAD, versões, serviços usados, seleção, contagens, exit, duração, cleanup e hashes relativos. `source-sha256.json` registra o código efetivo; HEAD isoladamente não identifica alterações sem commit. Relatórios pytest incluem fases, nodeids e exceção efetivamente levantada. JUnit vem dos executores; para comandos e smokes, o adaptador representa cada resultado observado. O Widget histórico é um cenário PASS agregado, conforme seu próprio executor; não se inventa decomposição em dezenas de testes.
+
+Os totais são por seleção: não somar perfis sobrepostos como testes únicos. `not_run` distingue itens apenas coletados de testes executados. Skips/deselections históricos ficam explícitos. Preflight/cleanup falhos geram erro do perfil e exit 3. Falha de teste retém o exit do executor. R3 interrompe na primeira fase vermelha, preserva evidência e não repete automaticamente.
+
+Logs operacionais, XML originais, manifestos/senhas sintéticas e traces ficam em `docs/bk-023-evidence/local-only/p4/` ou na raiz temporária própria. Somente cópias sanitizadas entram na pasta publicável. Os hashes de `summary.json` são feitos por índice externo; ele não contém seu próprio hash. Os hashes de outros artefatos não incluem esse índice para evitar ciclos.
+
+No fim de cada perfil com serviços: revalidar identidade, conferir os PIDs registrados contra os módulos de worker e processos vivos, zero unacked/unacked_index/chaves de broker/cache, banco de teste ausente e mídia vazia. Serviços são mantidos entre as três execuções S-52; o caller continua responsável pelo descarte final conforme P1. Antes de remover cada contêiner, revalidar seu ID/labels/imagem/tmpfs/porta. Não usar prune, flush genérico, drop de banco compartilhado ou encerramento de PID alheio.
+
+## Sensibilidade
+
+```powershell
+python -m tests.run_systemic_mutations --manifest $manifest --package P1 --evidence-root docs/bk-023-evidence/p4/<muta-p1>
+python -m tests.run_systemic_mutations --manifest $manifest --package Remediation --evidence-root docs/bk-023-evidence/p4/<muta-observabilidade>
+python -m tests.run_systemic_browser_mutations --manifest $manifest --evidence-root docs/bk-023-evidence/p4/<muta-p3>
+```
+
+`--evidence-root` separa evidência P4 dos resultados históricos P1/P2/P3. Cada cópia descartável registra hashes original/mutante/restaurado e confere o worktree legítimo. Detecção Python exige a exceção `AssertionError` efetivamente levantada na fase call e zero erros de setup. Browser exige exceção/check estruturado realmente exercitado; aparição de marcador no código impresso não satisfaz o critério. Deadline de condição observada é identificado separadamente de AssertionError. Restauração exige o mesmo teste verde. A sensibilidade só vale para essa matriz, sem promessa geral de cobertura.

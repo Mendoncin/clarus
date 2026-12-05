@@ -1,0 +1,11 @@
+{
+  "fixed_container": "clarus-bk012-postgres",
+  "container_id": "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+  "running": false,
+  "image": "pgvector/pgvector:pg18",
+  "has_bk023_disposable_label": false,
+  "has_bk023_owner_label": false,
+  "owned_by_this_round": false,
+  "action": "read-only inspection; never started, renamed, removed or used",
+  "block": "C01 hardcodes this unowned historical target; safe global execution refused before test bodies"
+}

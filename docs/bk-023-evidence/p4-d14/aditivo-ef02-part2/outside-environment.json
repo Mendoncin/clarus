@@ -1,0 +1,297 @@
+{
+  "OS": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "architecture": [
+    "64bit",
+    "WindowsPE"
+  ],
+  "logical_CPUs": 8,
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "sys_executable": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp\\clarus-bk022-test-env\\Scripts\\python.exe",
+    "inside_OneDrive": false
+  },
+  "sys_base_executable": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "inside_OneDrive": false
+  },
+  "sys_prefix": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp\\clarus-bk022-test-env",
+    "inside_OneDrive": false
+  },
+  "sys_base_prefix": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python313",
+    "inside_OneDrive": false
+  },
+  "purelib": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp\\clarus-bk022-test-env\\Lib\\site-packages",
+    "inside_OneDrive": false
+  },
+  "effective_venv": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp\\clarus-bk022-test-env",
+    "inside_OneDrive": false
+  },
+  "OS_temporary": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp",
+    "inside_OneDrive": false
+  },
+  "parent_pycache_prefix": {
+    "path": null,
+    "inside_OneDrive": false
+  },
+  "parent_dont_write_bytecode": true,
+  "scorer_pycache_policy": "fresh TemporaryDirectory/pycache passed with -X; -B disables writes; original command unchanged",
+  "candidate": {
+    "path": "%USERPROFILE%\\AppData\\Local\\Temp\\clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a",
+    "inside_OneDrive": false
+  },
+  "distributions": [
+    [
+      "Django",
+      "6.1.2"
+    ],
+    [
+      "PyYAML",
+      "6.0.3"
+    ],
+    [
+      "Pygments",
+      "2.21.0"
+    ],
+    [
+      "amqp",
+      "5.4.1"
+    ],
+    [
+      "annotated-types",
+      "0.8.0"
+    ],
+    [
+      "anyio",
+      "4.15.1"
+    ],
+    [
+      "asgiref",
+      "3.13.0"
+    ],
+    [
+      "attrs",
+      "26.1.0"
+    ],
+    [
+      "billiard",
+      "4.3.1"
+    ],
+    [
+      "celery",
+      "5.6.3"
+    ],
+    [
+      "click",
+      "8.5.0"
+    ],
+    [
+      "click-didyoumean",
+      "0.3.1"
+    ],
+    [
+      "click-plugins",
+      "1.1.1.2"
+    ],
+    [
+      "click-repl",
+      "0.4.1"
+    ],
+    [
+      "colorama",
+      "0.4.6"
+    ],
+    [
+      "djangorestframework",
+      "3.18.3"
+    ],
+    [
+      "drf-spectacular",
+      "0.30.0"
+    ],
+    [
+      "h11",
+      "0.16.0"
+    ],
+    [
+      "httpcore2",
+      "2.16.0"
+    ],
+    [
+      "httpx2",
+      "2.16.0"
+    ],
+    [
+      "idna",
+      "3.20"
+    ],
+    [
+      "inflection",
+      "0.5.1"
+    ],
+    [
+      "iniconfig",
+      "2.3.1"
+    ],
+    [
+      "jiter",
+      "0.18.0"
+    ],
+    [
+      "jsonschema",
+      "4.26.0"
+    ],
+    [
+      "jsonschema-specifications",
+      "2025.9.1"
+    ],
+    [
+      "kombu",
+      "5.6.2"
+    ],
+    [
+      "lxml",
+      "6.1.3"
+    ],
+    [
+      "openai",
+      "3.39.0"
+    ],
+    [
+      "packaging",
+      "26.3"
+    ],
+    [
+      "pgvector",
+      "0.5.1"
+    ],
+    [
+      "pip",
+      "26.2.1"
+    ],
+    [
+      "pluggy",
+      "1.7.0"
+    ],
+    [
+      "prompt_toolkit",
+      "3.0.53"
+    ],
+    [
+      "psycopg",
+      "3.3.6"
+    ],
+    [
+      "psycopg-binary",
+      "3.3.6"
+    ],
+    [
+      "pydantic",
+      "2.14.1"
+    ],
+    [
+      "pydantic_core",
+      "2.50.1"
+    ],
+    [
+      "pypdf",
+      "6.21.2"
+    ],
+    [
+      "pytest",
+      "9.1.1"
+    ],
+    [
+      "pytest-django",
+      "4.14.0"
+    ],
+    [
+      "python-dateutil",
+      "3.0.0"
+    ],
+    [
+      "python-docx",
+      "1.2.0"
+    ],
+    [
+      "python-dotenv",
+      "1.2.4"
+    ],
+    [
+      "redis",
+      "6.4.0"
+    ],
+    [
+      "referencing",
+      "0.37.0"
+    ],
+    [
+      "rpds-py",
+      "2026.9.1"
+    ],
+    [
+      "ruff",
+      "0.17.2"
+    ],
+    [
+      "six",
+      "1.17.0"
+    ],
+    [
+      "sniffio",
+      "1.3.1"
+    ],
+    [
+      "sqlparse",
+      "0.6.0"
+    ],
+    [
+      "truststore",
+      "0.10.5"
+    ],
+    [
+      "typing-inspection",
+      "0.4.4"
+    ],
+    [
+      "typing_extensions",
+      "4.16.0"
+    ],
+    [
+      "tzdata",
+      "2026.5"
+    ],
+    [
+      "tzlocal",
+      "5.4.5"
+    ],
+    [
+      "uritemplate",
+      "4.2.0"
+    ],
+    [
+      "vine",
+      "5.1.0"
+    ],
+    [
+      "wcwidth",
+      "0.9.4"
+    ]
+  ],
+  "disk_capacity": {
+    "total": 254827032576,
+    "used": 228555976704,
+    "free": 26271055872
+  },
+  "monotonic_clock": {
+    "implementation": "QueryPerformanceCounter()",
+    "monotonic": true,
+    "adjustable": false,
+    "resolution": 1e-07
+  }
+}

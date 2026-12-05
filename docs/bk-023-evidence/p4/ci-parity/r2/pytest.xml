@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="3.839" timestamp="2026-12-02T16:31:10.785070-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_rag" name="test_real_search_scopes_before_limit" time="3.692" /></testsuite></testsuites>

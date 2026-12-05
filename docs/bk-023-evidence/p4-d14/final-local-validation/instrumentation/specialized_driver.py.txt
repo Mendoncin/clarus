@@ -1,0 +1,40 @@
+"""Run original specialized tests with exact selection and lifecycle safety guards."""
+import functools,json,os,sys
+from pathlib import Path
+P=Path(__file__).resolve().parent
+cfg=json.loads(Path(sys.argv[1]).read_text());m=json.loads(Path(cfg['manifest']).read_text());candidate=Path(cfg['candidate'])
+sys.path.insert(0,str(candidate/'backend'));sys.path.insert(0,str(P))
+assert not (candidate/'.env').exists()
+from tests.systemic_support import configure,resources,preflight
+from tests.systemic_provider import install
+configure(cfg['manifest']);resources(m);install(m);preflight()
+os.environ['DJANGO_SETTINGS_MODULE']='specialized_settings'
+os.environ['BK023_SPECIALIZED_MANIFEST']=cfg['manifest']
+from django.db.backends.postgresql.creation import DatabaseCreation
+from django.test import TransactionTestCase
+def guard(original):
+    @functools.wraps(original)
+    def call(self,*a,**kw):
+        preflight()
+        from django.db import connection
+        assert connection.settings_dict['NAME'] in {m['specialized_base'],m['specialized_test']}
+        assert os.environ['CLARUS_DISPOSABLE_PG_CLUSTER']==m['cluster_name']
+        return original(self,*a,**kw)
+    return call
+DatabaseCreation.create_test_db=guard(DatabaseCreation.create_test_db)
+DatabaseCreation.destroy_test_db=guard(DatabaseCreation.destroy_test_db)
+TransactionTestCase._fixture_teardown=guard(TransactionTestCase._fixture_teardown)
+import pytest
+from tests.systemic_evidence import PytestEvidence
+out=Path(cfg['output']);out.mkdir()
+class ExactSelection:
+    @pytest.hookimpl(wrapper=True,tryfirst=True)
+    def pytest_collection_modifyitems(self,items):
+        yield
+        names=[i.nodeid for i in items]
+        assert len(names)==len(set(names))==65 and set(names)==set(cfg['nodeids'])
+        (out/'actual-selection.json').write_text(json.dumps(names,indent=2))
+args=['-p','pytest_django.plugin','-o','addopts=','--rootdir',str(candidate),'--basetemp',cfg['basetemp'],'--reuse-db','--create-db','-vv','--tb=short','-ra','--junitxml',str(out/'pytest.xml')]
+if cfg['collect_only']:args+=['--collect-only']
+args+=['backend/tests/test_evaluation_phase_c_postgres.py','backend/tests/test_evaluation_phase_c_hardening_postgres.py','backend/tests/test_evaluation_phase_c2_postgres.py']
+sys.exit(pytest.main(args,plugins=[PytestEvidence(out/'pytest-results.json'),ExactSelection()]))

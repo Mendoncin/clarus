@@ -1,0 +1,40 @@
+{
+  "algorithm": "sha256",
+  "excluded_self": "sha256.json",
+  "recorded_at_UTC": "2026-12-04T01:22:00.319416+00:00",
+  "scope": "D14 addendum part 1 only; EF06/BK022/BK023 focals and documentation; no EF02/300-second diagnostic/global R5",
+  "files": {
+    "candidate-proof.json": "1f8a13869f101c63e6c2fdd9e3fccab413dafdec36ed0e04d464c81b172a1dd5",
+    "cleanup.json": "2c74e5a81da6468b575054dbc8f4a0c3f31f9a32335b57f9d82049240361efa7",
+    "code-change.json": "a5039d014f17b5c507cb33cac0616a0fb9780e7c45d184803d4e38eaeb8a9831",
+    "document-succession.json": "187e2d920bcfe02153dfad1c4a2ed8d3069bf8792bd08aeda3ab706b33695d8d",
+    "focal/pytest/pytest-results.json": "4bad999bfdf8a0c4b2bc0a70a4936f1f54b615bb836f7e33b7b2d8cd7ba20301",
+    "focal/pytest/pytest.xml": "867045ea8e5f8dffe8c9b29065894bdb182367ae5d5d421ad0559e71d18dd356",
+    "focal/source-sha256.json": "3489a3ba616733ea48bcd585059e11aa09a819b5d6f9dd67b0ce19c74728c26a",
+    "focal/summary.json": "8b6a873ab0ce0636edb5218be4c2dc5b6f43e0c5367f1e766c8f777575026996",
+    "focal-final/pytest/pytest-results.json": "350cb7e17d9b5d68c32968ed3a16c80962c2ea8dc19015cfcc8fdde679fe5830",
+    "focal-final/pytest/pytest.xml": "04fa532e33d08904b4b1aefabd9762e80573765be49fe7e9588d36be3c13d813",
+    "focal-final/source-sha256.json": "3489a3ba616733ea48bcd585059e11aa09a819b5d6f9dd67b0ce19c74728c26a",
+    "focal-final/summary.json": "7356771faed32406d5bf6a5563aa462d3958763659c818a9e5f4fa8e1dd68f4d",
+    "focal-validation.json": "98bc287a3131bba121d5f17d8106a0f3444f032d6e4ae57c8dbf9c18326a6ccf",
+    "history/bk-023-p4-coordination-checkpoint.md.snapshot.txt": "ab125b58d0d287c5652eab51b1a4f6321aa502c66485f1091b7af6873f2077ac",
+    "history/bk-023-p4-remediation-report.md.snapshot.txt": "2e08ed8048e7f60182f4cd6c46fef6565ae8741f8d70bf5c86b1e9b28ec9f283",
+    "history/bk-023-p4-runbook.md.snapshot.txt": "89b07daa0483289ae5fbd9948296538776668be0ff9e530575969a31582d6a87",
+    "history/d14-sha256-before.json": "27be5ed7182c1f112345e9fcffd792352b32763f11b5f02ceca0274ed9359722",
+    "integrity-audit.json": "ee653350265f05a44a15f78d652857b3114cb03fa8d067b5c5720a9771a70283",
+    "skips-consolidation.json": "8a879d8960ada81ac702dd4d295a495afa0aae21817dd1adb069dd4c43f6d86c"
+  },
+  "documents": {
+    "docs/bk-023-p4-remediation-report.md": "26107cbf43c2ab4d7a4fc25d514a455635fbf5257c70d6655b0c2631316874c3",
+    "docs/bk-023-p4-coordination-checkpoint.md": "926c2777a895c41d6fe3fa454f5c67ff3a983b77cdee23718824e96a37e72979",
+    "docs/bk-023-p4-runbook.md": "f7c2ce5f9b2968bfd5fbed1745323c4e6bf8f61d8a7b2813a2d9bf032a8cd4be",
+    "docs/bk-023-p4-skips-review.md": "71414ffcd9f677a1f005a23a1750a9ea55aea82facc1d234fe029a41552fe9f9",
+    "docs/bk-023-p4-ef02-resumption-checkpoint.md": "c7df60630125d3b10033c4cd2a27c508d52c3e3b02c186d421d1f8a5cedc35ee"
+  },
+  "prior_D14_index": {
+    "path": "../sha256.json",
+    "sha256": "27be5ed7182c1f112345e9fcffd792352b32763f11b5f02ceca0274ed9359722",
+    "byte_identical_to_pre_addendum_copy": true
+  },
+  "prior_document_versions": "history/*.snapshot.txt; see document-succession.json and integrity-audit.json"
+}

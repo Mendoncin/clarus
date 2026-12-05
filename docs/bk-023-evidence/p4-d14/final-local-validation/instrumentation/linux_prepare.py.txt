@@ -1,0 +1,22 @@
+"""Create an owned native Linux laboratory; never reuse/copy a Windows venv."""
+import hashlib,json,os,platform,shutil,subprocess,tempfile,uuid
+from pathlib import Path
+R=Path.cwd();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+assert json.loads((D/'CP-2-specialized.json').read_text())['status']=='COMPLETE'
+b=json.loads((P/'baseline.json').read_text());w=b['prior_candidate_windows'];source=Path('/mnt/'+w[0].lower()+'/'+w[3:].replace('\\','/'))
+token=uuid.uuid4().hex;root=Path(tempfile.mkdtemp(prefix='clarus-bk023-symlink-'));(root/'owner').write_text(token);candidate=root/'candidate';candidate.mkdir()
+state={'root':str(root),'owner':token,'candidate':str(candidate),'base_python':os.sys.executable,'python':str(root/'venv/bin/python'),'phase':'source_preparation','test_nodeid':'backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape'}
+(P/'linux-state.json').write_text(json.dumps(state,indent=2))
+for directory in ['backend','.github/workflows']:
+    shutil.copytree(source/directory,candidate/directory,ignore=shutil.ignore_patterns('__pycache__','.pytest_cache'))
+for name in ['requirements.txt','requirements-dev.txt','pyproject.toml']:
+    shutil.copyfile(source/name,candidate/name)
+shutil.copytree(source/'.git',candidate/'.git')
+assert not (candidate/'.env').exists()
+assert all(hashlib.sha256((candidate/n).read_bytes()).hexdigest()==h for n,h in b['source_sha256'].items())
+outside=root/'target';outside.mkdir();(root/'link').symlink_to(outside,target_is_directory=True);assert (root/'link').is_symlink() and (root/'link').resolve()==outside;(root/'link').unlink()
+state['phase']='venv_creation';(P/'linux-state.json').write_text(json.dumps(state,indent=2))
+with (P/'linux-venv-creation.log').open('w') as log:code=subprocess.run([os.sys.executable,'-m','venv',str(root/'venv')],stdout=log,stderr=subprocess.STDOUT).returncode
+state['venv_creation_exit_code']=code;state['phase']='venv_ready' if code==0 else 'venv_creation_blocked';(P/'linux-state.json').write_text(json.dumps(state,indent=2))
+(D/'symlink-preflight.json').write_text(json.dumps({'OS':platform.platform(),'machine':platform.machine(),'python':platform.python_version(),'source_files_533_equal':True,'candidate_contains_env':False,'filesystem':subprocess.check_output(['stat','-f','-c','%T',str(root)],text=True).strip(),'mount':subprocess.check_output(['findmnt','-T',str(root),'-no','FSTYPE'],text=True).strip(),'symlink_creation_and_resolution':True,'all_link_source_destination_paths_owned':True,'host_security_settings_changed':False,'venv_creation_exit_code':code,'Windows_venv_copied':False,'nodeid':state['test_nodeid']},indent=2))
+print('Native Linux source/links verified; fresh venv creation exit',code)

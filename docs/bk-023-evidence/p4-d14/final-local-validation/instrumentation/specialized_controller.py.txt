@@ -1,0 +1,94 @@
+"""Own a new lab; preserve evidence; cleanup only its validated immutable ID."""
+import hashlib,json,os,shutil,socket,subprocess,sys,tempfile,time,uuid,zipfile
+from pathlib import Path
+R=Path.cwd().resolve();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+base=json.loads((P/'baseline.json').read_text());C=Path(base['prior_candidate_windows']);sys.path.insert(0,str(C/'backend'))
+from tests.systemic_support import configure,resources,validate_container,docker,preflight
+from tests.systemic_provider import install
+from tests.systemic_evidence import source_inventory,sanitize
+import psycopg
+from psycopg import sql
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,d):p.write_text(json.dumps(d,indent=2))
+def check_sources():assert source_inventory(C)==base['source_sha256']
+def inspect_all():return json.loads('['+docker('ps','-a','--no-trunc','--format','{{json .}}').replace('\n',',')+']')
+def protected(rows):
+    ids=json.loads((R/'docs/bk-023-evidence/p4/cleanup-final.json').read_text())['protected_container_ids_preserved']
+    assert set(r['ID'] for r in rows)==set(ids) and all(r['State']=='exited' for r in rows)
+    return ids
+def connect(m,db='bk023'):
+    resources(m)
+    return psycopg.connect(host='127.0.0.1',port=m['pg_port'],dbname=db,user='bk023',password=m['run'],connect_timeout=5,autocommit=True)
+def export_session(m,label):
+    src=Path(m['root'])/label;dest=D/'specialized'/label;dest.mkdir(parents=True)
+    for p in src.iterdir():
+        if p.is_file():
+            # Existing sanitizer preserves safe nodeids; these selected parameters have no paths.
+            (dest/p.name).write_text(sanitize(p.read_text(encoding='utf-8')),encoding='utf-8')
+    (dest/'pytest.log').write_text(sanitize((Path(m['root'])/(label+'.log')).read_text(encoding='utf-8')),encoding='utf-8')
+def run_session(m,label,collect):
+    cfg={'manifest':str(Path(m['root'])/'manifest.json'),'candidate':str(C),'output':str(Path(m['root'])/label),'basetemp':str(Path(m['root'])/(label+'-tmp')),'nodeids':m['nodeids'],'collect_only':collect}
+    path=Path(m['root'])/(label+'-config.json');save(path,cfg)
+    env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(C/'backend'),str(P)]),PYTHONDONTWRITEBYTECODE='1',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONIOENCODING='utf-8',CLARUS_DISPOSABLE_PG_CLUSTER=m['cluster_name'])
+    for key in ['PYTEST_PLUGINS','BK023_PROFILE','BK023_EAGER','CELERY_BROKER_URL','CELERY_BROKER_READ_URL','CELERY_BROKER_WRITE_URL']:env.pop(key,None)
+    env['BK023_EAGER']='1'  # existing explicit regression contract permits original unittest SDK factories
+    started=time.perf_counter_ns()
+    with (Path(m['root'])/(label+'.log')).open('w',encoding='utf-8') as stream:
+        child=subprocess.Popen([sys.executable,'-B',str(P/'specialized_driver.py'),str(path)],cwd=C,env=env,stdout=stream,stderr=subprocess.STDOUT)
+        save(P/'active-specialized.json',{'PID':child.pid,'root':m['root'],'manifest':cfg['manifest'],'phase':label,'cleanup_controller':str(Path(__file__).resolve()),'cleanup_phase':'cleanup'})
+        code=child.wait()
+    row={'label':label,'executor_launcher_PID':child.pid,'exit_code':code,'seconds_monotonic':(time.perf_counter_ns()-started)/1e9}
+    save(Path(m['root'])/(label+'-exit.json'),row);export_session(m,label);check_sources();print(json.dumps(row),flush=True);return code
+phase=sys.argv[1]
+if phase=='prepare':
+    assert json.loads((D/'CP-1-documentation.json').read_text())['status']=='COMPLETE';check_sources()
+    before=inspect_all();ids=protected(before);save(P/'containers-before.json',before)
+    run=uuid.uuid4().hex;root=Path(tempfile.gettempdir()).resolve()/('clarus-bk023-'+run);root.mkdir();(root/'owner').write_text(run);(root/'media').mkdir()
+    with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
+    assert port!=55432
+    skipped=json.loads((R/'docs/bk-023-evidence/p4-d14/resumption-final/skips.json').read_text())['cases']
+    nodes=[s['classname'].replace('.','/')+'.py::'+s['name'] for s in skipped if 'postgres' in s['classname']];assert len(nodes)==len(set(nodes))==65
+    m={'profile':'pg-only','run':run,'root':str(root),'pg_port':port,'redis_port':port+1 if port<65535 else port-1,'specialized_base':'clarus_eval_'+run,'specialized_test':'test_clarus_eval_'+run,'cluster_name':'clarus_hc_'+run,'nodeids':nodes,'protected_ids':ids}
+    save(root/'manifest.json',m);save(P/'specialized-state.json',m)
+    m['pg_id']=docker('run','-d','--name','bk023-pg-'+run,'--label','clarus.bk023.owner='+run,'--label','clarus.bk023.disposable=true','--label','clarus.bk023.purpose=final-specialized','--network','bridge','--tmpfs','/var/lib/postgresql','-p',f'127.0.0.1:{port}:5432','-e','POSTGRES_USER=bk023','-e','POSTGRES_PASSWORD='+run,'-e','POSTGRES_DB=bk023','pgvector/pgvector:pg18','postgres','-c','cluster_name='+m['cluster_name'])
+    save(root/'manifest.json',m);save(P/'specialized-state.json',m);configure(root/'manifest.json')
+    info=json.loads(docker('inspect',m['pg_id']))[0];validate_container(m,'pg',info);start=time.monotonic()
+    while subprocess.run(['docker','exec',m['pg_id'],'pg_isready','-h','127.0.0.1','-U','bk023'],capture_output=True).returncode:
+        assert time.monotonic()-start<90;time.sleep(.25)
+    with connect(m) as conn:
+        assert conn.execute('SHOW cluster_name').fetchone()[0]==m['cluster_name']
+        m['pg_system_id']=conn.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
+        assert conn.execute("SELECT name FROM pg_available_extensions WHERE name='vector'").fetchone()==('vector',)
+        assert conn.execute('SELECT 1 FROM pg_database WHERE datname = ANY(%s)',([m['specialized_base'],m['specialized_test']],)).fetchone() is None
+        conn.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(m['specialized_base'])))
+    save(root/'manifest.json',m);save(P/'specialized-state.json',m);install(m);preflight()
+    image=json.loads(docker('image','inspect',info['Image']))[0]
+    save(D/'specialized-manifest.json',{'profile':'dedicated specialized PostgreSQL, not F07','container_id':m['pg_id'],'owner_label_SHA256':hashlib.sha256(run.encode()).hexdigest(),'labels':{'clarus.bk023.disposable':'true','clarus.bk023.purpose':'final-specialized','owner_matches_private_manifest':True},'image_tag':info['Config']['Image'],'image_id':info['Image'],'image_repo_digests':image.get('RepoDigests'),'loopback_port':port,'tmpfs':info['HostConfig']['Tmpfs'],'cluster_name_prefix':'clarus_hc_','cluster_name_exact_match':True,'base_database_prefix':'clarus_eval_','test_database_prefix':'test_clarus_eval_','server_version':docker('exec',m['pg_id'],'postgres','--version'),'new_container':True,'new_cluster':True,'F07_or_historical_resources_used':False,'SDK':'original test fake_sdk; global external network guard enabled','candidate':C.name,'source_map':base['source_sha256']})
+    save(D/'specialized-selection.json',{'nodeids':nodes,'count':65,'duplicates':0,'matches_65_R5_skips':True,'new_deselections_allowed':0})
+    save(D/'specialized-preflight.json',{'passed':True,'D12_container_validation':True,'cluster_and_system_identity':True,'database_identity':True,'pgvector_available':True,'assertions_pins_unmodified':True,'env_file_present':False,'provider_network_guard':True,'private_state':'specialized-state.json','protected_historical_containers':ids})
+    print('New specialized laboratory ready; exact65 selection reconciled; no tests executed yet.',flush=True)
+elif phase in {'collect','run'}:
+    m=json.loads((P/'specialized-state.json').read_text());configure(Path(m['root'])/'manifest.json');resources(m);install(m);preflight();check_sources()
+    if phase=='run':assert json.loads((Path(m['root'])/'collection-exit.json').read_text())['exit_code']==0
+    sys.exit(run_session(m,'collection' if phase=='collect' else 'execution',phase=='collect'))
+elif phase=='cleanup':
+    m=json.loads((P/'specialized-state.json').read_text());configure(Path(m['root'])/'manifest.json');resources(m);install(m);preflight()
+    active=json.loads((P/'active-specialized.json').read_text());ps=subprocess.run(['tasklist','/FI',f"PID eq {active['PID']}",'/FO','CSV','/NH'],capture_output=True,text=True);assert 'python.exe' not in ps.stdout.lower()
+    with connect(m) as conn:
+        dbs=conn.execute('SELECT datname FROM pg_database ORDER BY datname').fetchall();sessions=conn.execute("SELECT pid,datname,application_name FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND backend_type='client backend'").fetchall();assert not sessions,sessions
+        extras=[n for (n,) in dbs if n not in {'bk023','postgres','template0','template1',m['specialized_base'],m['specialized_test']}];assert not extras
+        role=conn.execute("SELECT rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname='clarus_eval_phasec_runner'").fetchone();assert role in [None,(False,False,False)]
+    info=json.loads(docker('inspect',m['pg_id']))[0];validate_container(m,'pg',info);docker('rm','-f',m['pg_id']);after=inspect_all();protected(after)
+    root=Path(m['root']);assert root.name=='clarus-bk023-'+m['run'] and (root/'owner').read_text()==m['run'];assert not any(p.is_symlink() or p.is_junction() for p in root.rglob('*'))
+    archive=P/'specialized-raw.zip';assert not archive.exists()
+    files={p.relative_to(root).as_posix():sha(p) for p in root.rglob('*') if p.is_file()}
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+        for n in files:z.write(root/n,n)
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        for n,h in files.items():assert hashlib.sha256(z.read(n)).hexdigest()==h
+    save(P/'specialized-archive-sha256.json',files);shutil.rmtree(root);check_sources()
+    results=json.loads((D/'specialized/execution/pytest-results.json').read_text())
+    save(D/'specialized-cleanup.json',{'passed':True,'container_id_removed':m['pg_id'],'no_client_backends_or_workers':True,'only_allowed_databases_observed':True,'remaining_privilege_flags_safe':True,'historical_nine_ids_and_stopped_state_preserved':True,'root_archived_and_removed':True,'archive_sha256':sha(archive),'archive_CRC_and_individual_SHA256_verified':True})
+    save(D/'CP-2-specialized.json',{'checkpoint':'CP-2','status':'COMPLETE' if results['counts']['passed']==65 and results['counts']['skipped']==results['counts']['failed']==results['counts']['errors']==0 else 'FINDINGS_REQUIRE_CLASSIFICATION','counts':results['counts'],'cleanup':'passed','R5_started':False,'next':'single focal symlink attempt in appropriate native Linux filesystem'})
+    print('CP-2 archived and cleaned by exact ID; historical nine unchanged.',flush=True)

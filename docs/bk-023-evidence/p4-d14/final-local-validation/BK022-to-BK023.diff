@@ -1,0 +1,248 @@
+diff --git a/backend/config/observability/celery_signals.py b/backend/config/observability/celery_signals.py
+index 2662728..ffd70c8 100644
+--- a/backend/config/observability/celery_signals.py
++++ b/backend/config/observability/celery_signals.py
+@@ -45,11 +45,37 @@ def before_publish(sender=None, headers=None, **kwargs):
+     if valid_id(request_id):
+         headers["clarus_request_id"] = request_id
+     headers["clarus_published_at"] = datetime.now(timezone.utc).isoformat()
++    request = retry_publication(sender, headers)
++    if request is not None:
++        request._clarus_retry_publication = "attempted"
++
++
++def retry_publication(sender, headers):
++    """Match an executing task to its own retry, never an arbitrary child job."""
++    from celery import current_task
++
++    task = current_task._get_current_object()
++    if (
++        headers.get("retries", 0) > 0
++        and task is not None
++        and task.name == sender
++        and task.request.id == headers.get("id")
++    ):
++        return task.request
++    return None
+ 
+ 
+ @safe_signal
+ def after_publish(sender=None, headers=None, **kwargs):
+     headers = headers or {}
++    request = retry_publication(sender, headers)
++    diagnostic = {}
++    if request is not None:
++        request._clarus_retry_publication = "published"
++        diagnostic = {
++            **getattr(request, "_clarus_retry_context", {}),
++            "retry_status": "published",
++        }
+     emit(
+         "task.published",
+         component="celery",
+@@ -59,6 +85,7 @@ def after_publish(sender=None, headers=None, **kwargs):
+         correlation_id=headers.get("clarus_correlation_id"),
+         request_id=headers.get("clarus_request_id"),
+         attempt=(headers.get("retries") or 0) + 1,
++        **diagnostic,
+     )
+ 
+ 
+@@ -117,6 +144,11 @@ def retried(sender=None, reason=None, **kwargs):
+         level="WARNING",
+         duration_ms=duration(sender),
+         recovery="retry",
++        retry_status="published"
++        if getattr(sender.request, "_clarus_retry_publication", None) == "published"
++        else "requested",
++        task_state="RETRY",
++        **getattr(sender.request, "_clarus_retry_context", {}),
+         **(exception_fields(error) if error is not None else {}),
+     )
+ 
+@@ -158,11 +190,49 @@ def failed(sender=None, task_id=None, exception=None, **kwargs):
+ 
+ 
+ @safe_signal
+-def finished(sender=None, **kwargs):
+-    token = getattr(sender.request, "_clarus_token", None)
+-    if token is not None:
+-        reset_context(token)
+-        del sender.request._clarus_token
++def finished(sender=None, state=None, retval=None, **kwargs):
++    from celery.exceptions import Reject
++    from kombu.exceptions import OperationalError
++
++    request = sender.request
++    trusted = getattr(request, "_clarus_retry_context", None)
++    try:
++        # Task.retry converts a failed S.apply_async into Reject(requeue=False).
++        # Observe the actual postrun state; never alter that delivery decision.
++        if (
++            state == "REJECTED"
++            and isinstance(retval, Reject)
++            and retval.requeue is False
++            and isinstance(retval.reason, OperationalError)
++            and trusted is not None
++            and getattr(request, "_clarus_retry_publication", None) != "published"
++        ):
++            emit(
++                "task.publish_failed",
++                component="celery",
++                outcome="rejected",
++                level="ERROR",
++                task_id=request.id,
++                task_name=sender.name,
++                attempt=request.retries + 1,
++                task_state="REJECTED",
++                retry_status="publish_failed",
++                error_code="publish_failed",
++                error_category="connection",
++                recovery="reindex"
++                if sender.name == "apps.documents.tasks.index_document"
++                else "reprocess",
++                **trusted,
++                **exception_fields(retval.reason),
++            )
++    finally:
++        token = getattr(request, "_clarus_token", None)
++        if token is not None:
++            reset_context(token)
++            del request._clarus_token
++        for field in ("_clarus_retry_context", "_clarus_retry_publication"):
++            if hasattr(request, field):
++                delattr(request, field)
+ 
+ 
+ @safe_signal
+diff --git a/backend/config/observability/events.py b/backend/config/observability/events.py
+index 795dd10..0dedcb6 100644
+--- a/backend/config/observability/events.py
++++ b/backend/config/observability/events.py
+@@ -181,6 +181,9 @@ ENUMS = {
+     "correlation_origin": {"http", "task", "command", "propagated"},
+     "operation": {"embedding", "generation"},
+     "recovery": {"retry", "reprocess", "reindex", "correct_file", "none"},
++    # Additive diagnostic fields; absence in historical records means unknown.
++    "retry_status": {"requested", "published", "publish_failed"},
++    "task_state": {"RETRY", "REJECTED"},
+     "method": {
+         "GET",
+         "POST",
+diff --git a/backend/config/observability/metrics.py b/backend/config/observability/metrics.py
+index 48bd439..cbf4c54 100644
+--- a/backend/config/observability/metrics.py
++++ b/backend/config/observability/metrics.py
+@@ -312,6 +312,12 @@ def aggregate(lines, *, request_id=None):
+             terminal.add(task_key)
+         elif name == "task.revoked" and all(task_key):
+             revoked.add(task_key)
++        elif (
++            name == "task.publish_failed"
++            and event.get("task_state") == "REJECTED"
++            and all(task_key)
++        ):
++            terminal.add(task_key)
+         try:
+             if name == "http.request":
+                 route = route_group(event.get("route"))
+diff --git a/backend/config/observability/operations.py b/backend/config/observability/operations.py
+index 8ce1786..8729992 100644
+--- a/backend/config/observability/operations.py
++++ b/backend/config/observability/operations.py
+@@ -21,7 +21,27 @@ def retry_pending(task_name):
+         if task is not None and task.name == task_name
+         else RETRY_POLICY["max_retries"]
+     )
+-    return maximum is None or context().get("attempt", 1) <= maximum
++    pending = maximum is None or context().get("attempt", 1) <= maximum
++    if pending:
++        from .events import bind_context
++
++        # Eligibility is not proof of a broker publication. Preserve only the
++        # trusted, DB-bound identifiers before the domain scope unwinds.
++        bind_context(retry_status="requested")
++        if task is not None and task.name == task_name:
++            task.request._clarus_retry_context = {
++                key: value
++                for key, value in context().items()
++                if key
++                in {
++                    "institution_id",
++                    "document_id",
++                    "document_file_id",
++                    "processing_generation",
++                    "processing_attempt",
++                }
++            }
++    return pending
+ 
+ 
+ class Stages:
+diff --git a/backend/config/settings/base.py b/backend/config/settings/base.py
+index 499d332..4944c4f 100644
+--- a/backend/config/settings/base.py
++++ b/backend/config/settings/base.py
+@@ -92,6 +92,13 @@ CELERY_TASK_IGNORE_RESULT = True
+ CELERY_TASK_ACKS_LATE = True
+ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+ CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
++# Bound Redis handshake/command reads as well as TCP establishment. BRPOP uses
++# the transport's one-second poll, leaving four seconds of scheduling margin.
++# Publisher connection/publication retries remain unchanged (see jobs runbook).
++CELERY_BROKER_TRANSPORT_OPTIONS = {
++    "socket_connect_timeout": 4.0,
++    "socket_timeout": 5.0,
++}
+ CELERY_IMPORTS = ("config.tasks",)
+ 
+ 
+diff --git a/backend/tests/conftest.py b/backend/tests/conftest.py
+index 565fbea..51fb7c9 100644
+--- a/backend/tests/conftest.py
++++ b/backend/tests/conftest.py
+@@ -60,11 +60,25 @@ def historical_v4_properties_only(request, monkeypatch):
+ 
+ @pytest.fixture(autouse=True)
+ def isolated_media(settings, tmp_path):
+-    settings.MEDIA_ROOT = tmp_path
++    import os
++
++    settings.MEDIA_ROOT = (
++        os.environ["MEDIA_ROOT"]
++        if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings"
++        else tmp_path
++    )
+ 
+ 
+ @pytest.fixture(autouse=True)
+ def forbid_real_embedding_client(monkeypatch, settings):
++    import os
++
++    if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings":
++        from .systemic_provider import FakeOpenAI
++
++        settings.OPENAI_API_KEY = "bk023-synthetic-only"
++        monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
++        return
+     settings.OPENAI_API_KEY = ""
+ 
+     def forbidden(*args, **kwargs):
+@@ -148,6 +162,17 @@ def append_only_database_owner_teardown():
+     original = TransactionTestCase._fixture_teardown
+ 
+     def teardown(self):
++        import os
++
++        if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings":
++            from .systemic_guards import WORKERS
++            from .systemic_support import preflight, require
++
++            require(
++                not any(w.poll() is None for w in WORKERS),
++                "live worker before owner maintenance",
++            )
++            preflight()
+         with (
+             owner_maintenance(trigger="analytics_release_truncate_guard"),
+             owner_maintenance(trigger="kg_integrity_truncate_guard"),

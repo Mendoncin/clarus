@@ -1,0 +1,21 @@
+{
+  "profile": "R5",
+  "phase": "B2",
+  "B1_gate_sha256": "2396ac1e46f20f8a072ba1268cfb449d1fed110968154e3ebe867af66baf07b1",
+  "new_cluster": true,
+  "database": "clarus_f07_bk023",
+  "test_database": "test_clarus_f07_bk023",
+  "preflight": "passed",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "04ca6bea5c682e88fa2d9b41ac2150868c997652e0ff34b9f1759d8754f5afc5",
+      "system_identifier": "7715162042726137905",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "other_profiles_unchanged": "validated separately in R1/R2/R3",
+  "recorded_at_utc": "2026-12-03T03:59:25.623477+00:00"
+}

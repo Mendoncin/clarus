@@ -1,0 +1,10 @@
+{
+  "pytest_cases": 86,
+  "junit_cases": 86,
+  "unique_classname_name_pairs": 86,
+  "all_classnames_filled": true,
+  "all_nodeids_have_module": true,
+  "source_map_sha256": "682ad0de3a30aab6dab622c2766cc8c18884cc9ed89ffbda7561c5997cb9233e",
+  "all_executors_exit_zero": true,
+  "services_required": false
+}

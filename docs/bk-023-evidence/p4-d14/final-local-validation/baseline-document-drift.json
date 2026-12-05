@@ -1,0 +1,11 @@
+{
+  "status": "RECOVERED_EXACT_HASH",
+  "expected_sha256": "66a43617a829b2d857c611dc2048a68d5984f382d6628245b74312fc2dcfd2be",
+  "baseline_observed_sha256": "6163950469eee948b0875630a1f80f077937a8df70d0b38c89e83979af3f37ce",
+  "baseline_version_preserved_at": "docs/bk-023-evidence/p4-d14/final-local-validation/history/bk-023-p4-remediation-report.md.snapshot.txt",
+  "recovered_at": "docs/bk-023-evidence/p4-d14/final-local-validation/history/recovered-part2-bk-023-p4-remediation-report.md.snapshot.txt",
+  "method": "preserved baseline plus exact section25 from preceding session tool command; accepted only after equality with pre-existing Part2 document SHA256",
+  "historical_index_modified": false,
+  "test_results_modified": false,
+  "cause_of_baseline_document_drift": "not established; do not attribute to synchronization without proof"
+}

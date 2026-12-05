@@ -1,0 +1,63 @@
+"""Passive Windows admission telemetry; no process control or system changes."""
+import ctypes as c
+from ctypes import wintypes as w
+import importlib.metadata as md,json,os,platform,statistics,subprocess,sys,sysconfig,tempfile,time
+from pathlib import Path
+from host_native import Host,CounterValue
+class ArrayItem(c.Structure):_fields_=[('name',w.LPWSTR),('formatted',CounterValue)]
+class Monitor(Host):
+    def __init__(self):
+        super().__init__();self.arrays={}
+        extras={'commit_charge_bytes':r'\Memory\Committed Bytes','commit_limit_bytes':r'\Memory\Commit Limit','page_faults_per_second':r'\Memory\Page Faults/sec','page_reads_per_second':r'\Memory\Page Reads/sec','pages_input_per_second':r'\Memory\Pages Input/sec'}
+        for name,path in extras.items():
+            h=c.c_void_p();status=self.pdh.PdhAddEnglishCounterW(self.query,path,0,c.byref(h))
+            if status:self.errors[name]=status
+            else:self.counters[name]=h
+        for name,path in {'working_set_bytes':r'\Process(*)\Working Set','cpu_percent_all_logical_cores':r'\Process(*)\% Processor Time','IO_data_bytes_per_second':r'\Process(*)\IO Data Bytes/sec'}.items():
+            h=c.c_void_p();status=self.pdh.PdhAddEnglishCounterW(self.query,path,0,c.byref(h))
+            if status:self.errors[name]=status
+            else:self.arrays[name]=h
+        self.pdh.PdhGetFormattedCounterArrayW.argtypes=[c.c_void_p,w.DWORD,c.POINTER(w.DWORD),c.POINTER(w.DWORD),c.c_void_p]
+    def array(self,h):
+        size=w.DWORD();count=w.DWORD();code=self.pdh.PdhGetFormattedCounterArrayW(h,0x200,c.byref(size),c.byref(count),None)
+        if not size.value:return {},code
+        buffer=c.create_string_buffer(size.value);code=self.pdh.PdhGetFormattedCounterArrayW(h,0x200,c.byref(size),c.byref(count),buffer)
+        if code:return {},code
+        data=c.cast(buffer,c.POINTER(ArrayItem));return {data[i].name:data[i].formatted.value for i in range(count.value) if data[i].formatted.status in (0,1)},0
+    def sample(self):
+        started=time.perf_counter_ns();row=super().sample()
+        if self.last:row.update(cpu_idle_ticks=self.last[0],cpu_total_ticks=self.last[1])
+        groups={'WSL_vmmem':{'vmmem','vmmemwsl'},'Docker':{'docker desktop','com.docker.backend'},'OneDrive':{'onedrive'},'Defender':{'msmpeng','mpdefendercoreservice'}}
+        observed={k:{} for k in groups};errors={}
+        for field,h in self.arrays.items():
+            values,code=self.array(h)
+            if code:errors[field]=code;continue
+            for group,names in groups.items():
+                matches=[v for n,v in values.items() if n.lower().split('#')[0] in names]
+                observed[group][field]=sum(matches) if matches else None
+                if field=='working_set_bytes':observed[group]['observed_process_instances']=len(matches)
+        row.update(process_groups=observed,process_counter_errors=errors,observer_total_seconds=(time.perf_counter_ns()-started)/1e9)
+        return row
+def environment():
+    def label(p):
+        p=str(p);user=os.environ.get('USERPROFILE','');return p.replace(user,'%USERPROFILE%') if user else p
+    return {'OS':platform.platform(),'architecture':platform.machine(),'python':sys.version,'sys_executable':label(sys.executable),'sys_base_executable':label(sys._base_executable),'sys_prefix':label(sys.prefix),'sys_base_prefix':label(sys.base_prefix),'purelib':label(sysconfig.get_path('purelib')),'effective_venv':label(sys.prefix),'venv_and_purelib_in_OneDrive':'onedrive' in sysconfig.get_path('purelib').lower(),'temporary':label(tempfile.gettempdir()),'parent_pycache_prefix':sys.pycache_prefix,'parent_dont_write_bytecode':sys.dont_write_bytecode,'scorer_pycache':'original fresh owned TemporaryDirectory, -I -B -S, unchanged','distributions':sorted((d.metadata['Name'],d.version) for d in md.distributions() if d.metadata['Name']),'monotonic_clock':vars(time.get_clock_info('perf_counter'))}
+if __name__=='__main__':
+    R=Path.cwd().resolve();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation';out=D/'preflight';out.mkdir(exist_ok=True)
+    # Read commands privately; publish only presence of another own executor.
+    code='Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "python.exe" -or $_.Name -eq "pythonw.exe" } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress'
+    raw=subprocess.check_output(['powershell','-NoProfile','-Command',code],text=True,encoding='utf-8',errors='replace');processes=json.loads(raw) if raw.strip() else [];processes=processes if isinstance(processes,list) else [processes]
+    (P/'processes-preflight.json').write_text(json.dumps(processes,indent=2))
+    active=[p['ProcessId'] for p in processes if any(k in (p.get('CommandLine') or '') for k in ['-m pytest','session_driver.py','specialized_driver.py','symlink_driver.py','tests.run_systemic','scoring_process.py'])]
+    assert not active,active
+    (out/'environment.json').write_text(json.dumps(environment(),indent=2));monitor=Monitor();samples=[];start=time.perf_counter_ns()
+    with (out/'host-60seconds.jsonl').open('w') as f:
+        for i in range(61):
+            if i:time.sleep(max(0,(start+i*1_000_000_000-time.perf_counter_ns())/1e9))
+            row=monitor.sample();samples.append(row);f.write(json.dumps(row)+'\n');f.flush()
+    monitor.close();first,last=samples[0],samples[-1];cpu=100*(1-(last['cpu_idle_ticks']-first['cpu_idle_ticks'])/(last['cpu_total_ticks']-first['cpu_total_ticks']))
+    minimum=min(s['memory_available_bytes'] for s in samples);essential=['host_cpu_percent','memory_available_bytes','commit_charge_bytes','commit_limit_bytes','page_faults_per_second','disk_queue']
+    complete=all(all(k in s for k in essential) for s in samples[1:]) and all(s['process_groups']['WSL_vmmem'].get('working_set_bytes') is not None for s in samples)
+    passed=minimum>=2_500_000_000 and cpu<=15 and complete
+    data={'status':'PASSED_ENVIRONMENT_ONLY' if passed else 'BLOCKED','minimum_available_bytes':minimum,'mean_available_bytes':statistics.mean(s['memory_available_bytes'] for s in samples),'maximum_available_bytes':max(s['memory_available_bytes'] for s in samples),'total_physical_bytes':last['memory_total_bytes'],'memory_metric':'Windows GlobalMemoryStatusEx ullAvailPhys (available physical memory, not strictly free or recoverable cache alone)','minimum_required_available_bytes':2_500_000_000,'preferred_available_bytes':3_000_000_000,'CPU_mean_percent_over_GetSystemTimes_window':cpu,'CPU_maximum_allowed_percent':15,'window_seconds_monotonic':(last['perf_ns']-first['perf_ns'])/1e9,'sample_count':len(samples),'essential_telemetry_available':complete,'observer_overhead_median_seconds':statistics.median(s['observer_total_seconds'] for s in samples),'observer_overhead_maximum_seconds':max(s['observer_total_seconds'] for s in samples),'own_other_test_executor_PIDs':active,'process_privacy':'only aggregate known system process categories, no foreign commands or personal document names','Defender_OneDrive_state':'observed process CPU/IO/working set only; no inference about scanning/sync mode; no settings changed','page_faults_definition':'Memory Page Faults/sec includes soft and hard faults; Page Reads/sec and Pages Input/sec retained separately','working_set_definition':'sum of observed process working sets within category; shared pages may overlap','global_R5_started':False,'next':'full B1/B2/B3 gates and recheck actual F07 services if admitted; coordination decision required if blocked'}
+    (out/'environment-gate.json').write_text(json.dumps(data,indent=2));print(json.dumps(data,indent=2))

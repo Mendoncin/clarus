@@ -1,0 +1,37 @@
+"""Archive completed experiment; remove only its positively owned temporary root."""
+import hashlib,json,os,shutil,subprocess,sys,zipfile
+from pathlib import Path
+ROOT=Path.cwd().resolve();P=ROOT/'docs/bk-023-evidence/local-only/p4/d14/aditivo-ef02-part2';PUB=ROOT/'docs/bk-023-evidence/p4-d14/aditivo-ef02-part2'
+base=json.loads((P/'baseline.json').read_text());state=json.loads((P/'state.json').read_text());candidate=Path(state['repo'])
+sys.path.insert(0,str(candidate/'backend'))
+from tests.systemic_evidence import source_inventory
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert source_inventory(candidate)==base['source_sha256']
+canonical={p:hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in base['source_sha256']}
+assert canonical==base['source_sha256']
+for p,s in base['prior_evidence_sha256'].items():assert sha(ROOT/p)==s,p
+env=dict(os.environ,GIT_OPTIONAL_LOCKS='0')
+def git(*a):return subprocess.check_output(['git.exe',*a],env=env,text=True,encoding='utf-8')
+assert git('rev-parse','HEAD').strip()=='e6a0d5d0627d576fb1036f5071ec79b73a79cda1'
+assert git('branch','--show-current').strip()=='feat/bk-023-systemic-tests'
+assert not git('diff','--cached','--name-only').strip()
+ps='Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "python.exe" -or $_.Name -eq "pythonw.exe" } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress'
+raw=subprocess.check_output(['powershell','-NoProfile','-Command',ps],text=True,encoding='utf-8',errors='replace',timeout=30);processes=json.loads(raw) if raw.strip() else [];processes=processes if isinstance(processes,list) else [processes]
+(P/'processes-after.json').write_text(json.dumps(processes,indent=2))
+active=[r for r in processes if any(x in (r.get('CommandLine') or '') for x in ['session_driver.py','scoring_process.py','-m pytest','tests.run_systemic','controller.py'])]
+assert not active,active
+temp=Path(state['root']);assert temp.parent==Path(os.environ['LOCALAPPDATA'])/'Temp'
+assert temp.name=='clarus-bk023-ef02-observations-'+state['owner'] and (temp/'owner').read_text()==state['owner']
+assert len(state['sessions'])==8 and all(s['exit_code']==0 for s in state['sessions'])
+files=[p for p in temp.rglob('*') if p.is_file()];assert not any(p.is_symlink() or p.is_junction() for p in [temp,*temp.rglob('*')])
+manifest={p.relative_to(temp).as_posix():sha(p) for p in files};archive=P/'experiment-raw.zip'
+assert not archive.exists()
+with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as z:
+    for p in files:z.write(p,p.relative_to(temp).as_posix())
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None and set(z.namelist())==set(manifest)
+    for name,s in manifest.items():assert hashlib.sha256(z.read(name)).hexdigest()==s
+(P/'archive-contents-sha256.json').write_text(json.dumps(manifest,indent=2))
+archivehash=sha(archive);shutil.rmtree(temp);assert not temp.exists()
+audit={'HEAD':git('rev-parse','HEAD').strip(),'branch':git('branch','--show-current').strip(),'staging_empty':True,'tracked_modified_files':git('diff','--name-only').splitlines(),'candidate':candidate.name,'candidate_files_verified':len(canonical),'worktree_canonical_LF_matches_candidate':True,'prior_evidence_files_preserved':len(base['prior_evidence_sha256']),'prior_part1_index_sha256':sha(ROOT/'docs/bk-023-evidence/p4-d14/aditivo-ef06/sha256.json'),'prior_D14_index_sha256':sha(ROOT/'docs/bk-023-evidence/p4-d14/sha256.json'),'own_test_processes_remaining':[],'own_temporary_root_archived':True,'archive_sha256':archivehash,'archive_files':len(manifest),'archive_CRC_and_file_SHA_verified':True,'own_temporary_root_removed':True,'candidate_preserved':True,'historical_resources_modified':False,'services_created':False,'cleanup_scope':'exact owner marker and root only; no process terminated, no other worktree altered'}
+(PUB/'integrity-and-cleanup.json').write_text(json.dumps(audit,indent=2));print(json.dumps(audit,indent=2))

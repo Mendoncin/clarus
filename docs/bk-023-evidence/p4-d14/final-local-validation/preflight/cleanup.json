@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "exact_container_ids_removed": [
+    "28c4d2019d9b6eb701c3e7af0ecaddaed6b491a207e47ad1c2b6305b48b24bc7",
+    "600d87f7a7367fa2906b13e5c155f0b677eb4e21daf40aefafeb3e6e28d86f52"
+  ],
+  "no_client_backends_or_workers": true,
+  "no_extra_databases": true,
+  "broker_cache_empty": true,
+  "only_owner_sentinel_in_Redis_DB2": true,
+  "media_empty": true,
+  "archive_sha256": "acb00310ba944ef9130d1770e67cafdcb444be392f810e3bc51ca6b574c113fe",
+  "archive_CRC_SHA_verified": true,
+  "own_root_removed": true,
+  "historical_nine_exact_ids_and_stopped_states_preserved": true,
+  "candidate_preserved": true
+}

@@ -1,0 +1,17 @@
+{
+  "sample_count": 361,
+  "sampling_overhead_median_seconds": 0.0005192,
+  "sampling_overhead_max_seconds": 0.0440898,
+  "CPU_sample_mean_percent": 28.857866446539763,
+  "memory_available_min_bytes": 705986560,
+  "memory_available_max_bytes": 1236717568,
+  "disk_queue_max": 5.0,
+  "within_node_centered_duration_CPU_pearson_descriptive_only": 0.8737826350618307,
+  "independent_causal_inference": false,
+  "limitations": [
+    "No matched host telemetry for prior failing R5",
+    "Five repetitions and five of six position offsets; warmup and session ordering confounded",
+    "PDH disk metrics aggregate physical disks, not OneDrive or a path",
+    "No antivirus/sync activity attribution, faults/swap tracing or per-path IO measurements"
+  ]
+}

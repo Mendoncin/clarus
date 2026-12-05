@@ -1,0 +1,703 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R4",
+  "run_id": "1ac37350b411464eb031321d14308977",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "widget-browser-smoke.mjs",
+    "feedback-browser-smoke.mjs",
+    "panel-browser-smoke.mjs",
+    "backend/tests/test_systemic_browser.py"
+  ],
+  "preflight": "passed",
+  "cleanup": "passed; services retained for consecutive runs, caller owns final disposal",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+      "system_identifier": "7715143505633382443",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "2cb2805f179fb0992b3e2d5c2539179f5b81a8d847859c121839b9e8a73c0317",
+      "run_id": "f53adfc05ed8b8f4853142439ee6f74525dded92",
+      "version": "7.4.11",
+      "broker_db": 0,
+      "cache_db": 1,
+      "sentinel_db": 2,
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "name": "smoke-widget",
+      "executor": "Chrome/CDP historical smoke",
+      "results": [
+        {
+          "nodeid": " actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.",
+          "status": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "duration_seconds": 23.125071200000093,
+      "server_cleanup": true
+    },
+    {
+      "name": "smoke-feedback",
+      "executor": "Chrome/CDP historical smoke",
+      "results": [
+        {
+          "nodeid": "F06 A04: old integer link has no private history or integer resolver",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A07: Chat DOM and URL carry public UUIDs",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Comentar Enter keeps focus within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: unrelated rerender preserves draft and selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: unrelated render does not repeat announcements",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Salvar Enter keeps focus during save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Salvar Enter keeps focus after save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: comment remains literal text",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: closing editor falls back within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: error preserves Feedback button focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: error announced through persistent region",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: local 404 preserves chat and sources",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: async completion respects manually moved focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: reload restores persisted comment",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: stale completion cannot steal focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: stale success is not announced in another view",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: CSP remains intact",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Chat: Feedback never invokes RAG",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A08: Chat creation uses UUID URL",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A08: reloaded Chat continues with two USER/ASSISTANT pairs",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Comentar Enter keeps focus within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: unrelated rerender preserves draft and selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: unrelated render does not repeat announcements",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Salvar Enter keeps focus during save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Salvar Enter keeps focus after save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: comment remains literal text",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: closing editor falls back within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: error preserves Feedback button focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: error announced through persistent region",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: local 404 preserves chat and sources",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: async completion respects manually moved focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: reload restores persisted comment",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: stale completion cannot steal focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: stale success is not announced in another view",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: CSP remains intact",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Widget: controls run inside iframe",
+          "status": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 60,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "duration_seconds": 40.09974280000097,
+      "server_cleanup": true
+    },
+    {
+      "name": "smoke-panel",
+      "executor": "Chrome/CDP historical smoke",
+      "results": [
+        {
+          "nodeid": "Chat exposes Painel link only to admin",
+          "status": "passed"
+        },
+        {
+          "nodeid": "dashboard explains privacy and unpublished Widget creates no warning",
+          "status": "passed"
+        },
+        {
+          "nodeid": "admin dashboard and ready-without-chunks warning",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px visao-geral: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px documentos: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px assistentes: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px usuarios: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px feedbacks: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "1366px analytics: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px visao-geral: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px documentos: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px assistentes: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px usuarios: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px feedbacks: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "390px analytics: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px visao-geral: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px documentos: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px assistentes: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px usuarios: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px feedbacks: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "375px analytics: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px visao-geral: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px documentos: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px assistentes: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px usuarios: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px feedbacks: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px analytics: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "panel requests only canonical v5 with no v4 fallback",
+          "status": "passed"
+        },
+        {
+          "nodeid": "canonical v5 panel separates H F T and exact Feedback",
+          "status": "passed"
+        },
+        {
+          "nodeid": "v4 API keeps all sensitive metrics withheld and feedback live",
+          "status": "passed"
+        },
+        {
+          "nodeid": "v5 contract keeps cohort families withheld and separately labels Feedback",
+          "status": "passed"
+        },
+        {
+          "nodeid": "v5 renderer distinguishes cohort, quarter and Feedback without exposing values",
+          "status": "passed"
+        },
+        {
+          "nodeid": "v5 renderer displays broad F intervals and T01 utility limits",
+          "status": "passed"
+        },
+        {
+          "nodeid": "month-only filters, partial coverage notice and no drilldown",
+          "status": "passed"
+        },
+        {
+          "nodeid": "old Analytics filters are rejected and error has no private values",
+          "status": "passed"
+        },
+        {
+          "nodeid": "month control retains focus after rendering",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Analytics refresh preserves keyboard focus and section",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Document names remain plain text",
+          "status": "passed"
+        },
+        {
+          "nodeid": "authorized file download returns stored bytes",
+          "status": "passed"
+        },
+        {
+          "nodeid": "authorized reprocessing accepted with confirmation",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Assistant greeting persisted and activation does not publish",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Assistant form uses neutral unpublished status",
+          "status": "passed"
+        },
+        {
+          "nodeid": "admin UI never displays invitation bearer URL",
+          "status": "passed"
+        },
+        {
+          "nodeid": "320px activation: no horizontal overflow",
+          "status": "passed"
+        },
+        {
+          "nodeid": "activation headers protect bearer link",
+          "status": "passed"
+        },
+        {
+          "nodeid": "member Chat keeps Assistant selection and no administrative configuration",
+          "status": "passed"
+        },
+        {
+          "nodeid": "administrator deactivates employee",
+          "status": "passed"
+        },
+        {
+          "nodeid": "old browser loses session-authenticated DRF access",
+          "status": "passed"
+        },
+        {
+          "nodeid": "administrator reactivates employee",
+          "status": "passed"
+        },
+        {
+          "nodeid": "both old browser sessions remain invalid after reactivation",
+          "status": "passed"
+        },
+        {
+          "nodeid": "fresh password login works after reactivation",
+          "status": "passed"
+        },
+        {
+          "nodeid": "member cannot use administrative summary",
+          "status": "passed"
+        },
+        {
+          "nodeid": "member cannot use Feedback Analytics",
+          "status": "passed"
+        },
+        {
+          "nodeid": "second Institution cannot inspect first Institution users or Documents",
+          "status": "passed"
+        },
+        {
+          "nodeid": "second Institution Analytics is exactly its own Feedback",
+          "status": "passed"
+        },
+        {
+          "nodeid": "existing Feedback comments visible as text without transcripts or links",
+          "status": "passed"
+        },
+        {
+          "nodeid": "summary contains only operational fields and authorized Feedback",
+          "status": "passed"
+        },
+        {
+          "nodeid": "keyboard focus stays on the same logical user save action",
+          "status": "passed"
+        },
+        {
+          "nodeid": "strict CSP causes no browser violations",
+          "status": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 59,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "duration_seconds": 66.53524370000014,
+      "server_cleanup": true
+    },
+    {
+      "executor": "pytest",
+      "exit_code": 0,
+      "complete": true,
+      "collected": 2,
+      "total_collected_before_deselection": 2,
+      "selected": [
+        "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+        "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+      ],
+      "deselected": [],
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 0
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+          "status": "passed"
+        }
+      ],
+      "reports": [
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 13.455813700000363
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 41.46694010000101
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 5.0528272000010475
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.7831055999995442
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 35.678998900000806
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 2.1626713999994536
+        }
+      ],
+      "name": "systemic-browser",
+      "duration_seconds": 110.64137479999954,
+      "pytest_exit_code": 0
+    }
+  ],
+  "limitations": [
+    "Original Feedback/Panel failures remain real; D-14 pending. See legacy-triage.json. Missing downstream keyboard checks are not counted as passed."
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 133,
+    "test_databases": [],
+    "unacked": 0,
+    "unacked_index": 0,
+    "broker_keys": 0,
+    "cache_keys": 0,
+    "media_empty": true
+  },
+  "services_after": [
+    {
+      "kind": "postgresql",
+      "container_id": "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+      "system_identifier": "7715143505633382443",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "2cb2805f179fb0992b3e2d5c2539179f5b81a8d847859c121839b9e8a73c0317",
+      "run_id": "f53adfc05ed8b8f4853142439ee6f74525dded92",
+      "version": "7.4.11",
+      "broker_db": 0,
+      "cache_db": 1,
+      "sentinel_db": 2,
+      "disposable_verified": true
+    }
+  ],
+  "exit_code": 0,
+  "duration_seconds": 245.954189,
+  "counts": {
+    "passed": 122,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+    "smoke-feedback/smoke.xml": "67648ba640c8875481480e57853381fa8b02806d500ca677ab52d3b51fef7dd9",
+    "smoke-panel/smoke.xml": "d802d77c1ed20d4175437d2004bb9f1af6a3b6de1cdf4829aab9ce29613dafec",
+    "smoke-widget/smoke.xml": "a6cf59b3cc3e2d8ef0d4b17fa06bcb557f3d6599cb73f0bd12d221ae33b49089",
+    "systemic-browser/pytest-results.json": "aaf9d22b03cb9fd3b3298779baa315674bb45c8b675b55417f2d2f6d0bf4dce3",
+    "systemic-browser/pytest.xml": "8f42ef3ae8699619a2f9140d346d59d5d6f44b385b8ec8d4155bab056634a8a2"
+  }
+}

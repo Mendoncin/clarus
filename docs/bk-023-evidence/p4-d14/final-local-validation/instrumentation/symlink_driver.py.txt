@@ -1,0 +1,30 @@
+"""Execute one unchanged historical symlink case, entirely within owned Linux paths."""
+import importlib.metadata as md,json,os,platform,sys,sysconfig,time
+from pathlib import Path
+P=Path(__file__).resolve().parent;s=json.loads((P/'linux-state.json').read_text());root=Path(s['root']);candidate=Path(s['candidate'])
+assert (root/'owner').read_text()==s['owner'] and s['phase'] in {'dependencies_ready','focal_running'}
+sys.path.insert(0,str(candidate/'backend'));assert not (candidate/'.env').exists()
+os.chdir(candidate);os.environ.update(DJANGO_SETTINGS_MODULE='config.settings.test',DB_HOST='127.0.0.1',DB_PORT='1',DB_NAME='bk023_synthetic_offline',DB_USER='synthetic',DB_PASSWORD='synthetic',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(candidate/'backend'))
+for k in ['BK023_MANIFEST','BK023_PROFILE','BK023_EAGER','PYTEST_PLUGINS','CELERY_BROKER_URL','CELERY_BROKER_READ_URL','CELERY_BROKER_WRITE_URL']:os.environ.pop(k,None)
+links=[]
+def audit(event,args):
+    if event in {'socket.connect','socket.sendto'}:raise PermissionError('Offline focal symlink laboratory')
+    if event=='os.symlink':
+        source,target=args[:2];assert Path(source).absolute().is_relative_to(root) and Path(target).absolute().is_relative_to(root)
+        links.append({'target_relative':Path(source).relative_to(root).as_posix(),'link_relative':Path(target).relative_to(root).as_posix()})
+sys.addaudithook(audit)
+import django;django.setup()
+import pytest
+from tests.systemic_evidence import PytestEvidence
+out=root/'result';out.mkdir()
+environment={'OS':platform.platform(),'python':sys.version,'sys_executable':sys.executable,'sys_base_executable':sys._base_executable,'purelib':sysconfig.get_path('purelib'),'distributions':sorted((d.metadata['Name'],d.version) for d in md.distributions() if d.metadata['Name']),'parent_dont_write_bytecode':sys.dont_write_bytecode,'network':'offline audit; original oracle independently blocks DB/SDK/network'}
+(root/'environment.json').write_text(json.dumps(environment,indent=2))
+class Selection:
+    @pytest.hookimpl(wrapper=True,tryfirst=True)
+    def pytest_collection_modifyitems(self,items):
+        yield
+        assert [v.nodeid for v in items]==[s['test_nodeid']]
+start=time.perf_counter_ns()
+code=pytest.main(['-p','pytest_django.plugin','-o','addopts=','--rootdir',str(candidate),'--basetemp',str(root/'pytest-tmp'),'-vv','--tb=short','-ra','--junitxml',str(out/'pytest.xml'),s['test_nodeid']],plugins=[PytestEvidence(out/'pytest-results.json'),Selection()])
+(root/'execution.json').write_text(json.dumps({'exit_code':int(code),'seconds_monotonic':(time.perf_counter_ns()-start)/1e9,'executor_PID':os.getpid(),'symlink_creation_events':links,'same_original_test_source':True},indent=2))
+raise SystemExit(code)

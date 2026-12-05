@@ -1,0 +1,9 @@
+{
+  "phase": "resource disposal after all executors exited",
+  "exception": "PermissionError / WinError 5 on readonly Git object in owned pytest temporary copy",
+  "new_containers_removed_before_interruption": 2,
+  "new_roots_fully_removed_at_interruption": 1,
+  "second_root_already_archived": true,
+  "historical_resources_touched": false,
+  "recovery": "CRC/manifest/owner/ID proof, exact contained readonly-entry retry, then remaining identified stopped D14 resources"
+}

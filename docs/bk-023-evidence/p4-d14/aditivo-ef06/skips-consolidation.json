@@ -1,0 +1,353 @@
+{
+  "source": "../resumption-final/skips.json",
+  "source_sha256": "c8313dbd1239e391e9b9afb02f67f3c0dea34610dccc284e40d2471f3b87a05e",
+  "historical_run": "resumption-final/r5-final-candidate",
+  "counts": {
+    "Requires an explicitly disposable test_clarus_eval_* database": 26,
+    "Requires a provisioned disposable PostgreSQL C.2 cluster": 39,
+    "Host does not permit creating symlinks": 1
+  },
+  "cases_by_reason": {
+    "Requires an explicitly disposable test_clarus_eval_* database": [
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC05_unprivileged_role_passes_all_guards",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-SUPERUSER]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-owner]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEDB]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEROLE]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-SUPERUSER]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-owner]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEDB]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_hardening_postgres",
+        "name": "test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEROLE]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C23_real_processing_indexing_repeated_without_cost",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_real_search_and_answer_question_scoped_budgeted",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C04_extra_document_refused_without_removal_or_provider",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[model]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[text]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[vector]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[position]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[processed_text]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_C24_incompatible_existing_corpus_refused[file]",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C02_server_marker_mismatch_refuses_before_write",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C07_cross_tenant_fake_search_aborts_before_generation",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C16_actual_provider_not_called_with_insufficient_budget",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C17_actual_retry_keeps_ambiguous_reservation",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C18_embedding_auth_raw_error_aborts_without_retry",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C21_interrupt_actual_provider_preserves_reservation",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C05_other_embedding_variant_is_separate_institution",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c_postgres",
+        "name": "test_C24_real_data_disguised_by_reserved_slug_refused",
+        "reason": "Requires an explicitly disposable test_clarus_eval_* database"
+      }
+    ],
+    "Requires a provisioned disposable PostgreSQL C.2 cluster": [
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[direct-super]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[direct-owner]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[direct-createdb]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[direct-createrole]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[transitive-super]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[transitive-owner]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[transitive-createdb]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R1_R2_R3_membership_before_writes[transitive-createrole]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[super-False]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[owner-False]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[super-True]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[owner-True]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[createdb-True]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M1_membership_guard_removal[createrole-True]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R6_member_even_without_set_or_inherit[super]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R6_member_even_without_set_or_inherit[owner]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R6_member_even_without_set_or_inherit[createdb]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R6_member_even_without_set_or_inherit[createrole]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R5_actual_unprivileged_application_can_prepare_and_run",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_policy_has_no_unapproved_expansion[BYPASSRLS]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_policy_has_no_unapproved_expansion[REPLICATION]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_policy_has_no_unapproved_expansion[pg_execute_server_program]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_policy_has_no_unapproved_expansion[pg_write_server_files]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_connection_change_aborts_before_application_sql",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_membership_change_rechecked_inside_operation",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_membership_rechecked_before_provider_call",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R7_missing_membership_metadata_fails_closed[None]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R7_missing_membership_metadata_fails_closed[bad_row1]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R7_missing_membership_metadata_fails_closed[bad_row2]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R7_missing_membership_metadata_fails_closed[bad_row3]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_R7_actual_catalog_permission_failure",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_session_identity_remains_checked_after_set_role",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[decoy]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[cross_tenant]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[wrong_document]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[missing]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[mixed]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_C2_11_14_actual_chunk_ownership[valid]",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      },
+      {
+        "classname": "backend.tests.test_evaluation_phase_c2_postgres",
+        "name": "test_M2_trusting_declared_source_mutation",
+        "reason": "Requires a provisioned disposable PostgreSQL C.2 cluster"
+      }
+    ],
+    "Host does not permit creating symlinks": [
+      {
+        "classname": "backend.tests.test_evaluation_phase_ef04",
+        "name": "test_H1_symlink_escape",
+        "reason": "Host does not permit creating symlinks"
+      }
+    ]
+  },
+  "skipped_cases_executed_in_this_addendum": 0,
+  "new_skips_or_assertion_changes": false,
+  "coverage_waiver_inferred": false,
+  "requirements_and_acceptance_conditions": "../../../bk-023-p4-skips-review.md",
+  "review_disposition": "coverage gaps documented; acceptance is not granted by skip classification"
+}

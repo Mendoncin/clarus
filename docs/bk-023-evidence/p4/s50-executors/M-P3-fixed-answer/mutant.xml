@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="15.139" timestamp="2026-12-02T16:45:22.664038-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S10_widget_real_rag" time="14.206"><failure message="AssertionError: CDP creating target&#10;  CDP enabling target&#10;  CDP target navigation started&#10;  node:internal/modules/run_main:107&#10;      triggerUncaughtException(&#10;      ^&#10;  &#10;  AssertionError [ERR_ASSERTION]: P3_DOM_EVIDENCE_MISSING&#10;      at readTurn (fil[private-path]      at async fil[private-path] {&#10;    generatedMessage: false,&#10;    code: 'ERR_ASSERTION',&#10;    actual: false,&#10;    expected: true,&#10;    operator: '==',&#10;    diff: 'simple'&#10;  }&#10;  &#10;  Node.js v24.14.0&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', '[private-path]', '[private-path]'], returncode=1, stdout='CDP creating target\nCDP enabling target\nCDP target navigation started\n', stderr=&quot;node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: P3_DOM_EVIDENCE_MISSING\n    at readTurn (fil[private-path]    at async fil[private-path] {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.14.0\n&quot;).returncode">backend\tests\test_systemic_browser.py:135: in test_S10_widget_real_rag
+    browser, requests = run_browser(w, settings, "S10", markers)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_systemic_browser.py:68: in run_browser
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: CDP creating target
+E     CDP enabling target
+E     CDP target navigation started
+E     node:internal/modules/run_main:107
+E         triggerUncaughtException(
+E         ^
+E     
+E     AssertionError [ERR_ASSERTION]: P3_DOM_EVIDENCE_MISSING
+E         at readTurn (fil[private-path]
+E         at async fil[private-path] {
+E       generatedMessage: false,
+E       code: 'ERR_ASSERTION',
+E       actual: false,
+E       expected: true,
+E       operator: '==',
+E       diff: 'simple'
+E     }
+E     
+E     Node.js v24.14.0
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['node', '[private-path]', '[private-path]'], returncode=1, stdout='CDP creating target\nCDP enabling target\nCDP target navigation started\n', stderr="node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: P3_DOM_EVIDENCE_MISSING\n    at readTurn (fil[private-path]    at async fil[private-path] {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.14.0\n").returncode</failure></testcase></testsuite></testsuites>

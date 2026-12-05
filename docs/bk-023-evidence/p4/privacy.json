@@ -1,0 +1,9 @@
+{
+  "public_files_scanned": 148,
+  "xml_files_parsed": 61,
+  "private_credentials_or_root_paths_found": false,
+  "personal_paths_found": false,
+  "replacement_characters_found": false,
+  "raw_operational_logs_published": false,
+  "sensitive_originals": "ignored local-only/p4 archives; runtime pointers deactivated"
+}

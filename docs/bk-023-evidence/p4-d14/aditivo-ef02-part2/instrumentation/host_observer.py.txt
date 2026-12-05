@@ -1,0 +1,62 @@
+"""Read-only Windows telemetry, no global changes or external dependencies."""
+import ctypes as c
+from ctypes import wintypes as w
+import os
+import shutil
+import time
+
+kernel=c.WinDLL("kernel32",use_last_error=True)
+class Memory(c.Structure):
+    _fields_=[("length",w.DWORD),("load",w.DWORD)]+[(n,c.c_ulonglong) for n in ("total_phys","available_phys","total_page","available_page","total_virtual","available_virtual","extended")]
+class IO(c.Structure):
+    _fields_=[(n,c.c_ulonglong) for n in ("read_operations","write_operations","other_operations","read_bytes","write_bytes","other_bytes")]
+def filetime(t):return (t.dwHighDateTime<<32)|t.dwLowDateTime
+def process_usage(process):
+    result={};handle=w.HANDLE(int(process._handle))
+    a,b,k,u=w.FILETIME(),w.FILETIME(),w.FILETIME(),w.FILETIME()
+    if kernel.GetProcessTimes(handle,c.byref(a),c.byref(b),c.byref(k),c.byref(u)):
+        result.update(kernel_seconds=filetime(k)/1e7,user_seconds=filetime(u)/1e7)
+    io=IO()
+    if kernel.GetProcessIoCounters(handle,c.byref(io)):
+        result["logical_IO"]={n:getattr(io,n) for n,_ in io._fields_}
+    return result
+class CounterValue(c.Structure):
+    _fields_=[("status",w.DWORD),("value",c.c_double)]
+class Host:
+    def __init__(self):
+        self.last=None;self.query=c.c_void_p();self.counters={};self.errors={}
+        self.pdh=c.WinDLL("pdh")
+        self.pdh.PdhOpenQueryW.argtypes=[w.LPCWSTR,c.c_size_t,c.POINTER(c.c_void_p)]
+        self.pdh.PdhAddEnglishCounterW.argtypes=[c.c_void_p,w.LPCWSTR,c.c_size_t,c.POINTER(c.c_void_p)]
+        self.pdh.PdhCollectQueryData.argtypes=[c.c_void_p]
+        self.pdh.PdhGetFormattedCounterValue.argtypes=[c.c_void_p,w.DWORD,c.c_void_p,c.POINTER(CounterValue)]
+        self.pdh.PdhCloseQuery.argtypes=[c.c_void_p]
+        status=self.pdh.PdhOpenQueryW(None,0,c.byref(self.query))
+        if status:self.errors["query"]=status;return
+        for name,path in {"disk_bytes_per_second":r"\PhysicalDisk(_Total)\Disk Bytes/sec","disk_queue":r"\PhysicalDisk(_Total)\Current Disk Queue Length","disk_seconds_per_transfer":r"\PhysicalDisk(_Total)\Avg. Disk sec/Transfer"}.items():
+            handle=c.c_void_p();status=self.pdh.PdhAddEnglishCounterW(self.query,path,0,c.byref(handle))
+            if status:self.errors[name]=status
+            else:self.counters[name]=handle
+        self.pdh.PdhCollectQueryData(self.query)
+    def sample(self):
+        start=time.perf_counter_ns();row={"perf_ns":start,"observer_pid":os.getpid()}
+        idle,kernel_time,user=w.FILETIME(),w.FILETIME(),w.FILETIME()
+        if kernel.GetSystemTimes(c.byref(idle),c.byref(kernel_time),c.byref(user)):
+            now=(filetime(idle),filetime(kernel_time)+filetime(user))
+            if self.last and now[1]>self.last[1]:row["host_cpu_percent"]=100*(1-(now[0]-self.last[0])/(now[1]-self.last[1]))
+            self.last=now
+        mem=Memory();mem.length=c.sizeof(mem)
+        if kernel.GlobalMemoryStatusEx(c.byref(mem)):
+            row.update(memory_load_percent=mem.load,memory_total_bytes=mem.total_phys,memory_available_bytes=mem.available_phys)
+        if self.query:
+            status=self.pdh.PdhCollectQueryData(self.query)
+            row["disk_sample_status"]=status
+            for name,h in self.counters.items():
+                value=CounterValue();code=self.pdh.PdhGetFormattedCounterValue(h,0x200,None,c.byref(value))
+                if code==0 and value.status in (0,1):row[name]=value.value
+                else:row[name+"_status"]={"api":code,"counter":value.status}
+        row["counter_initialization_errors"]=self.errors
+        row["sampling_seconds"]=(time.perf_counter_ns()-start)/1e9
+        return row
+    def close(self):
+        if self.query:self.pdh.PdhCloseQuery(self.query)

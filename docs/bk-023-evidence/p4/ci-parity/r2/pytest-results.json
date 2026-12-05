@@ -1,0 +1,43 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "collected": 1,
+  "selected": [
+    "backend/tests/test_rag.py::test_real_search_scopes_before_limit"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.433631400024751
+    },
+    {
+      "nodeid": "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.008685599983436987
+    },
+    {
+      "nodeid": "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.24969389999751002
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "classification": "Panel fixture URL resolver cache populated before fixture/shutdown registration; harness regression",
+  "feedback_smoke": {
+    "passed": 60,
+    "failed": 0
+  },
+  "panel_result_before_cleanup": "executor failed on fixture 404; no Panel functional check executed",
+  "own_process_recovery": {
+    "stoppedOwnProcesses": 0,
+    "module": "tests.systemic_legacy_browser",
+    "manifestMatched": true
+  },
+  "media_ownership": "unique DocumentFile path from the own fixture database, matching synthetic bytes, exact temp prefix and no symlinks",
+  "own_media_archived_and_removed": true,
+  "own_database_removed_after_zero_connections": "test_clarus_panel_browser",
+  "historical_resources_touched": false,
+  "recovery": "passed"
+}

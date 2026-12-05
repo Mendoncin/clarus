@@ -1,0 +1,82 @@
+{
+  "profiles": {
+    "R1": [
+      "backend/tests/test_bk023_capture_contract.py",
+      "backend/tests/test_bk022_capture_contract.py",
+      "backend/tests/test_systemic_preflight.py",
+      "backend/tests/test_systemic_provider.py",
+      "backend/tests/test_systemic_bootstrap.py",
+      "backend/tests/test_systemic_linux_preflight.py",
+      "backend/tests/test_systemic_profiles.py"
+    ],
+    "R2": [
+      "backend/tests/test_security_adversarial.py::test_AT02_AT05_provider_boundary",
+      "backend/tests/test_security_adversarial.py::test_CD01_four_by_four_channels",
+      "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+      "backend/tests/test_indexing_concurrency.py",
+      "backend/tests/test_document_processing_concurrency.py::test_claim_row_lock_serializes_attempt_allocation",
+      "backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes",
+      "backend/tests/test_conversation_sources.py",
+      "backend/tests/test_feedback.py",
+      "backend/tests/test_feedback_transactions.py",
+      "backend/tests/test_cohort_api.py",
+      "backend/tests/test_cohort_publication.py",
+      "backend/tests/test_f08_acceptance.py"
+    ],
+    "R3": [
+      "backend/tests/test_systemic_pipeline.py",
+      "backend/tests/test_systemic_isolation.py",
+      "backend/tests/test_systemic_integration.py",
+      "backend/tests/test_systemic_broker.py",
+      "backend/tests/test_systemic_provider_failures.py",
+      "backend/tests/test_systemic_retry.py",
+      "backend/tests/test_systemic_concurrency.py",
+      "backend/tests/test_systemic_transport.py",
+      "backend/tests/test_systemic_feedback_analytics.py",
+      "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+      "backend/tests/test_systemic_historical_integration.py",
+      "backend/tests/test_systemic_regressions.py"
+    ],
+    "R4": [
+      "widget-browser-smoke.mjs",
+      "feedback-browser-smoke.mjs",
+      "panel-browser-smoke.mjs",
+      "backend/tests/test_systemic_browser.py"
+    ],
+    "R5": [
+      "backend/tests (historical default: not integration)"
+    ]
+  },
+  "R1_javascript_files": [
+    "backend/tests/js/api.test.mjs",
+    "backend/tests/js/controller.test.mjs",
+    "backend/tests/js/f06-public-identifiers.test.mjs",
+    "backend/tests/js/feedback.test.mjs",
+    "backend/tests/js/panel-activation.test.mjs",
+    "backend/tests/js/panel-analytics.test.mjs",
+    "backend/tests/js/panel-api.test.mjs",
+    "backend/tests/js/panel-cohort-analytics.test.mjs",
+    "backend/tests/js/panel-controller.test.mjs",
+    "backend/tests/js/panel-render.test.mjs",
+    "backend/tests/js/state.test.mjs",
+    "backend/tests/js/widget-api.test.mjs",
+    "backend/tests/js/widget-controller.test.mjs",
+    "backend/tests/js/widget-loader.test.mjs",
+    "backend/tests/js/widget-render.test.mjs",
+    "backend/tests/js/widget-state.test.mjs"
+  ],
+  "R1_source_command": "python -m tests.verify_bk022_sources --current bk023",
+  "R3_phases": {
+    "systemic": "normal, real workers; S02 explicitly eager",
+    "historical-integration": "explicit regression mode; each historical body retains its real Redis/worker/cache contract"
+  },
+  "historical_integrations": {
+    "test_jobs_integration.py::test_redis_worker_execution_and_failure": "direct existing selector",
+    "test_observability_x01.py::test_X01_request_id_only_real_redis_worker": "existing test_systemic_regressions adapter, body unchanged",
+    "test_observability_foundation.py::test_A06_B06_cross_process_redis_worker": "new guarded launcher adapter, body unchanged",
+    "test_security_cache_integration.py::test_redis_institution_bucket_shared_between_processes": "new pre-bootstrap network adapter, body unchanged"
+  },
+  "R5_default_marker": "not integration",
+  "critical_marker_added": false,
+  "reason": "explicit nodeids avoid duplicating or retagging existing suites"
+}

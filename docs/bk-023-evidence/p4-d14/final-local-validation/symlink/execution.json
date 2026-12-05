@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "seconds_monotonic": 34.147168179,
+  "executor_PID": 3201,
+  "symlink_creation_events": [
+    {
+      "target_relative": "pytest-tmp/ef04-history0",
+      "link_relative": "pytest-tmp/ef04-historycurrent"
+    },
+    {
+      "target_relative": "pytest-tmp/test_H1_symlink_escape0",
+      "link_relative": "pytest-tmp/test_H1_symlink_escapecurrent"
+    },
+    {
+      "target_relative": "pytest-tmp/ef04-history0/reference/backend/evaluation",
+      "link_relative": "pytest-tmp/test_H1_symlink_escape0/links/linked"
+    }
+  ],
+  "same_original_test_source": true
+}

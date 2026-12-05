@@ -1,0 +1,99 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R2",
+  "run_id": "c5651b356cbc479e831ad0bcad7e4b74",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_security_adversarial.py::test_AT02_AT05_provider_boundary",
+    "backend/tests/test_security_adversarial.py::test_CD01_four_by_four_channels",
+    "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+    "backend/tests/test_indexing_concurrency.py",
+    "backend/tests/test_document_processing_concurrency.py::test_claim_row_lock_serializes_attempt_allocation",
+    "backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes",
+    "backend/tests/test_conversation_sources.py",
+    "backend/tests/test_feedback.py",
+    "backend/tests/test_feedback_transactions.py",
+    "backend/tests/test_cohort_api.py",
+    "backend/tests/test_cohort_publication.py",
+    "backend/tests/test_f08_acceptance.py"
+  ],
+  "preflight": "passed",
+  "cleanup": "passed; services retained for consecutive runs, caller owns final disposal",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "11ea5503fd9ed0518222baf078095ddc30447528b8140296b5bde9cf7f4c04e9",
+      "system_identifier": "7714786898893672492",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "name": "postgres",
+      "executor": "pytest",
+      "exit_code": 3,
+      "duration_seconds": 1.739564799994696,
+      "results": [
+        {
+          "nodeid": "postgres",
+          "status": "errors",
+          "diagnostic": "external command exit 3"
+        }
+      ],
+      "counts": {
+        "passed": 0,
+        "errors": 1
+      }
+    }
+  ],
+  "limitations": [],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "test_databases": [],
+    "media_empty": true
+  },
+  "services_after": [
+    {
+      "kind": "postgresql",
+      "container_id": "11ea5503fd9ed0518222baf078095ddc30447528b8140296b5bde9cf7f4c04e9",
+      "system_identifier": "7714786898893672492",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "exit_code": 3,
+  "duration_seconds": 3.635129,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "66f2ef1137034202e2e39147831ba34aef9831261c40aeef33330ed29c86a5d1",
+    "postgres/command.xml": "b19208678b8d2aca0273f495a79dbf38ea3e4905cbdb484624aa21d60dd1ccf9"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "diagnosis": "R5 disabled plugin autoload inherited by historical nested pytest; parent -p option was not inherited",
+  "control": [
+    {
+      "case": "without-child-plugin",
+      "exit_code": 1,
+      "duration_seconds": 22.040866399998777,
+      "testcases": 1,
+      "errors": 1,
+      "failures": 0
+    },
+    {
+      "case": "explicit-django",
+      "exit_code": 0,
+      "duration_seconds": 28.58055080000122,
+      "testcases": 1,
+      "errors": 0,
+      "failures": 0
+    }
+  ],
+  "expected_negative_exit": 1,
+  "positive_same_historical_node": "backend/tests/test_evaluation_phase_ef02.py::test_pid_modules_and_environment",
+  "only_environment_delta": "PYTEST_PLUGINS=pytest_django.plugin",
+  "production_or_historical_test_changes": false,
+  "xml_source_sha256": {
+    "explicit-django.xml": "812cba0ad8773662c84fbf244ef917e650c017e5cfc53e797e409767a57c1e88",
+    "without-child-plugin.xml": "d8183f6eb31571172b388d5755ba3a33ef85817686aa47c47bcff110dadbaa9d"
+  },
+  "wrapper_note": "WSL stdout decode failed on a PowerShell progress message after native probe results were written; individual subprocess exits and real JUnit are retained, wrapper success is not inferred"
+}

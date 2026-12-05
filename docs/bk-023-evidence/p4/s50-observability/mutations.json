@@ -1,0 +1,83 @@
+[
+  {
+    "mutation": "M-R-01",
+    "source": "config/observability/jobs.py",
+    "test": "test_systemic_broker.py::test_S20_real_connection_refused",
+    "expected_assertion": "PUBLISH_FAILURE_EVENT_MISSING",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 29.62,
+    "original_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+    "restored_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 4.388136299996404,
+        "exception_message": "AssertionError: PUBLISH_FAILURE_EVENT_MISSING\nassert ([])",
+        "location": "[private]\\backend\\tests\\test_systemic_broker.py",
+        "line": 43
+      }
+    ],
+    "mutant_sha256": "0770a0da3e992994b3aabcc0f1b014262e7a3592be835278753d017bf34553ef",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-R-02-silent",
+    "source": "config/observability/jobs.py",
+    "test": "test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+    "expected_assertion": "SILENT_PUBLISH_EVENT_MISSING",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 40.65,
+    "original_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+    "restored_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 8.996046699990984,
+        "exception_message": "AssertionError: SILENT_PUBLISH_EVENT_MISSING\nassert []",
+        "location": "[private]\\backend\\tests\\test_systemic_broker.py",
+        "line": 178
+      }
+    ],
+    "mutant_sha256": "0770a0da3e992994b3aabcc0f1b014262e7a3592be835278753d017bf34553ef",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-R-03-rejected",
+    "source": "config/observability/celery_signals.py",
+    "test": "test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+    "expected_assertion": "RETRY_PUBLICATION_EVENT_MISSING",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 57.44,
+    "original_sha256": "b173933d224eb6da20670c01af4b5155d5f033668b3dd7b6fcf5584b1d36ae9d",
+    "restored_sha256": "b173933d224eb6da20670c01af4b5155d5f033668b3dd7b6fcf5584b1d36ae9d",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 15.435089200007496,
+        "exception_message": "AssertionError: RETRY_PUBLICATION_EVENT_MISSING\nassert 0 == 1\n +  where 0 = len([])",
+        "location": "[private]\\backend\\tests\\test_systemic_retry.py",
+        "line": 238
+      }
+    ],
+    "mutant_sha256": "c3f3788ccd59a39b9218292c86df9cd1eda3db0684c38c9e8c5df11392749872",
+    "environment": "owned P1 containers; disposable source copy"
+  }
+]

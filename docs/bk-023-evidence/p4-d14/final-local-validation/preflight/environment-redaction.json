@@ -1,0 +1,7 @@
+{
+  "method": "post-collection user-profile path redaction including Windows 8.3 alias; values only, no environment versions or measurements changed",
+  "original_bytes_sha256": "5d56d609449ed0f26a4e3201c01481b729f5eebf31813de251861e09093ece88",
+  "original_private": "preflight-environment-raw.json",
+  "published_bytes_sha256": "ad153cf405f68b251de8df707cf1b3dbad6884e2639a769502cc46e764746adc",
+  "collection_code_or_test_behavior_modified": false
+}

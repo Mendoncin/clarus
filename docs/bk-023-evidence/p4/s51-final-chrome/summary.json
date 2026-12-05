@@ -1,0 +1,69 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R4",
+  "run_id": "5d6b5fd1557f41e5b13e7425e2ebead5",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "widget-browser-smoke.mjs",
+    "feedback-browser-smoke.mjs",
+    "panel-browser-smoke.mjs",
+    "backend/tests/test_systemic_browser.py"
+  ],
+  "preflight": "rejected",
+  "cleanup": "not_attempted: preflight rejected",
+  "services": [],
+  "processes": [
+    {
+      "name": "environment",
+      "executor": "profile preflight",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "environment",
+          "status": "errors",
+          "diagnostic": "ENV rejected: Chrome unavailable"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "ENV rejected: Chrome unavailable"
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "preflight_error": "ENV rejected: Chrome unavailable",
+  "exit_code": 3,
+  "duration_seconds": 0.465229,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "environment.xml": "5184ed683b83d405e9c76375d5768af28ec0d41c1e9ce7d100fa04e961bddc77",
+    "source-sha256.json": "b827e35a078a72c2ed66904e48ee7ddb8f421144d9d0f22b8192d866cef47077"
+  }
+}

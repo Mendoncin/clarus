@@ -1,0 +1,160 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 6,
+  "total_collected_before_deselection": 6,
+  "selected": [
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 8.112082099999952
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 9.790416599999844
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0006080000000565633
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0023547999999209424
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 11.197837100000015
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.000567799999998897
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.003081100000144943
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.716515500000014
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0005526999998437532
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0028126999998221436
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.669202300000052
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0005708999999569642
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0029328000000532484
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 14.662045199999966
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0006186000000525382
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0030992999998034065
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 6.937528400000019
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0007218000000648317
+    }
+  ]
+}

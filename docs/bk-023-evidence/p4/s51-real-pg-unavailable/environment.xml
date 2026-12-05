@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="R2" tests="1" failures="0" errors="1" skipped="0" time="1.392049"><testcase classname="R2" name="environment"><error message="ENV rejected: pg bound loopback port" /></testcase></testsuite>

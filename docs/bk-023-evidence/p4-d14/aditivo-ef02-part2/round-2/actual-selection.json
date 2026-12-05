@@ -1,0 +1,8 @@
+[
+  "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+  "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+  "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+  "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+  "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+  "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]"
+]

@@ -1,0 +1,75 @@
+{
+  "owned_roots": [
+    {
+      "resource_set": "s52-failed",
+      "owned_temporary_root_validated": true,
+      "no_symlinks_or_junctions": true,
+      "services_already_absent": true,
+      "trace_archive_sha256": "ddad1df320c48a2293543725c090469b9aa0203d83c9f91cb7b8143885ba8f2f",
+      "provider_trace_lines": 547,
+      "provider_invalid_lines": 1,
+      "root_disposed": true
+    },
+    {
+      "resource_set": "r2-ci",
+      "owned_temporary_root_validated": true,
+      "no_symlinks_or_junctions": true,
+      "services_already_absent": true,
+      "trace_archive_sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "provider_trace_lines": 0,
+      "provider_invalid_lines": 0,
+      "root_disposed": true
+    },
+    {
+      "resource_set": "r3-ci",
+      "owned_temporary_root_validated": true,
+      "no_symlinks_or_junctions": true,
+      "services_already_absent": true,
+      "trace_archive_sha256": "c701bbc61ccba8d4abd784c70ee4acc0ce687c354cbc16072ea909d9f04147a8",
+      "provider_trace_lines": 12,
+      "provider_invalid_lines": 0,
+      "root_disposed": true
+    },
+    {
+      "resource_set": "aux",
+      "owned_temporary_root_validated": true,
+      "no_symlinks_or_junctions": true,
+      "services_already_absent": true,
+      "trace_archive_sha256": "17e8620ba453e33ea4fa871303351cbd88ac2f997cf1aa88f20bbbdc62991417",
+      "provider_trace_lines": 159,
+      "provider_invalid_lines": 0,
+      "root_disposed": true
+    },
+    {
+      "resource_set": "manifest-path",
+      "owned_temporary_root_validated": true,
+      "no_symlinks_or_junctions": true,
+      "services_already_absent": true,
+      "trace_archive_sha256": "6a3d74dd0a63f231579dc613b29b7a1f4b7a0a736da08768d222c5189bf24eef",
+      "provider_trace_lines": 552,
+      "provider_invalid_lines": 0,
+      "root_disposed": true
+    }
+  ],
+  "protected_container_ids_preserved": [
+    "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5"
+  ],
+  "remaining_containers": 9,
+  "all_own_service_ids_absent": true,
+  "test_process_inventory": {
+    "workers": 0,
+    "legacy_servers": 0,
+    "chrome_profiles": 0
+  },
+  "cleanup": "passed",
+  "s52_interrupted_corruption": "one invalid legacy trace line preserved privately; final and auxiliary traces all valid",
+  "shared_resource_mutations": false
+}

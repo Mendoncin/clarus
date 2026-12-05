@@ -1,0 +1,33 @@
+{
+  "executor": "actual final R4 Chrome/CDP smoke",
+  "activations": [
+    {
+      "selector": "#launcher",
+      "iframe": true,
+      "topLevelCoordinates": {
+        "x": 714,
+        "y": 436
+      },
+      "trusted": true,
+      "target": true,
+      "hasFocus": true
+    },
+    {
+      "selector": "#launcher",
+      "iframe": true,
+      "topLevelCoordinates": {
+        "x": 714,
+        "y": 436
+      },
+      "trusted": true,
+      "target": true,
+      "hasFocus": true
+    }
+  ],
+  "raw_log_sha256": "992afa6c39c97bf3d9ba60f19b6444afb958e508f576a42a25e8a74ca9b81b41",
+  "feedback_checks": 60,
+  "panel_checks": 59,
+  "widget_smoke": "passed (aggregate historical line)",
+  "S10_S11": 2,
+  "calendar_probe": "server fixture compares eligible UTC month to real API available_months[0], v4 month, v5 month and Feedback totals before readiness; assertions passed; payload itself not separately logged"
+}

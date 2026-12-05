@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="smoke-widget" tests="1" failures="0" errors="0" skipped="0" time="19.335434"><testcase classname="smoke-widget" name=" actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls." /></testsuite>

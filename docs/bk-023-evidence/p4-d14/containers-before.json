@@ -1,0 +1,191 @@
+[
+  {
+    "Command": "\"docker-entrypoint.sh postgres\"",
+    "CreatedAt": "2026-11-13 00:55:48 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "Image": "pgvector/pgvector:pg18",
+    "Labels": "clarus.purpose=bk020-phasec-disposable,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/5432/tcp=127.0.0.1:55439",
+    "LocalVolumes": "1",
+    "Mounts": "e25bcb3e560b23175c7779199a7bbee3f990323acd72274005a6a587dc9ae3aa",
+    "Names": "clarus-bk020-phasec-postgres",
+    "Networks": "bridge",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "",
+    "RunningFor": "2 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (0) 2 weeks ago"
+  },
+  {
+    "Command": "\"docker-entrypoint.sh postgres\"",
+    "CreatedAt": "2026-10-27 15:56:40 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "Image": "pgvector/pgvector:pg18",
+    "Labels": "desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/5432/tcp=127.0.0.1:55432",
+    "LocalVolumes": "1",
+    "Mounts": "6d20df92bf5741f5550622fc939a45c66c3b1194f0ac4fd0a9ab017207a49ccf",
+    "Names": "clarus-bk012-postgres",
+    "Networks": "bridge",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "127.0.0.1:55432->5432/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 3 days ago"
+  },
+  {
+    "Command": "\"celery -A config beat --loglevel=info\"",
+    "CreatedAt": "2026-10-22 00:44:06 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5",
+    "Image": "sha256:09e481d89099db60a9fd1b723ed729021d7932f6e466c5fe08bfdfecf290cee6",
+    "Labels": "com.docker.compose.config-hash=2f71136c8f36754bf82aca061ff10631ad4695c734d21c0a77561f86f965637d,com.docker.compose.container-number=1,com.docker.compose.depends_on=redis:service_healthy:false,com.docker.compose.image=sha256:e2485c1dad90ea92d3133a7955396342d08376e7c911baff9888180c6e838877,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service,com.docker.compose.project=libraryservice,com.docker.compose.service=celery-beat,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2",
+    "LocalVolumes": "0",
+    "Mounts": "",
+    "Names": "libraryservice-celery-beat-1",
+    "Networks": "libraryservice_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "8000/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 5 weeks ago"
+  },
+  {
+    "Command": "\"celery -A config worker --loglevel=info\"",
+    "CreatedAt": "2026-10-22 00:44:06 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "Image": "sha256:09e481d89099db60a9fd1b723ed729021d7932f6e466c5fe08bfdfecf290cee6",
+    "Labels": "com.docker.compose.config-hash=a5d462354b178828578a2ee7ac76a0da001fcd94f61e58b61de4561ce37d7c14,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_healthy:false,redis:service_healthy:false,com.docker.compose.image=sha256:e2485c1dad90ea92d3133a7955396342d08376e7c911baff9888180c6e838877,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service,com.docker.compose.project=libraryservice,com.docker.compose.service=celery,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2",
+    "LocalVolumes": "0",
+    "Mounts": "",
+    "Names": "libraryservice-celery-1",
+    "Networks": "libraryservice_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "8000/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 5 weeks ago"
+  },
+  {
+    "Command": "\"sh -c 'python manage.py migrate && exec python manage.py runserver 0.0.0.0:8000'\"",
+    "CreatedAt": "2026-10-22 00:44:06 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "Image": "sha256:09e481d89099db60a9fd1b723ed729021d7932f6e466c5fe08bfdfecf290cee6",
+    "Labels": "com.docker.compose.config-hash=2630dcf1d2aef89bd605d393b27ad959adc7bfa4069a6a34ed86a52957cb783d,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_healthy:false,com.docker.compose.image=sha256:e2485c1dad90ea92d3133a7955396342d08376e7c911baff9888180c6e838877,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service,com.docker.compose.project=libraryservice,com.docker.compose.service=web,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/8000/tcp=:8000",
+    "LocalVolumes": "0",
+    "Mounts": "",
+    "Names": "libraryservice-web-1",
+    "Networks": "libraryservice_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "0.0.0.0:8000->8000/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 5 weeks ago"
+  },
+  {
+    "Command": "\"docker-entrypoint.sh postgres\"",
+    "CreatedAt": "2026-10-22 00:44:06 -0300 -03",
+    "HealthStatus": "starting",
+    "ID": "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "Image": "postgres:17-alpine",
+    "Labels": "com.docker.compose.config-hash=f0e422f68a9c98db3dd37c223f5b7d00d9e721c287ab45c52190c450aa0026e1,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:e4cb93687b062cd25a0e8f672d85a7708235009d70d31f8a7698d9370092a9c4,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service,com.docker.compose.project=libraryservice,com.docker.compose.service=db,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2",
+    "LocalVolumes": "1",
+    "Mounts": "libraryservice_postgres_data",
+    "Names": "libraryservice-db-1",
+    "Networks": "libraryservice_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "5432/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 5 weeks ago"
+  },
+  {
+    "Command": "\"docker-entrypoint.sh redis-server\"",
+    "CreatedAt": "2026-10-22 00:44:06 -0300 -03",
+    "HealthStatus": "starting",
+    "ID": "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "Image": "redis:7-alpine",
+    "Labels": "com.docker.compose.config-hash=f5232458761c89ca0d448868f78280ae8016b33f8537e7a172d5cb8004469af7,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:8be847644e195abc4c10c8d9936cfa45332eccc6b714fa7b186ff43f1f4d5579,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\Portf\u00f3lio\\Library Service,com.docker.compose.project=libraryservice,com.docker.compose.service=redis,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2",
+    "LocalVolumes": "1",
+    "Mounts": "388f92703af68a2704f961efdc42498fdf16423d81dc9d6a9e90a200cd40bc57",
+    "Names": "libraryservice-redis-1",
+    "Networks": "libraryservice_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "6379/tcp",
+    "RunningFor": "5 weeks ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 5 weeks ago"
+  },
+  {
+    "Command": "\"sh -c 'python manage.py wait_for_db &&\\n       python manage.py migrate &&\\n       python manage.py collectstatic --noinput &&\\n       python manage.py runserver 0.0.0.0:8000'\"",
+    "CreatedAt": "2026-09-21 21:03:40 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "Image": "py-dockerize-cinema-app",
+    "Labels": "com.docker.compose.config-hash=7190cc4e7dffdce856267f2e17245225ca46c5deced7526e7b828765651a6bd4,com.docker.compose.container-number=1,com.docker.compose.depends_on=db:service_started:false,com.docker.compose.image=sha256:19a5fa1b7aa307620a2f6d09368433dd3fe4739c7b44433748625c444c9faef7,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\django mate\\py-dockerize-cinema\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\django mate\\py-dockerize-cinema,com.docker.compose.project=py-dockerize-cinema,com.docker.compose.service=app,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/8000/tcp=:8000",
+    "LocalVolumes": "1",
+    "Mounts": "py-dockerize-cinema_media_data",
+    "Names": "py-dockerize-cinema-app-1",
+    "Networks": "py-dockerize-cinema_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "0.0.0.0:8000->8000/tcp",
+    "RunningFor": "2 months ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 8 weeks ago"
+  },
+  {
+    "Command": "\"docker-entrypoint.sh postgres\"",
+    "CreatedAt": "2026-09-21 21:03:40 -0300 -03",
+    "HealthStatus": "none",
+    "ID": "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "Image": "postgres:17-bookworm",
+    "Labels": "com.docker.compose.config-hash=99be682e8cabea205cd06830dafd641e57f7c6ebf096da4d4ff22736250dd14b,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\django mate\\py-dockerize-cinema\\docker-compose.yml,com.docker.compose.project.working_dir=C:\\Users\\gabri_fe0vgg3\\OneDrive\\Documentos\\django mate\\py-dockerize-cinema,com.docker.compose.project=py-dockerize-cinema,com.docker.compose.service=db,com.docker.compose.version=5.5.1,desktop.docker.io/ports.scheme=v2",
+    "LocalVolumes": "1",
+    "Mounts": "py-dockerize-cinema_postgres_data",
+    "Names": "py-dockerize-cinema-db-1",
+    "Networks": "py-dockerize-cinema_default",
+    "Platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    "Ports": "5432/tcp",
+    "RunningFor": "2 months ago",
+    "Size": "0B",
+    "State": "exited",
+    "Status": "Exited (255) 8 weeks ago"
+  }
+]

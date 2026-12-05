@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.937" timestamp="2026-12-02T16:41:07.027964-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_pipeline" name="test_S01_pipeline_and_preindex" time="9.568"><failure message="AssertionError: CHUNK_INSTITUTION_MISMATCH">backend\tests\test_systemic_pipeline.py:37: in test_S01_pipeline_and_preindex
+    indexed(w, doc, text)
+backend\tests\systemic_fixtures.py:303: in indexed
+    assert row.institution_id == doc.institution_id, "CHUNK_INSTITUTION_MISMATCH"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: CHUNK_INSTITUTION_MISMATCH</failure></testcase></testsuite></testsuites>

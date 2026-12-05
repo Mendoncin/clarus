@@ -1,0 +1,13 @@
+{
+  "gate": "B1 resumption-final new real resource",
+  "status": "passed",
+  "source_sha256": {
+    "backend/tests/systemic_c01.py": "f43686d036254866058de53b0c7238283d591e42faa32c40770241c137570d5c",
+    "backend/tests/test_systemic_c01_safety.py": "9272cf39615e1ef390bcad101cf9e1527306020434e6323ef081d035dde5d6a1",
+    "backend/tests/test_systemic_c01_validation.py": "60a82a5e87fa54478185f9e52dfda71420a107e0fb80e8feb0089316818fbee0"
+  },
+  "real_validation_summary": "b1-lf-real-resource/summary.json",
+  "real_summary_sha256": "aa86d18deb9d93cb1981f6a258ed0e2c0e6a8b63c45a23ee34ab64ef5988c396",
+  "controls_summary": "r1-final-candidate/summary.json",
+  "recorded_at_utc_windows": "2026-12-03T22:23:02.492337+00:00"
+}

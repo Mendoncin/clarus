@@ -1,0 +1,1954 @@
+{
+  "execution": "diagnostic raw working-tree representation, deliberately stopped after invalid corpus prerequisite was proven",
+  "collection": {
+    "gate": "B3",
+    "status": "passed",
+    "selection": "historical not integration plus explicit C01 adapter admission",
+    "collected_before_deselection": 5227,
+    "selected": 5167,
+    "deselected": 60,
+    "mapping": {
+      "original": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+      "adapted": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current"
+    },
+    "execution_limit_seconds": 10800,
+    "external_watchdog": "owned Popen tree; deadline tested in R1",
+    "external_cleanup": "worker inventory before exact owned DB cleanup; own media guarded",
+    "r1_summary_sha256": "758ba45c36f04ad2354853436c092d1ed73124ecc0c11dd721f9160c9083b8a9",
+    "historical_target_audit_sha256": "01e03c1a8b24a260d72c783e1a735df7476c0889bc99af7689ea695f44fe3ea2"
+  },
+  "checkpoint_counts": {
+    "passed": 3217,
+    "failed": 65,
+    "errors": 252,
+    "skipped": 65,
+    "not_run": 1568,
+    "deselected": 60
+  },
+  "checkpoint_complete": false,
+  "profile_exit_code": 1,
+  "pytest_exit_code": null,
+  "controlled_stop": {
+    "reason": "Known invalid CRLF corpus input; stop this diagnostic round and preserve partial evidence; supported canonical LF full run continues",
+    "ownedRootPids": [
+      13092
+    ],
+    "exactExecutorArgumentsMatched": true,
+    "creationIdentityRevalidated": true,
+    "method": "taskkill only owned root PID tree",
+    "timestampWindowsUtc": "2026-12-03T03:21:33.6808590Z",
+    "sourceCodeChangedDuringRun": false
+  },
+  "failure_groups": {
+    "environment: noncanonical CRLF fixed input; product correctly rejected digest": 289,
+    "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established": 27,
+    "oracle deadline: expected boundary refusal, observed timeout; resource contention investigated; no product correction inferred": 1
+  },
+  "recorded_failures": [
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[answered]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[unknown_theme]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[classifier_failure]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[technical_failure]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[missing_status]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_f01_fallback.py::test_capture_outcome_cannot_reclassify_or_remove_formal_fallback[unknown_status]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy.py::test_one_fixed_topic_per_conversation_month_and_zero_bins_are_protected",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy.py::test_themes_only_never_select_activity_messages",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy.py::test_noise_cannot_authorize_an_unapproved_domain_category",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy.py::test_revoking_one_gate_during_sampling_rolls_back_even_if_other_stays_authorized[ACTIVITY]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy.py::test_revoking_one_gate_during_sampling_rolls_back_even_if_other_stays_authorized[THEMES]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_v4.py::test_independent_theme_gate_does_not_compute_activity",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_inputs.py::test_original_turn_capture_stores_prospective_cohort_without_upgrading_old_mark",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_canonical_policy_and_capture_digest_stability",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[prefix]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[subject]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[category]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[normalization]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[revision]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_effective_configuration_mismatch_fails_closed[approval]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[none]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[evidence]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[approver]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[digest]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[rules]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[subject]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[revoked]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[inactive]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[foreign]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[foreign_assistant]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_classifier_configuration.py::test_domain_provenance_is_necessary_and_revision_bound[development]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_contributions.py::test_outside_w_capture_has_no_positive_cohort_contribution",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr1cf_evidence.py::test_incompatible_evidence_blocks_capture_and_publication",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_structural_contract.py::test_T_G03_recomputed_proposal_and_declared_approvals_cannot_publish",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[fallback-chat]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[fallback-widget]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[fallback-integration]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[answered-chat]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[answered-widget]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[answered-integration]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[uncertain-chat]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[uncertain-widget]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[uncertain-integration]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[generation-chat]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[generation-widget]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[generation-integration]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[retrieval-chat]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[retrieval-widget]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_institution_activity_analytics.py::test_three_real_channel_paths_use_shared_classifier_without_analytics_disclosure[retrieval-integration]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t2_global_flag_alone_cannot_authorize_capture[missing_revision]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t2_global_flag_alone_cannot_authorize_capture[revision]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t2_global_flag_alone_cannot_authorize_capture[retention]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[classified-0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[classified-1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[classifier_error-0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[classifier_error-1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[storage_error-1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_turn_and_recovery_do_not_advance_operational_watermark[future_event--1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_diagnostic_alone_does_not_advance_operational_watermark[-1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_diagnostic_alone_does_not_advance_operational_watermark[0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_t3_private_diagnostic_alone_does_not_advance_operational_watermark[1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_a_failed_contribution_has_identical_thematic_joint_output",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_b_multiple_failed_contributions_leave_valid_theme_inputs_intact[2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_b_multiple_failed_contributions_leave_valid_theme_inputs_intact[20]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_k_storage_and_diagnostic_errors_add_no_public_error_indicator[storage]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_k_storage_and_diagnostic_errors_add_no_public_error_indicator[diagnostic]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_j_failure_does_not_discard_other_assistant_contributions",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_h_late_diagnostics_do_not_change_snapshot_or_spend_again",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_i_other_tenant_failure_does_not_change_report_or_budget",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_expiry_during_classification_cannot_create_a_late_mark",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_n1_l_enabled_history_never_bypasses_publication_gates",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_old_thematic_releases_are_uniformly_masked_without_resampling[classified]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_old_thematic_releases_are_uniformly_masked_without_resampling[insufficient_data]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_old_thematic_releases_are_uniformly_masked_without_resampling[not_classified]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage.py::test_publication_never_reads_private_failure_diagnostics",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_n1_f_zero_traffic_timeline_is_created_only_by_operator",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_only_closed_certified_intervals_authorize_a_month[False]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_only_closed_certified_intervals_authorize_a_month[True]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_n1_c_d_enabled_disabled_and_partial_months[False]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_n1_c_d_enabled_disabled_and_partial_months[True]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_first_half_does_not_authorize_the_whole_month[enabled]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_first_half_does_not_authorize_the_whole_month[disabled]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_first_half_does_not_authorize_the_whole_month[uncertified]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_first_half_does_not_authorize_the_whole_month[open]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_half_open_adjacent_intervals_compose_and_boundary_belongs_to_next",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_runtime_mismatch_is_unavailable_without_modifying_history[revision]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_runtime_mismatch_is_unavailable_without_modifying_history[flag]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_runtime_mismatch_is_unavailable_without_modifying_history[retention]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_database_constraints_reject_invalid_intervals[duplicate_open]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_database_constraints_reject_invalid_intervals[overlap]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_database_constraints_reject_invalid_intervals[zero]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_database_constraints_reject_invalid_intervals[negative]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_database_constraints_reject_invalid_intervals[certified_open]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_closed_history_is_immutable_even_through_queryset[revision]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_closed_history_is_immutable_even_through_queryset[start]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_closed_history_is_immutable_even_through_queryset[end]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_closed_history_is_immutable_even_through_queryset[delete]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_closed_history_is_immutable_even_through_queryset[certify]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_no_backdating_or_unattested_transition",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_internal_command_checks_and_does_not_enable_or_publish",
+      "phase": "call",
+      "exception": "django.core.management.base.CommandError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_retention_revision_does_not_depend_on_first_private_observer",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_utc_leap_and_year_boundaries[start0-end0]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_utc_leap_and_year_boundaries[start1-end1]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_cleanup_clock_advances_without_marks_and_rejects_clock_reversal",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_unknown_deployment_after_month_does_not_restore_unpublished_source_eligibility",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_cleanup_rejects_unrecorded_retention_revision_without_changing_history",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_prefix_cannot_cover_unknown_or_incompatible_suffix[unknown]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_lifecycle.py::test_t1_certified_prefix_cannot_cover_unknown_or_incompatible_suffix[incompatible_taxonomy]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_capture_disabled_by_default_and_domain_or_publication_flags_do_not_enable_it",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_authorized_capture_is_independent_of_publication",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[False-chat]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[False-widget]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[False-integration]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[True-chat]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[True-widget]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_real_channel_turns_work_with_capture_on_or_off[True-integration]",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_expired_marks_cannot_be_recaptured",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_purged_or_overdue_month_never_consolidates_as_complete",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_unrecorded_capture_transition_fails_closed",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_ten_day_expiry_survives_increase_and_fresh_execution_without_cleanup",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention.py::test_expiry_after_deleted_old_definition_blocks_new_snapshot",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_legacy_corpus_without_domain_is_now_conservatively_unknown",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais documentos exigidos?-required_documents]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual documenta\\xe7\\xe3o necess\\xe1ria?-required_documents]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais documentos obrigat\\xf3rios para inscri\\xe7\\xe3o?-required_documents]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Preciso da documenta\\xe7\\xe3o exigida para matr\\xedcula-required_documents]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[QUAIS DOCUMENTOS NECESS\\xc1RIOS?-required_documents]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Como solicitar uma certid\\xe3o?-procedures]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Como requerer uma declara\\xe7\\xe3o?-procedures]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual procedimento para matr\\xedcula?-procedures]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Como fazer uma inscri\\xe7\\xe3o?-procedures]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual o passo a passo para inscri\\xe7\\xe3o?-procedures]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais os requisitos?-requirements]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual requisito para participar?-requirements]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais crit\\xe9rios de elegibilidade?-requirements]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quem pode participar?-requirements]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quem pode solicitar a certid\\xe3o?-requirements]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual o prazo de inscri\\xe7\\xe3o?-deadlines]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[At\\xe9 quando posso me inscrever?-deadlines]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual a data limite?-deadlines]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais prazos para renova\\xe7\\xe3o?-deadlines]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Informe o prazo de matr\\xedcula-deadlines]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais canais de atendimento?-service_channels]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual o telefone de atendimento?-service_channels]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Onde obter atendimento?-service_channels]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais hor\\xe1rios de atendimento?-service_channels]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Onde entrar em contato?-service_channels]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual o pre\\xe7o?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Bom dia-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual prazo e quais requisitos?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Como solicitar documentos necess\\xe1rios?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais documentos exigidos para tratamento de sa\\xfade?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual prazo do laudo?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais requisitos para benef\\xedcio?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual prazo da den\\xfancia de ass\\xe9dio?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais requisitos de religi\\xe3o?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais procedimentos de demiss\\xe3o?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Quais requisitos para gravidez?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual prazo de processo criminal?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Meu CPF \\xe9 privado. Qual o prazo?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Qual o prazo de mar\\xe7o de 2026?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[Meu email \\xe9 pessoa@example.com. Qual prazo?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[N\\xe3o quero saber prazos-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[O que significa \"requisitos\"?-unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_unambiguous_ambiguous_sensitive_and_unknown[prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo prazo -unknown]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_normalization_is_auditable[Quais documentos exigidos?]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_normalization_is_auditable[Qual o prazo?]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_normalization_is_auditable[Quais requisitos?]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_turn_capture_dedup_no_private_fields_or_admin",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_failures_do_not_interrupt_turn_and_block_coverage",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_capture_storage_failure_is_contained",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_epoch_gate_is_independent_of_internal_diagnostics",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_themes_distinct_conversations_rare_hidden_no_residual_alphabetic",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_theme_boundary_depends_on_protected_count",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_cleanup_published_deadline_idempotent_and_preserves_sources",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_capture_to_monthly_theme_publication_end_to_end",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gaps.py::test_database_classifier_failure_rolls_back_savepoint_not_the_response",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_old_snapshot_never_bypasses_new_approvals",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_old_records_are_excluded_even_with_simulated_approvals",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_domain_approval_is_separate_from_classification_and_global_gate[independent]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_domain_approval_is_separate_from_classification_and_global_gate[product]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_domain_approval_is_separate_from_classification_and_global_gate[date]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_domain_approval_is_separate_from_classification_and_global_gate[domain]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_cross_tenant_and_unapproved_assistant_records_never_aggregate",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_n2_publication_security.py::test_no_private_text_in_response_or_capture_failure_logs",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_privacy_concurrency.py::test_commits_during_aggregation_cannot_mix_metric_input_snapshots",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_v4_concurrency.py::test_two_simultaneous_http_reads_never_publish[False]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_v4_concurrency.py::test_two_simultaneous_http_reads_never_publish[True]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_v4_concurrency.py::test_parallel_turns_use_their_own_questions_and_months",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_analytics_v4_concurrency.py::test_concurrent_capture_uniqueness_without_turn_failure",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_writer_each_approval_independently_required[coverage]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_writer_each_approval_independently_required[classifier]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_writer_each_approval_independently_required[privacy]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_writer_each_approval_independently_required[release]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_writer_each_approval_independently_required[flag]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[none]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[gap]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[uncertified]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[disabled]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[revision]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[domain]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_full_writer_window_domains_and_retention[expired]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_snapshot_failure_rolls_back_deadlines_and_ledger",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_policy_shortening_increases_and_expired_capture",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_p2_real_hft_cohort_cost_exact_no_slack_or_refund",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_cohort_closure.py::test_t_operational_availability_ignores_private_failures_and_marks",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_migrations.py::test_bound_capture_history_cannot_lose_its_digest",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_three_consecutive_consuming_cohorts",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_calendar_boundaries_and_owned_cleanup[month0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_calendar_boundaries_and_owned_cleanup[month1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_calendar_boundaries_and_owned_cleanup[month2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_calendar_boundaries_and_owned_cleanup[month3]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_owned_scope_isolates_unrelated_null_limit_and_immutable_attribution",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_owned_publication_cleanup_capture_race_and_retry",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_delayed_publication_expiry_states_are_public_and_read_only[44-not_published]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_delayed_publication_expiry_states_are_public_and_read_only[45-withheld_by_policy]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_delayed_publication_expiry_states_are_public_and_read_only[46-withheld_by_policy]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_before_consolidation_is_distinct_from_expiry",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_missing_coverage_and_private_failure_diagnostics",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_retention.py::test_historical_zero_day_policy_cannot_leave_t_pending_or_draw_noise",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapretentionscope]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureepoch]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapcaptureinterval]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_direct_truncate_cascade_rejected[knowledgegapmark]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_unauthorized_category_bulk_insert_rejected",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_prospective_mark_requires_prepared_matching_scope",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_database.py::test_r5_wrong_owner_tenant_taxonomy_and_unprepared_scope_rejected",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_migrations.py::test_r1_prepared_metadata_cannot_be_silently_rolled_back",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_three_cohorts_null_scope_noninterference[world_a]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_three_cohorts_null_scope_noninterference[world_b]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_expired_independently_prepared_scope_blocks_without_private_oracle[False]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_expired_independently_prepared_scope_blocks_without_private_oracle[True]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_legacy_null_limit_only_owns_preboundary_consumers",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_persisted_legacy_null_cleanup_cannot_delete_later_consumer",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_preparation_is_strictly_before_cohort_and_cannot_upgrade_old_scope",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r1_preboundary_data_never_receives_retroactive_integrity",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r4_real_capture_digest_mismatch_never_calls_classifier[domain]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r4_real_capture_digest_mismatch_never_calls_classifier[retention_protocol]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r4_persisted_stricter_deadline_retries_cleanup_and_no_revival",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r2_restrictive_historical_compatibility_pending_product_policy[technical_revision]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r2_restrictive_historical_compatibility_pending_product_policy[domain_digest]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r2_restrictive_historical_compatibility_pending_product_policy[revocation]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r2_restrictive_historical_compatibility_pending_product_policy[unknown_evidence]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r2_restrictive_historical_compatibility_pending_product_policy[classifier]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_review_remediation.py::test_r4_application_monotonicity_independent_of_database_guard",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_three_formal_fallbacks_one_w_eligible_theme_is_retired",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[0-created0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[0-created1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[0-created2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[1-created0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[1-created1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[1-created2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[20-created0]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[20-created1]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_unknown_history_uniform_across_traffic_and_tenant_chronology[20-created2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[None-False-get]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[None-False-head]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[cutoff1-False-get]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[cutoff1-False-head]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[cutoff2-True-get]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_existing_snapshot_masking_or_compatible_historical_read_never_writes[cutoff2-True-head]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_cutoff_never_inferred_from_migration_epoch_or_capture_interval",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_original_review_v4_scope_probe_now_withheld",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_legacy.py::test_rr2_retired_themes_alone_cannot_create_empty_release",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_preparation.py::test_rr4_real_turn_without_preparation_rejects_before_classifier_even_without_trigger",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_preparation.py::test_rr4_direct_postgresql_insert_missing_prepared_owner_rejected_by_trigger",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_preparation.py::test_rr5_direct_postgresql_cannot_reassign_valid_category",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f05_rr_preparation.py::test_rr5_additive_migration_preserves_populated_marks_and_rolls_back_guard_only",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_all_institutions_including_inactive_idempotent_and_verify_read_only",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_verify_missing_does_not_prepare",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_preparation_partial_failure_continues_and_sanitizes",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_preparation_concurrent_preserves_deadlines",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_utc_milestones_and_missed_deadline[10]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_utc_milestones_and_missed_deadline[5]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_utc_milestones_and_missed_deadline[2]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_cleanup_partial_failure_continues_without_publication",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_operations.py::test_verify_is_enforced_read_only_by_postgresql",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A03_D02_D18_exact_HFT_ceiling_with_real_thematic_context",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_B08_thematic_revalidation_rollback_consumes_key",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_concurrency.py::test_concurrent_transitions_serialize_and_keep_one_open_interval",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_concurrency.py::test_n1_g_failure_recovery_and_first_publication_share_parent_lock",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_concurrency.py::test_operational_transition_waits_until_publication_transaction_commits",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_coverage_migrations.py::test_populated_history_cannot_be_discarded_by_reverse",
+      "phase": "call",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_capture_and_cleanup_use_the_shared_parent_lock[capture]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_capture_and_cleanup_use_the_shared_parent_lock[cleanup]",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_expired_capture_cannot_recreate_records_during_cleanup",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_first_publication_and_cleanup_never_publish_expired_coverage",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_persisted_short_limit_survives_increase_during_publish_cleanup_race",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_knowledge_gap_retention_concurrency.py::test_fresh_connection_and_late_capture_cannot_restore_short_expired_scope",
+      "phase": "setup",
+      "exception": "apps.conversations.knowledge_gap_evaluation_text.CorpusEvidenceError: INVALID_CORPUS: confusable mapping digest mismatch",
+      "classification": "environment: noncanonical CRLF fixed input; product correctly rejected digest"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_current_and_historical_separate",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_digest_and_version",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk022_capture_contract.py::test_J07_closure_even_after_importer_review",
+      "phase": "setup",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_bk023_capture_contract.py::test_bk023_successor_does_not_repin_bk022",
+      "phase": "call",
+      "exception": "subprocess.CalledProcessError: Command '['wsl.exe', '--exec', '/usr/bin/wslpath', '-u', '[private-path]']' returned non-zero exit status 4294967295.",
+      "classification": "environment: historical WSL helper invocation failed; later focused probes passed; root cause not established"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "call",
+      "exception": "AssertionError: assert 'timeout' == 'operational_...dary_violated'\n  \n  - operational_boundary_violated\n  + timeout",
+      "classification": "oracle deadline: expected boundary refusal, observed timeout; resource contention investigated; no product correction inferred"
+    }
+  ],
+  "counting_limitation": "Checkpoint can lag the last actual call by up to 30 seconds. not_run is conservative and no missing call is inferred successful. This is not a completed global suite.",
+  "final_reference_round": "../lf/r5-final-candidate/summary.json",
+  "product_code_and_digest_modified": false
+}

@@ -1,0 +1,12 @@
+{
+  "checked_at_wsl_UTC": "2026-12-04T00:30:51.327946+00:00",
+  "exact_historical_ID_set_preserved": true,
+  "historical_containers_present_and_stopped": 9,
+  "own_resource_roots_absent": 7,
+  "owned_test_processes_remaining": 0,
+  "windows_python_process_inventory_empty_after_disposal": true,
+  "WSL_test_executor_inventory_empty": true,
+  "other_Chrome_PostgreSQL_Node_processes_not_targeted": true,
+  "private_archives_verified": "cleanup-archive-integrity.json",
+  "source_candidates_and_unproven_old_root_preserved": true
+}

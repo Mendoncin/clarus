@@ -1,0 +1,76 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R3",
+  "run_id": "fefcf8793f124a0197acd4b369e444e4",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_systemic_pipeline.py",
+    "backend/tests/test_systemic_isolation.py",
+    "backend/tests/test_systemic_integration.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_provider_failures.py",
+    "backend/tests/test_systemic_retry.py",
+    "backend/tests/test_systemic_concurrency.py",
+    "backend/tests/test_systemic_transport.py",
+    "backend/tests/test_systemic_feedback_analytics.py",
+    "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+    "backend/tests/test_systemic_historical_integration.py",
+    "backend/tests/test_systemic_regressions.py"
+  ],
+  "preflight": "rejected",
+  "cleanup": "not_attempted: preflight rejected",
+  "services": [],
+  "processes": [
+    {
+      "name": "environment",
+      "executor": "profile preflight",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "environment",
+          "status": "errors",
+          "diagnostic": "Expecting value: line 1 column 8 (char 7)"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Expecting value: line 1 column 8 (char 7)"
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "preflight_error": "Expecting value: line 1 column 8 (char 7)",
+  "exit_code": 3,
+  "duration_seconds": 0.278612,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "environment.xml": "0fe5b4d506d9aa0ce3f4ed418539288a84923444868e8b97895d121ca3c2121c",
+    "source-sha256.json": "661d9b9b900f3c0f7754ce5a37e6758f1b1d6cc3dc5cc8fbba622b9356a4aaa3"
+  }
+}

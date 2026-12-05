@@ -1,0 +1,42 @@
+{
+  "count": 5,
+  "entries": [
+    {
+      "name_sha256": "97fee8ad5e943c201c7b784e7899f75a19de1edb1159a3ae7fa58b272c483701",
+      "is_directory": true,
+      "is_symlink_or_junction": false,
+      "ownership_this_round": false,
+      "removed": false
+    },
+    {
+      "name_sha256": "0b54b6b8861afe275b559daa45d4c4f2f34929f8db106b0dcb923f8583ce68c4",
+      "is_directory": true,
+      "is_symlink_or_junction": false,
+      "ownership_this_round": false,
+      "removed": false
+    },
+    {
+      "name_sha256": "be4234600505375db7fa62941442e569bc2d67189a852f2a128bad3c728d55b6",
+      "is_directory": true,
+      "is_symlink_or_junction": false,
+      "ownership_this_round": false,
+      "removed": false
+    },
+    {
+      "name_sha256": "5fccdaadcd8736c85fc7272526c337d243a88162e67a92c97a8ce5b724a83a9b",
+      "is_directory": true,
+      "is_symlink_or_junction": false,
+      "ownership_this_round": false,
+      "removed": false
+    },
+    {
+      "name_sha256": "3106b45884ed3e8ab99790f6e0cea9c6fc4f051bb7dca9c9ea6440578a8d32ed",
+      "is_directory": true,
+      "is_symlink_or_junction": false,
+      "ownership_this_round": false,
+      "removed": false
+    }
+  ],
+  "scope": "F8 read-only metadata; no content inspection, no operations on historical resources",
+  "new_global_started": false
+}

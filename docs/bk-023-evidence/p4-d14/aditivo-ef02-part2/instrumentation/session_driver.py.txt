@@ -1,0 +1,26 @@
+"""One isolated pytest session, explicit plugin/selection and untouched test bodies."""
+import json
+import os
+from pathlib import Path
+import sys
+import pytest
+from tests.systemic_evidence import PytestEvidence
+
+cfg=json.loads(Path(sys.argv[1]).read_text())
+output=Path(cfg["output"])
+args=["-p","pytest_django.plugin","--rootdir",cfg["rootdir"],"-o","addopts=","-vv","--tb=short","--junitxml="+str(output/"pytest.xml"),"--basetemp",cfg["basetemp"]]
+if cfg["mode"]=="collection":
+    class Guard:
+        def pytest_configure(self,config):output.mkdir()
+        @pytest.hookimpl(wrapper=True,tryfirst=True)
+        def pytest_collection_modifyitems(self,items):
+            yield
+            assert [i.nodeid for i in items]==cfg["nodeids"]
+    plugins=[Guard(),PytestEvidence(output/"pytest-results.json")]
+    args.append("--collect-only")
+else:
+    from observer_plugin import Observer
+    plugins=[Observer(),PytestEvidence(output/"pytest-results.json")]
+args.extend(cfg["nodeids"])
+if cfg["mode"]=="diagnostic":os.chdir(cfg["rootdir"])
+raise SystemExit(pytest.main(args,plugins=plugins))

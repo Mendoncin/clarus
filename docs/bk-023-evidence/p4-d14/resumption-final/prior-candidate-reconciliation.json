@@ -1,0 +1,132 @@
+{
+  "kind": "audit of already completed runs; no rerun",
+  "profiles": {
+    "r1-final-candidate": {
+      "summary_sha256": "7aece77dba06f03ef49c0f32fb788c7a35aa8f089de1ebd242bb56da9ff41735",
+      "exit_code": 0,
+      "counts": {
+        "passed": 310,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "not_applicable"
+    },
+    "b1-lf-real-resource": {
+      "summary_sha256": "6f05455f591aabc259534d19757b9e0efacf28d2c45d5e48002ae3bf8ca5d5e6",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; owned services retained"
+    },
+    "b2-final-candidate": {
+      "summary_sha256": "36a06c6d38e3847db1fe574ce96719f4818d0bf2ce85d2c7f3b02f8022b4b735",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; owned services retained"
+    },
+    "nested-final-candidate": {
+      "summary_sha256": "40476138c719d83ce5ebfe4623364f7e89d5fb30c9a4527156a82e66facffb6f",
+      "exit_code": 0,
+      "counts": {
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; owned services retained"
+    },
+    "r2-final-candidate": {
+      "summary_sha256": "bdacc094858f58a0b346f239195b886bf1b44e8875d3a3a4acd1bc7b24342665",
+      "exit_code": 0,
+      "counts": {
+        "passed": 209,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+    },
+    "r3-final-01": {
+      "summary_sha256": "f94623d9a6ed08a5631e73f9565bee1ff33c980166eb3e048aa17d46abfafa46",
+      "exit_code": 0,
+      "counts": {
+        "passed": 47,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+    },
+    "r3-final-02": {
+      "summary_sha256": "e1739be28b01f9bce4338e2a0985998f20d03c202816119b41541b3e34080b62",
+      "exit_code": 0,
+      "counts": {
+        "passed": 47,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+    },
+    "r3-final-reverse": {
+      "summary_sha256": "eb901113cc700625a2aadb2d81842166d69fd0eb0e879ec64d116ff7dc40e76a",
+      "exit_code": 0,
+      "counts": {
+        "passed": 47,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+    },
+    "r4-final-candidate": {
+      "summary_sha256": "23d9ecafae88003fd53bd3d7ff505ae73267e743947035d87786d02f05c889db",
+      "exit_code": 0,
+      "counts": {
+        "passed": 122,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "not_run": 0
+      },
+      "source_map_equal_to_533_file_proof": true,
+      "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+    }
+  },
+  "prior_series_unchanged": true
+}

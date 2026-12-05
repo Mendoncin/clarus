@@ -1,0 +1,10 @@
+{
+  "scenario": "S52 trace writer control",
+  "historical_function": "e6a0d5d:backend/tests/systemic_provider.py::record",
+  "historical_function_sha256": "b263d4dca3b572833edfb9ce802787e52eff767eb69a1ff61ee1e8a3f4454f05",
+  "fault_injection": "first JSON record paused after a flushed partial write; second thread completes its record before release",
+  "historical_invalid_lines": 2,
+  "counterexample_sha256": "8fdb66b1ae25b1cd64463453b35cfd19ff37886671f4057cf391ec996278fb81",
+  "new_control": "ProviderTraceTests.test_concurrent_complete_records_are_serialized: passed; second writer reaches lock but cannot write until first complete record closes",
+  "scope": "test trace bookkeeping only; no domain/provider behavior substitution"
+}

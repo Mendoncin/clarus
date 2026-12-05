@@ -1,0 +1,42 @@
+{
+  "modules": {
+    "backend/tests/test_evaluation_phase_ef06_sut.py": 61,
+    "backend/tests/test_evaluation_phase_ef06.py": 31,
+    "backend/tests/test_evaluation_phase_ef06_mutations.py": 9,
+    "backend/tests/test_bk022_capture_contract.py": 26,
+    "backend/tests/test_bk023_capture_contract.py": 1
+  },
+  "exit_code": 0,
+  "counts": {
+    "passed": 128,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "real_JUnit_cases": 128,
+  "unique_JUnit_pairs": 128,
+  "all_nodeids_have_module": true,
+  "only_five_authorized_modules": true,
+  "EF02_tests_executed": 0,
+  "300_second_diagnostic_executed": false,
+  "global_R5_executed": false,
+  "services_provisioned": false,
+  "previous_global_complementary_groups": {
+    "test_evaluation_phase_c.py": {
+      "passed": 58
+    },
+    "test_evaluation_phase_c_hardening.py": {
+      "passed": 28
+    },
+    "test_evaluation_phase_c2.py": {
+      "passed": 11
+    },
+    "test_evaluation_phase_ef04.py": {
+      "passed": 113,
+      "skipped": 1
+    }
+  },
+  "previous_global_is_not_result_for_new_candidate": true
+}

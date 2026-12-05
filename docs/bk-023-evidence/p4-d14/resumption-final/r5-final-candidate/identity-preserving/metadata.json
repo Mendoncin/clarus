@@ -1,0 +1,25 @@
+{
+  "kind": "identity-preserving privacy supplement of actual pytest JSON/JUnit; original runner output is preserved",
+  "raw_executor_JSON_sha256": "3d053f36b09d8df70daa09924c9a009f70c22ed995cb80da82afe45d40c64d08",
+  "raw_executor_XML_sha256": "75cca2d4294e0bfcc76ca12b311f0cad918331edb1817946292912a8505dd502",
+  "original_public_JSON_sha256": "801e3cbb5857763604269048798746b3958b56b4c9ac8841cbfa5e8bce570f9e",
+  "original_public_XML_sha256": "d15c86f79a3aa82dbcdbd40996df6209b12227a19d4675485d63323a6f2b30aa",
+  "cases": 5170,
+  "raw_unique_nodeids": 5170,
+  "original_public_unique_nodeids": 5150,
+  "sanitized_collision_groups": 4,
+  "cases_with_hash_suffix": 24,
+  "supplement_unique_nodeids": 5170,
+  "counts": {
+    "passed": 5102,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 66,
+    "not_run": 0,
+    "deselected": 60
+  },
+  "outcomes_selection_and_counts_changed": false,
+  "runtime_sources_modified": false,
+  "source_map_sha256": "682ad0de3a30aab6dab622c2766cc8c18884cc9ed89ffbda7561c5997cb9233e",
+  "original_runner_sanitizer_limitation_remains": true
+}

@@ -1,0 +1,24 @@
+{
+  "gate": "B3",
+  "status": "passed",
+  "selection": "historical not integration plus explicit C01 adapter admission",
+  "collected_before_deselection": 5230,
+  "selected": 5170,
+  "deselected": 60,
+  "mapping": {
+    "original": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+    "adapted": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current"
+  },
+  "execution_limit_seconds": 10800,
+  "external_watchdog": "owned Popen tree; deadline tested in R1",
+  "external_cleanup": "worker inventory before exact owned DB cleanup; own media guarded",
+  "global_input_identity": {
+    "path": "backend/apps/conversations/evaluation_unicode/confusables-15.1-pt.json",
+    "sha256": "3a4211e6c6fe19efa82e0fc1ab392ec1d8298d1dd14347d9b32eb2b0f53146e5",
+    "product_digest_unchanged": true,
+    "python_unicode_version": "15.1.0",
+    "kind": "static candidate prerequisite; no runtime normalization"
+  },
+  "r1_summary_sha256": "35bbf6fa00b0b8be139d0462921db67d4d0368c98ccb82f591cba8b9197e1310",
+  "historical_target_audit_sha256": "52e115b5c00413c781836352738ad6ef952c716c94e3db3b3f779df54c1be198"
+}
