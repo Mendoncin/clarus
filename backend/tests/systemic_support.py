@@ -114,6 +114,10 @@ def resources(m=None):
     ):
         info = json.loads(docker("inspect", m[f"{kind}_id"]))[0]
         validate_container(m, kind, info)
+        if m.get("profile") == "r5-f07":
+            from .systemic_round import verify_f07_inspection
+
+            verify_f07_inspection(m, info, os.environ)
     return m
 
 
@@ -265,6 +269,13 @@ def child_environment():
         "GITHUB_JOB",
         "BK023_PROFILE",
     )
+    if os.environ.get("BK023_PROFILE") == "R5":
+        from .systemic_round import controlled_environment
+
+        return {
+            **{key: os.environ[key] for key in names if key in os.environ},
+            **controlled_environment(os.environ),
+        }
     return {key: os.environ[key] for key in names if key in os.environ}
 
 

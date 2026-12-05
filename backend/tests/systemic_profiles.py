@@ -296,12 +296,26 @@ def execute(
         # autoload closed while explicitly carrying the required Django plugin
         # into those children, as well as the primary executor.
         env["PYTEST_PLUGINS"] = "pytest_django.plugin"
+    env.pop("BK023_R5_CLAIM", None)
+    env.pop("BK023_R5_ROLE", None)
+    if env.get("BK023_PROFILE") == "R5" and name in {
+        "global-collection",
+        "global-execution",
+    }:
+        env["BK023_R5_CLAIM"] = ev.data["run_id"]
+        env["BK023_R5_ROLE"] = "collect" if name == "global-collection" else "execute"
+        from .systemic_round import controlled_environment
+
+        env = controlled_environment(env)
     code = 3
     watchdog_proof = None
     with raw.open("w", encoding="utf-8") as log:
         try:
             if watchdog:
-                from .systemic_watchdog import watched_run
+                if env.get("BK023_R5_ROLE") == "execute":
+                    from .systemic_round import supervised_run as watched_run
+                else:
+                    from .systemic_watchdog import watched_run
 
                 code, watchdog_proof = watched_run(
                     command, cwd=ROOT, env=env, stdout=log, timeout=timeout
@@ -313,6 +327,9 @@ def execute(
                     env=env,
                     stdout=log,
                     stderr=subprocess.STDOUT,
+                    stdin=subprocess.DEVNULL
+                    if env.get("BK023_R5_ROLE") == "collect"
+                    else None,
                     timeout=timeout,
                 )
                 code = process.returncode
@@ -570,6 +587,8 @@ def main():
     parser.add_argument("--reverse", action="store_true")
     parser.add_argument("--describe", action="store_true")
     args = parser.parse_args()
+    if args.profile == "R5":
+        os.umask(0o077)
     os.environ["BK023_PROFILE"] = args.profile
     if args.describe:
         print(
@@ -593,6 +612,7 @@ def main():
     ev.data["order"] = "reverse" if args.reverse else "forward"
     code = 0
     m = None
+    r5_handlers = {}
     try:
         if args.profile == "R1":
             # No Django plugin, no conftest, no settings import and no services.
@@ -670,6 +690,16 @@ def main():
                 (args.profile == "R5") == (m.get("profile") == "r5-f07"),
                 "R5 resource identity cannot enter another profile",
             )
+            if args.profile == "R5":
+                from .systemic_round import (
+                    install_supervisor_handlers,
+                    validate_current_round,
+                )
+
+                r5_handlers = install_supervisor_handlers()
+                validate_current_round(
+                    ROOT, m, os.environ, claim_id=ev.data["run_id"], phase="claim"
+                )
             if args.profile == "R2" and m.get("profile") not in {
                 "ci-pg",
                 "pg-only",
@@ -759,12 +789,18 @@ def main():
                     ),
                     pytest=True,
                 )
+                from .systemic_round import finish_collection
+
+                finish_collection(os.environ, ev.data["run_id"], code)
                 require(code == 0, "R5 collection failed; no test execution")
                 ev.data["processes"][-1]["inventory_only"] = True
                 ev.data["collection_counts"] = ev.data["processes"][-1]["counts"]
                 from .systemic_r5 import prepare_global_execution
 
                 ev.data["global_inventory"] = prepare_global_execution(ev, m)
+                validate_current_round(
+                    ROOT, m, os.environ, claim_id=ev.data["run_id"], phase="admit"
+                )
                 code = execute(
                     ev,
                     "global-execution",
@@ -809,15 +845,22 @@ def main():
         ev.data["limitations"].append(sanitize(str(error)))
         print(sanitize(str(error)), file=sys.stderr)
     finally:
-        if m is not None and ev.data["preflight"] == "passed":
-            try:
-                if (
-                    args.profile == "R5"
-                    and (Path(m["root"]) / "r5-execution-intent.json").is_file()
-                ):
-                    from .systemic_r5 import cleanup_test_databases
+        if r5_handlers:
+            from .systemic_round import restore_supervisor_handlers
 
-                    ev.data["external_database_cleanup"] = cleanup_test_databases(m)
+            restore_supervisor_handlers(r5_handlers)
+        if args.profile == "R5":
+            if r5_handlers:
+                from .systemic_round import finish_supervisor
+
+                try:
+                    finish_supervisor(os.environ, ev.data["run_id"], code or 3)
+                except Exception as error:
+                    ev.data["cleanup_blocked"] = sanitize(str(error))
+                    code = 3 if code == 0 else code
+            ev.data["cleanup"] = "deferred: explicit post-supervisor reconciliation"
+        elif m is not None and ev.data["preflight"] == "passed":
+            try:
                 ev.data["cleanup_invariants"] = cleanup_state(m)
                 ev.data["services_after"] = service_evidence(m)
                 require(

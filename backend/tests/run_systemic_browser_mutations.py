@@ -100,9 +100,13 @@ def main():
         "--evidence-root", help="separate P4 summaries; preserve historical evidence"
     )
     args = parser.parse_args()
+    import json as manifest_json
+
     from .systemic_provider import install
     from .systemic_support import configure, preflight, publish_ready
 
+    if manifest_json.loads(Path(args.manifest).read_text()).get("profile") == "r5-f07":
+        parser.error("F07 is reserved for the B2 and claimed R5 executors")
     m = configure(args.manifest)
     install(m)
     preflight()

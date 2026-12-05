@@ -230,3 +230,34 @@ class FixedGlobalInputTests(unittest.TestCase):
                 verify_global_inputs(root)
                 callback()
             callback.assert_not_called()
+
+
+class LinuxPortabilityV3Tests(unittest.TestCase):
+    def test_direct_pytest_cannot_claim_f07(self):
+        from . import systemic_round as round_gate
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text('{"profile":"r5-f07"}')
+            with self.assertRaises(EnvironmentRejected):
+                round_gate.guard_direct_pytest({"BK023_MANIFEST": str(manifest)})
+
+    def test_database_cleanup_requires_lease_before_preflight(self):
+        from unittest.mock import patch
+
+        from . import systemic_r5
+
+        with (
+            patch.object(
+                systemic_r5,
+                "cleanup_lease",
+                side_effect=EnvironmentRejected("claim required"),
+            ),
+            patch.object(
+                systemic_r5,
+                "preflight",
+            ) as preflight,
+        ):
+            with self.assertRaises(EnvironmentRejected):
+                systemic_r5.cleanup_test_databases({}, claim=None)
+            preflight.assert_not_called()

@@ -13,47 +13,25 @@ from types import SimpleNamespace
 import pytest
 
 from .systemic_c01 import ADAPTED, ORIGINAL
+from .systemic_round import (
+    cleanup_docker,
+    cleanup_lease,
+    read_database_intent,
+    validate_current_round,
+)
 from .systemic_support import preflight, require
 
 BASE = "clarus_f07_bk023"
 TEST = "test_" + BASE
 ROOT = Path(__file__).resolve().parents[2]
-GATE = ROOT / "docs/bk-023-evidence/p4-d14/b1-gate.json"
 WORKERS = {"f07_remediation_worker.py", "f07_rv1_worker.py"}
 
 
 def validate_scope(m, env):
     require(m.get("profile") == "r5-f07", "R5 explicit resource profile")
     require(env.get("BK023_PROFILE") == "R5", "F07 identity reserved for R5")
-    gate = json.loads(GATE.read_text(encoding="utf-8"))
-    require(gate["status"] == "passed", "R5 B1 gate not passed")
-    require(
-        hashlib.sha256(GATE.read_bytes()).hexdigest() == m.get("b1_gate_sha256"),
-        "R5 B1 gate identity",
-    )
-    for name, digest in gate["source_sha256"].items():
-        require(
-            hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest,
-            "R5 B1 validated source changed",
-        )
-    real_path = GATE.parent / gate.get(
-        "real_validation_summary", "b1-real-resource/summary.json"
-    )
-    if "real_summary_sha256" in gate:
-        require(
-            hashlib.sha256(real_path.read_bytes()).hexdigest()
-            == gate["real_summary_sha256"],
-            "R5 B1 real proof digest",
-        )
-    real = json.loads(real_path.read_text())
-    require(
-        real["exit_code"] == 0 and real["counts"]["passed"] == 3, "R5 real B1 proof"
-    )
-    require(
-        m["pg_id"] != real["services"][0]["container_id"],
-        "R5 requires new cluster after B1",
-    )
     require(m.get("database") == BASE, "R5 exact manifest database")
+    validate_current_round(ROOT, m, env)
     return BASE
 
 
@@ -243,6 +221,9 @@ def worker_main():
     from .systemic_support import manifest
 
     m = manifest()
+    from .systemic_round import worker_entry
+
+    worker_entry(ROOT, m, os.environ)
     validate_scope(m, os.environ)
     target = Path(sys.argv[1]).resolve()
     require(
@@ -256,23 +237,32 @@ def worker_main():
     runpy.run_path(str(target), run_name="__main__")
 
 
-def cleanup_test_databases(m):
-    """External cleanup after executor exit; only fresh R5's exact names.
+def cleanup_test_databases(m, *, claim, manifest_path=None):
+    """Reconcile the exact F07 claim after the original supervisor has ended."""
+    from .systemic_provider import install
+    from .systemic_support import configure
 
-    The caller must first prove that no owned worker is alive. Unknown names
-    are reported rather than dropped. The base/control databases are retained.
-    """
+    with cleanup_lease(os.environ, claim):
+        validate_current_round(ROOT, m, os.environ, claim_id=claim, phase="cleanup")
+        if manifest_path is not None:
+            require(configure(manifest_path) == m, "R5 cleanup manifest changed")
+        install(m)
+        return _cleanup_test_databases(m, claim)
+
+
+def _cleanup_test_databases(m, claim):
     import psycopg
     from psycopg import sql
 
     from .systemic_profiles import cleanup_state
 
+    cleanup_docker(m, os.environ)
     preflight()
-    validate_scope(m, os.environ)
-    cleanup_state(m, allow_owned_r5_databases=True)
-    intent = json.loads((Path(m["root"]) / "r5-execution-intent.json").read_text())
+    cleanup_state(m, media=False, allow_owned_r5_databases=True)
+    intent = read_database_intent(m, os.environ)
     require(
-        intent["run"] == m["run"]
+        intent["claim"] == claim
+        and intent["run"] == m["run"]
         and intent["pg_system_id"] == m["pg_system_id"]
         and intent["databases_initially_absent"] == [TEST, TEST + "_restore"],
         "R5 external cleanup intent",
@@ -303,11 +293,27 @@ def cleanup_test_databases(m):
             ),
             "R5 unknown database residue",
         )
+
+        def check_sessions():
+            require(
+                c.execute(
+                    "SELECT count(*) FROM pg_stat_activity WHERE pid <> pg_backend_pid() "
+                    "AND backend_type IN ('client backend', 'walsender', 'logical replication worker')"
+                ).fetchone()
+                == (0,),
+                "R5 PostgreSQL activity is not quiescent",
+            )
+            require(
+                c.execute("SELECT count(*) FROM pg_prepared_xacts").fetchone() == (0,),
+                "R5 prepared transactions present",
+            )
+
+        check_sessions()
         for name, _ in rows:
             preflight()
-            c.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
-            )
+            cleanup_docker(m, os.environ)
+            check_sessions()
+            c.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
             removed.append(name)
     return {"removed_exact_owned_databases": removed, "base_preserved": BASE}
 
@@ -325,16 +331,9 @@ def prepare_global_execution(ev, m):
         "R5 original explicitly deselected once",
     )
     require(collection["selected"].count(ADAPTED) == 1, "R5 replacement exactly once")
-    final_r1 = GATE.parent / "r1-final-candidate/summary.json"
-    r1 = json.loads(final_r1.read_text())
-    require(r1["exit_code"] == 0, "B3 requires green current R1 safety controls")
-    require(
-        (GATE.parent / "r1-final-candidate/source-sha256.json").read_bytes()
-        == (ev.directory / "source-sha256.json").read_bytes(),
-        "B3 R1 candidate identity differs",
+    r1_sha = validate_current_round(
+        ROOT, m, os.environ, claim_id=ev.data["run_id"], phase="b3"
     )
-    b2 = json.loads((GATE.parent / "b2-gate.json").read_text())
-    require(b2["status"] == "passed", "B3 F07/C01 focal gate")
     input_identity = verify_global_inputs()
     ev.data["global_input_identity"] = input_identity
     audit = audit_historical_targets(collection["selected"])
@@ -363,7 +362,6 @@ def prepare_global_execution(ev, m):
         "pg_system_id": m["pg_system_id"],
         "databases_initially_absent": [TEST, TEST + "_restore"],
     }
-    (Path(m["root"]) / "r5-execution-intent.json").write_text(json.dumps(intent))
     gate = {
         "gate": "B3",
         "status": "passed",
@@ -375,10 +373,10 @@ def prepare_global_execution(ev, m):
         "deselected": len(collection["deselected"]),
         "mapping": {"original": ORIGINAL, "adapted": ADAPTED},
         "execution_limit_seconds": 10800,
-        "external_watchdog": "owned Popen tree; deadline tested in R1",
-        "external_cleanup": "worker inventory before exact owned DB cleanup; own media guarded",
+        "external_watchdog": "qualified systemd user unit; independent cgroup deadline",
+        "external_cleanup": "explicit post-supervisor lease; stopped unit, idle ExecIDs and PostgreSQL",
         "global_input_identity": input_identity,
-        "r1_summary_sha256": sha(final_r1),
+        "r1_summary_sha256": r1_sha,
         "historical_target_audit_sha256": sha(
             ev.directory / "historical-target-audit.json"
         ),
@@ -386,6 +384,9 @@ def prepare_global_execution(ev, m):
     (ev.directory / "b3-gate.json").write_text(
         json.dumps(gate, indent=2), encoding="utf-8"
     )
+    from .systemic_round import write_database_intent
+
+    write_database_intent(m, os.environ, ev.data["run_id"], intent)
     return gate
 
 

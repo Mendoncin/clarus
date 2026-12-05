@@ -4,6 +4,14 @@ import openai
 import pytest
 
 
+def pytest_configure():
+    import os
+
+    from .systemic_round import guard_direct_pytest
+
+    guard_direct_pytest(os.environ)
+
+
 @pytest.fixture(autouse=True)
 def historical_v4_properties_only(request, monkeypatch):
     """Explicit pre-F08 algorithm regressions; NEVER the runtime contract.
