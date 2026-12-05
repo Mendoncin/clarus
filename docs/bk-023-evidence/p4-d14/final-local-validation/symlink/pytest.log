@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- [owned-linux-root]/venv/bin/python
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings.test (from env)
+rootdir: [owned-linux-root]/candidate
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape PASSED [100%]
+
+--- generated xml file: [owned-linux-root]/result/pytest.xml ---
+============================== 1 passed in 32.50s ==============================

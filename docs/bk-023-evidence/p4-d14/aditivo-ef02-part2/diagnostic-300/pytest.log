@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0 -- %USERPROFILE%\OneDrive\Documentos\Portfólio\Clarus\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings.test (from env)
+rootdir: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-ef02-observations-aaf5cc52ac86464cadab9f4a0dfddbd4
+collecting ... collected 1 item
+
+diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300 PASSED [100%]
+
+- generated xml file: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-ef02-observations-aaf5cc52ac86464cadab9f4a0dfddbd4\diagnostic-300\pytest.xml -
+============================= 1 passed in 23.26s ==============================
