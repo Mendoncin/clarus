@@ -133,7 +133,15 @@ def main():
         if event == "exec" and args[0].co_filename == "<string>":
             caller = sys._getframe(1)
             factory = caller.f_globals.get("__name__")
-            expected_factory = Path(sys.base_prefix) / "Lib" / "dataclasses.py"
+            expected_factory = (
+                Path(sys.base_prefix)
+                / (
+                    "Lib"
+                    if os.name == "nt"
+                    else f"{sys.platlibdir}/python{sys.version_info.major}.{sys.version_info.minor}"
+                )
+                / "dataclasses.py"
+            )
             if (
                 factory == "dataclasses"
                 and Path(caller.f_code.co_filename).resolve()

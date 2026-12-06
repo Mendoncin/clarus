@@ -346,6 +346,13 @@ def classify(row, ownership):
         return "native-generated"
     if origin == "generated" and row.get("generator") == "collections.namedtuple":
         return "stdlib-generated"
+    if (
+        os.name != "nt"
+        and name == sysconfig._get_sysconfigdata_name()
+        and origin
+        == f"python/{sys.platlibdir}/python{sys.version_info.major}.{sys.version_info.minor}/{name}.py"
+    ):
+        return "stdlib"
     if origin in {"built-in", "frozen", "namespace"} or origin.startswith("python/"):
         if name.split(".")[0] in sys.stdlib_module_names or name in {
             "__main__",
