@@ -1,0 +1,99 @@
+name: clarus-bk024-local
+
+x-clarus-image: &clarus-image "${CLARUS_LOCAL_IMAGE:-clarus:bk024-local}"
+x-database: &database
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: clarus_local
+  DB_USER: clarus_local
+  DB_PASSWORD: clarus-local-synthetic-db
+x-runtime: &runtime
+  image: *clarus-image
+  environment:
+    <<: *database
+    DJANGO_SETTINGS_MODULE: local_settings
+    DJANGO_SECRET_KEY: clarus-local-synthetic-secret-for-compose-smoke-only-95411
+    DJANGO_ALLOWED_HOSTS: clarus.local,localhost
+    OPENAI_API_KEY: clarus-local-fake-only
+    CLARUS_INSTITUTION_AI_RATE: 100/hour
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CACHE_URL: redis://redis:6379/1
+    MEDIA_ROOT: /var/lib/clarus/media
+  volumes:
+    - media:/var/lib/clarus/media
+    - ./deploy/local_settings.py:/app/local_settings.py:ro
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  stop_grace_period: 165s
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+    environment:
+      POSTGRES_DB: clarus_local
+      POSTGRES_USER: clarus_local
+      POSTGRES_PASSWORD: clarus-local-synthetic-db
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, clarus_local, -d, clarus_local]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4.11@sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    <<: *runtime
+    build:
+      context: .
+      args:
+        VCS_REF: "${CLARUS_VCS_REF:-}"
+    ports:
+      - "127.0.0.1:${CLARUS_LOCAL_PORT:-8000}:8000"
+    networks: [default, ingress]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from urllib.request import urlopen;
+          urlopen('http://127.0.0.1:8000/health/', timeout=2).close()
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  worker:
+    <<: *runtime
+    command: [celery, -A, config, worker, --loglevel=INFO, --concurrency=2]
+
+  migrate:
+    image: *clarus-image
+    profiles: [ops]
+    environment:
+      <<: *database
+      DJANGO_SECRET_KEY: clarus-local-synthetic-secret-for-compose-smoke-only-95411
+      CLARUS_PROCESS_ROLE: migrate
+    command: [python, manage.py, migrate, --noinput]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  media:
+
+networks:
+  default:
+    internal: true
+  ingress: {}
