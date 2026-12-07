@@ -1,0 +1,21 @@
+{
+  "checkpoint": "CP-1",
+  "status": "COMPLETE",
+  "findings": [
+    "F1",
+    "F2",
+    "F5"
+  ],
+  "related_analysis_added": [
+    "F3 CPU/elapsed",
+    "F4 available memory hypothesis"
+  ],
+  "historical_evidence_preserved": true,
+  "production_or_pins_modified": false,
+  "specialized_provisioning_started": false,
+  "documentation_sha256": {
+    "bk-023-p4-skips-review.md": "719ca6ed0af29190a6809708f6012de665d873d8ddec8036f05347cea737b637",
+    "bk-023-p4-ef02-diagnostic-report.md": "a44e1481bd4cc7a17995bfb8c93d6a1b43c78210d6624d00e69393bcfc5bee15"
+  },
+  "next": "provision only new disposable specialized PostgreSQL laboratory; exact65 selection and D12 preflight first"
+}

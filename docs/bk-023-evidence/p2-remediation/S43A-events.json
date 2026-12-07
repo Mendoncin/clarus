@@ -1,0 +1,37 @@
+[
+  {
+    "service": "worker",
+    "task_id": "4c7529ec-c3cb-4781-970d-96f22eb3ea9f",
+    "task_name": "apps.documents.tasks.index_document",
+    "attempt": 1,
+    "correlation_id": "8473d6ed-d7e0-48ab-b260-ffe2398ffe67",
+    "correlation_origin": "propagated",
+    "request_id": "8473d6ed-d7e0-48ab-b260-ffe2398ffe67",
+    "queue_delay_ms": 23.22,
+    "redelivered": false,
+    "ts": "2026-12-02T12:28:04.162626+00:00",
+    "event_id": "ebdd9bd5-38f9-4d62-a39e-70f8327076f9",
+    "event": "task.started",
+    "component": "celery",
+    "outcome": "started",
+    "level": "INFO",
+    "schema": "clarus.events/1"
+  },
+  {
+    "service": "worker",
+    "task_id": "4c7529ec-c3cb-4781-970d-96f22eb3ea9f",
+    "task_name": "apps.documents.tasks.index_document",
+    "error_code": "worker_lost",
+    "exception_type": "WorkerLostError",
+    "stack": [
+      "<external>:1367:mark_as_worker_lost"
+    ],
+    "ts": "2026-12-02T12:28:16.466379+00:00",
+    "event_id": "631484cd-e952-4250-970b-97c09247cfcc",
+    "event": "task.failed",
+    "component": "celery",
+    "outcome": "failure",
+    "level": "ERROR",
+    "schema": "clarus.events/1"
+  }
+]

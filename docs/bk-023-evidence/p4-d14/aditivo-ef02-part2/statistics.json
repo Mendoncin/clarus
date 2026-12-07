@@ -1,0 +1,308 @@
+[
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        19.50698139999986,
+        14.671108899999808,
+        14.662045199999966,
+        14.766175399999838,
+        15.009416499999816
+      ],
+      "mean": 15.723145479999857,
+      "median": 14.766175399999838,
+      "minimum": 14.662045199999966,
+      "maximum": 19.50698139999986,
+      "population_standard_deviation": 1.896065918171805,
+      "range": 4.844936199999893
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        19.4503152,
+        14.566221,
+        14.560588,
+        14.6684571,
+        14.9600183
+      ],
+      "mean": 15.64111992,
+      "median": 14.6684571,
+      "minimum": 14.560588,
+      "maximum": 19.4503152,
+      "population_standard_deviation": 1.9101255444450398,
+      "range": 4.889727199999999
+    },
+    "child_wait": {
+      "individual_seconds": [
+        19.4126931,
+        14.5396802,
+        14.5400853,
+        14.6479731,
+        14.9382954
+      ],
+      "mean": 15.61574542,
+      "median": 14.6479731,
+      "minimum": 14.5396802,
+      "maximum": 19.4126931,
+      "population_standard_deviation": 1.9040637872227717,
+      "range": 4.873012899999999
+    }
+  },
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        8.337419400000044,
+        6.19316549999985,
+        6.937528400000019,
+        6.672105999999985,
+        6.604391699999951
+      ],
+      "mean": 6.94892219999997,
+      "median": 6.672105999999985,
+      "minimum": 6.19316549999985,
+      "maximum": 8.337419400000044,
+      "population_standard_deviation": 0.7341050274578225,
+      "range": 2.1442539000001943
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        8.2952082,
+        6.1498975,
+        6.8389381,
+        6.6261656,
+        6.528495
+      ],
+      "mean": 6.88774088,
+      "median": 6.6261656,
+      "minimum": 6.1498975,
+      "maximum": 8.2952082,
+      "population_standard_deviation": 0.7382733980061297,
+      "range": 2.1453106999999996
+    },
+    "child_wait": {
+      "individual_seconds": [
+        8.2750164,
+        6.1319489,
+        6.8180513,
+        6.6049055,
+        6.4974575
+      ],
+      "mean": 6.86547592,
+      "median": 6.6049055,
+      "minimum": 6.1319489,
+      "maximum": 8.2750164,
+      "population_standard_deviation": 0.7389790050670083,
+      "range": 2.1430675
+    }
+  },
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        11.447311899999931,
+        9.87318520000008,
+        9.790416599999844,
+        9.889173100000107,
+        10.725682799999959
+      ],
+      "mean": 10.345153919999984,
+      "median": 9.889173100000107,
+      "minimum": 9.790416599999844,
+      "maximum": 11.447311899999931,
+      "population_standard_deviation": 0.6477593560047813,
+      "range": 1.6568953000000874
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        11.4043244,
+        9.7772082,
+        9.7447042,
+        9.7805477,
+        10.650271
+      ],
+      "mean": 10.2714111,
+      "median": 9.7805477,
+      "minimum": 9.7447042,
+      "maximum": 11.4043244,
+      "population_standard_deviation": 0.6617599128808697,
+      "range": 1.6596202000000009
+    },
+    "child_wait": {
+      "individual_seconds": [
+        11.3789704,
+        9.7519369,
+        9.7211344,
+        9.7611058,
+        10.6291949
+      ],
+      "mean": 10.24846848,
+      "median": 9.7611058,
+      "minimum": 9.7211344,
+      "maximum": 11.3789704,
+      "population_standard_deviation": 0.6610800892075374,
+      "range": 1.6578359999999996
+    }
+  },
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        13.19587260000003,
+        11.320872200000167,
+        11.197837100000015,
+        11.486630599999899,
+        11.870949699999983
+      ],
+      "mean": 11.814432440000019,
+      "median": 11.486630599999899,
+      "minimum": 11.197837100000015,
+      "maximum": 13.19587260000003,
+      "population_standard_deviation": 0.7270236153612419,
+      "range": 1.9980355000000145
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        13.1495104,
+        11.2783359,
+        11.157828,
+        11.4316808,
+        11.801307
+      ],
+      "mean": 11.76373242,
+      "median": 11.4316808,
+      "minimum": 11.157828,
+      "maximum": 13.1495104,
+      "population_standard_deviation": 0.7259174450394933,
+      "range": 1.9916824000000002
+    },
+    "child_wait": {
+      "individual_seconds": [
+        13.1260535,
+        11.2578793,
+        11.1367976,
+        11.4060702,
+        11.7735119
+      ],
+      "mean": 11.7400625,
+      "median": 11.4060702,
+      "minimum": 11.1367976,
+      "maximum": 13.1260535,
+      "population_standard_deviation": 0.7252682191899625,
+      "range": 1.9892558999999999
+    }
+  },
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        10.490432699999928,
+        9.671972300000107,
+        8.716515500000014,
+        9.72514440000009,
+        9.9061228999999
+      ],
+      "mean": 9.702037560000008,
+      "median": 9.72514440000009,
+      "minimum": 8.716515500000014,
+      "maximum": 10.490432699999928,
+      "population_standard_deviation": 0.5719981292694318,
+      "range": 1.7739171999999144
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        10.4809729,
+        9.665294,
+        8.7103051,
+        9.7200079,
+        9.9028414
+      ],
+      "mean": 9.69588426,
+      "median": 9.7200079,
+      "minimum": 8.7103051,
+      "maximum": 10.4809729,
+      "population_standard_deviation": 0.5713281762864584,
+      "range": 1.7706678
+    },
+    "child_wait": {
+      "individual_seconds": [
+        7.1733945,
+        6.6783093,
+        5.9835403,
+        6.6361139,
+        6.6900626
+      ],
+      "mean": 6.63228412,
+      "median": 6.6783093,
+      "minimum": 5.9835403,
+      "maximum": 7.1733945,
+      "population_standard_deviation": 0.37924670716881065,
+      "range": 1.1898542
+    }
+  },
+  {
+    "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05]",
+    "passes": 5,
+    "failures": 0,
+    "timeouts": 0,
+    "test_call": {
+      "individual_seconds": [
+        9.16759049999996,
+        9.231813099999954,
+        8.669202300000052,
+        9.056499999999915,
+        9.232880999999907
+      ],
+      "mean": 9.071597379999957,
+      "median": 9.16759049999996,
+      "minimum": 8.669202300000052,
+      "maximum": 9.232880999999907,
+      "population_standard_deviation": 0.21120885085324262,
+      "range": 0.5636786999998549
+    },
+    "run_scoring": {
+      "individual_seconds": [
+        9.1522667,
+        9.2211601,
+        8.661667,
+        9.0506476,
+        9.228582
+      ],
+      "mean": 9.06286468,
+      "median": 9.1522667,
+      "minimum": 8.661667,
+      "maximum": 9.228582,
+      "population_standard_deviation": 0.21053324051187183,
+      "range": 0.5669149999999998
+    },
+    "child_wait": {
+      "individual_seconds": [
+        6.6412572,
+        6.5954435,
+        6.147301,
+        6.5394582,
+        6.6563691
+      ],
+      "mean": 6.5159658,
+      "median": 6.5954435,
+      "minimum": 6.147301,
+      "maximum": 6.6563691,
+      "population_standard_deviation": 0.18878207223088758,
+      "range": 0.5090681000000004
+    }
+  }
+]

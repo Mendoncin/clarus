@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0 -- %USERPROFILE%\OneDrive\Documentos\Portfólio\Clarus\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings.test (from env)
+rootdir: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+<Dir clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a>
+  <Dir backend>
+    <Package tests>
+      <Module test_evaluation_phase_ef02.py>
+        Independent ff07f4b goldens, fresh-child preparation and adversarial controls.
+        <Function test_prohibited_module_is_detected[openai]>
+        <Function test_prohibited_module_is_detected[django]>
+        <Function test_prohibited_module_is_detected[psycopg]>
+        <Function test_prohibited_module_is_detected[django.db.models]>
+        <Function test_golden_complete_evaluation[G-01]>
+        <Function test_golden_complete_evaluation[G-05]>
+
+- generated xml file: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-ef02-observations-aaf5cc52ac86464cadab9f4a0dfddbd4\collection\pytest.xml -
+========================= 6 tests collected in 0.72s ==========================

@@ -1,0 +1,16 @@
+{
+  "kind": "partial observed failures; final executor artifacts remain authoritative",
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "call",
+      "status": "failed",
+      "seconds": 30.226671599999918,
+      "exception_message": "AssertionError: assert 'timeout' == 'operational_...dary_violated'\n  \n  - operational_boundary_violated\n  + timeout",
+      "location": "[private]\\backend\\tests\\test_evaluation_phase_ef02.py",
+      "line": 293
+    }
+  ],
+  "assertions_or_product_timeout_changed": false,
+  "global_retries": 0
+}

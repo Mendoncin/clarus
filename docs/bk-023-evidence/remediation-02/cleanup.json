@@ -1,0 +1,61 @@
+{
+  "preflight": "passed",
+  "live_systemic_workers": 0,
+  "containers": {
+    "pg": {
+      "id": "7196e9362ed4a5f4f1291121036ab529c727c5d377c87b22f2acb5b80f08f159",
+      "image": "pgvector/pgvector:pg18",
+      "tmpfs": {
+        "/var/lib/postgresql": ""
+      },
+      "mounts": [],
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "65113"
+          }
+        ]
+      },
+      "owner_verified": true
+    },
+    "redis": {
+      "id": "5ea4a09140a75c87bc58a041dc5fed842208873ac090ddf862e1e77bc2563339",
+      "image": "redis:7.4.11",
+      "tmpfs": {
+        "/data": ""
+      },
+      "mounts": [],
+      "ports": {
+        "6379/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "65114"
+          }
+        ]
+      },
+      "owner_verified": true
+    }
+  },
+  "removed": [
+    {
+      "kind": "redis",
+      "id": "5ea4a09140a75c87bc58a041dc5fed842208873ac090ddf862e1e77bc2563339",
+      "identity_revalidated": true
+    },
+    {
+      "kind": "pg",
+      "id": "7196e9362ed4a5f4f1291121036ab529c727c5d377c87b22f2acb5b80f08f159",
+      "identity_revalidated": true
+    }
+  ],
+  "broker_keys": [],
+  "cache_keys": [],
+  "test_database_exists": false,
+  "media_empty": true,
+  "ready_files": 65,
+  "ready_json_valid": true,
+  "readiness_temporary_residue": [],
+  "previous_containers_preserved": true,
+  "temporary_root_removed": true
+}

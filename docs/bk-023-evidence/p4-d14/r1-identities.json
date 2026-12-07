@@ -1,0 +1,10 @@
+{
+  "pytest_cases": 83,
+  "unique_classname_name_pairs": 83,
+  "all_nodeids_include_module": true,
+  "nonempty_junit_classnames": true,
+  "service_requirement": "none",
+  "source_map_files": 532,
+  "frontend_assets": 27,
+  "browser_identity": "static local file bytes; not a runtime attestation"
+}

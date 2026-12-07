@@ -1,0 +1,54 @@
+[
+  {
+    "step": "input-preflight",
+    "exit_code": 0,
+    "duration_seconds": 0.5795357000006334,
+    "finished_at_utc": "2026-12-03T02:47:15.971243+00:00"
+  },
+  {
+    "step": "prepare-pair",
+    "exit_code": 0,
+    "duration_seconds": 14.881536099999721,
+    "finished_at_utc": "2026-12-03T02:47:31.247226+00:00"
+  },
+  {
+    "step": "R1",
+    "exit_code": 0,
+    "duration_seconds": 43.923698100000365,
+    "finished_at_utc": "2026-12-03T02:48:15.196538+00:00"
+  },
+  {
+    "step": "B1-real",
+    "exit_code": 0,
+    "duration_seconds": 22.893399200000204,
+    "finished_at_utc": "2026-12-03T02:48:38.131713+00:00"
+  },
+  {
+    "step": "prepare-F07",
+    "exit_code": 0,
+    "duration_seconds": 6.907814600000165,
+    "finished_at_utc": "2026-12-03T02:48:45.097196+00:00"
+  },
+  {
+    "step": "B2-focal",
+    "exit_code": 0,
+    "duration_seconds": 59.415302299999894,
+    "finished_at_utc": "2026-12-03T02:49:44.536946+00:00"
+  },
+  {
+    "step": "R4",
+    "exit_code": 0,
+    "duration_seconds": 132.4711744999995,
+    "finished_at_utc": "2026-12-03T02:51:57.089104+00:00"
+  },
+  {
+    "step": "R5-full",
+    "exit_code": 3,
+    "duration_seconds": 6587.019618699999,
+    "finished_at_utc": "2026-12-03T04:41:44.303113+00:00"
+  },
+  {
+    "step": "R2-S52",
+    "exit_code": 0
+  }
+]

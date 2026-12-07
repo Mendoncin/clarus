@@ -1,0 +1,77 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R3",
+  "run_id": "99a26ac0a8f04538b842a46dd1df4e80",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_systemic_pipeline.py",
+    "backend/tests/test_systemic_isolation.py",
+    "backend/tests/test_systemic_integration.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_provider_failures.py",
+    "backend/tests/test_systemic_retry.py",
+    "backend/tests/test_systemic_concurrency.py",
+    "backend/tests/test_systemic_transport.py",
+    "backend/tests/test_systemic_feedback_analytics.py",
+    "backend/tests/test_jobs_integration.py::test_redis_worker_execution_and_failure",
+    "backend/tests/test_systemic_historical_integration.py",
+    "backend/tests/test_systemic_regressions.py"
+  ],
+  "preflight": "rejected",
+  "cleanup": "not_attempted: preflight rejected",
+  "services": [],
+  "processes": [
+    {
+      "name": "environment",
+      "executor": "profile preflight",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "environment",
+          "status": "errors",
+          "diagnostic": "ENV rejected: redis bound loopback port"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "ENV rejected: redis bound loopback port"
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "preflight_error": "ENV rejected: redis bound loopback port",
+  "exit_code": 3,
+  "duration_seconds": 1.187453,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "environment.xml": "2f1f62cc9b83af1d820fda9e52128b063300ad0cf44dc193affdb43717600885",
+    "source-sha256.json": "b827e35a078a72c2ed66904e48ee7ddb8f421144d9d0f22b8192d866cef47077"
+  }
+}

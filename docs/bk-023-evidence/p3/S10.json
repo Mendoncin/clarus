@@ -1,0 +1,197 @@
+{
+  "scenario": "S10",
+  "browser": {
+    "scenario": "S10",
+    "successfulTurns": 1,
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/sessions/",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/",
+        "status": 200
+      },
+      {
+        "method": "PUT",
+        "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/63ab552e-cf85-4ddd-8b63-50b5b8932127/feedback/",
+        "status": 201
+      }
+    ],
+    "cleanup": true,
+    "chrome": "Chrome/158.0.8127.37",
+    "cdp": "1.3",
+    "node": "v24.14.0",
+    "hostOrigin": "http://127.0.0.1:62320",
+    "frameOrigin": "http://localhost:62319",
+    "distinctSites": true,
+    "loaderFetchSite": "cross-site",
+    "hostCsp": "default-src 'none'; style-src 'unsafe-inline'; script-src http://localhost:62319; frame-src http://localhost:62319; connect-src 'none'; base-uri 'none'; object-src 'none'",
+    "answer": "Synthetic evidence: EVID-A-edfb857eb4b148beb9af510edcf1451f",
+    "sourceNames": [
+      "Synthetic-edfb857eb4b148beb9af510edcf1451f-0"
+    ],
+    "messageId": "63ab552e-cf85-4ddd-8b63-50b5b8932127",
+    "storageAvailable": true,
+    "feedbackMessageId": "63ab552e-cf85-4ddd-8b63-50b5b8932127",
+    "reload": "history-restored"
+  },
+  "http": [
+    {
+      "method": "GET",
+      "path": "/static/widget/loader.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/widget/2d994776-703a-4b60-984d-a32704e3348e/",
+      "status": 200,
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://127.0.0.1:62320 http://127.0.0.1:62321",
+      "request_id": "ff44629f-6701-4ed6-9c07-02a26d7ca096"
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/widget.css",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/main.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/api.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/state.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/controller.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/render.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/sessions/",
+      "status": 201,
+      "csp": null,
+      "request_id": "a1fb1af7-d694-4c4f-a6d2-5423473ebbe9"
+    },
+    {
+      "method": "POST",
+      "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/",
+      "status": 201,
+      "csp": null,
+      "request_id": "680e703a-4298-4d6f-a7b8-14918b4374a2"
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/loader.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/widget/2d994776-703a-4b60-984d-a32704e3348e/",
+      "status": 200,
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://127.0.0.1:62320 http://127.0.0.1:62321",
+      "request_id": "eb09d111-bce3-411c-93f5-4eb217490132"
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/widget.css",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/main.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/api.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/state.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/controller.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/render.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/",
+      "status": 200,
+      "csp": null,
+      "request_id": "578b09bd-dce7-4790-a62b-9501961bd79b"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/widget/2d994776-703a-4b60-984d-a32704e3348e/messages/63ab552e-cf85-4ddd-8b63-50b5b8932127/feedback/",
+      "status": 201,
+      "csp": null,
+      "request_id": "8ca574bd-88a1-4420-a932-e9bd2ccde07a"
+    }
+  ],
+  "message_id": "63ab552e-cf85-4ddd-8b63-50b5b8932127",
+  "conversation_id": "aa473afc-0bec-429c-8519-d42b18214052",
+  "worker_subprocess": true,
+  "database": "postgresql",
+  "selected_chunks": [
+    1
+  ],
+  "sources_match_selection": true,
+  "sdk_context_verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "checkpoint": "CP-5",
+  "status": "NOT_STARTED_ENVIRONMENT_GATE",
+  "global_R5_launches_this_round": 0,
+  "authorized_single_new_global_not_consumed": true,
+  "new_global_JUnit_or_counts": null,
+  "no_synthetic_results": true,
+  "EF02_new_global_durations_or_alerts": "not applicable; global not started",
+  "EF02_alert_threshold_seconds": 24,
+  "historical_R5_red_preserved": true,
+  "cleanup": "separately recorded in preflight/cleanup.json after validated disposal",
+  "next": "complete reports/integrity; wait for explicit coordination decision before any new admission attempt or R5 launch",
+  "cleanup_status": "passed",
+  "own_resources_remaining": 0
+}

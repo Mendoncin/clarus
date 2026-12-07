@@ -1,0 +1,3029 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "D14-addendum-EF06-focal",
+  "run_id": "ffc68966dedb49308eaa93aaa5a716a3",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_evaluation_phase_ef06_sut.py",
+    "backend/tests/test_evaluation_phase_ef06.py",
+    "backend/tests/test_evaluation_phase_ef06_mutations.py",
+    "backend/tests/test_bk022_capture_contract.py",
+    "backend/tests/test_bk023_capture_contract.py"
+  ],
+  "preflight": "exact five-file selection; no Django DB markers or DB fixtures permitted; test DB blocker active",
+  "cleanup": "not_applicable; no services provisioned",
+  "services": [],
+  "processes": [
+    {
+      "executor": "pytest",
+      "exit_code": 1,
+      "complete": true,
+      "collected": 128,
+      "total_collected_before_deselection": 128,
+      "selected": [
+        "::test_registered_source_invariance",
+        "::test_current_capture_inventory_still_matches",
+        "::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]",
+        "::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]",
+        "::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]",
+        "::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]",
+        "::test_relevant_blob_mutation_detected[backend/config/settings/base.py]",
+        "::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]",
+        "::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+        "::test_missing_protected_file_detected[backend/apps/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/assistants/generation.py]",
+        "::test_missing_protected_file_detected[backend/apps/assistants/models.py]",
+        "::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/chunking.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/indexing.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/models.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/processing.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/rag.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/tasks.py]",
+        "::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]",
+        "::test_missing_protected_file_detected[backend/apps/institutions/models.py]",
+        "::test_missing_protected_file_detected[backend/config/__init__.py]",
+        "::test_missing_protected_file_detected[backend/config/celery.py]",
+        "::test_missing_protected_file_detected[backend/config/jobs.py]",
+        "::test_missing_protected_file_detected[backend/config/settings/__init__.py]",
+        "::test_missing_protected_file_detected[backend/config/settings/base.py]",
+        "::test_missing_protected_file_detected[backend/config/settings/evaluation.py]",
+        "::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+        "::test_new_dependency_cannot_be_silently_omitted",
+        "::test_unjustified_exclusion_detected[exclude]",
+        "::test_unjustified_exclusion_detected[shrink]",
+        "::test_unjustified_exclusion_detected[compare_branch]",
+        "::test_unknown_producer_not_admitted[6b86603fc7e6ab1786535ca6a882cfc5503fec2a]",
+        "::test_unknown_producer_not_admitted[0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d]",
+        "::test_unknown_producer_not_admitted[ffffffffffffffffffffffffffffffffffffffff]",
+        "::test_source_and_registry_mutations[M06-02]",
+        "::test_source_and_registry_mutations[M06-03]",
+        "::test_source_and_registry_mutations[M06-04]",
+        "::test_inventory_and_projection_policy_are_frozen",
+        "::test_same_clean_commit_positive_legacy",
+        "::test_g10_different_registered_commits_even_with_evidence[None]",
+        "::test_g10_different_registered_commits_even_with_evidence[h4]",
+        "::test_g10_different_registered_commits_even_with_evidence[fingerprint]",
+        "::test_g10_different_registered_commits_even_with_evidence[legacy]",
+        "::test_unknown_evidence_has_exactly_no_effect[h4-False]",
+        "::test_unknown_evidence_has_exactly_no_effect[h4-True]",
+        "::test_unknown_evidence_has_exactly_no_effect[fingerprint-False]",
+        "::test_unknown_evidence_has_exactly_no_effect[fingerprint-True]",
+        "::test_unknown_evidence_has_exactly_no_effect[legacy-False]",
+        "::test_unknown_evidence_has_exactly_no_effect[legacy-True]",
+        "::test_h4_cannot_erase_other_legacy_gates[corpus]",
+        "::test_h4_cannot_erase_other_legacy_gates[repetitions]",
+        "::test_h4_cannot_erase_other_legacy_gates[contradiction]",
+        "::test_h4_cannot_erase_other_legacy_gates[limited]",
+        "::test_h4_cannot_erase_other_legacy_gates[population]",
+        "::test_h4_cannot_erase_other_legacy_gates[dataset]",
+        "::test_h4_cannot_erase_other_legacy_gates[dirty]",
+        "::test_d19_candidates_remain_human_review_only",
+        "::test_contract_pinned_shape_and_enums",
+        "::test_comparison_1_rejects_extensions[version]",
+        "::test_comparison_1_rejects_extensions[required]",
+        "::test_comparison_1_rejects_extensions[enum]",
+        "::test_comparison_1_rejects_extensions[compatibility]",
+        "::test_comparison_1_rejects_extensions[state]",
+        "::test_comparison_1_rejects_extensions[direction]",
+        "::test_comparison_1_rejects_extensions[field]",
+        "::test_comparison_1_rejects_extensions[legacy]",
+        "::test_comparison_1_rejects_extensions[envelope]",
+        "::test_writer_persisted_reader_and_cli",
+        "::test_historical_writer_comparison_1_is_still_readable",
+        "::test_comparator_mutations_detect_promotion[M06-01]",
+        "::test_comparator_mutations_detect_promotion[M06-06]",
+        "::test_comparator_mutations_detect_promotion[M06-07]",
+        "::test_comparator_mutations_detect_promotion[M06-08]",
+        "::test_M06_05_schema_unknown_enum_mutation",
+        "::test_comparator_import_independence_and_real_coupling[None]",
+        "::test_comparator_import_independence_and_real_coupling[direct]",
+        "::test_comparator_import_independence_and_real_coupling[indirect]",
+        "::test_comparator_import_independence_and_real_coupling[lazy]",
+        "::test_J07_current_and_historical_separate",
+        "::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+        "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+        "::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+        "::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+        "::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+        "::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+        "::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+        "::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+        "::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+        "::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+        "::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+        "::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+        "::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+        "::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+        "::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+        "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+        "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+        "::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+        "::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+        "::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+        "::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+        "::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+        "::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+        "::test_J07_digest_and_version",
+        "::test_J07_closure_even_after_importer_review",
+        "::test_bk023_successor_does_not_repin_bk022"
+      ],
+      "deselected": [],
+      "counts": {
+        "passed": 127,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 0
+      },
+      "results": [
+        {
+          "nodeid": "::test_registered_source_invariance",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_current_capture_inventory_still_matches",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/config/settings/base.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/generation.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/models.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/chunking.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/indexing.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/models.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/processing.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/rag.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/tasks.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/models.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/celery.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/jobs.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/__init__.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/base.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/evaluation.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_new_dependency_cannot_be_silently_omitted",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[exclude]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[shrink]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[compare_branch]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[6b86603fc7e6ab1786535ca6a882cfc5503fec2a]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[ffffffffffffffffffffffffffffffffffffffff]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-02]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-03]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-04]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_inventory_and_projection_policy_are_frozen",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_same_clean_commit_positive_legacy",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[None]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[h4]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[fingerprint]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[legacy]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-False]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-True]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-False]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-True]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-False]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-True]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[corpus]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[repetitions]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[contradiction]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[limited]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[population]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dataset]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dirty]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_d19_candidates_remain_human_review_only",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_contract_pinned_shape_and_enums",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[version]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[required]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[enum]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[compatibility]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[state]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[direction]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[field]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[legacy]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[envelope]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_writer_persisted_reader_and_cli",
+          "status": "failed"
+        },
+        {
+          "nodeid": "::test_historical_writer_comparison_1_is_still_readable",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-01]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-06]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-07]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-08]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_M06_05_schema_unknown_enum_mutation",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[None]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[direct]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[indirect]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[lazy]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_current_and_historical_separate",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_digest_and_version",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_J07_closure_even_after_importer_review",
+          "status": "passed"
+        },
+        {
+          "nodeid": "::test_bk023_successor_does_not_repin_bk022",
+          "status": "passed"
+        }
+      ],
+      "reports": [
+        {
+          "nodeid": "::test_registered_source_invariance",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 9.334983299999294
+        },
+        {
+          "nodeid": "::test_registered_source_invariance",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.3676183999996283
+        },
+        {
+          "nodeid": "::test_registered_source_invariance",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0012368999996397179
+        },
+        {
+          "nodeid": "::test_current_capture_inventory_still_matches",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005453899999338319
+        },
+        {
+          "nodeid": "::test_current_capture_inventory_still_matches",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.5590321999989101
+        },
+        {
+          "nodeid": "::test_current_capture_inventory_still_matches",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008108999991236487
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00327359999937471
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0010017999993578997
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/indexing.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004982999998901505
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0035511999994923826
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00037060000067867804
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/embeddings.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000583500001084758
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0033356000003550434
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008985999993456062
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/processing.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00224040000102832
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0036832999994658167
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004242000013618963
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/assistants/generation.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005271000009088311
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/config/settings/base.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0037323000015021535
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/config/settings/base.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0006152000005386071
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/config/settings/base.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007468000003427733
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0057512999992468394
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0005395999996835599
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004939000009471783
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0034666999999899417
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007499000003008405
+        },
+        {
+          "nodeid": "::test_relevant_blob_mutation_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006000000012136297
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0038872999994055135
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00042039999971166253
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006062000011297641
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003397899999981746
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003259999994043028
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004411999998410465
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/generation.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003062800000407151
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/generation.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0002941999991890043
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/generation.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006099000001995591
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/models.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0040512000014132354
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/models.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00033769999936339445
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/models.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004967000004398869
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.007201500000519445
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003495999990263954
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/assistants/widget_config.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005070000006526243
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0034868999991886085
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004414000013639452
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00047420000009879004
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/chunking.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0033397999995941063
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/chunking.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00046610000026703347
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/chunking.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007105999993655132
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0039558999997098
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003677000004245201
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/embeddings.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006540000013046665
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0042709999997896375
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004894000012427568
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0010997000008501345
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004646600000342005
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003583999987313291
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/__main__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005268000004434725
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003801900000325986
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004695999996329192
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/adapters.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004484000000957167
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004347599999164231
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003677000004245201
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/answerability.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005017999992560362
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004073599999173894
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00045700000009674113
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/budget.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00048459999925398733
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0037646000000677304
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0006453999994846527
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/contracts.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007573000002594199
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004729399999632733
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0005516999990504701
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/corpus.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005748000003222842
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0059946000001218636
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004040000003442401
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/digests.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004478999999264488
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00349850000020524
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00042919999941659626
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/extraction.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004741000011563301
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0042840999994950835
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004203000007692026
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/grounding.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006621000011364231
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.01071830000000773
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0009229999996023253
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/metrics.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006831000009697163
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0037802999995619757
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000811099998827558
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/reporting.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008259000005637063
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005193300001337775
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000758099999075057
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/runner.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006152000005386071
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005160199998499593
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0012724999996862607
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/schema.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008536000004824018
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004813300000023446
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007690000002185116
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/sources.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0015586999998049578
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00786560000051395
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000744999999369611
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/spans.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0010685999986890238
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005196000000069034
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0006548000001203036
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/evaluation/validation.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000823300000774907
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/indexing.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005131599999003811
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/indexing.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007430000005115289
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/indexing.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0012710000009974465
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005212699999901815
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000556200000573881
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005071000014140736
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004466999998840038
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007569999997940613
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005672999996022554
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/models.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005993299999317969
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/models.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008190999997168547
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/models.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0009040000004461035
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/processing.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.009182900001178496
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/processing.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008283999995910563
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/processing.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008159000008163275
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/rag.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005333799999789335
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/rag.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008513000011589611
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/rag.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0013727000005019363
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/tasks.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005808599998999853
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/tasks.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0009033000005729264
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/tasks.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008314000006066635
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005328400000507827
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007752999990771059
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000784100000601029
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/models.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005853200000274228
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/models.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007775000012770761
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/institutions/models.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007537000001320848
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005746400000134599
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008870000001479639
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000913800000489573
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/celery.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.007883399999627727
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/celery.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000889300001290394
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/celery.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008643999990454176
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/jobs.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005578000000241445
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/jobs.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0010000000002037268
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/jobs.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0015762999992148252
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/__init__.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00894239999979618
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/__init__.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0011178999993717298
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/__init__.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0010253000000375323
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/base.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005746400000134599
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/base.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0011386999995011138
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/base.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008727999993425328
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/evaluation.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00564699999995355
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/evaluation.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008870000001479639
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/config/settings/evaluation.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008082999993348494
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.006987299999309471
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.001066799999534851
+        },
+        {
+          "nodeid": "::test_missing_protected_file_detected[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008727000004000729
+        },
+        {
+          "nodeid": "::test_new_dependency_cannot_be_silently_omitted",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.006075799999962328
+        },
+        {
+          "nodeid": "::test_new_dependency_cannot_be_silently_omitted",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.48646109999936016
+        },
+        {
+          "nodeid": "::test_new_dependency_cannot_be_silently_omitted",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000411000000895001
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[exclude]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.16027409999878728
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[exclude]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007255000000441214
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[exclude]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.001012000000628177
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[shrink]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.006894399999509915
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[shrink]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0005228999998507788
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[shrink]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007605999999213964
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[compare_branch]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.07436779999989085
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[compare_branch]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000965600000199629
+        },
+        {
+          "nodeid": "::test_unjustified_exclusion_detected[compare_branch]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007101000010152347
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[6b86603fc7e6ab1786535ca6a882cfc5503fec2a]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004285999999410706
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[6b86603fc7e6ab1786535ca6a882cfc5503fec2a]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000377200000002631
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[6b86603fc7e6ab1786535ca6a882cfc5503fec2a]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007458000000042375
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.20172059999822523
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.000782900000558584
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005108000004838686
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[ffffffffffffffffffffffffffffffffffffffff]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.11969540000063716
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[ffffffffffffffffffffffffffffffffffffffff]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0006867000010970514
+        },
+        {
+          "nodeid": "::test_unknown_producer_not_admitted[ffffffffffffffffffffffffffffffffffffffff]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004766000001836801
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-02]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.011229599998841877
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-02]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.007435800000166637
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-02]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004933000000164611
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-03]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.04711660000066331
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-03]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.008625899999969988
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-03]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008899000004021218
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-04]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00432830000136164
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-04]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 2.214541699999245
+        },
+        {
+          "nodeid": "::test_source_and_registry_mutations[M06-04]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000597800000832649
+        },
+        {
+          "nodeid": "::test_inventory_and_projection_policy_are_frozen",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003391300000657793
+        },
+        {
+          "nodeid": "::test_inventory_and_projection_policy_are_frozen",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0003516999986459268
+        },
+        {
+          "nodeid": "::test_inventory_and_projection_policy_are_frozen",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006068000002414919
+        },
+        {
+          "nodeid": "::test_same_clean_commit_positive_legacy",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00396790000013425
+        },
+        {
+          "nodeid": "::test_same_clean_commit_positive_legacy",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00647690000005241
+        },
+        {
+          "nodeid": "::test_same_clean_commit_positive_legacy",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004153000008955132
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[None]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.002981499999805237
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[None]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.008421700000326382
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[None]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0014699999992444646
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[h4]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003323400000226684
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[h4]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0077758000006724615
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[h4]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006229000009625452
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[fingerprint]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0039537000011478085
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[fingerprint]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.010207599998466321
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[fingerprint]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005251000002317596
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[legacy]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0036029999992024386
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[legacy]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.00991020000037679
+        },
+        {
+          "nodeid": "::test_g10_different_registered_commits_even_with_evidence[legacy]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00048659999993105885
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-False]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00333409999984724
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-False]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.19880579999880865
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-False]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0009499000007053837
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-True]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005567000000155531
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-True]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.24672110000028624
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[h4-True]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0009996999997383682
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-False]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0063004000003275
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-False]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.19680329999937385
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-False]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007602000005135778
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-True]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005953399999270914
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-True]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.17722499999945285
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[fingerprint-True]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008576999989600154
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-False]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.007007399999565678
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-False]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.20269780000126048
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-False]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007635999991180142
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-True]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004567699999824981
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-True]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.19862500000090222
+        },
+        {
+          "nodeid": "::test_unknown_evidence_has_exactly_no_effect[legacy-True]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007254000011016615
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[corpus]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005519500000445987
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[corpus]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.02287629999955243
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[corpus]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008345000005647307
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[repetitions]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.006346599999233149
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[repetitions]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.018019600000116043
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[repetitions]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005082000006950693
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[contradiction]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004013600000689621
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[contradiction]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.023015599999780534
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[contradiction]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005287000003590947
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[limited]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004873800000495976
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[limited]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.020458399998460663
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[limited]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.001658799999859184
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[population]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0050808999985747505
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[population]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.017520499999591266
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[population]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006802000007155584
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dataset]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0037314999990485376
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dataset]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.01880649999839079
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dataset]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006839999987278134
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dirty]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00402609999946435
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dirty]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.017760799999450683
+        },
+        {
+          "nodeid": "::test_h4_cannot_erase_other_legacy_gates[dirty]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007528000005549984
+        },
+        {
+          "nodeid": "::test_d19_candidates_remain_human_review_only",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004370000000562868
+        },
+        {
+          "nodeid": "::test_d19_candidates_remain_human_review_only",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.008280699999886565
+        },
+        {
+          "nodeid": "::test_d19_candidates_remain_human_review_only",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005481000007421244
+        },
+        {
+          "nodeid": "::test_contract_pinned_shape_and_enums",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003666200000225217
+        },
+        {
+          "nodeid": "::test_contract_pinned_shape_and_enums",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.028002000000924454
+        },
+        {
+          "nodeid": "::test_contract_pinned_shape_and_enums",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004903999997623032
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[version]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005481999998664833
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[version]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.013763099999778206
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[version]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007394999993266538
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[required]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005027400000471971
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[required]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.011454600000433857
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[required]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005300000011629891
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[enum]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005115300000397838
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[enum]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.009892000000036205
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[enum]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006859999994048849
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[compatibility]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.005674300000464427
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[compatibility]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.014873000000079628
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[compatibility]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005053000004409114
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[state]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004847700000027544
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[state]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.012320300000283169
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[state]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005873999998584623
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[direction]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004268900000170106
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[direction]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.012015700000119978
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[direction]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000785399999585934
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[field]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004073199999766075
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[field]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.010479799999302486
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[field]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005130999998073094
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[legacy]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0033815000006143237
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[legacy]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.012223499999890919
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[legacy]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005399000001489185
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[envelope]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.008402599998589722
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[envelope]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.02418790000047011
+        },
+        {
+          "nodeid": "::test_comparison_1_rejects_extensions[envelope]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0017062999995687278
+        },
+        {
+          "nodeid": "::test_writer_persisted_reader_and_cli",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00450509999973292
+        },
+        {
+          "nodeid": "::test_writer_persisted_reader_and_cli",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 0.019402600000830716,
+          "exception_message": "apps.documents.evaluation.comparison.ComparisonError: Unsafe comparison destination",
+          "location": "[private]\\backend\\apps\\documents\\evaluation\\comparison_io.py",
+          "line": 189
+        },
+        {
+          "nodeid": "::test_writer_persisted_reader_and_cli",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005839999994350364
+        },
+        {
+          "nodeid": "::test_historical_writer_comparison_1_is_still_readable",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0045523000007960945
+        },
+        {
+          "nodeid": "::test_historical_writer_comparison_1_is_still_readable",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 1.808914499999446
+        },
+        {
+          "nodeid": "::test_historical_writer_comparison_1_is_still_readable",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006262999995669816
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-01]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004053000000567408
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-01]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.06814139999914914
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-01]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00041450000026088674
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-06]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003422199999477016
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-06]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.08871070000168402
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-06]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005276999982015695
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-07]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004256899999745656
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-07]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.07039590000022145
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-07]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0006852000005892478
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-08]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00452929999846674
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-08]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.07038079999983893
+        },
+        {
+          "nodeid": "::test_comparator_mutations_detect_promotion[M06-08]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0012376000013318844
+        },
+        {
+          "nodeid": "::test_M06_05_schema_unknown_enum_mutation",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0037979000007908326
+        },
+        {
+          "nodeid": "::test_M06_05_schema_unknown_enum_mutation",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.03982510000059847
+        },
+        {
+          "nodeid": "::test_M06_05_schema_unknown_enum_mutation",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00041290000081062317
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[None]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003298599998743157
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[None]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.23804240000026766
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[None]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005817000001115957
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[direct]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.007082699999955366
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[direct]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.2712422000004153
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[direct]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0007917000002635177
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[indirect]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.00424130000101286
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[indirect]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.1917260999998689
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[indirect]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005559000001085224
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[lazy]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0042644999994081445
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[lazy]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.24841209999976854
+        },
+        {
+          "nodeid": "::test_comparator_import_independence_and_real_coupling[lazy]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004369999987829942
+        },
+        {
+          "nodeid": "::test_J07_current_and_historical_separate",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 1.4438527000002068
+        },
+        {
+          "nodeid": "::test_J07_current_and_historical_separate",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 1.7653432999995857
+        },
+        {
+          "nodeid": "::test_J07_current_and_historical_separate",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004107000004296424
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0031937999992806
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0019238000004406786
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/evaluation/runner.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0004150000004301546
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0033075999999709893
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.001426799999535433
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/evaluate_rag.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00037010000050941017
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0030837000012979843
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0018024999990302604
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/settings/evaluation.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00035790000038105063
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004083399999217363
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0017439000002923422
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/apps.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00033799999982875306
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0028263999993214384
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.001660099998844089
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/exceptions.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.000314799999614479
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0028672000007645693
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.001737499998853309
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/formatting.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003130000004603062
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003771799998503411
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.001910400000269874
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/middleware.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003459999988990603
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0027943999994022306
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0017781999995349906
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/observability/celery_signals.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003172000015183585
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0028411999992385972
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0009559000009176088
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/turns.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00032140000075742137
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0030189000008249423
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0009738999997352948
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/conversations/views.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00035009999919566326
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.002962499998830026
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0006866000003356021
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/permissions.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00030780000088270754
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.002833499998814659
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0015977000002749264
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/authentication.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003066000008402625
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003267000000050757
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0016727999991417164
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/widget/throttling.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00033429999893996865
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003547799999068957
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0021849999993719393
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/integrations/authentication.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00043740000000980217
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0040157999992516125
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0018838000014511636
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/views.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005930999996053288
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0071857000002637506
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0034695999984251102
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/index_documents.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0024960999999166233
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004682499999034917
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.002875400001357775
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/documents/management/commands/operational_metrics.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008182000001397682
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0039034999990690267
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0035278999985166593
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/web/views.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0005300000011629891
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003797699999267934
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.002784500000416301
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/config/admin_site.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00044440000056056306
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0038561000001209322
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007700000005570473
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/views.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.001541400000860449
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003506099999867729
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0008132000002660789
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/institution_views.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00041570000030333176
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0036087999997107545
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0007317999989027157
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/accounts/invitation_logging.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003525000010995427
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.003365099999427912
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0017079999997804407
+        },
+        {
+          "nodeid": "::test_J07_missing_changed_sources[backend/apps/institutions/analytics.py]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0003802999999606982
+        },
+        {
+          "nodeid": "::test_J07_digest_and_version",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004107400000066264
+        },
+        {
+          "nodeid": "::test_J07_digest_and_version",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.0004888999992544996
+        },
+        {
+          "nodeid": "::test_J07_digest_and_version",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00033519999851705506
+        },
+        {
+          "nodeid": "::test_J07_closure_even_after_importer_review",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.0030638000007456867
+        },
+        {
+          "nodeid": "::test_J07_closure_even_after_importer_review",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 0.529341999999815
+        },
+        {
+          "nodeid": "::test_J07_closure_even_after_importer_review",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.00039289999949687626
+        },
+        {
+          "nodeid": "::test_bk023_successor_does_not_repin_bk022",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.004036300000734627
+        },
+        {
+          "nodeid": "::test_bk023_successor_does_not_repin_bk022",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 1.9992461999991065
+        },
+        {
+          "nodeid": "::test_bk023_successor_does_not_repin_bk022",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.0008032000005187001
+        }
+      ],
+      "name": "pytest",
+      "duration_seconds": 38.74472260000039,
+      "pytest_exit_code": 1
+    }
+  ],
+  "limitations": [],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "scope_exclusions": [
+    "EF02 30 tests",
+    "300-second diagnostic",
+    "global R5"
+  ],
+  "exit_code": 1,
+  "duration_seconds": 39.287004,
+  "counts": {
+    "passed": 127,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "3489a3ba616733ea48bcd585059e11aa09a819b5d6f9dd67b0ce19c74728c26a",
+    "pytest/pytest-results.json": "4bad999bfdf8a0c4b2bc0a70a4936f1f54b615bb836f7e33b7b2d8cd7ba20301",
+    "pytest/pytest.xml": "867045ea8e5f8dffe8c9b29065894bdb182367ae5d5d421ad0559e71d18dd356"
+  }
+}

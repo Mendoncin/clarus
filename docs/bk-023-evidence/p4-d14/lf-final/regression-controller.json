@@ -1,0 +1,30 @@
+[
+  {
+    "profile": "R2",
+    "run": "r2-final-candidate",
+    "reverse": false,
+    "exit_code": 0,
+    "duration_seconds": 112.94147940000039
+  },
+  {
+    "profile": "R3",
+    "run": "r3-final-01",
+    "reverse": false,
+    "exit_code": 0,
+    "duration_seconds": 432.1566265999991
+  },
+  {
+    "profile": "R3",
+    "run": "r3-final-02",
+    "reverse": false,
+    "exit_code": 0,
+    "duration_seconds": 364.4295280999995
+  },
+  {
+    "profile": "R3",
+    "run": "r3-final-reverse",
+    "reverse": true,
+    "exit_code": 0,
+    "duration_seconds": 340.4953495999998
+  }
+]

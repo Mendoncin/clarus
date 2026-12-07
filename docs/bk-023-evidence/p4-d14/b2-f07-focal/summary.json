@@ -1,0 +1,100 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R5",
+  "run_id": "d5178e25e428476889de2f4e1af4761a",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes",
+    "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death"
+  ],
+  "preflight": "passed",
+  "cleanup": "passed; owned services retained",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "2d4a429467c706db25dee908708170fae5fccb3183134a833168c1fbb08b4196",
+      "system_identifier": "7715133621699801137",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "executor": "pytest",
+      "exit_code": 3,
+      "collected": 0,
+      "total_collected_before_deselection": 1,
+      "selected": [],
+      "deselected": [
+        "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current"
+      ],
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 1
+      },
+      "results": [],
+      "reports": [],
+      "name": "f07",
+      "duration_seconds": 5.561775500000294,
+      "pytest_exit_code": 3
+    }
+  ],
+  "limitations": [],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "phase": "B2 focal, not global execution",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 0,
+    "test_databases": [],
+    "media_empty": true
+  },
+  "services_after": [
+    {
+      "kind": "postgresql",
+      "container_id": "2d4a429467c706db25dee908708170fae5fccb3183134a833168c1fbb08b4196",
+      "system_identifier": "7715133621699801137",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "exit_code": 3,
+  "duration_seconds": 10.975968,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 1,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "9a0d5220f1279d796afd79ecc549c108d926badc8e1b7ff36b332d9a31c85097",
+    "f07/pytest-results.json": "7034640265b119e01a58f2df1d7a36d440e610772376d873713f00ad543bfbe9",
+    "f07/pytest.xml": "a4c46b7742320a6aa440ccabcaac1a523af1e07d53f5ccf679b450d56e6d5baa"
+  }
+}

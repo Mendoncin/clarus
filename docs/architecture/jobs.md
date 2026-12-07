@@ -67,6 +67,28 @@ turning the successful upload into HTTP 500. Rollback cancels publication.
 
 ## Retry and failure contract
 
+### Redis transport bounds (BK-023 D-16)
+
+The Redis transport uses `socket_connect_timeout=4.0` and `socket_timeout=5.0`.
+Four seconds aligns TCP establishment with Celery's existing connection budget;
+five seconds covers Kombu 5.6.2's one-second BRPOP plus that four-second margin.
+Neither setting is a task time limit. Redis heartbeats are not supported by this
+transport. Publisher/task retry counts, backoff, late acknowledgments and the
+production visibility timeout are unchanged.
+
+Connection and publication have existing retry layers; these are per-I/O limits,
+not a total request SLA. A silent handshake reached the five-second read bound
+in the controlled experiment. Commands after connection establishment can enter
+producer retries (default three retries with 0/0.2/0.4-second intervals), and
+reconnection uses its own existing intervals. Monitor observed latency; do not
+derive a universal end-to-end deadline from one socket setting. The systemic
+consumer control exercises idle BRPOP, delivery after idle and reconnection.
+
+**Publication timeout does not prove non-delivery.** Redis may commit LPUSH and
+lose the reply. A retry can deliver the same logical task more than once; retain
+document fencing/idempotency and investigate broker/task identity before manual
+recovery. No exactly-once or outbox guarantee exists.
+
 `config.jobs.RETRY_POLICY` supplies exponential backoff, jitter, a 300-second
 maximum backoff and `max_retries=3` (at most four attempts including the original).
 Each task opts in with an explicit transient exception tuple, for example
@@ -86,6 +108,62 @@ tracebacks. No result backend or persistent result storage exists;
 `CELERY_TASK_IGNORE_RESULT=True`. Future product state belongs in domain models.
 
 ## Delivery, idempotency and tenant security
+
+### Retry evidence and READY-without-chunks recovery (BK-023 D-17)
+
+Use the structured events together, scoped by trusted institution, document,
+generation, processing attempt, task ID and correlation ID:
+
+1. `document.processing`/`document.indexing` with `outcome=retry`,
+   `retry_status=requested` means eligibility/intention only. It does **not**
+   establish publication. Historical records without the field remain ambiguous.
+2. `task.published` with `retry_status=published` confirms that retry publication
+   returned successfully at the transport boundary. Its attempt is the *next*
+   delivery attempt. `task.retry` follows with the executing attempt and observed
+   `task_state=RETRY`; new records say `retry_status=published` only after the
+   publish signal. A lost response still permits delivery without confirmation.
+3. `task.publish_failed`, `outcome=rejected`, `task_state=REJECTED`,
+   `retry_status=publish_failed`, `error_code=publish_failed` reports a proven
+   transport failure during Task.retry and the actual postrun rejection.
+   `recovery=reindex` applies to indexing, `reprocess` to processing. This event
+   does not emit a second task.failed or change Reject(requeue=False).
+
+These are optional closed diagnostic fields within clarus.events/1. Updated
+readers accept old records unchanged; old strict readers must be upgraded with
+the writer before ingesting the extension. Never reinterpret historical retry
+events as publication confirmation. Metrics use existing finite task/outcome
+labels; document/task/correlation IDs are **not** metric labels.
+
+To investigate indexing left at READY with processed_text and zero current-model
+chunks, first confirm authorized institutional ownership and the current file,
+generation and processing_attempt using the existing admin/API and a scoped
+read-only query. Correlate the failure with task.published/task.started and the
+observed terminal/retry events. On the broker, inspect the exact owned queue and
+reserved/unacked task IDs; absence of chunks alone is not proof of message loss.
+Do not purge broker state or replay an entire institution indiscriminately.
+
+Do **not** start manual recovery while a legitimate indexing task/retry is queued
+or executing, a publication has uncertain outcome, or lifecycle/reset activity
+has not been reconciled. Establish a quiescent operational window or coordinate
+with the worker operator; logs are observed evidence, not a complete task ledger.
+For the proven rejected indexing case, verify READY and preserved processed_text,
+then use the existing narrowly selected command:
+
+```sh
+python manage.py index_documents --document-id <authorized-document-id>
+```
+
+The command takes an ID, not an institution authorization argument: operators
+must check the institutional scope before invoking it. It snapshots the current
+processing_attempt and calls the existing fenced atomic writer synchronously;
+it neither republishes a task nor requires broker availability. If a concurrent
+reset supersedes that attempt, an obsolete no-op is legitimate: inspect state
+again rather than treating the command's text alone as proof of completion.
+Validate current-model chunks, institution/document associations, contiguous
+positions, normalized text and absence of duplicate positions; exercise retrieval
+through the authorized assistant. Preserve historical message sources. For
+processing failure, use the existing authorized `/process/` recovery instead.
+There is no new scheduler, automatic reindexing or management command.
 
 `CELERY_TASK_ACKS_LATE=True` acknowledges after execution;
 `CELERY_WORKER_PREFETCH_MULTIPLIER=1` reduces unnecessary reservations.

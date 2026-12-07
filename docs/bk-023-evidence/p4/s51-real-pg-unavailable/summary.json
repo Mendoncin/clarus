@@ -1,0 +1,77 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R2",
+  "run_id": "6dd6ef3f44c34572b4a42f76a35f67a1",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_security_adversarial.py::test_AT02_AT05_provider_boundary",
+    "backend/tests/test_security_adversarial.py::test_CD01_four_by_four_channels",
+    "backend/tests/test_rag.py::test_real_search_scopes_before_limit",
+    "backend/tests/test_indexing_concurrency.py",
+    "backend/tests/test_document_processing_concurrency.py::test_claim_row_lock_serializes_attempt_allocation",
+    "backend/tests/test_integrations.py::test_identity_scoped_before_lookup_for_reads_and_writes",
+    "backend/tests/test_conversation_sources.py",
+    "backend/tests/test_feedback.py",
+    "backend/tests/test_feedback_transactions.py",
+    "backend/tests/test_cohort_api.py",
+    "backend/tests/test_cohort_publication.py",
+    "backend/tests/test_f08_acceptance.py"
+  ],
+  "preflight": "rejected",
+  "cleanup": "not_attempted: preflight rejected",
+  "services": [],
+  "processes": [
+    {
+      "name": "environment",
+      "executor": "profile preflight",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "environment",
+          "status": "errors",
+          "diagnostic": "ENV rejected: pg bound loopback port"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "ENV rejected: pg bound loopback port"
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "preflight_error": "ENV rejected: pg bound loopback port",
+  "exit_code": 3,
+  "duration_seconds": 1.39499,
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 1,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "environment.xml": "c446edc6f73ca07fb58f4d88a1996b390562f390a6655438d09de7f7eeb40a0d",
+    "source-sha256.json": "b827e35a078a72c2ed66904e48ee7ddb8f421144d9d0f22b8192d866cef47077"
+  }
+}

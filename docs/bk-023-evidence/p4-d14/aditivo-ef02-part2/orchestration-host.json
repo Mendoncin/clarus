@@ -1,0 +1,7 @@
+{
+  "system": "Linux",
+  "release": "6.18.58.1-microsoft-standard-WSL2",
+  "machine": "x86_64",
+  "role": "WSL command orchestration only; pytest/scorers/timing/telemetry ran in Windows",
+  "current_WSL_test_executors": []
+}

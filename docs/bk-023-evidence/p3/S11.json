@@ -1,0 +1,171 @@
+{
+  "scenario": "S11",
+  "browser": {
+    "scenario": "S11",
+    "successfulTurns": 2,
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/sessions/",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+        "status": 201
+      },
+      {
+        "method": "POST",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+        "status": 0
+      },
+      {
+        "method": "GET",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+        "status": 0
+      },
+      {
+        "method": "GET",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+        "status": 201
+      }
+    ],
+    "cleanup": true,
+    "chrome": "Chrome/158.0.8127.37",
+    "cdp": "1.3",
+    "node": "v24.14.0",
+    "hostOrigin": "http://127.0.0.1:49713",
+    "frameOrigin": "http://localhost:49712",
+    "distinctSites": true,
+    "loaderFetchSite": "cross-site",
+    "hostCsp": "default-src 'none'; style-src 'unsafe-inline'; script-src http://localhost:49712; frame-src http://localhost:49712; connect-src 'none'; base-uri 'none'; object-src 'none'",
+    "answer": "Synthetic evidence: EVID-A-169348309f4c43d3a4bcd61fcacb8a79",
+    "sourceNames": [
+      "Synthetic-169348309f4c43d3a4bcd61fcacb8a79-0"
+    ],
+    "messageId": "535a8d9d-bf07-494a-8b55-5d2a4961df0e",
+    "offlineError": "net::ERR_INTERNET_DISCONNECTED",
+    "offlineEvent": {
+      "requestId": "9504.12",
+      "errorText": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    "offlineBackendUnchanged": true,
+    "noReplay": true,
+    "hostCspBlocked": true,
+    "hostCspEvent": {
+      "requestId": "24308.3",
+      "blockedReason": "csp",
+      "errorText": ""
+    },
+    "frameCsp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://127.0.0.1:49713 http://127.0.0.1:49714",
+    "frameAncestorsBlocked": true,
+    "frameAncestorsEvent": "Framing 'http://localhost:49712/' violates the following Content Security Policy directive: \"frame-ancestors http://127.0.0.1:49713 http://127.0.0.1:49714\". The request has been blocked.\n"
+  },
+  "http": [
+    {
+      "method": "GET",
+      "path": "/static/widget/loader.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/",
+      "status": 200,
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://127.0.0.1:49713 http://127.0.0.1:49714",
+      "request_id": "688f9c65-ad76-48c0-99be-c2955a2e745e"
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/widget.css",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/main.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/api.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/state.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/controller.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/static/widget/js/render.js",
+      "status": 200,
+      "csp": null,
+      "request_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/sessions/",
+      "status": 201,
+      "csp": null,
+      "request_id": "5663e493-4625-4a3a-9a28-7b2abc7582b3"
+    },
+    {
+      "method": "POST",
+      "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+      "status": 201,
+      "csp": null,
+      "request_id": "962207e9-c6c1-40d6-a1e1-f705158972d1"
+    },
+    {
+      "method": "GET",
+      "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+      "status": 200,
+      "csp": null,
+      "request_id": "a85a701f-10db-4ab9-a86f-1dee0c218463"
+    },
+    {
+      "method": "POST",
+      "path": "/api/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/messages/",
+      "status": 201,
+      "csp": null,
+      "request_id": "4c7b9006-04d6-401c-9602-f1ddeeb4c0ee"
+    },
+    {
+      "method": "GET",
+      "path": "/widget/0d162c4d-0e62-4ef7-813a-95d97a54acdd/",
+      "status": 200,
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://127.0.0.1:49713 http://127.0.0.1:49714",
+      "request_id": "73751c2b-3860-4194-a88d-6f17f11627c2"
+    }
+  ],
+  "message_id": "535a8d9d-bf07-494a-8b55-5d2a4961df0e",
+  "conversation_id": "e5590c28-7b8a-4fbe-9896-24878f36cf20",
+  "worker_subprocess": true,
+  "database": "postgresql",
+  "selected_chunks": [
+    4
+  ],
+  "sources_match_selection": true,
+  "sdk_context_verified": true
+}

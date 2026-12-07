@@ -1,0 +1,1009 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "collected": 43,
+  "selected": [
+    "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+    "backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline",
+    "backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf]",
+    "backend/tests/test_systemic_pipeline.py::test_S06_formats[docx]",
+    "backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file",
+    "backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history",
+    "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+    "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+    "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration]",
+    "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+    "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+    "backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives",
+    "backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions",
+    "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+    "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+    "backend/tests/test_systemic_broker.py::test_S22_recover_via_process",
+    "backend/tests/test_systemic_broker.py::test_S23_publish_before_worker",
+    "backend/tests/test_systemic_broker.py::test_S24_index_publish_transport_failure_and_reindex",
+    "backend/tests/test_systemic_broker.py::test_S25_chat_with_broker_unavailable_cache_alive",
+    "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[timeout]",
+    "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[429]",
+    "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[401]",
+    "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[500]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action0-503]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action1-503]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action2-503]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action3-502]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action4-502]",
+    "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action5-502]",
+    "backend/tests/test_systemic_provider_failures.py::test_S32_permanent_worker_embedding_failure_reindex",
+    "backend/tests/test_systemic_provider_failures.py::test_S33_usage_not_returned",
+    "backend/tests/test_systemic_retry.py::test_S40_real_retry_then_success",
+    "backend/tests/test_systemic_retry.py::test_S41_duplicate_processing_and_index_delivery",
+    "backend/tests/test_systemic_retry.py::test_S42_storage_retry_exhaustion",
+    "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+    "backend/tests/test_systemic_concurrency.py::test_S04_simultaneous_tenants",
+    "backend/tests/test_systemic_concurrency.py::test_S16_retrieval_during_atomic_swap",
+    "backend/tests/test_systemic_concurrency.py::test_S17_reset_between_retrieval_and_generation",
+    "backend/tests/test_systemic_concurrency.py::test_S18_obsolete_processing_and_indexing_converge",
+    "backend/tests/test_systemic_transport.py::test_C16_consumer_idle_brpop_reconnect_sequence",
+    "backend/tests/test_systemic_transport.py::test_C16_timeout_does_not_mean_not_delivered",
+    "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+    "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 43,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[docx]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S22_recover_via_process",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S23_publish_before_worker",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S24_index_publish_transport_failure_and_reindex",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S25_chat_with_broker_unavailable_cache_alive",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[timeout]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[429]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[401]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[500]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action0-503]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action1-503]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action2-503]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action3-502]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action4-502]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action5-502]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S32_permanent_worker_embedding_failure_reindex",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S33_usage_not_returned",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S40_real_retry_then_success",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S41_duplicate_processing_and_index_delivery",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S42_storage_retry_exhaustion",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S04_simultaneous_tenants",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S16_retrieval_during_atomic_swap",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S17_reset_between_retrieval_and_generation",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S18_obsolete_processing_and_indexing_converge",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_consumer_idle_brpop_reconnect_sequence",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_timeout_does_not_mean_not_delivered",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.58111459997599
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.660175299999537
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4671984000015073
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4763964999874588
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.17609249998349696
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.2266963000001851
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.46713519998593256
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.3753934999986086
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.478043200011598
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[docx]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.46020649999263696
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[docx]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.3897732999757864
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S06_formats[docx]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4286596000019927
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4525829999765847
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.53464639998856
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.3414119000080973
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4736267999978736
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 7.158894299995154
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.3265185999916866
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.44725289999041706
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.568311099981656
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.5653801999869756
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4880323999968823
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.411823500005994
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.6717616000096314
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.7540618999919388
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.937299300014274
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.116986100008944
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.8288597999780905
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 6.17497269998421
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.7444789999863133
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5512581000220962
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.367827200010652
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4929186000081245
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5735634000157006
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.386556599987671
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.6619617999822367
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.6283478999976069
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.821438500017393
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.3446763000101782
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5057169999927282
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.316592699993635
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.317489499982912
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.49993130000075325
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.750688700005412
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.409327699977439
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S22_recover_via_process",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5800646999850869
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S22_recover_via_process",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.648985899984837
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S22_recover_via_process",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.7120400000130758
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S23_publish_before_worker",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5270741999847814
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S23_publish_before_worker",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.8446755999757443
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S23_publish_before_worker",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.6067507000116166
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S24_index_publish_transport_failure_and_reindex",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5282229000004008
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S24_index_publish_transport_failure_and_reindex",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.023854799976107
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S24_index_publish_transport_failure_and_reindex",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4677303000062238
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S25_chat_with_broker_unavailable_cache_alive",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5192160000151489
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S25_chat_with_broker_unavailable_cache_alive",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.064783199981321
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_broker.py::test_S25_chat_with_broker_unavailable_cache_alive",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.3822732999979053
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[timeout]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.317356899991864
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[timeout]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.21757629999774508
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[timeout]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4294698000012431
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[429]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.520381500013173
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[429]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.14469419998931699
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[429]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4166922000003979
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[401]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.288770299986936
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[401]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.12462649997905828
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[401]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.515513300022576
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[500]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.328326200018637
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[500]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.14914850000059232
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S30_question_embedding_failure[500]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.522193899989361
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action0-503]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.618455999996513
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action0-503]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.15988880000077188
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action0-503]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4837968000210822
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action1-503]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.821475200005807
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action1-503]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.5514184000203386
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action1-503]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.8250808000157122
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action2-503]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.860660500009544
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action2-503]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.12344249998568557
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action2-503]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4016293000022415
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action3-502]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.054873000015505
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action3-502]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.11886379998759367
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action3-502]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.334379900014028
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action4-502]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.5385390000010375
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action4-502]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.13207920000422746
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action4-502]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.325669600017136
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action5-502]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.936469299980672
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action5-502]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.17559880000771955
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S31_generation_failure_and_recovery[action5-502]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.7582097999984398
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S32_permanent_worker_embedding_failure_reindex",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.6489215000183322
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S32_permanent_worker_embedding_failure_reindex",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.998544000001857
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S32_permanent_worker_embedding_failure_reindex",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.415319499996258
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S33_usage_not_returned",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 3.913208100013435
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S33_usage_not_returned",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.08347979999962263
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_provider_failures.py::test_S33_usage_not_returned",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.3961142000043765
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S40_real_retry_then_success",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4844061999756377
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S40_real_retry_then_success",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.314070799999172
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S40_real_retry_then_success",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.2669051000266336
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S41_duplicate_processing_and_index_delivery",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.46647070001927204
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S41_duplicate_processing_and_index_delivery",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.7642321000166703
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S41_duplicate_processing_and_index_delivery",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4202688000223134
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S42_storage_retry_exhaustion",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.47123419999843463
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S42_storage_retry_exhaustion",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.798760400008177
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S42_storage_retry_exhaustion",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.434413000009954
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5283405000227503
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 15.348702099989168
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4378191999858245
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S04_simultaneous_tenants",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4785147000220604
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S04_simultaneous_tenants",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.182281499990495
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S04_simultaneous_tenants",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4371705999947153
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S16_retrieval_during_atomic_swap",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.4698699000000488
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S16_retrieval_during_atomic_swap",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.690010099991923
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S16_retrieval_during_atomic_swap",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4257933999761008
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S17_reset_between_retrieval_and_generation",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.45422539999708533
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S17_reset_between_retrieval_and_generation",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 11.232476400007727
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S17_reset_between_retrieval_and_generation",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 3.112282400019467
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S18_obsolete_processing_and_indexing_converge",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.623187199991662
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S18_obsolete_processing_and_indexing_converge",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 11.828399499994703
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_concurrency.py::test_S18_obsolete_processing_and_indexing_converge",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.6267232999962289
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_consumer_idle_brpop_reconnect_sequence",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.49432769999839365
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_consumer_idle_brpop_reconnect_sequence",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 17.339951600006316
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_consumer_idle_brpop_reconnect_sequence",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.3389954999729525
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_timeout_does_not_mean_not_delivered",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.45415539998793975
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_timeout_does_not_mean_not_delivered",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 13.42140299998573
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_transport.py::test_C16_timeout_does_not_mean_not_delivered",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.4424669000145514
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.40920520000508986
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.92459000000963
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.419859899993753
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5202936999849044
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.963694100006251
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.7654266000026837
+    }
+  ]
+}

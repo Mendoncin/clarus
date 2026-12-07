@@ -1,0 +1,26 @@
+{
+  "selectors": [
+    "backend/tests/test_observability_foundation.py::test_A01_A04_H03_final_json",
+    "backend/tests/test_observability_foundation.py::test_A03_third_party_cannot_serialize_messages",
+    "backend/tests/test_observability_foundation.py::test_I01_I02_emitter_and_handler_fail_open",
+    "backend/tests/test_observability_foundation.py::test_B01_B03_server_id_and_no_lazy_user",
+    "backend/tests/test_observability_foundation.py::test_B04_H02_concurrent_institutions",
+    "backend/tests/test_observability_foundation.py::test_B05_reset_after_exception",
+    "backend/tests/test_observability_foundation.py::test_A05_production_like_500_one_terminal",
+    "backend/tests/test_observability_foundation.py::test_A06_B06_B08_real_worker_retry_chain",
+    "backend/tests/test_observability_foundation.py::test_B10_B11_missing_invalid_headers",
+    "backend/tests/test_observability_foundation.py::test_B02_valid_client_uuid_never_adopted",
+    "backend/tests/test_observability_foundation.py::test_H07_foreign_exception_sanitized",
+    "backend/tests/test_observability_foundation.py::test_I01_bad_exception_metadata_is_fail_open",
+    "backend/tests/test_observability_foundation.py::test_I01_formatter_failure_does_not_fail_request",
+    "backend/tests/test_observability_retry_publication.py",
+    "backend/tests/test_bk022_capture_contract.py",
+    "backend/tests/test_bk023_capture_contract.py"
+  ],
+  "not_selected": [
+    "test_A05_exact_production_subprocess",
+    "test_A06_B06_cross_process_redis_worker"
+  ],
+  "reason": "cross-process causal chain uses guarded X01 adapter; production-subprocess fixture is outside this selected regression",
+  "exit": 0
+}

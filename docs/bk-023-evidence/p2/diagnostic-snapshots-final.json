@@ -1,0 +1,133 @@
+{
+  "S04.evidence": {
+    "concurrent_upload_barrier": true,
+    "concurrent_generation_barrier": true,
+    "request_ids_distinct": true,
+    "unscoped_winner": "B"
+  },
+  "S16.evidence": {
+    "schedule": [
+      [
+        "delete_completed_before_insert",
+        96271.551134
+      ],
+      [
+        "reader_during_swap",
+        96271.565686
+      ]
+    ],
+    "independent_connections": true,
+    "writer_open_transaction": true,
+    "old_count": 2,
+    "new_count": 2
+  },
+  "S17.evidence": {
+    "schedule": [
+      [
+        "context_captured",
+        96276.83895
+      ],
+      [
+        "reset_committed",
+        96276.869145
+      ],
+      [
+        "generation_resumed",
+        96276.869195
+      ]
+    ],
+    "http": 201,
+    "snapshot_preserved": true,
+    "historical_sources": true,
+    "final_status": "ready"
+  },
+  "S18.evidence": {
+    "schedule": [
+      [
+        "old_index_snapshot",
+        96285.042706
+      ],
+      [
+        "new_processing_finalized",
+        96285.124002
+      ]
+    ],
+    "generation": 1,
+    "processing_attempt": 2,
+    "obsolete_index_fenced": true
+  },
+  "S20.evidence": {
+    "http": 201,
+    "elapsed": 4.307,
+    "document_status": "pending",
+    "events": [
+      "task.publish_failed"
+    ],
+    "worker_absent": true,
+    "failure": "real loopback ECONNREFUSED"
+  },
+  "S21.evidence": {
+    "classification": "CONFIRMED",
+    "accepted": true,
+    "redis_handshake_bytes": 14,
+    "seconds_observed": 8.028,
+    "safety_deadline_seconds": 8,
+    "termination": "external watchdog",
+    "child_pid": 21576,
+    "child_exit": 1,
+    "http": null,
+    "status": "pending",
+    "file_committed": true,
+    "chunks": 0,
+    "celery": "5.6.3",
+    "kombu": "5.6.2",
+    "redis": "6.4.0",
+    "transport_options": {},
+    "publish_failed_observed": false,
+    "recovery": "POST /process/ after restoring broker",
+    "note": "finite observation; watchdog is not a product SLA"
+  },
+  "S40.evidence": {
+    "task_attempts": [
+      1,
+      2
+    ],
+    "same_task_id": true,
+    "chunks": 2,
+    "outcomes": [
+      "retry",
+      "success"
+    ]
+  },
+  "S44.evidence": {
+    "classification": "CONFIRMED",
+    "first_publication": true,
+    "initial_execution": true,
+    "retry_publish_attempted": true,
+    "retry_publish_confirmed": false,
+    "task_attempts": [
+      1
+    ],
+    "lifecycle": [
+      "task.published",
+      "task.started",
+      "provider.call",
+      "document.indexing",
+      "logger.event"
+    ],
+    "document_outcome": "retry",
+    "document_recovery": "retry",
+    "pending": 0,
+    "recovered_by": "index_documents",
+    "recovered_chunks": 2,
+    "celery_state": [
+      "REJECTED"
+    ],
+    "limitation": "No result backend; absence is bounded by terminal/queue evidence"
+  },
+  "X01-cleanup.evidence": {
+    "owned_workers_stopped": true,
+    "exact_queue_cleanup": true,
+    "reservations_removed": 0
+  }
+}

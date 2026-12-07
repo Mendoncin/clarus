@@ -92,6 +92,13 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# Bound Redis handshake/command reads as well as TCP establishment. BRPOP uses
+# the transport's one-second poll, leaving four seconds of scheduling margin.
+# Publisher connection/publication retries remain unchanged (see jobs runbook).
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "socket_connect_timeout": 4.0,
+    "socket_timeout": 5.0,
+}
 CELERY_IMPORTS = ("config.tasks",)
 
 

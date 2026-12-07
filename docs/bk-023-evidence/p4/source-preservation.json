@@ -1,0 +1,38 @@
+{
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "baseline_tracked_files": 1130,
+  "changed_tracked_files": [
+    "backend/tests/js/systemic-browser.mjs",
+    "backend/tests/run_systemic.py",
+    "backend/tests/run_systemic_browser_mutations.py",
+    "backend/tests/run_systemic_mutations.py",
+    "backend/tests/systemic_fixtures.py",
+    "backend/tests/systemic_provider.py",
+    "backend/tests/systemic_settings.py",
+    "backend/tests/systemic_support.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_browser.py",
+    "backend/tests/test_systemic_regressions.py",
+    "backend/tests/test_systemic_retry.py"
+  ],
+  "all_other_tracked_bytes_preserved": true,
+  "production_diff_empty": true,
+  "historical_workflow_preserved": true,
+  "historical_smokes_preserved": true,
+  "archived_original_sha256": "156f7b0c88ac04115bf3b939a838ba4c0ca479555a8f9d1d422fa90ae128d8f2",
+  "root_copy_preserved": true,
+  "root_copy_current_sha256": "156f7b0c88ac04115bf3b939a838ba4c0ca479555a8f9d1d422fa90ae128d8f2",
+  "final_profile_source_maps_equal": true,
+  "canonical_source_map_sha256": "e5e9de6336e495c93c598c51f8bf879736df81db1457aa5d58372e8020e78a0f",
+  "new_source_files": [
+    ".github/workflows/bk023-systemic.yml",
+    "backend/tests/systemic_ci.py",
+    "backend/tests/systemic_evidence.py",
+    "backend/tests/systemic_history_bootstrap.py",
+    "backend/tests/systemic_legacy_browser.py",
+    "backend/tests/systemic_profiles.py",
+    "backend/tests/test_systemic_feedback_analytics.py",
+    "backend/tests/test_systemic_historical_integration.py",
+    "backend/tests/test_systemic_profiles.py"
+  ]
+}

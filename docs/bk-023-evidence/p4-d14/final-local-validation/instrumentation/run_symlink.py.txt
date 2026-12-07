@@ -1,0 +1,10 @@
+import json,os,subprocess
+from pathlib import Path
+P=Path(__file__).resolve().parent;s=json.loads((P/'linux-state.json').read_text());assert s['phase']=='dependencies_ready'
+root=Path(s['root']);assert (root/'owner').read_text()==s['owner']
+with (root/'pytest.log').open('w') as log:
+    child=subprocess.Popen([s['python'],'-B',str(P/'symlink_driver.py')],stdout=log,stderr=subprocess.STDOUT,env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1'))
+    s['active_executor_PID']=child.pid;s['phase']='focal_running';(P/'linux-state.json').write_text(json.dumps(s,indent=2))
+    # Driver requires the captured pre-execution phase; signal the ready state separately.
+    code=child.wait()
+s['focal_exit_code']=code;s['phase']='focal_finished';(P/'linux-state.json').write_text(json.dumps(s,indent=2));print('Single native Linux symlink attempt exit',code)

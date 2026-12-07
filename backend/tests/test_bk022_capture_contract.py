@@ -9,12 +9,9 @@ from . import ef06_support as historical
 
 @pytest.fixture(scope="module")
 def sources():
-    return {
-        path.relative_to(historical.ROOT).as_posix(): path.read_bytes().replace(
-            b"\r\n", b"\n"
-        )
-        for path in (historical.ROOT / "backend").rglob("*.py")
-    }
+    # Preserve the original manifest's assertions against its reviewed producer;
+    # the authorized BK-023 working tree has a separate, fixed inventory test.
+    return historical.git_sources("2faf52f7c5e191f698fbf53442287574b2cb9055")
 
 
 def test_J07_current_and_historical_separate(sources):

@@ -1,0 +1,44 @@
+[
+  {
+    "job": "r2",
+    "platform_execution": false,
+    "host": "Windows local parity",
+    "job_service_identity": "passed",
+    "container_ids": {
+      "pg": "6ae080256c762dd67a8e0f12f37b03b652d55225c08ee931fab80d9d8f30918e"
+    },
+    "network_id": "80c0ed93e03ca56b3c9c93ab07c57df65a627a0936f358963a8e74976f87013f",
+    "images": {
+      "pg": "pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
+    },
+    "executor_exit": 0,
+    "cleanup": "passed: exact owned IDs and empty owned network removed",
+    "duration_seconds": 17.521627700014506
+  },
+  {
+    "job": "r3",
+    "platform_execution": false,
+    "host": "Windows local job-service parity",
+    "job_service_identity": "passed",
+    "container_ids": {
+      "pg": "6ac2dbf0c9ca6beff079a2a4af01a679545a9c3f7343d9c992b1cf81771dadd5",
+      "redis": "e85a47bebf7d3980e89f9fcf0bc54fcaf318d6039f37c04dfc882e49898076c0"
+    },
+    "network_id": "a6bf4f96417899afda29f2421935d7b6fafa9a094a8ac069719e6b52cfe7e9a6",
+    "images": {
+      "pg": "pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11",
+      "redis": "redis:7.4.11@sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b"
+    },
+    "executor_exit": 0,
+    "counts": {
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "not_run": 0,
+      "deselected": 0
+    },
+    "cleanup": "passed after correcting own-PID inventory; first refusal preserved foreign R3 workers",
+    "development_finding": "inventory must intersect owned PID set; no service cleanup attempted on first refusal"
+  }
+]

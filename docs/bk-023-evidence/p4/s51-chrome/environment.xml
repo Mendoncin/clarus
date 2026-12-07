@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="R4" tests="1" failures="0" errors="1" skipped="0" time="0.319552"><testcase classname="R4" name="environment"><error message="ENV rejected: Chrome unavailable" /></testcase></testsuite>

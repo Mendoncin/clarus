@@ -17,4 +17,4 @@ jobs:
       - name: Verify BK-020, BK-021 and BK-022 independently
         env:
           PYTHONPATH: backend
-        run: python -m tests.verify_bk022_sources
+        run: python -m tests.verify_bk022_sources --current bk023

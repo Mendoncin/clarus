@@ -1,0 +1,110 @@
+[
+  {
+    "mutation": "M-P1-01",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+    "expected_assertion": "UNAUTHORIZED_SOURCE",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 41.72,
+    "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 7.79966729998705,
+        "exception_message": "AssertionError: UNAUTHORIZED_SOURCE",
+        "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+        "line": 432
+      }
+    ],
+    "mutant_sha256": "b97fee9be945871ee380c23b5b5d71e40572078be8a9a1a7ace0a628573337f0",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-02",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_isolation.py::test_S08_reassign_assistant",
+    "expected_assertion": "UNAUTHORIZED_SOURCE",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 28.95,
+    "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 4.791289199987659,
+        "exception_message": "AssertionError: UNAUTHORIZED_SOURCE",
+        "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+        "line": 432
+      }
+    ],
+    "mutant_sha256": "e299718570614e39fa24d04479cc4368edbcbb68c9f9563b984045413d5bbe61",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-03",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+    "expected_assertion": "CHUNK_INSTITUTION_MISMATCH",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 28.83,
+    "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 4.180982700025197,
+        "exception_message": "AssertionError: CHUNK_INSTITUTION_MISMATCH",
+        "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+        "line": 303
+      }
+    ],
+    "mutant_sha256": "76834edd5fbb8ea7150dde5bcd7bdfe1fa0a78340413123d59823d1792f50bcd",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-04",
+    "source": "apps/documents/rag.py",
+    "test": "test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+    "expected_assertion": "SOURCES_NOT_SELECTED",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 29.95,
+    "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+    "restored_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+    "worktree_preserved": true,
+    "detection_basis": "actual call-phase AssertionError, not log/source substring",
+    "executed_failures": [
+      {
+        "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+        "phase": "call",
+        "status": "failed",
+        "seconds": 4.412669700017432,
+        "exception_message": "AssertionError: SOURCES_NOT_SELECTED",
+        "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+        "line": 430
+      }
+    ],
+    "mutant_sha256": "78ec624413d24a47f8060759880992a488e64bb34e08f6d321d375dae4ea1be1",
+    "environment": "owned P1 containers; disposable source copy"
+  }
+]

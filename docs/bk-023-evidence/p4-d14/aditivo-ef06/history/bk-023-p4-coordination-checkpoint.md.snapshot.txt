@@ -1,0 +1,54 @@
+# BK-023 P4 — checkpoint D-14 da retomada local
+
+**R5 completa e vermelha; BK-023 permanece aberto.** Este checkpoint consolida
+provas locais. Não é aceite independente nem autorização de publicação. As versões
+anteriores estão preservadas no histórico D-14 e no snapshot privado da retomada.
+
+| Item | Resultado comprovado |
+|---|---|
+| Git | `feat/bk-023-systemic-tests`, HEAD `e6a0d5d`; onze commits P1–P3 ancestrais; staging vazio; 16 arquivos rastreados modificados e alterações não rastreadas P4/D-14; sem commit/push/PR |
+| Produção | 258 arquivos de produção/configuração idênticos ao baseline D-14; migrations e pins preservados |
+| Candidata efetiva R5 | Cópia canônica LF fora do OneDrive, ligada por `resumption-final/candidate-proof.json`; 533 arquivos; somente coletor/controle diferem dos resultados anteriores R2/R3/R4; demais 531 hashes iguais; fontes congeladas antes/depois |
+| R1 atual | 86 pytest + 224 JS + verificador, todos verdes; 86 pares JUnit únicos, com módulo/classname |
+| R2 | `lf-final`: 209 passed, exit 0 |
+| R3 / S-52 | `lf-final`: três rodadas 47/47; forward/forward/reverse exata; mesmos hashes/serviços, cleanup aprovado |
+| R4 | `lf-final`: Widget PASS agregado; Feedback 60/60; Panel 59/59; S-10/S-11 2/2; 122 checks agregados, exit 0 |
+| B1 → B2 atual | Novo B1 real 3/3 precede outro cluster F07; B2 8/8; G07 histórico focal e global verdes |
+| R5 final | Uma global completa, exit 1: **5.102 passed, 2 failed, 0 errors, 66 skipped, 0 not_run, 60 deselected**; 5.230 coletados/5.170 selecionados; C01 adaptado selecionado uma vez e aprovado; original excluído explicitamente; watchdog não expirou |
+| EF02/plugin | 12 mutações aprovadas dentro da global, sem erro de fixture Django; focal anterior 13/13 preservado |
+| EF02/timeout | Falha distinta em `test_prohibited_module_is_detected[openai]`: timeout observado em 30,2266716 s em vez da categoria esperada; causa da latência não comprovada; limite e asserção preservados |
+| EF04 | 113 passed, um skip de symlink, 18 mutações passed na global final; causa dos 11 erros da LF anterior continua sem prova |
+| EF06 | Segundo failed: teste histórico aplica contrato BK-022 à árvore BK-023; rejeitou `celery_signals.py`; asserção e pins intactos, finding aberto |
+| Coletor | INTERNALERROR G07 anterior remediado por referência local de `monotonic`; controle novo/focal/global aprovados |
+| Identidades globais | Brutos: 5.170 IDs únicos; sanitização original: 5.150; suplemento de XML/JSON reais recupera 5.170 com hashes em 24 nomes colidentes, sem alterar resultados; original preservado |
+| Cleanup | Sete raízes e nove contêineres D-14 removidos após saída dos executores e arquivamento privado; recuperação contida de objetos Git somente leitura registrada; nove históricos presentes/parados; raiz antiga sem manifesto e artefatos privados preservados |
+| Integridade | 416 artefatos anteriores intactos, incluindo 148 P4; JSON/JUnit/seleção/SHA das provas utilizadas conferidos; 12 referências ausentes em cópias B1 herdadas incompletas explicitadas e não usadas como prova |
+| CI | CI-H01 corrigido exclusivamente com `--current bk023`; validação local Linux/LF disponível; GitHub Actions não executado |
+| Pendências | Revisão técnica Claude Code; decisão de coordenação sobre findings; autorização separada para publicação e execução hospedada das duas workflows |
+
+As rodadas anteriores permanecem distintas. CRLF: interrupção deliberada com
+3.217 passed, 65 failed, 252 errors, 65 skipped, 1.568 not_run e 60 deselected.
+Primeira LF: INTERNALERROR/exit 3, com 4.789 passed, 1 failed, 23 errors,
+66 skipped, 289 not_run e 60 deselected. Nenhuma é suíte completa ou aceita.
+O campo `complete` da primeira LF indica chamada do hook final, não todos os
+casos executados. A global final tem zero not_run e watchdog sem timeout.
+
+Os 66 skips finais são 26 de laboratório `test_clarus_eval_*`, 39 de cluster C.2
+não provisionado e um de symlink não permitido no host. Não foram criados
+skips/xfails/quarantine nem relaxadas asserções. R2/R3/R4 não foram repetidos nem
+atribuídos à candidata de dois hashes novos. O suplemento de identidades também
+não é nova execução: preserva seleção, ordem, outcomes, contagens e exit.
+
+A revisão Claude Code deve conferir C01/F07/D-12 e precedência B1/B2/B3, o delta do
+coletor, candidatos/hashes, os dois failed, causalidade EF04, skips, empacotamento
+de identidades e cleanup. G-D14-14 (CI hospedada) e G-D14-15 (revisão independente)
+continuam pendentes. Não declarar encerramento de BK-023.
+
+[Relatório D-14](bk-023-p4-remediation-report.md) ·
+[Resumo R5](bk-023-evidence/p4-d14/resumption-final/r5-final-candidate/summary.json) ·
+[Identidades e hashes do suplemento](bk-023-evidence/p4-d14/resumption-final/r5-final-candidate/identity-preserving/metadata.json) ·
+[Auditoria de integridade](bk-023-evidence/p4-d14/resumption-final/integrity-audit.json) ·
+[Cleanup](bk-023-evidence/p4-d14/resumption-final/cleanup-final.json) ·
+[Índice SHA-256 D-14](bk-023-evidence/p4-d14/sha256.json) ·
+[S-52 LF final](bk-023-evidence/p4-d14/lf-final/s52-remediation.json) ·
+[Runbook](bk-023-p4-runbook.md).

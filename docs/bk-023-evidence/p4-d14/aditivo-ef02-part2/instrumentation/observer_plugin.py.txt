@@ -1,0 +1,115 @@
+"""Passive parent-side timings; delegates exact arguments/results/exceptions.
+
+No scorer/test source or child flags are changed. The subprocess facade is local
+to scoring_client; it never patches the shared subprocess module. Child audit,
+profile, environment and the historical default timeout remain intact.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import threading
+import time
+from types import SimpleNamespace
+
+import pytest
+from host_observer import Host,process_usage
+
+CONFIG=json.loads(Path(os.environ["EF02_OBSERVER_CONFIG"]).read_text())
+OUT=Path(CONFIG["output"])
+class Observer:
+    def __init__(self):
+        self.current=None;self.observations={};self.reports=[];self.fixtures=[];self.stop=threading.Event();self.thread=None
+    def flush(self):
+        def serial(value):
+            if isinstance(value,dict):return {k:serial(v) for k,v in value.items() if not k.startswith("_actual")}
+            if isinstance(value,list):return [serial(v) for v in value]
+            return value
+        (OUT/"observations.json").write_text(json.dumps(serial({"round":CONFIG["round"],"executor_pid":os.getpid(),"reports":self.reports,"observations":self.observations,"fixtures":self.fixtures}),indent=2),encoding="utf-8")
+    def pytest_configure(self,config):
+        OUT.mkdir(exist_ok=False)
+        def sample():
+            host=Host()
+            try:
+                with (OUT/"host-telemetry.jsonl").open("w",encoding="utf-8") as f:
+                    while not self.stop.is_set():
+                        row=host.sample();row["active_nodeid"]=self.current;f.write(json.dumps(row)+"\n");f.flush();self.stop.wait(1)
+            finally:host.close()
+        self.thread=threading.Thread(target=sample,daemon=True);self.thread.start()
+    @pytest.hookimpl(wrapper=True,tryfirst=True)
+    def pytest_collection_modifyitems(self,items):
+        yield
+        actual={i.nodeid:i for i in items}
+        expected=CONFIG["nodeids"]
+        assert len(actual)==len(items)==len(expected) and set(actual)==set(expected)
+        items[:]=[actual[n] for n in expected]
+        assert all(i.get_closest_marker("django_db") is None for i in items)
+        (OUT/"actual-selection.json").write_text(json.dumps([i.nodeid for i in items],indent=2))
+    def pytest_runtest_logstart(self,nodeid,location):
+        self.current=nodeid;self.observations[nodeid]={"nodeid":nodeid,"round":CONFIG["round"],"position":CONFIG["nodeids"].index(nodeid)+1,"candidate_source_map_sha256":CONFIG["source_map_sha256"],"environment_id":CONFIG["environment_id"],"executor_pid":os.getpid(),"start_perf_ns":time.perf_counter_ns(),"calls":[]}
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(self,fixturedef,request):
+        start=time.perf_counter_ns()
+        try:return (yield)
+        finally:
+            self.fixtures.append({"name":fixturedef.argname,"scope":fixturedef.scope,"nodeid":self.current,"start_perf_ns":start,"seconds":(time.perf_counter_ns()-start)/1e9})
+    def pytest_runtest_logreport(self,report):
+        row={"nodeid":report.nodeid,"phase":report.when,"status":report.outcome,"seconds":report.duration}
+        if report.failed:row["exception"]=str(report.longrepr)
+        self.reports.append(row);self.flush()
+    def pytest_runtest_logfinish(self,nodeid,location):
+        self.observations[nodeid]["finish_perf_ns"]=time.perf_counter_ns();self.flush();self.current=None
+    @pytest.fixture(autouse=True)
+    def observe_scoring(self,request,monkeypatch):
+        from apps.documents.evaluation import scoring_client as client
+        obs=self.observations[request.node.nodeid]
+        original=client.run_scoring;exchange=client._exchange
+        real_subprocess=client.subprocess
+        def popen(*args,**kwargs):
+            start=time.perf_counter_ns();process=real_subprocess.Popen(*args,**kwargs)
+            call=obs["calls"][-1]
+            record={"pid":process.pid,"command":args[0] if args else kwargs.get("args"),"popen_start_perf_ns":start,"popen_return_perf_ns":time.perf_counter_ns(),"waits":[],"_actual_process":process}
+            call.setdefault("processes",[]).append(record)
+            actual_wait=process.wait
+            def wait(*a,**kw):
+                t=time.perf_counter_ns();w={"start_perf_ns":t,"timeout_argument":kw.get("timeout") if "timeout" in kw else a[0] if a else None}
+                try:
+                    result=actual_wait(*a,**kw);w["return_code"]=result;return result
+                except BaseException as e:w["exception_type"]=type(e).__name__;raise
+                finally:
+                    w.update(finish_perf_ns=time.perf_counter_ns(),process_usage=process_usage(process));record["waits"].append(w)
+            process.wait=wait
+            return process
+        facade=SimpleNamespace(Popen=popen,PIPE=real_subprocess.PIPE,TimeoutExpired=real_subprocess.TimeoutExpired)
+        def observed_exchange(*args,**kwargs):
+            call=obs["calls"][-1];call["exchange_start_perf_ns"]=time.perf_counter_ns();call["exchange_timeout"]=kwargs["timeout"]
+            assert kwargs["timeout"]==(300 if CONFIG["mode"]=="diagnostic" else 30)
+            try:return exchange(*args,**kwargs)
+            finally:call["exchange_finish_perf_ns"]=time.perf_counter_ns()
+        def observed_run(*args,**kwargs):
+            call={"start_perf_ns":time.perf_counter_ns(),"timeout_argument":kwargs.get("timeout","historical default 30"),"processes":[]};obs["calls"].append(call)
+            try:
+                value=original(*args,**kwargs);call["returned_ok"]=value["ok"];call["runtime"]=value["runtime"];call["evaluation_sha256"]=hashlib.sha256(json.dumps(value["evaluation"],sort_keys=True).encode()).hexdigest();return value
+            except BaseException as e:
+                call.update(exception_type=type(e).__name__,exception_code=getattr(e,"code",None),exception_phase=getattr(e,"phase",None),runtime=getattr(e,"runtime",None));raise
+            finally:
+                call["finish_perf_ns"]=time.perf_counter_ns()
+                for p in call["processes"]:
+                    proc=p["_actual_process"];p["exit_code"]=proc.poll()
+                    if CONFIG["mode"]=="diagnostic":
+                        cache=next((v.split("=",1)[1] for v in p["command"] if v.startswith("pycache_prefix=")),None)
+                        if cache:
+                            # Already removed by TemporaryDirectory at this point;
+                            # absence is recorded, never interpreted as zero I/O.
+                            p["pycache_exists_after_call"]=Path(cache).exists()
+                self.flush()
+        monkeypatch.setattr(client,"subprocess",facade)
+        monkeypatch.setattr(client,"_exchange",observed_exchange)
+        monkeypatch.setattr(client,"run_scoring",observed_run)
+        yield
+    def pytest_sessionfinish(self,session,exitstatus):
+        self.stop.set()
+        if self.thread:self.thread.join(timeout=5)
+        self.flush()
+        (OUT/"session.json").write_text(json.dumps({"exit_code":int(exitstatus),"executor_pid":os.getpid(),"collected":session.testscollected,"mode":CONFIG["mode"]},indent=2))

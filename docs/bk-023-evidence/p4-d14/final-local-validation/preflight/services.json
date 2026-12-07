@@ -1,0 +1,43 @@
+{
+  "services": [
+    {
+      "kind": "pg",
+      "container_id": "28c4d2019d9b6eb701c3e7af0ecaddaed6b491a207e47ad1c2b6305b48b24bc7",
+      "image_tag": "pgvector/pgvector:pg18",
+      "image_id": "sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11",
+      "image_repo_digests": [
+        "pgvector/pgvector@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11"
+      ],
+      "labels_disposable_and_owner_valid": true,
+      "label_purpose": "final-environment-admission",
+      "loopback_port": 57770,
+      "tmpfs": {
+        "/var/lib/postgresql": ""
+      },
+      "new_for_this_round": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "600d87f7a7367fa2906b13e5c155f0b677eb4e21daf40aefafeb3e6e28d86f52",
+      "image_tag": "redis:7.4.11",
+      "image_id": "sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b",
+      "image_repo_digests": [
+        "redis@sha256:44960b3100c48159a66d28c18b0588c193492e25f7551d60e51dd464fc3eca5b"
+      ],
+      "labels_disposable_and_owner_valid": true,
+      "label_purpose": "final-environment-admission",
+      "loopback_port": 57771,
+      "tmpfs": {
+        "/data": ""
+      },
+      "new_for_this_round": true
+    }
+  ],
+  "D12_preflight_passed": true,
+  "PG_system_identifier": "7715479021097361451",
+  "Redis_server_run_id": "330cb0534f092491039f20bd175c82874457ec94",
+  "owning_lab": "normal bk023, before environmental admission; not F07",
+  "representativeness": "both required service processes active with prescribed images/tmpfs/loopback; global database and workloads intentionally not enabled before admission",
+  "B1_B2_B3_final_gates_required_after_environmental_admission": true,
+  "historical_nine_preserved": true
+}

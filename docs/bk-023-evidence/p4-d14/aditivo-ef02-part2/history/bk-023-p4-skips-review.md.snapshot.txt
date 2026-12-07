@@ -1,0 +1,101 @@
+# BK-023 P4 — consolidação dos 66 skips da R5 histórica D-14
+
+Esta análise documental integra somente a primeira parte do aditivo D-14. Não
+executa os testes omitidos nem concede dispensa de requisitos. A origem é a R5
+`resumption-final`: 5.102 passed, 2 failed, 66 skipped, 0 errors e 0 not_run.
+Esses resultados pertencem à candidata anterior ao import EF06 corrigido.
+
+A [lista nominal com razões](bk-023-evidence/p4-d14/resumption-final/skips.json)
+e o JUnit real conservam **26 + 39 + 1 = 66**. Os 60 deselected são uma categoria
+separada, incluindo o C01 histórico substituído 1:1. Não foram adicionados skips,
+xfails ou quarantine neste aditivo. Nenhum skip conta como requisito executado.
+
+## Matriz de requisitos e lacunas
+
+| Grupo observado | Requisitos visados pelos testes omitidos | Provas complementares já executadas | Lacuna remanescente / critério de bloqueio |
+|---|---|---|---|
+| **26 PostgreSQL/pgvector**: 17 de `test_evaluation_phase_c_postgres.py` + 9 de `test_evaluation_phase_c_hardening_postgres.py` | Preparação/reuso do corpus, processamento/indexação reais, busca/resposta com escopo e orçamento; recusas de corpus/identidade divergentes; reserva de custo/retry/interrupção; papel de avaliação sem privilégios e sensibilidade do guard | Global anterior: 58 casos C e 28 hardening aprovados, sobretudo contratos e fronteiras simuladas. R2/R3 têm provas próprias de pipeline/isolamento com PostgreSQL. Isso é cobertura parcial de propriedades relacionadas | **Não executados** nessa R5: integração do laboratório de avaliação com `test_clarus_eval_*`, sessão de papel próprio e DDL de privilégios. Bloqueia alegar cobertura integral dessas propriedades. Se forem exigidas para aceite, é necessária execução própria válida ou decisão expressa de escopo da coordenação; os perfis sistêmicos não são equivalência automática |
+| **39 PostgreSQL C.2**: `test_evaluation_phase_c2_postgres.py` | Login real da aplicação sem privilégios; associação direta/transitiva a papéis; metadados de catálogo; rechecagem de conexão/sessão e antes de SQL/provider; propriedade real de chunks; sensibilidade de mutações | Global anterior: 11 casos C.2 determinísticos aprovados; R2/R3 preservam suas provas de isolamento. Não comprovam as mesmas operações de associação/login/catálogo C.2 | **Não executados** os cenários reais C.2 no cluster identificado. Bloqueia declarar cumpridos R1–R7/C.2 de integração e controles reais de propriedade de chunks apenas a partir das simulações. Execução específica ou decisão expressa continua pendente |
+| **1 symlink**: `test_H1_symlink_escape`, em EF04 | Recusar manifesto cujo caminho atravessa um symlink real para fora da raiz permitida | EF04 anterior: 113 passed, incluindo controles de traversal/manifesto, e 18 mutações aprovadas. Os controles lexicais não substituem o comportamento de resolução de um link real | O host recusou criar o symlink antes da asserção de recusa. Bloqueia alegar exercício desse vetor de filesystem. Para comprovar o requisito, usar ambiente isolado que permita symlinks, com o teste inalterado; este aditivo não o executa |
+
+Os rótulos Cxx/HCxx/C.2 são os requisitos internos do laboratório de avaliação.
+R1–R7 nos testes C.2 não são os perfis sistêmicos R1–R5. As provas complementares
+acima são históricas e explicitamente parciais; não são novos resultados da
+candidata do aditivo.
+
+## Decomposição e precondições: 26 = 17 + 9
+
+A razão observada nos 26 foi `Requires an explicitly disposable
+test_clarus_eval_* database`. A fixture `live_options` recusa o nome F07 da R5
+antes das operações específicas desses testes. Não se deve renomear o banco R5
+nem remover o guard para reduzir a contagem de skips.
+
+| Casos | Obrigações identificadas no código dos testes |
+|---|---|
+| 17 de fase C PostgreSQL | C23 processamento/indexação repetidos sem custo extra; busca e resposta reais com escopo/orçamento; C04 documento extra; C05/C24 seis incompatibilidades de corpus; C02 marcador do servidor; C07 isolamento; C16 orçamento; C17 retry/reserva ambígua; C18 autenticação; C21 interrupção; variante de embedding e dados reais disfarçados por slug reservado |
+| 9 de hardening PostgreSQL | HC05 positivo com papel sem privilégios; HC06/07/08 para quatro condições (`SUPERUSER`, ownership, `CREATEDB`, `CREATEROLE`) com guard ativo e mutação removendo-o, incluindo restauração |
+
+Execução futura exige **outro laboratório descartável**, banco de teste
+`test_clarus_eval_*`, PostgreSQL/pgvector, corpus/fixtures sintéticos, marker e
+identidade próprios. Os nove casos de hardening também exigem
+`CLARUS_DISPOSABLE_PG_CLUSTER` com prefixo `clarus_hc_` e `SHOW cluster_name`
+coincidente. Essa segunda precondição não chegou a ser a razão desses nove skips:
+a precondição de banco falhou primeiro. Não basta trocar uma variável ou usar
+cluster compartilhado/histórico. Há DDL de papel e ownership; requer provisionamento
+próprio, autoridade/identidade positivas e cleanup específico antes de executar.
+Nenhum recurso desse laboratório foi criado nesta parte do aditivo.
+
+## Decomposição e precondições: 39 C.2
+
+A razão foi `Requires a provisioned disposable PostgreSQL C.2 cluster`.
+A fixture `app_env` requer `CLARUS_DISPOSABLE_PG_CLUSTER=clarus_hc_*`, cluster_name
+exato, banco `test_clarus_eval_*`, login inicial de administração e transação
+adequada. Depois cria login/papéis próprios, muda ownership/comentário do banco,
+confere a conexão realmente autenticada e restaura as alterações no teardown.
+Esses efeitos não são autorizados em recursos históricos ou compartilhados.
+
+| Casos | Família de obrigação |
+|---:|---|
+| 8 | Associações diretas/transitivas a quatro classes de papel recusadas antes de escrita/provider |
+| 6 | M1: remoção do guard detectada nas associações especificadas |
+| 4 | R6: associação permanece relevante mesmo sem SET/INHERIT |
+| 1 | R5 interno: login real sem privilégios prepara e executa a avaliação |
+| 4 | Política não é ampliada para proibições não aprovadas (`BYPASSRLS`, `REPLICATION` e dois papéis de filesystem/programa) |
+| 3 | Mudança de conexão, associação dentro da operação e rechecagem antes do provider |
+| 4 | R7: metadados ausentes/malformados recusados |
+| 1 | Falha real de permissão de catálogo e classificação operacional |
+| 1 | Identidade de sessão após SET ROLE |
+| 6 | C2.11–14: propriedade real de chunks, incluindo os cinco negativos e positivo especificados |
+| 1 | M2: confiar apenas na origem declarada é detectado |
+| **39** | Total, sem duplicar parâmetros |
+
+Os testes C.2 determinísticos de exceções/retry/holdout não executam esse catálogo
+de roles real. Os guards próprios C01/F07 protegem outros recursos e identidades;
+também não substituem esse laboratório. A lista nominal original permanece a prova
+da população omitida, sem coleta ou execução nova desses 39 casos.
+
+## Symlink e condições de aceite
+
+O caso EF04 cria um link real e chama a reavaliação esperando recusa. O skip é
+levantado no `OSError` de criação, antes dessa asserção. Portanto não comprova nem
+uma falha de produto nem que o guard de symlink foi exercitado com sucesso. A
+lacuna é específica; não invalida os 113 resultados positivos já observados nem
+os converte em substitutos do caso omitido.
+
+Critérios que permanecem explícitos para revisão e coordenação:
+
+1. Não declarar os 66 como aprovados/executados; não confundir com deselections.
+2. Se o aceite exigir todas essas integrações/propriedades, os respectivos skips
+   são bloqueantes até prova válida ou decisão expressa e delimitada de escopo.
+3. Não há, neste pedido, dispensa formal transcrita para esses 66 requisitos.
+   O uso histórico de `--allow-historical-skips` permite registrar a execução;
+   não constitui aceite de cobertura nem autorização para skips novos.
+4. Serviço ausente nos novos cenários BK-023 continua sendo falha de preflight,
+   não skip silencioso. Não alterar nomes/guards/pins/asserts para fabricar verde.
+5. A R5 histórica continua vermelha por EF02 e EF06. A correção EF06 aprovada e
+   validada focalmente agora não reescreve aquela R5 nem prova uma R5 nova verde.
+   EF02, causalidade histórica EF04, revisão independente e CI hospedada continuam
+   com seus estados específicos no checkpoint.
+
+Esta parte encerra a **consolidação documental**, sem executar esses laboratórios,
+o caso de symlink, os 30 testes EF02, o diagnóstico de 300 segundos ou R5 global.

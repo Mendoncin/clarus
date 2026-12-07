@@ -1,0 +1,875 @@
+{
+  "scenario": "S50",
+  "distinct_mutations": 13,
+  "detected": 13,
+  "restored": 13,
+  "matrix": [
+    {
+      "mutation": "M-P1-01",
+      "source": "apps/documents/indexing.py",
+      "test": "test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "expected_assertion": "UNAUTHORIZED_SOURCE",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 41.72,
+      "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 7.79966729998705,
+          "exception_message": "AssertionError: UNAUTHORIZED_SOURCE",
+          "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+          "line": 432
+        }
+      ],
+      "mutant_sha256": "b97fee9be945871ee380c23b5b5d71e40572078be8a9a1a7ace0a628573337f0",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P1-01/mutant.xml",
+          "raw_junit_sha256": "5bf194600b35f40347c98ed32a4a391e3888ec9f27fd8522678dcd993ada1dc9",
+          "published_junit_sha256": "2ecd905d8a8dac3e867f061f61b685b0ed2b1fce2b6c4716ebdda0525c112e09",
+          "pytest_duration_seconds": 19.755,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P1-01/restored.xml",
+          "raw_junit_sha256": "664ce3d5d1c1deff3da13dc0bcbfb6f2b8b38e44688563b7868c0b5f452f09f1",
+          "published_junit_sha256": "664ce3d5d1c1deff3da13dc0bcbfb6f2b8b38e44688563b7868c0b5f452f09f1",
+          "pytest_duration_seconds": 12.536,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat]"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P1-02",
+      "source": "apps/documents/indexing.py",
+      "test": "test_systemic_isolation.py::test_S08_reassign_assistant",
+      "expected_assertion": "UNAUTHORIZED_SOURCE",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 28.95,
+      "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 4.791289199987659,
+          "exception_message": "AssertionError: UNAUTHORIZED_SOURCE",
+          "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+          "line": 432
+        }
+      ],
+      "mutant_sha256": "e299718570614e39fa24d04479cc4368edbcbb68c9f9563b984045413d5bbe61",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P1-02/mutant.xml",
+          "raw_junit_sha256": "705189b8ebe9b6aaab07e7d6d51a948b2fbc7f427d52d5a6b284d23c1fb0fbeb",
+          "published_junit_sha256": "e3cd624e4461e4e9a40e643757128ac4af9ad631b0800b1d85beadafc2a77e44",
+          "pytest_duration_seconds": 10.995,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P1-02/restored.xml",
+          "raw_junit_sha256": "95f8a258fe06c3a021cbd253b715fb1620796a126cfae8b48c171a6e3c584371",
+          "published_junit_sha256": "95f8a258fe06c3a021cbd253b715fb1620796a126cfae8b48c171a6e3c584371",
+          "pytest_duration_seconds": 9.577,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P1-03",
+      "source": "apps/documents/indexing.py",
+      "test": "test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "expected_assertion": "CHUNK_INSTITUTION_MISMATCH",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 28.83,
+      "original_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "restored_sha256": "a46af2823296eff7e52b946ac74454a27e2f5436bef89d14fd1d4dc88cb05a30",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 4.180982700025197,
+          "exception_message": "AssertionError: CHUNK_INSTITUTION_MISMATCH",
+          "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+          "line": 303
+        }
+      ],
+      "mutant_sha256": "76834edd5fbb8ea7150dde5bcd7bdfe1fa0a78340413123d59823d1792f50bcd",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P1-03/mutant.xml",
+          "raw_junit_sha256": "bce5423ebf41448b30a3d43c54c447ae13af982754e6aec95e9c3b2422edb9b2",
+          "published_junit_sha256": "1a393e5f9ce917cbf8ae2a0fd021ee4bd46457792cdc9a39bbd5cab995cec687",
+          "pytest_duration_seconds": 10.937,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P1-03/restored.xml",
+          "raw_junit_sha256": "a1f9b5f258b767264db83b50b42e29eb4f219388ce8646d888f948f7eb8b77b5",
+          "published_junit_sha256": "a1f9b5f258b767264db83b50b42e29eb4f219388ce8646d888f948f7eb8b77b5",
+          "pytest_duration_seconds": 10.078,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P1-04",
+      "source": "apps/documents/rag.py",
+      "test": "test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "expected_assertion": "SOURCES_NOT_SELECTED",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 29.95,
+      "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "restored_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 4.412669700017432,
+          "exception_message": "AssertionError: SOURCES_NOT_SELECTED",
+          "location": "[private]\\backend\\tests\\systemic_fixtures.py",
+          "line": 430
+        }
+      ],
+      "mutant_sha256": "78ec624413d24a47f8060759880992a488e64bb34e08f6d321d375dae4ea1be1",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P1-04/mutant.xml",
+          "raw_junit_sha256": "03029ee1d9f13fb4872a2588e7560d7cf65617cf32ec3a891fe104053930d1cc",
+          "published_junit_sha256": "7d1d2747115c4decdf3402c721a98930c6a878657b384e8e2fb94c58f16e2d25",
+          "pytest_duration_seconds": 10.959,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P1-04/restored.xml",
+          "raw_junit_sha256": "64860b1b6545a28de931fe416dd7e8e69abe05767019e332d2e030fd1b778bcb",
+          "published_junit_sha256": "64860b1b6545a28de931fe416dd7e8e69abe05767019e332d2e030fd1b778bcb",
+          "pytest_duration_seconds": 11.155,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-R-01",
+      "source": "config/observability/jobs.py",
+      "test": "test_systemic_broker.py::test_S20_real_connection_refused",
+      "expected_assertion": "PUBLISH_FAILURE_EVENT_MISSING",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 29.62,
+      "original_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+      "restored_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 4.388136299996404,
+          "exception_message": "AssertionError: PUBLISH_FAILURE_EVENT_MISSING\nassert ([])",
+          "location": "[private]\\backend\\tests\\test_systemic_broker.py",
+          "line": 43
+        }
+      ],
+      "mutant_sha256": "0770a0da3e992994b3aabcc0f1b014262e7a3592be835278753d017bf34553ef",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-R-01/mutant.xml",
+          "raw_junit_sha256": "dcb8957a26f1139504c8853fb046b5d5ee5c79f6a57759a3669e8028dfe35373",
+          "published_junit_sha256": "9024770f1ce5553dc959e41317f221b4398ce05ce58d18c3c0af531f6d0938b8",
+          "pytest_duration_seconds": 11.393,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-R-01/restored.xml",
+          "raw_junit_sha256": "e627dada39a2ce52a0aa650f00fad2dfc337177e6e304bd330deb65a57bba3f8",
+          "published_junit_sha256": "e627dada39a2ce52a0aa650f00fad2dfc337177e6e304bd330deb65a57bba3f8",
+          "pytest_duration_seconds": 10.201,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_broker.py::test_S20_real_connection_refused"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-R-02-silent",
+      "source": "config/observability/jobs.py",
+      "test": "test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "expected_assertion": "SILENT_PUBLISH_EVENT_MISSING",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 40.65,
+      "original_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+      "restored_sha256": "4c78fe2a0ff09aaf6a583ad68243eb015ddbc32f589ddc5ac4516a93d7141c52",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 8.996046699990984,
+          "exception_message": "AssertionError: SILENT_PUBLISH_EVENT_MISSING\nassert []",
+          "location": "[private]\\backend\\tests\\test_systemic_broker.py",
+          "line": 178
+        }
+      ],
+      "mutant_sha256": "0770a0da3e992994b3aabcc0f1b014262e7a3592be835278753d017bf34553ef",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-R-02-silent/mutant.xml",
+          "raw_junit_sha256": "a01a776828594b3fc3491c13896a65013e1c4b1fcc15281724bb945364ad815a",
+          "published_junit_sha256": "c322f5b82109b963e245c36d2a693c0bf3b7739346dda7a38032780036baab60",
+          "pytest_duration_seconds": 15.666,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-R-02-silent/restored.xml",
+          "raw_junit_sha256": "7cdc42a30f7bb2ebc9e0bfca980cf1e5227a43108217a0b779a7870f0a61f8f7",
+          "published_junit_sha256": "7cdc42a30f7bb2ebc9e0bfca980cf1e5227a43108217a0b779a7870f0a61f8f7",
+          "pytest_duration_seconds": 16.896,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_broker.py::test_S21_silent_broker_external_watchdog"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-R-03-rejected",
+      "source": "config/observability/celery_signals.py",
+      "test": "test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "expected_assertion": "RETRY_PUBLICATION_EVENT_MISSING",
+      "detected": true,
+      "exit": 1,
+      "restored_exit": 0,
+      "seconds": 57.44,
+      "original_sha256": "b173933d224eb6da20670c01af4b5155d5f033668b3dd7b6fcf5584b1d36ae9d",
+      "restored_sha256": "b173933d224eb6da20670c01af4b5155d5f033668b3dd7b6fcf5584b1d36ae9d",
+      "worktree_preserved": true,
+      "detection_basis": "actual call-phase AssertionError, not log/source substring",
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 15.435089200007496,
+          "exception_message": "AssertionError: RETRY_PUBLICATION_EVENT_MISSING\nassert 0 == 1\n +  where 0 = len([])",
+          "location": "[private]\\backend\\tests\\test_systemic_retry.py",
+          "line": 238
+        }
+      ],
+      "mutant_sha256": "c3f3788ccd59a39b9218292c86df9cd1eda3db0684c38c9e8c5df11392749872",
+      "environment": "owned P1 containers; disposable source copy",
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-R-03-rejected/mutant.xml",
+          "raw_junit_sha256": "1955579f9935a5314e652f1317ad677c35dd465b1c875549d6bcf612ee0d46d7",
+          "published_junit_sha256": "e801ea103c746db7e5757f6c43331625c7c126fcfb12fdb2c9559daa68387481",
+          "pytest_duration_seconds": 23.618,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-R-03-rejected/restored.xml",
+          "raw_junit_sha256": "a7d85e17665217af790e3cafada6d2588c6e7ee4a5553e097e7b57d722df4e86",
+          "published_junit_sha256": "a7d85e17665217af790e3cafada6d2588c6e7ee4a5553e097e7b57d722df4e86",
+          "pytest_duration_seconds": 20.083,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_retry.py::test_S44_retry_republication_broker_failure_diagnostic"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-bypass-generation",
+      "source": "apps/documents/rag.py",
+      "expected_assertion": "P3_REAL_SDK_GENERATION_MISSING",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": null,
+        "code": null,
+        "observedCheck": null
+      },
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 10.962395699985791,
+          "exception_message": "AssertionError: P3_REAL_SDK_GENERATION_MISSING\nassert 0 == 1\n +  where 0 = len([])",
+          "location": "[private]\\backend\\tests\\test_systemic_browser.py",
+          "line": 86
+        }
+      ],
+      "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "mutant_sha256": "6397fd5f1175ed8f2502efa87905ff72e3ea3b0529a68ac7800ea146f4d2e246",
+      "restored_exit": 0,
+      "restored_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-bypass-generation/mutant.xml",
+          "raw_junit_sha256": "3d3aba1215e26cc84f7d07601af029fc6dd69d60644e575a271c608847b27177",
+          "published_junit_sha256": "c8bf04d7f88298046e51d3458ef2763b5898cbcd634f1ed57836d4a5cd9f3dff",
+          "pytest_duration_seconds": 17.437,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-bypass-generation/restored.xml",
+          "raw_junit_sha256": "4e64217a750dc7cd9804b95364bcce5003768bcc54dcbe04ef9c57fbbbc4ec04",
+          "published_junit_sha256": "4e64217a750dc7cd9804b95364bcce5003768bcc54dcbe04ef9c57fbbbc4ec04",
+          "pytest_duration_seconds": 13.302,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-fixed-answer",
+      "source": "apps/documents/rag.py",
+      "expected_assertion": "P3_DOM_EVIDENCE_MISSING",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "observedCheck": null
+      },
+      "executed_failures": [],
+      "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "mutant_sha256": "87a98724d4ac03f79a29a27dc783f8d4f642861477acdf1a7b796e2f19f83be0",
+      "restored_exit": 0,
+      "restored_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-fixed-answer/mutant.xml",
+          "raw_junit_sha256": "0a1a0b323a092d8b5388e3202a38b497c4601c7ae94cb238cc9552a2ea7b3422",
+          "published_junit_sha256": "8eb2884f7ad8e523838a0a1bacf1bceceb49051317559854c6a2acc6a2a6849a",
+          "pytest_duration_seconds": 15.139,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-fixed-answer/restored.xml",
+          "raw_junit_sha256": "27a1fea5144bca8f90015aea46abe7466866c4e321effb1802d058267ffbc4dc",
+          "published_junit_sha256": "27a1fea5144bca8f90015aea46abe7466866c4e321effb1802d058267ffbc4dc",
+          "pytest_duration_seconds": 16.153,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-foreign-source",
+      "source": "apps/documents/rag.py",
+      "expected_assertion": "P3_SOURCES_NOT_SELECTED",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": null,
+        "code": null,
+        "observedCheck": null
+      },
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 9.61037340000621,
+          "exception_message": "AssertionError: P3_SOURCES_NOT_SELECTED\nassert ({1} and {3} == {1}\n  \n  Extra items in the left set:\n  3\n  Extra items in the right set:\n  1\n  \n  Full diff:...\n  \n  ...Full output truncated (6 lines hidden), use '-vv' to show)",
+          "location": "[private]\\backend\\tests\\test_systemic_browser.py",
+          "line": 82
+        }
+      ],
+      "original_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "mutant_sha256": "cd7a8dcf42ebc4f8237394a300b419918ea9bb1181e6e2fb4a58786476947341",
+      "restored_exit": 0,
+      "restored_sha256": "65f15facac7699116566920de62c86746f6b91c10bfdd282066ad41a9af6ed1e",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-foreign-source/mutant.xml",
+          "raw_junit_sha256": "47bb51ddc77dabb2e5181dcd6287fad905f60acdf3c64982c5d6b3991080496d",
+          "published_junit_sha256": "a16cd4bd4a6f0dd0e0993b73915ad8db4fedfb57cb1443b16136c2b99e2334fd",
+          "pytest_duration_seconds": 16.138,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-foreign-source/restored.xml",
+          "raw_junit_sha256": "a8aebf988f9772a77407f52a56bf3a5bd0352d53857fc3289824e154707eb643",
+          "published_junit_sha256": "a8aebf988f9772a77407f52a56bf3a5bd0352d53857fc3289824e154707eb643",
+          "pytest_duration_seconds": 14.414,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-feedback-association",
+      "source": "apps/conversations/feedback.py",
+      "expected_assertion": "P3_FEEDBACK_MESSAGE_MISSING",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": null,
+        "code": null,
+        "observedCheck": null
+      },
+      "executed_failures": [
+        {
+          "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+          "phase": "call",
+          "status": "failed",
+          "seconds": 9.002512200007914,
+          "exception_message": "AssertionError: P3_FEEDBACK_MESSAGE_MISSING\nassert (None)",
+          "location": "[private]\\backend\\tests\\test_systemic_browser.py",
+          "line": 138
+        }
+      ],
+      "original_sha256": "326e4dcb742e8203a8ff47eba427044495dd2e28343bd12bc73b335bfd69e8e7",
+      "mutant_sha256": "2dca695a71f2f16767ad94d9446fc51e6720c1f34d559aae7615154147d3a365",
+      "restored_exit": 0,
+      "restored_sha256": "326e4dcb742e8203a8ff47eba427044495dd2e28343bd12bc73b335bfd69e8e7",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-feedback-association/mutant.xml",
+          "raw_junit_sha256": "3727cfa577045a8396d1d447974edaf853e0954701b40ea2e1f653879d3f6edd",
+          "published_junit_sha256": "b83bcbe88a43f871980dcf18559322e2dcb8b08c4c20b36c8584af9b6c800ea9",
+          "pytest_duration_seconds": 15.942,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-feedback-association/restored.xml",
+          "raw_junit_sha256": "2662de5071bebd34d360d8d7f5ec78303903041156d9e07e993426ab04befa47",
+          "published_junit_sha256": "2662de5071bebd34d360d8d7f5ec78303903041156d9e07e993426ab04befa47",
+          "pytest_duration_seconds": 14.192,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-host-csp",
+      "source": "tests/systemic_browser_support.py",
+      "expected_assertion": "P3_HOST_CSP_NOT_BLOCKED",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": "Error",
+        "code": null,
+        "observedCheck": "P3_HOST_CSP_NOT_BLOCKED"
+      },
+      "executed_failures": [],
+      "original_sha256": "dbb98961fd29778f9fa8f462388a100960ba98482e913ec8370a6003951bc42b",
+      "mutant_sha256": "36222d7871373dddad89c14767b83407f521f53f777739d3438f94483d103b0a",
+      "restored_exit": 0,
+      "restored_sha256": "dbb98961fd29778f9fa8f462388a100960ba98482e913ec8370a6003951bc42b",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-host-csp/mutant.xml",
+          "raw_junit_sha256": "20adeddf26274b047dabab8f678a6826a87556f8d31cb1a97c609b09c7531828",
+          "published_junit_sha256": "14d567175fe7b147f9e6f0489b3c051223ae8c09015cbdfd119f96dc90d07e30",
+          "pytest_duration_seconds": 41.317,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-host-csp/restored.xml",
+          "raw_junit_sha256": "695b43e9db3114bd77f7fe4e3bf232a9eae46ebe341ab22fe85310e92569b070",
+          "published_junit_sha256": "695b43e9db3114bd77f7fe4e3bf232a9eae46ebe341ab22fe85310e92569b070",
+          "pytest_duration_seconds": 29.109,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+          ]
+        }
+      }
+    },
+    {
+      "mutation": "M-P3-artificial-network",
+      "source": "tests/js/systemic-browser.mjs",
+      "expected_assertion": "P3_REAL_NETWORK_EVENT_MISSING",
+      "exit": 1,
+      "detected": true,
+      "detection_basis": "executed pytest assertion or structured Chrome assertion/condition deadline",
+      "browser_failure": {
+        "name": "Error",
+        "code": null,
+        "observedCheck": "P3_REAL_NETWORK_EVENT_MISSING"
+      },
+      "executed_failures": [],
+      "original_sha256": "76138cfc02fae15a99ba2db78c3407e9b8ab67ff222402142353b0324db27b15",
+      "mutant_sha256": "971933d1b2dbaffc1f3e3f53723d01905f8019b66b369821e14f093bd9e3cf74",
+      "secondary_source": "apps/widget/static/widget/js/api.js",
+      "secondary_original_sha256": "b0a4bc341ba0e5a78b1ca20b03c08aaf318f4c75947b7787cc64d30363c08760",
+      "secondary_mutant_sha256": "5d41d51245d07b7c30a880f90ee926c1653cc50770a625423cab3d46406e8f04",
+      "secondary_restored_sha256": "b0a4bc341ba0e5a78b1ca20b03c08aaf318f4c75947b7787cc64d30363c08760",
+      "secondary_worktree_preserved": true,
+      "restored_exit": 0,
+      "restored_sha256": "76138cfc02fae15a99ba2db78c3407e9b8ab67ff222402142353b0324db27b15",
+      "worktree_preserved": true,
+      "actual_call_assertion_verified": true,
+      "actual_call_assertion_nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "executors": {
+        "mutant": {
+          "junit": "s50-executors/M-P3-artificial-network/mutant.xml",
+          "raw_junit_sha256": "3dfc75d85e501e6ceb544680b32cafbff4101d29bea9cd247e7353a200cdaa25",
+          "published_junit_sha256": "9d809c74a8824b1f28bb73ba7aafdde4eef749d44e35596c01b8a96e105c31fe",
+          "pytest_duration_seconds": 33.151,
+          "exit_code": 1,
+          "counts": {
+            "passed": 0,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+          ]
+        },
+        "restored": {
+          "junit": "s50-executors/M-P3-artificial-network/restored.xml",
+          "raw_junit_sha256": "4d5824b70783e19cd01351961eca3e081e96fe49c2d49dbdfa00e26a78e5ac17",
+          "published_junit_sha256": "4d5824b70783e19cd01351961eca3e081e96fe49c2d49dbdfa00e26a78e5ac17",
+          "pytest_duration_seconds": 16.52,
+          "exit_code": 0,
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "not_run": 0,
+            "deselected": 0
+          },
+          "selected": [
+            "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+          ]
+        }
+      }
+    }
+  ],
+  "historical_P2_eight_mutations": "reused historical evidence, not reexecuted",
+  "redundant_scope_mutations": "not counted individually; simultaneous scope removal exercises non-equivalent observable behavior",
+  "extra_repetition": "M-P3-artificial-network repeated to verify exact secondary-file restoration; not a fourteenth distinct mutation",
+  "false_marker_control": "real pytest assertion DIFFERENT_ASSERTION; printed MARKER_IN_SOURCE rejected by detector",
+  "coverage_claim": "sensitivity only for this finite matrix, no general defect coverage percentage",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "environment": "environment.json",
+  "services": "same exclusively owned auxiliary PostgreSQL/Redis identities recorded in r4/summary.json; no production resources",
+  "scope": "13 distinct injected defects, each with one real failed call assertion and a green restoration; overlaps are not unique acceptance tests"
+}

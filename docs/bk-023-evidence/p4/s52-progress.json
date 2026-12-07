@@ -1,0 +1,47 @@
+[
+  {
+    "run": "r3-fixed-01",
+    "exit_code": 0,
+    "summary": 0,
+    "counts": {
+      "passed": 47,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 355.855985,
+    "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+  },
+  {
+    "run": "r3-fixed-02",
+    "exit_code": 0,
+    "summary": 0,
+    "counts": {
+      "passed": 47,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 335.45732,
+    "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+  },
+  {
+    "run": "r3-fixed-reverse",
+    "exit_code": 0,
+    "summary": 0,
+    "counts": {
+      "passed": 47,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 326.882768,
+    "cleanup": "passed; services retained for consecutive runs, caller owns final disposal"
+  }
+]

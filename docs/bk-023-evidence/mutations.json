@@ -1,0 +1,54 @@
+[
+  {
+    "mutation": "M-P1-02",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_isolation.py::test_S08_reassign_assistant",
+    "expected_assertion": "UNAUTHORIZED_SOURCE",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 49.98,
+    "original_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+    "mutant_sha256": "e299718570614e39fa24d04479cc4368edbcbb68c9f9563b984045413d5bbe61",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-03",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+    "expected_assertion": "CHUNK_INSTITUTION_MISMATCH",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 43.85,
+    "original_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+    "mutant_sha256": "76834edd5fbb8ea7150dde5bcd7bdfe1fa0a78340413123d59823d1792f50bcd",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-04",
+    "source": "apps/documents/rag.py",
+    "test": "test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates",
+    "expected_assertion": "SOURCES_NOT_SELECTED",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 37.79,
+    "original_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+    "mutant_sha256": "78ec624413d24a47f8060759880992a488e64bb34e08f6d321d375dae4ea1be1",
+    "environment": "owned P1 containers; disposable source copy"
+  },
+  {
+    "mutation": "M-P1-01",
+    "source": "apps/documents/indexing.py",
+    "test": "test_systemic_isolation.py::test_S03_competitive_isolation[chat]",
+    "expected_assertion": "UNAUTHORIZED_SOURCE",
+    "detected": true,
+    "exit": 1,
+    "restored_exit": 0,
+    "seconds": 110.49,
+    "original_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+    "mutant_sha256": "b97fee9be945871ee380c23b5b5d71e40572078be8a9a1a7ace0a628573337f0",
+    "environment": "owned P1 containers; disposable source copy"
+  }
+]

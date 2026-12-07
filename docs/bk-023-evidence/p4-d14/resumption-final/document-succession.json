@@ -1,0 +1,20 @@
+{
+  "documents": {
+    "bk-023-p4-remediation-report.md": {
+      "pre_resumption_sha256": "6e9b50ad9b0dca580be95d7939c5b143fa038c5d4e1eb7abc54122ce615b2418",
+      "current_sha256": "2e08ed8048e7f60182f4cd6c46fef6565ae8741f8d70bf5c86b1e9b28ec9f283",
+      "pre_resumption_private_snapshot_preserved": true
+    },
+    "bk-023-p4-runbook.md": {
+      "pre_resumption_sha256": "2bb0f9f1cfa1fc5611c977c660308227c5195e9dad6811bdaceb2a82adfe3c0f",
+      "current_sha256": "89b07daa0483289ae5fbd9948296538776668be0ff9e530575969a31582d6a87",
+      "pre_resumption_private_snapshot_preserved": true
+    },
+    "bk-023-p4-coordination-checkpoint.md": {
+      "pre_resumption_sha256": "322b3f81d7d90bb21c6895ca6cc001da0de20f20572f2a98482dbbf9119158eb",
+      "current_sha256": "ab125b58d0d287c5652eab51b1a4f6321aa502c66485f1091b7af6873f2077ac",
+      "pre_resumption_private_snapshot_preserved": true
+    }
+  },
+  "P4_original_history_snapshots_unchanged": true
+}

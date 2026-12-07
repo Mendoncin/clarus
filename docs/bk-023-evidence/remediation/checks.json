@@ -1,0 +1,9 @@
+{
+  "ruff_check": "passed",
+  "ruff_format": "519 files already formatted",
+  "git_diff_check": "passed",
+  "literal_personal_paths": [],
+  "runtime_path_public": false,
+  "ignored_raw_originals": true,
+  "warnings_in_ten_rounds": 0
+}

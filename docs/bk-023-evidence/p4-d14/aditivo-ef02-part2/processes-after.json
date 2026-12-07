@@ -1,0 +1,12 @@
+[
+  {
+    "ProcessId": 21024,
+    "ParentProcessId": 15408,
+    "CommandLine": "python.exe -B docs/bk-023-evidence/local-only/p4/d14/aditivo-ef02-part2/finalize_resources.py"
+  },
+  {
+    "ProcessId": 8300,
+    "ParentProcessId": 21024,
+    "CommandLine": "python.exe -B docs/bk-023-evidence/local-only/p4/d14/aditivo-ef02-part2/finalize_resources.py"
+  }
+]

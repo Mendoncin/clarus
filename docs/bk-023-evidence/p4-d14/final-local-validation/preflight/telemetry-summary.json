@@ -1,0 +1,37 @@
+{
+  "committed_bytes_min": 15506378752.0,
+  "committed_bytes_max": 16029995008.0,
+  "commit_limit_bytes": 17588965376.0,
+  "page_faults_per_second_mean": 39286.96102357353,
+  "page_reads_per_second_mean": 941.1091962112833,
+  "pages_input_per_second_mean": 1246.1921612206042,
+  "disk_queue_max": 5.0,
+  "process_groups_last": {
+    "WSL_vmmem": {
+      "working_set_bytes": 611688448.0,
+      "observed_process_instances": 1,
+      "cpu_percent_all_logical_cores": 4.689030968611252,
+      "IO_data_bytes_per_second": 0.0
+    },
+    "Docker": {
+      "working_set_bytes": 216346624.0,
+      "observed_process_instances": 2,
+      "cpu_percent_all_logical_cores": 0.0,
+      "IO_data_bytes_per_second": 0.0
+    },
+    "OneDrive": {
+      "working_set_bytes": 331694080.0,
+      "observed_process_instances": 1,
+      "cpu_percent_all_logical_cores": 82.83954711213211,
+      "IO_data_bytes_per_second": 1816.3556424347887
+    },
+    "Defender": {
+      "working_set_bytes": 141729792.0,
+      "observed_process_instances": 2,
+      "cpu_percent_all_logical_cores": 0.0,
+      "IO_data_bytes_per_second": 0.0
+    }
+  },
+  "counter_initialization_errors": {},
+  "global_R5_during_telemetry": false
+}

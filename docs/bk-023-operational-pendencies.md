@@ -1,0 +1,70 @@
+# BK-023 — Pendências operacionais independentes
+
+Origem: **BK-023 D-20** e **BK-023 D-21**, de 06/12/2026, aditivo à D-14. Ver o [registro de encerramento](bk-023-closure-report.md).
+
+Estas pendências não fazem parte da aceitação funcional do BK-023 e **não estão cumpridas**. Elas não abrem um novo épico. Cada uma tem uma condição de conclusão finita, e nenhuma cria gate novo além dos que já existem.
+
+| ID | Pendência | Origem | Bloqueia | Estado |
+|---|---|---|---|---|
+| OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
+| OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
+| OP-03 | CI hospedada (G-D14-14) | D-14, adiada pela D-21 | **Integração (merge) do PR** | ABERTA |
+| OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
+
+## OP-01 — Qualificação operacional D-12
+
+**Situação.** O piloto D-12 Linux parou antes de selar a imagem e antes da R1 da rodada, por falta da qualificação formal `docker-rootless-d12-reviewed-v3` exigida pelo controlador aprovado. Não foram criados contêineres piloto nem recibos. O piloto systemd sintético está proposto e não executado. Os relatórios estão na raiz privada local `clarus-bk023/linux-portability/`, fora do repositório.
+
+**Concluída quando houver evidência de:**
+
+- recursos próprios e descartáveis (ID, labels, imagem por digest, tmpfs, loopback);
+- preflight fail-closed;
+- contenção e prazo do watchdog;
+- cleanup por ID exato;
+- preservação de N14, dos pins privados e dos launchers;
+
+todos aprovados pela coordenação, sobre o HEAD da candidata.
+
+## OP-02 — R5 formal
+
+**Situação.**
+
+- Última R5 completa (`p4-d14/resumption-final`): 5.102 passed, 2 failed, 66 skipped e 60 deselected, terminando vermelha. As duas falhas são EF02 `[openai]` e EF06 SUT.
+- A R5 seguinte não foi iniciada: o gate ambiental recusou.
+- A global diagnóstica Linux no `d910b85` (5.111 passed, 0 failed) não substitui a R5.
+
+**Pré-requisitos:** OP-01, B1 → B2/F07 → B3 e R1 verde com o mesmo mapa de fontes, conforme [runbook P4](bk-023-p4-runbook.md).
+
+**Concluída quando houver:**
+
+- uma execução global única, com exit 0, sobre a candidata vinculada aos recibos;
+- o C01 original deselected e o adaptador selecionado uma vez;
+- os 65 PostgreSQL especializados e HC executados, não skipped;
+- o tempo de cada caso EF02 registrado, com alerta para duração acima de 24 s;
+- cleanup verificado.
+
+Uma R5 vermelha só reabre a aceitação funcional do BK-023 se a falha demonstrar defeito em fluxo coberto por T01–T11.
+
+## OP-03 — CI hospedada no PR (G-D14-14)
+
+**Situação.** Nunca executada, porque nada foi publicado. O gate **não está executado nem aprovado**.
+
+**Obrigação.** Antes da integração, `bk023-systemic.yml` (R1, R2 e R3 no pull request) e `bk022-contracts.yml` (com `--current bk023`) devem ser executadas no PR e aprovadas.
+
+**Concluída quando houver** runs verdes no SHA do PR, com artefatos sanitizados preservados.
+
+Uma falha relevante deve ser investigada. Se indicar defeito em fluxo coberto por T01–T11, pode reabrir a aceitação das alterações afetadas. Falhas são tratadas como falhas, sem retry, skip ou xfail para obter verde.
+
+## OP-04 — Verificações complementares para integração ou implantação
+
+Nenhuma destas verificações é condição do encerramento funcional. Cada uma só se torna exigível se uma decisão de integração ou implantação a invocar expressamente.
+
+| Item | Ligação com o registro de encerramento | Verificação |
+|---|---|---|
+| R3/R4 no SHA final e em Linux | L-01 e L-07 | R3 já é coberta pela OP-03. R4 (smokes, S-10 e S-11) não é job de CI: execução local com Chrome no SHA final, se exigida |
+| Testes especializados após o `d910b85` | L-06 | Os 65 PostgreSQL especializados e HC na candidata final; já incluídos na OP-02 |
+| Latência EF02 sob carga | L-09 | Já incluída na OP-02 (tempos e alertas acima de 24 s) |
+| Provider real | L-05 | Validação com OpenAI real, fora do BK-023, por decisão de produto |
+| Ligação Feedback → Analytics | L-08 | Opcional: cenário com Feedback do pipeline real em mês elegível, sem alterar o relógio |
+| Arquivamento documental | L-10 e L-11 | Arquivar o texto primário da D-14 e os pareceres P1–P3, se disponíveis |
+| Resíduos `clarus-ef02-*` | L-15 | Descarte somente com ownership positivo |

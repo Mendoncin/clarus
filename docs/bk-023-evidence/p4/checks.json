@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "check": "ruff-check",
+      "exit_code": 0,
+      "private_capture_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "check": "ruff-format",
+      "exit_code": 0,
+      "private_capture_sha256": "02ccd9cbfc3ab313067d3a2ef7eb3c203fad531cfd1514ca6abab0e80931395a"
+    },
+    {
+      "check": "node-syntax",
+      "exit_code": 0,
+      "private_capture_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "git-diff-check",
+      "exit_code": 0,
+      "private_capture_sha256": "b8dcf269b0d051a203cb7188478fbe36c6aab361f50f27c7796e113bd976b211"
+    },
+    {
+      "check": "Django check on owned configured auxiliary services before disposal",
+      "exit_code": 0,
+      "result": "System check identified no issues (0 silenced)."
+    },
+    {
+      "check": "CI YAML structure, explicit selectors/commands and real job-service parity",
+      "exit_code": 0,
+      "platform_execution": false
+    },
+    {
+      "check": "Native readiness controls",
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 0
+      },
+      "exit_code": 0
+    },
+    {
+      "check": "Final source maps, eleven ancestors, protected worktree states and original archive",
+      "exit_code": 0
+    }
+  ],
+  "independent_acceptance": false
+}

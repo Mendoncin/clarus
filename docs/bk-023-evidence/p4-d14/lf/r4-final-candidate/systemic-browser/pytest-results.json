@@ -1,0 +1,68 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 2,
+  "total_collected_before_deselection": 2,
+  "selected": [
+    "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+    "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 5.700294199999917
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 13.127705299999434
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S10_widget_real_rag",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.1459136000003127
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.6616977999992741
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 25.607528900000034
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_browser.py::test_S11_cross_site_csp_offline",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.9700520000005781
+    }
+  ]
+}

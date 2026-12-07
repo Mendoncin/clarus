@@ -1,0 +1,18 @@
+Historical first remediation; complete P1 round round-09
+backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex PASSED [  7%]
+backend/tests/test_systemic_pipeline.py::test_S02_eager_pipeline PASSED  [ 15%]
+backend/tests/test_systemic_pipeline.py::test_S06_formats[pdf] PASSED    [ 23%]
+backend/tests/test_systemic_pipeline.py::test_S06_formats[docx] PASSED   [ 30%]
+backend/tests/test_systemic_pipeline.py::test_S05_corrupt_file PASSED    [ 38%]
+backend/tests/test_systemic_pipeline.py::test_S07_reprocess_replace_preserves_history PASSED [ 46%]
+backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[chat] PASSED [ 53%]
+backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget] PASSED [ 61%]
+backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[integration] PASSED [ 69%]
+backend/tests/test_systemic_isolation.py::test_S08_reassign_assistant PASSED [ 76%]
+backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates PASSED [ 84%]
+backend/tests/test_systemic_integration.py::test_S12_authenticated_context_and_negatives PASSED [ 92%]
+backend/tests/test_systemic_integration.py::test_S13_cross_widget_sessions PASSED [100%]
+S03 potency chat {38: 0.9997917413587416, 37: 0.9995315968850735, 36: 0.9925833340038857}
+S03 potency widget {45: 0.9997917413587416, 44: 0.9995315968850735, 43: 0.9925833340038857}
+S03 potency integration {52: 0.9997917413587416, 51: 0.9995315968850735, 50: 0.9925833340038857}
+13 passed in 82.12s (0:01:22)

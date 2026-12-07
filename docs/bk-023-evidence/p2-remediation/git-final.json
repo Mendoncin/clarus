@@ -1,0 +1,570 @@
+{
+  "branch": "feat/bk-023-systemic-tests",
+  "head": "12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e",
+  "p1_ancestors": {
+    "8b3fc67": true,
+    "4e6ca76": true,
+    "bb6902e": true,
+    "12a6e3e": true
+  },
+  "staging": [],
+  "diff_name_status": [
+    "M\tbackend/config/observability/celery_signals.py",
+    "M\tbackend/config/observability/events.py",
+    "M\tbackend/config/observability/metrics.py",
+    "M\tbackend/config/observability/operations.py",
+    "M\tbackend/config/settings/base.py",
+    "M\tbackend/tests/run_systemic.py",
+    "M\tbackend/tests/run_systemic_mutations.py",
+    "M\tbackend/tests/systemic_fixtures.py",
+    "M\tbackend/tests/systemic_provider.py",
+    "M\tbackend/tests/systemic_support.py",
+    "M\tbackend/tests/systemic_worker.py",
+    "M\tbackend/tests/test_bk022_capture_contract.py",
+    "M\tbackend/tests/verify_bk022_sources.py",
+    "M\tdocs/architecture/jobs.md"
+  ],
+  "diff_stat": [
+    " backend/config/observability/celery_signals.py |  80 +++++++++++++++--",
+    " backend/config/observability/events.py         |   3 +",
+    " backend/config/observability/metrics.py        |   6 ++",
+    " backend/config/observability/operations.py     |  22 ++++-",
+    " backend/config/settings/base.py                |   7 ++",
+    " backend/tests/run_systemic.py                  |  47 +++++++++-",
+    " backend/tests/run_systemic_mutations.py        |  38 ++++++++-",
+    " backend/tests/systemic_fixtures.py             |   8 +-",
+    " backend/tests/systemic_provider.py             | 113 +++++++++++++++++++++++--",
+    " backend/tests/systemic_support.py              |  17 +++-",
+    " backend/tests/systemic_worker.py               |   8 ++",
+    " backend/tests/test_bk022_capture_contract.py   |   9 +-",
+    " backend/tests/verify_bk022_sources.py          |  15 +++-",
+    " docs/architecture/jobs.md                      |  78 +++++++++++++++++",
+    " 14 files changed, 424 insertions(+), 27 deletions(-)"
+  ],
+  "untracked_files": [
+    "backend/tests/bk023_capture_contract.py",
+    "backend/tests/fixtures/bk023_capture_v1.json",
+    "backend/tests/run_systemic_prefork.py",
+    "backend/tests/systemic_linux/Dockerfile",
+    "backend/tests/systemic_linux_driver.py",
+    "backend/tests/systemic_linux_settings.py",
+    "backend/tests/systemic_linux_support.py",
+    "backend/tests/systemic_linux_worker.py",
+    "backend/tests/systemic_p2_http.py",
+    "backend/tests/systemic_p2_mutations.py",
+    "backend/tests/systemic_p2_support.py",
+    "backend/tests/systemic_x01_bootstrap.py",
+    "backend/tests/test_bk023_capture_contract.py",
+    "backend/tests/test_observability_retry_publication.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_concurrency.py",
+    "backend/tests/test_systemic_linux_preflight.py",
+    "backend/tests/test_systemic_provider_failures.py",
+    "backend/tests/test_systemic_regressions.py",
+    "backend/tests/test_systemic_retry.py",
+    "backend/tests/test_systemic_transport.py",
+    "docs/bk-023-evidence/p2-remediation/S43A-events.json",
+    "docs/bk-023-evidence/p2-remediation/S43A.json",
+    "docs/bk-023-evidence/p2-remediation/S43B-events.json",
+    "docs/bk-023-evidence/p2-remediation/S43B.json",
+    "docs/bk-023-evidence/p2-remediation/checks.json",
+    "docs/bk-023-evidence/p2-remediation/cleanup-assertion.json",
+    "docs/bk-023-evidence/p2-remediation/cleanup-final.json",
+    "docs/bk-023-evidence/p2-remediation/cleanup-timeout.json",
+    "docs/bk-023-evidence/p2-remediation/environment.json",
+    "docs/bk-023-evidence/p2-remediation/foundation-selectors.json",
+    "docs/bk-023-evidence/p2-remediation/git-final.json",
+    "docs/bk-023-evidence/p2-remediation/initial.json",
+    "docs/bk-023-evidence/p2-remediation/mutations.json",
+    "docs/bk-023-evidence/p2-remediation/preservation.json",
+    "docs/bk-023-evidence/p2-remediation/privacy-linux.json",
+    "docs/bk-023-evidence/p2-remediation/privacy-native.json",
+    "docs/bk-023-evidence/p2-remediation/repetitions/S43A-earlier.json",
+    "docs/bk-023-evidence/p2-remediation/repetitions/S43B-earlier.json",
+    "docs/bk-023-evidence/p2-remediation/repetitions/cleanup-assertion-earlier.json",
+    "docs/bk-023-evidence/p2-remediation/repetitions/cleanup-timeout-earlier.json",
+    "docs/bk-023-evidence/p2-remediation/runs.json",
+    "docs/bk-023-evidence/p2-remediation/scenarios-native.json",
+    "docs/bk-023-evidence/p2-remediation/sha256.json",
+    "docs/bk-023-evidence/p2-remediation/transport-inspection.json",
+    "docs/bk-023-evidence/p2/checks.json",
+    "docs/bk-023-evidence/p2/cleanup.json",
+    "docs/bk-023-evidence/p2/diagnostic-snapshots-final.json",
+    "docs/bk-023-evidence/p2/diagnostic-snapshots.json",
+    "docs/bk-023-evidence/p2/git-final.json",
+    "docs/bk-023-evidence/p2/mutations.json",
+    "docs/bk-023-evidence/p2/prefork-environment.json",
+    "docs/bk-023-evidence/p2/privacy.json",
+    "docs/bk-023-evidence/p2/regression-consolidation.json",
+    "docs/bk-023-evidence/p2/residual-recovery.json",
+    "docs/bk-023-evidence/p2/resources.json",
+    "docs/bk-023-evidence/p2/retry-transport.json",
+    "docs/bk-023-evidence/p2/runs.json",
+    "docs/bk-023-evidence/p2/sha256.json",
+    "docs/bk-023-p2-diagnostic-checkpoint.md",
+    "docs/bk-023-p2-implementation-report.md",
+    "docs/bk-023-p2-remediation-report.md"
+  ],
+  "files": [
+    {
+      "path": "backend/config/observability/celery_signals.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "b173933d224eb6da20670c01af4b5155d5f033668b3dd7b6fcf5584b1d36ae9d"
+    },
+    {
+      "path": "backend/config/observability/events.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "8e9b59418514528d7d334a8e3673cd621428eea7039f3957522396880c66f468"
+    },
+    {
+      "path": "backend/config/observability/metrics.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "5ceac2f1565a3c1c31fcfdbf026da0ae5d9db0e4cb655e2cc05ea6583df1ddb9"
+    },
+    {
+      "path": "backend/config/observability/operations.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "0fa25e4b5aa8b485d49e2fb553361fb0c8abdc28b27da6ce3317bb3c177da94e"
+    },
+    {
+      "path": "backend/config/settings/base.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "eaa48ef439daf7a4683079b9ab30eb6e668968a1afd3e6d05d2070b84da05fe5"
+    },
+    {
+      "path": "backend/tests/bk023_capture_contract.py",
+      "origin": "new remediation file",
+      "sha256": "812a5e2f9cab3a44c1446dd11bc0b1a96b4db00bf2f83a6200b8e12f57ed6f2f"
+    },
+    {
+      "path": "backend/tests/fixtures/bk023_capture_v1.json",
+      "origin": "new remediation file",
+      "sha256": "1fdc96e539ef051cead6065fd074bcfb3a26e0fd6fbbeea5cbc73676eedfa45f"
+    },
+    {
+      "path": "backend/tests/run_systemic.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "59125cc66013aad832dd596dbe111cc146aca5e6310640bd168941511e2e97bc"
+    },
+    {
+      "path": "backend/tests/run_systemic_mutations.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "2035a500ccbf528c7f4c93f9523f5d8765baf645401341cad7f1241c7cd06f1b"
+    },
+    {
+      "path": "backend/tests/run_systemic_prefork.py",
+      "origin": "new remediation file",
+      "sha256": "65f96c0e37b163886e3dd2cf204831e37956e948a00cca6f98da8a6628e967d3"
+    },
+    {
+      "path": "backend/tests/systemic_fixtures.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "8e4c7e91b99775f8b8b2b2a7a6bbf0eb879149bcc67f89a4bda9d54301ec0619"
+    },
+    {
+      "path": "backend/tests/systemic_linux/Dockerfile",
+      "origin": "new remediation file",
+      "sha256": "54c7faf48322961cd7a2d407908c615522491d87d55ad3bb65eb606fc01b9667"
+    },
+    {
+      "path": "backend/tests/systemic_linux_driver.py",
+      "origin": "new remediation file",
+      "sha256": "c82d31387fb7eca9c24e03dcebcb1de4df995394e52ad399f34acd04f5536ea4"
+    },
+    {
+      "path": "backend/tests/systemic_linux_settings.py",
+      "origin": "new remediation file",
+      "sha256": "54a1d138fa355e473f61d9746db0ec3b5709f45a097d3e0caa5e3ad2de501375"
+    },
+    {
+      "path": "backend/tests/systemic_linux_support.py",
+      "origin": "new remediation file",
+      "sha256": "35f76263d656dace75011691a3a836d37cdd88b3d0303a39793d7b49bb61e5a9"
+    },
+    {
+      "path": "backend/tests/systemic_linux_worker.py",
+      "origin": "new remediation file",
+      "sha256": "b3f4d4c6dcad27715459a3e99dc4913a0faefe221e7ec364611b777e971ee29a"
+    },
+    {
+      "path": "backend/tests/systemic_p2_http.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "acd8d405f4f7de12787545e741d032524ef102a25a6e847f8510c70eb89a3765"
+    },
+    {
+      "path": "backend/tests/systemic_p2_mutations.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "ffa6cbeb9c9af4c55538a1711723037bb057e03953df2f39db555e5a84c600a3"
+    },
+    {
+      "path": "backend/tests/systemic_p2_support.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "25be4673fd3a4aec2588db2de24493dc197423694dc4e885875a58fcf654e967"
+    },
+    {
+      "path": "backend/tests/systemic_provider.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "53349a13e401e157395e5172c58b8869192542d0e32a65bf2fce4021be65fe32"
+    },
+    {
+      "path": "backend/tests/systemic_support.py",
+      "origin": "tracked clean baseline modified by remediation",
+      "sha256": "84fc3eb7b69545a77db8a88bfa7798ced59fccfa88ce9689b3189c869a98e601"
+    },
+    {
+      "path": "backend/tests/systemic_worker.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "5dacd882ab99d868d2b20dffbb070640a8323e62957f2ef7c767e8d291c4d416"
+    },
+    {
+      "path": "backend/tests/systemic_x01_bootstrap.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "ee5f42e2514e4e5f7e6c93a3071764ee0cf4a9bd7d75c8f0f2a1115654a00d3c"
+    },
+    {
+      "path": "backend/tests/test_bk022_capture_contract.py",
+      "origin": "tracked clean baseline modified by remediation",
+      "sha256": "afef350d327aa4bba4c727fb83a2e53a06be6e839ec54b7f240185afedaf3769"
+    },
+    {
+      "path": "backend/tests/test_bk023_capture_contract.py",
+      "origin": "new remediation file",
+      "sha256": "916fb6674c3f0edb4a833011027fcd362b4f6b0f1d0afccd85c458500090e9a6"
+    },
+    {
+      "path": "backend/tests/test_observability_retry_publication.py",
+      "origin": "new remediation file",
+      "sha256": "d3ebb12632e0789a63873c768ee46321266fb1ad71bac4eb1e944d7f263324c1"
+    },
+    {
+      "path": "backend/tests/test_systemic_broker.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "0f28f74da5ebb4b352342ad294be878c6d7f5a85c12d633976e80f4c46b4270c"
+    },
+    {
+      "path": "backend/tests/test_systemic_concurrency.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "007dcbc89f93dd76cc307dc9dad501901e73a35a27940d83d5d25d70cad31bfc"
+    },
+    {
+      "path": "backend/tests/test_systemic_linux_preflight.py",
+      "origin": "new remediation file",
+      "sha256": "59b06b455eed2fbc724600680488ad3e72c7ca90951566db0f05f73e3555a4e1"
+    },
+    {
+      "path": "backend/tests/test_systemic_provider_failures.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "49afac4c2e4a6cd4ebf4bb42948af7454be56781aaab7b5ed69c92a48329c7d2"
+    },
+    {
+      "path": "backend/tests/test_systemic_regressions.py",
+      "origin": "preexisting P2 preserved",
+      "sha256": "58ef3f4618368f6b90050024a24b4aeecd956b807ccd598480fcec045a591872"
+    },
+    {
+      "path": "backend/tests/test_systemic_retry.py",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "561ed6bb84563b1884ab583bdae42ffd38932c314748eec5f9c7c6987058b826"
+    },
+    {
+      "path": "backend/tests/test_systemic_transport.py",
+      "origin": "new remediation file",
+      "sha256": "7285d179a82e832fb18196271d461f1f2e34620aa4ffc25aa5daac83b30e2c09"
+    },
+    {
+      "path": "backend/tests/verify_bk022_sources.py",
+      "origin": "tracked clean baseline modified by remediation",
+      "sha256": "bb7ea6a2e51ff2bcbfa3d25810445a91aff3a33d791278384ba57a3efd19d8cf"
+    },
+    {
+      "path": "docs/architecture/jobs.md",
+      "origin": "preexisting file extended by remediation",
+      "sha256": "ffbbb23b72b3566ab016449d887af4a2f5dab9ae538ad8980bbedb01111f0690"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/S43A-events.json",
+      "origin": "new remediation file",
+      "sha256": "e272e2a43369f88cbf675ea03a78ec97685df176a55ee5e3e4c6d47044fc4eec"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/S43A.json",
+      "origin": "new remediation file",
+      "sha256": "173a5fe5c3445bf5192ebbd5a3a4d170459c5df47051e91dbefc513da06df418"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/S43B-events.json",
+      "origin": "new remediation file",
+      "sha256": "6d92b45bafe2f391317efd6c8f46d1e53eae7d412b09a0f76c8f494c5e3c3acf"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/S43B.json",
+      "origin": "new remediation file",
+      "sha256": "b551460ddc7a763c1147443cfe0f66ade56c0d9d2dae6993a69d97f21ff4ae0b"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/checks.json",
+      "origin": "new remediation file",
+      "sha256": "56a5031a7527f022355a51632d02b798dec7c8b7a6ffa6026003083d52f37c3e"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/cleanup-assertion.json",
+      "origin": "new remediation file",
+      "sha256": "34644588b2389a0fdd16d033b9cfdf78b36cc88f17a326cd3dcf573fd826c74d"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/cleanup-final.json",
+      "origin": "new remediation file",
+      "sha256": "0eaa1cd11b6b64c91e9c8edc83e6ca09deef593918b050fd54c7946c2652a120"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/cleanup-timeout.json",
+      "origin": "new remediation file",
+      "sha256": "0304ebb9238a774710b24342a984cdc95e4eff664141cf477a72418210e28c44"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/environment.json",
+      "origin": "new remediation file",
+      "sha256": "d9dd2112937633a02777e83a447c522d18abb685de4a4c685ad2e00035f8e3c2"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/foundation-selectors.json",
+      "origin": "new remediation file",
+      "sha256": "1498942b8b81cb49cf33780ce783d99a084726a7b2653b3a844bc0fba588698c"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/git-final.json",
+      "origin": "new remediation evidence",
+      "hash": "catalog self/reference excluded"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/initial.json",
+      "origin": "new remediation file",
+      "sha256": "a3c1a7152f4a1345036aa0b33f99522ddf2772d58f6a1a10544c74fd41232c62"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/mutations.json",
+      "origin": "new remediation file",
+      "sha256": "edd40deb506291165296480a7dd03ac407ec62aea2ddbe77717102410bc34338"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/preservation.json",
+      "origin": "new remediation file",
+      "sha256": "86865e7d091d3d9a48f89a3f6a1ae651c49dfb02d7e26815cb92c16bd4ebe40e"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/privacy-linux.json",
+      "origin": "new remediation file",
+      "sha256": "a24530f6fd77efcc29d183ad0f1860a45eeba48913a9f97acda9744484a107eb"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/privacy-native.json",
+      "origin": "new remediation file",
+      "sha256": "43adeb06f57f0f50c2b64d2f12908713ab21bf01a2a98215d4f2b3aafe8d03fb"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/repetitions/S43A-earlier.json",
+      "origin": "new remediation file",
+      "sha256": "b9c05a0c590c8c5c1caf3a2cafa38b5a8ff0d0c81310ca31be973c68b53ef696"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/repetitions/S43B-earlier.json",
+      "origin": "new remediation file",
+      "sha256": "1c75effd9bcc405ae1ea37702cdd231b81b62b0d59d564d71a1522e6f4c43547"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/repetitions/cleanup-assertion-earlier.json",
+      "origin": "new remediation file",
+      "sha256": "a3c9b2dd39a00d7773d78e0412d186e548df9d48fc9bf20d9483bf8482b43266"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/repetitions/cleanup-timeout-earlier.json",
+      "origin": "new remediation file",
+      "sha256": "65493ff5a740a505b94a9012951486221d69b565da4cfda16cc377f345b3fa2a"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/runs.json",
+      "origin": "new remediation file",
+      "sha256": "99a55d32950c8faf4ec3b9b98a5447c5110ebd53cc75ecee6d4ec122da3ad8ae"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/scenarios-native.json",
+      "origin": "new remediation file",
+      "sha256": "c94a5e56fb5b7e5f7e0f4b9149f7bef42e42eab37a2ec6ce91ff961d4f5b7b90"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/sha256.json",
+      "origin": "new remediation evidence",
+      "hash": "catalog self/reference excluded"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2-remediation/transport-inspection.json",
+      "origin": "new remediation file",
+      "sha256": "c48f19d666bd84919dd5c99cad7dec0b95fed65553018866145fa209f658b20b"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/checks.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "26f8e8f2676dad03463cbb5b14fd3990a0ef81f01294c7431948cb709ad7112a"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/cleanup.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "05e4ad578bb0fb643b9166eef04cc89f5273092f7742d50a7a47a5b7b7ed041e"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/diagnostic-snapshots-final.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "e38e7dce14881f6737f8b16868be4c36eea4c7edd9c7149131421e2452b34491"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/diagnostic-snapshots.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "8a1d1582fcee8f8d356541b7e1f186aaa9490816bb6e63f848cf8d5139425ee5"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/git-final.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "db4b54f1b13c34a61d30a7d13d82f8f58667a45c17923291cfe7cfbab7b374b2"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/mutations.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "bfb0fca1c320c7eebf7e0524c3a117b4a59d8a01b1ebe52dee0845bac655c20b"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/prefork-environment.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "c590d847c1437da9a34aaa635ad9f4439169498a8a4c1c501fa793435750122f"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/privacy.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "cbe15fa93702027aca67462ec32308507d4b03098763f9cbf379aacfd6ad1f50"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/regression-consolidation.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "fa47afb72970d3141c1442336a1760086b2b166eae391fd17425bdb9ff0495af"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/residual-recovery.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "f1e5af703112178a8343a94cafce8555a3d47d22969596f5edfa41b122c4041a"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/resources.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "2439e367dee10256c1404abd176de9690a4cb98a9dea6cc6d965ee64c5f6892a"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/retry-transport.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "b7b80cd2143fc866df7aff16ed97de8e354c12ac51101e47f7c99105499b9273"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/runs.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "54675074323663b8236ecdc6e72ca42ed4f04c9637ed7b286367be61c4be0ead"
+    },
+    {
+      "path": "docs/bk-023-evidence/p2/sha256.json",
+      "origin": "preexisting P2 preserved",
+      "sha256": "627cfc7318b761f543cf40fe00df4c8c03d3f034419b6223411886c43c11ba03"
+    },
+    {
+      "path": "docs/bk-023-p2-diagnostic-checkpoint.md",
+      "origin": "preexisting P2 preserved",
+      "sha256": "ba7e2b3002bcc22413315e73fa3d8a77b6d5c341806112f6ba6cdcb6187c8df6"
+    },
+    {
+      "path": "docs/bk-023-p2-implementation-report.md",
+      "origin": "preexisting P2 preserved",
+      "sha256": "1b8bec4d8ae76deba7542af237e44a3fc93e0d43acda960d6d68ce8117425fb2"
+    },
+    {
+      "path": "docs/bk-023-p2-remediation-report.md",
+      "origin": "new remediation file",
+      "sha256": "80c634066ac0703e5560833e904427e12338a0d42c32574ffb340abce36201b3"
+    }
+  ],
+  "worktrees": [
+    {
+      "worktree": "Clarus",
+      "metadata": [
+        "HEAD ff07f4b270c0254d44f657cd40268d360167ebd8",
+        "branch refs/heads/feat/bk-020-ai-evaluation"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f01",
+      "metadata": [
+        "HEAD b77ce5d86525e84bf30841b7a3eb6ace68bdd048",
+        "branch refs/heads/feat/bk-020-e-f01-evaluator-boundary",
+        "locked BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f04",
+      "metadata": [
+        "HEAD 6b86603fc7e6ab1786535ca6a882cfc5503fec2a",
+        "branch refs/heads/feat/bk-020-e-f04-offline-reevaluation",
+        "prunable gitdir file points to non-existent location"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f05",
+      "metadata": [
+        "HEAD 0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d",
+        "branch refs/heads/feat/bk-020-e-f05-evaluator-uniformity",
+        "prunable gitdir file points to non-existent location"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f05-c01",
+      "metadata": [
+        "HEAD bcffa557bf44846fe1b06d9b837d332f85f256b5",
+        "branch refs/heads/fix/bk-020-e-f05-c01",
+        "prunable gitdir file points to non-existent location"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f06",
+      "metadata": [
+        "HEAD 481ff7a90921d6910ee4b51cb317eaefe56dbbd2",
+        "branch refs/heads/feat/bk-020-e-f06-report-compatibility",
+        "prunable gitdir file points to non-existent location"
+      ]
+    },
+    {
+      "worktree": "clarus-bk020-e-f08",
+      "metadata": [
+        "HEAD ebdd70b35d0761d509c12077ee0cee07d5bde6fd",
+        "branch refs/heads/feat/bk-020-e-f08-technical-closure",
+        "prunable gitdir file points to non-existent location"
+      ]
+    },
+    {
+      "worktree": "clarus-bk022",
+      "metadata": [
+        "HEAD 2faf52f7c5e191f698fbf53442287574b2cb9055",
+        "branch refs/heads/feat/bk-022-observability"
+      ]
+    },
+    {
+      "worktree": "clarus-bk023",
+      "metadata": [
+        "HEAD 12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e",
+        "branch refs/heads/feat/bk-023-systemic-tests"
+      ]
+    },
+    {
+      "worktree": "clarus-main",
+      "metadata": [
+        "HEAD b913b03e4a043fdc5865bd44da98366860f031ec",
+        "branch refs/heads/feat/bk-021-security-hardening"
+      ]
+    }
+  ],
+  "protected_preservation": "preservation.json",
+  "no_git_mutations_performed": true
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="16.138" timestamp="2026-12-02T16:46:03.520585-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S10_widget_real_rag" time="15.092"><failure message="AssertionError: P3_SOURCES_NOT_SELECTED&#10;assert ({1} and {3} == {1}&#10;  &#10;  Extra items in the left set:&#10;  3&#10;  Extra items in the right set:&#10;  1&#10;  &#10;  Full diff:...&#10;  &#10;  ...Full output truncated (6 lines hidden), use '-vv' to show)">backend\tests\test_systemic_browser.py:136: in test_S10_widget_real_rag
+    message = verify_turn(w, docs, markers, browser)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_systemic_browser.py:82: in verify_turn
+    assert selected and sources == selected, "P3_SOURCES_NOT_SELECTED"
+E   AssertionError: P3_SOURCES_NOT_SELECTED
+E   assert ({1} and {3} == {1}
+E     
+E     Extra items in the left set:
+E     3
+E     Extra items in the right set:
+E     1
+E     
+E     Full diff:...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show)</failure></testcase></testsuite></testsuites>

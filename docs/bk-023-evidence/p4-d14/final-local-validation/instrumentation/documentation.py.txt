@@ -1,0 +1,114 @@
+"""F1/F2/F5: reconcile existing artifacts and source deltas without running tests."""
+import hashlib,json,os,statistics,subprocess
+from pathlib import Path
+R=Path.cwd();D=R/'docs/bk-023-evidence/p4-d14/final-local-validation';P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def git(*a):return subprocess.check_output(['git.exe',*a],env=dict(os.environ,GIT_OPTIONAL_LOCKS='0'))
+def save(p,d):p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+overlay=R/'docs/bk-022-evidence/remediation-01/lf-overlay.json';ov=json.loads(overlay.read_text());mapped={f['path']:f['lf_sha256'] for f in ov['files']}
+paths=git('diff','--name-only','b913b03','5a0cee0','--','backend/apps','backend/config','backend/tests/conftest.py').decode().splitlines()
+focus=['backend/apps/documents/'+n+'.py' for n in ['indexing','processing','embeddings','rag','signals']]+['backend/apps/assistants/generation.py','backend/config/settings/base.py','backend/tests/conftest.py']
+paths=sorted(set(paths+focus))
+rows=[]
+for p in paths:
+    h=hashlib.sha256(git('show','e6a0d5d:'+p)).hexdigest();b=hashlib.sha256(git('show','5a0cee0:'+p)).hexdigest()
+    rows.append({'path':p,'BK022_remediation_overlay_LF_sha256':mapped.get(p),'BK022_merge_blob_sha256':b,'BK023_HEAD_blob_sha256':h,'overlay_equals_BK023_HEAD':mapped.get(p)==h,'overlay_equals_BK022_merge':mapped.get(p)==b,'changed_after_BK022':b!=h})
+delta=git('diff','5a0cee0','e6a0d5d','--','backend/apps','backend/config','backend/tests/conftest.py').decode();(D/'BK022-to-BK023.diff').write_text(delta)
+logs=[]
+for path,duration in [('docs/bk-021-evidence/d14-20261128/specialized-postgres.txt',140.64),('docs/bk-022-evidence/specialized-postgres.txt',482.40),('docs/bk-022-evidence/remediation-01/specialized-postgres.txt',305.78)]:
+    p=R/path;s=p.read_text();assert '65 passed' in s and str(duration) in s
+    logs.append({'path':path,'sha256':sha(p),'passed':65,'pytest_seconds':duration,'nodeids_in_log':'PASSED backend/tests/' in s,'JUnit_in_log':False})
+save(D/'historical-postgres-provenance.json',{'logs':logs,'BK022_overlay':str(overlay.relative_to(R)),'overlay_sha256':sha(overlay),'BK022_recorded_command_source':'docs/bk-022-evidence/remediation-01/reproduction.md','BK022_selection_identity_limit':'Logs contain only dots/counts, not nodeids/JUnit; three-module command and overlay are complementary provenance, not per-test proof from log.','comparison':rows,'apps_diff_5a0cee0_to_HEAD_empty':not git('diff','5a0cee0','e6a0d5d','--','backend/apps').strip()})
+stats=json.loads((R/'docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/statistics.json').read_text());med={s['nodeid']:s['test_call']['median'] for s in stats}
+comparisons=[]
+for label,path,kind in [('R5a','r5-final-candidate','deliberately interrupted CRLF, incomplete'),('R5b','lf/r5-final-candidate','LF internal error exit3, incomplete'),('R5c','resumption-final/r5-final-candidate','complete red exit1')]:
+    p=R/'docs/bk-023-evidence/p4-d14'/path/'global-execution/pytest-results.json';data=json.loads(p.read_text());outcomes={v['nodeid']:v['status'] for v in data['results']}
+    for n,m in med.items():
+        found=[v for v in data['reports'] if v['nodeid']==n and v['phase']=='call'];assert len(found)==1
+        v=found[0];comparisons.append({'round':label,'execution_class':kind,'source':str(p.relative_to(R)),'source_sha256':sha(p),'nodeid':n,'call_seconds':v['seconds'],'status':outcomes[n],'controlled_call_median_seconds':m,'slowdown_factor':v['seconds']/m,'timeout_lower_bound':outcomes[n]=='failed' and '[openai]' in n})
+obs=json.loads((R/'docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/observations.json').read_text());ratios=[(v['process_usage']['user_seconds']+v['process_usage']['kernel_seconds'])/v['child_wait_seconds'] for v in obs]
+save(D/'EF02-historical-comparison.json',{'comparisons':comparisons,'controlled_child_CPU_to_elapsed_ratios':ratios,'ratio_minimum':min(ratios),'ratio_maximum':max(ratios),'ratio_median':statistics.median(ratios),'cause_demonstrated':False,'historical_interpreter_purelib_identity':'not directly recorded; matching venv is inferred, not proven','historical_telemetry_available':False})
+addition='''
+
+## Correções F1/F5 — complemento final local autorizado
+
+Esta seção atualiza a aplicabilidade para além da comparação BK-021 anterior.
+Os resultados históricos e os 66 skips da R5 vermelha permanecem intactos.
+
+| Evidência histórica | Resultado confirmado | Proveniência e limite |
+|---|---|---|
+| BK-021, d14-20261128/specialized-postgres.txt | 65 PASS, 140,64 s | Há nodeids individuais e snapshot de fontes; equivalência parcial com b913b03 já demonstrada |
+| [BK-022 inicial](bk-022-evidence/specialized-postgres.txt) | 65 PASS, 482,40 s; exit 0 | Log contém pontos/contagem, sem nodeids/JUnit; não atribuir individualmente os 65 nomes a esse log |
+| [BK-022 remediation-01](bk-022-evidence/remediation-01/specialized-postgres.txt) | 65 PASS, 305,78 s; exit 0 | Log também só agrega contagens. O comando dos três módulos em reproduction.md e lf-overlay.json fornecem proveniência complementar, com essa limitação |
+
+O lf-overlay mais recente confirma indexing/processing/embeddings/rag/generation/
+signals equivalentes byte a byte aos blobs do HEAD BK-023. O diff
+`5a0cee0..e6a0d5d` de `backend/apps` é vazio. Assim, o delta amplo em cinco
+módulos desde BK-021 não representa sozinho a lacuna mais recente. A comparação
+foi ampliada para `settings/base.py`, `signals.py`, `config/observability/*`,
+`conftest.py` e demais módulos apps/config alterados desde BK-021.
+[Hashes e proveniência](bk-023-evidence/p4-d14/final-local-validation/historical-postgres-provenance.json).
+
+O delta produtivo posterior ao BK-022 concentra-se em
+`config/observability/operations.retry_pending` (retry_status e contexto confiável),
+`celery_signals` (pedido/publicação/falha de retry), enums de `events`, `metrics`
+e opções Redis em `settings/base.py`. Middleware/ObservabilityConfig/logging,
+signals e wrappers de pipeline já têm suporte histórico BK-022 na extensão
+demonstrada pelos hashes. Conftest também mudou em BK-023: ajustes restritos ao
+harness sistêmico/teardown; as três suítes usarão settings de teste, SDK fake e
+seus logins reais, preservando fixtures e asserções.
+
+| Cenário | Aplicabilidade verificada e alcance da revalidação |
+|---|---|
+| C17 | Prioridade de revalidação aprovada. Faz preparação/indexação real antes de injetar 429 e executar run; o caminho de indexação contém retry_pending. Porém o corpo injeta o erro **depois** da preparação, no embedding de consulta; não prova execução do ramo retry_pending apenas por passar. O mapeamento amplo da revisão não deve ser confundido com cobertura desse ramo específico |
+| C23 | Exercita processamento/indexação reais e reuso sem custo; exige revalidação do pipeline/contexto. O ramo transitório de processing.py:410 não é necessariamente alcançado pelo sucesso |
+| R5 interno C.2 | Exercita preparação e avaliação com login real sem privilégios; exige revalidação ponta a ponta. Não equivale ao perfil sistêmico R5 |
+| C18/C21 | Preparação seguida de erro de autenticação/interrupção em run; não alcançam diretamente retry_pending nos caminhos revistos. Evidência BK-022 mais diretamente aplicável; ainda serão reexecutados por autorização dos 65 completos |
+| HC05–08 e catálogo/papéis C.2 | Guards/testes estáveis, contexto com suporte BK-022. Prova histórica mais diretamente aplicável, sem transformar contagem agregada em JUnit nominal |
+| Publicação Redis/retry Celery | Configurações novas não são integralmente exercitadas por suíte eager de PostgreSQL; dependem das provas sistêmicas/observabilidade próprias e da análise de equivalência |
+| Symlink | Seleção independente; tentativa Linux/WSL autorizada, sem usar os 65 como substituto |
+
+A coordenação autorizou agora os **65 especializados completos**, não só os três
+prioritários, em laboratório novo identificado e descartável. Esta autorização
+substitui a decisão de seleção ainda pendente no texto histórico; não concede
+aprovação P4 ou dispensa automática. A execução atual será registrada separadamente
+no relatório final, sem reclassificar os skips das R5 anteriores.
+'''
+with (R/'docs/bk-023-p4-skips-review.md').open('a') as f:f.write(addition)
+table='\n| Caso | R5a parcial | R5b parcial | R5c completa vermelha |\n|---|---|---|---|\n'
+for s in stats:
+    n=s['nodeid'];values=[next(v for v in comparisons if v['nodeid']==n and v['round']==lab) for lab in ['R5a','R5b','R5c']]
+    table+='| '+n.split('::')[-1]+' | '+' | '.join(f"{v['call_seconds']:.2f} s / {'≥' if v['timeout_lower_bound'] else ''}{v['slowdown_factor']:.2f}×" for v in values)+' |\n'
+with (R/'docs/bk-023-p4-ef02-diagnostic-report.md').open('a') as f:f.write('''
+
+## Complemento F2/F3/F4 — revisão independente e autorização final local
+
+Parecer informado na instrução atual: **D-14 ADDENDUM PART 2 APPROVED WITH
+DOCUMENTED LIMITATIONS**. A comparação dos seis casos com as medianas pytest/call
+controladas mostra degradação generalizada nas três R5, não só openai. R5a foi
+interrompida propositalmente; R5b teve INTERNALERROR; só R5c foi completa vermelha.
+As tabelas não transformam essas rodadas parciais em globais concluídas.
+'''+table+f'''
+Fatores observados aproximadamente 1,2×–2,4×. Openai teve timeout em duas das
+três tentativas globais; os fatores desses timeouts são limites inferiores.
+Django.db.models chegou a **24,9816154 s** na R5c, próximo de 83% do limite.
+As 30 observações controladas passaram, openai com mediana run_scoring 14,67 s
+e máximo 19,45 s; isso não demonstra o contrato sob carga de R5.
+
+A razão CPU user+kernel / wait decorrido dos 30 scorers ficou em
+**{min(ratios):.3f}–{max(ratios):.3f}**, aproximadamente 0,92–1,00: trabalho
+predominantemente em CPU na amostra. Não refuta bloqueio de I/O nas condições
+históricas sem telemetria. A lentidão também nos goldens enfraquece uma causa
+exclusiva de openai/fixtures e fortalece H1 como hipótese, sem prova causal.
+A RAM disponível de 0,7–1,2 GB em 8,3 GB torna pressão de memória/paginação
+plausível; não foram medidas naquelas R5. O venv/purelib histórico não foi
+diretamente registrado, portanto sua igualdade é inferida, não comprovada.
+
+[Comparação nominal e recálculo](bk-023-evidence/p4-d14/final-local-validation/EF02-historical-comparison.json).
+Nova R5 só está autorizada com memória disponível ≥2,5 GB, CPU média ≤15% em
+aproximadamente 60 s e telemetria passiva essencial. Qualquer EF02 acima de
+24 s gerará alerta, preservando PASS/FAIL original e exigindo decisão de risco.
+Nenhuma correção causal EF02, aumento do timeout ou aceite automático é declarado.
+''')
+save(D/'CP-1-documentation.json',{'checkpoint':'CP-1','status':'COMPLETE','findings':['F1','F2','F5'],'related_analysis_added':['F3 CPU/elapsed','F4 available memory hypothesis'],'historical_evidence_preserved':True,'production_or_pins_modified':False,'specialized_provisioning_started':False,'documentation_sha256':{n:sha(R/'docs'/n) for n in ['bk-023-p4-skips-review.md','bk-023-p4-ef02-diagnostic-report.md']},'next':'provision only new disposable specialized PostgreSQL laboratory; exact65 selection and D12 preflight first'})
+print('CP-1 COMPLETE; historical logs, overlays, generalized EF02 latency and delta verified; no laboratory provisioned.')

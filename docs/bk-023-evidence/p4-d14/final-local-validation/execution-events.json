@@ -1,0 +1,18 @@
+[
+  {
+    "type": "Docker launcher path adaptation",
+    "outcome": "Program Files path absent; read actual per-user installation and started Docker Desktop there; no resource operated on failed call"
+  },
+  {
+    "type": "native venv bootstrap",
+    "outcome": "ensurepip unavailable; recovered with pip bootstrap only inside new owned venv; requirements and original dependency constraints preserved, no global apt/pip change"
+  },
+  {
+    "type": "Linux cleanup controller refusal",
+    "outcome": "Expected one symlink, observed original test link plus two pytest current aliases. Refused before deletion; classified exact3 links and positively verified all source/target paths under own lab; no test repeated"
+  },
+  {
+    "type": "R5 environmental admission",
+    "outcome": "Denied, memory and CPU thresholds failed; no global launch or automatic retry"
+  }
+]

@@ -1,0 +1,22 @@
+"""Bootstrap pip only inside the owned venv; preserve exact existing dependency pins."""
+import hashlib,json,os,subprocess,time,urllib.request
+from pathlib import Path
+R=Path.cwd();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+s=json.loads((P/'linux-state.json').read_text());root=Path(s['root']);assert (root/'owner').read_text()==s['owner'];venv=root/'venv';py=Path(s['python'])
+assert subprocess.check_output([str(py),'-B','-c','import sys;print(sys.prefix)'],text=True).strip()==str(venv)
+env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PIP_DISABLE_PIP_VERSION_CHECK='1');records=[]
+def command(name,args):
+    started=time.perf_counter()
+    with (P/(name+'.log')).open('w') as out:r=subprocess.run(args,env=env,stdout=out,stderr=subprocess.STDOUT)
+    records.append({'step':name,'exit_code':r.returncode,'seconds_monotonic':time.perf_counter()-started});return r.returncode
+try:
+    url='https://bootstrap.pypa.io/get-pip.py';script=root/'get-pip.py';script.write_bytes(urllib.request.urlopen(url,timeout=45).read())
+    s['pip_bootstrap_SHA256']=hashlib.sha256(script.read_bytes()).hexdigest();s['pip_bootstrap_source']=url
+    assert command('linux-pip-bootstrap',[str(py),'-B',str(script),'--no-cache-dir'])==0
+    installed=json.loads((R/'docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/environment.json').read_text())['distributions']
+    constraints=root/'constraints.txt';constraints.write_text(''.join(n+'=='+v+'\n' for n,v in installed if n.lower() not in {'pip','setuptools'}))
+    code=command('linux-install-pins',[str(py),'-B','-m','pip','install','--no-cache-dir','--no-compile','-r',str(Path(s['candidate'])/'requirements-dev.txt'),'-c',str(constraints),'kombu==5.6.2','redis==6.4.0'])
+    s['dependencies_exit_code']=code;s['phase']='dependencies_ready' if code==0 else 'dependencies_blocked'
+except Exception as e:
+    s['phase']='dependencies_blocked';s['dependency_exception']=type(e).__name__+': '+str(e)
+s['dependency_steps']=records;(P/'linux-state.json').write_text(json.dumps(s,indent=2));(D/'symlink-dependency-provisioning.json').write_text(json.dumps({k:v for k,v in s.items() if k in ['phase','pip_bootstrap_SHA256','pip_bootstrap_source','dependencies_exit_code','dependency_steps','dependency_exception']},indent=2));print(s['phase'],flush=True)

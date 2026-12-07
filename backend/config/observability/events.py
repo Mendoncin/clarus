@@ -181,6 +181,9 @@ ENUMS = {
     "correlation_origin": {"http", "task", "command", "propagated"},
     "operation": {"embedding", "generation"},
     "recovery": {"retry", "reprocess", "reindex", "correct_file", "none"},
+    # Additive diagnostic fields; absence in historical records means unknown.
+    "retry_status": {"requested", "published", "publish_failed"},
+    "task_state": {"RETRY", "REJECTED"},
     "method": {
         "GET",
         "POST",

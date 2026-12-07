@@ -1,0 +1,26 @@
+{
+  "source": "explicit coordination instruction in current user message, including independent Claude Code opinion",
+  "part2_verdict": "D-14 ADDENDUM PART 2 APPROVED WITH DOCUMENTED LIMITATIONS",
+  "authorized": [
+    "F1/F2/F5 documentation",
+    "all65 specialized PostgreSQL tests on new isolated lab",
+    "one focal Linux symlink attempt",
+    "final canonical candidate and applicable R1",
+    "one global R5 only if all preflight gates pass",
+    "passive telemetry and restricted cleanup"
+  ],
+  "R5_minimum_available_memory_decimal_bytes": 2500000000,
+  "R5_preferred_available_memory_decimal_bytes": 3000000000,
+  "R5_maximum_CPU_mean_percent_approximately60seconds": 15,
+  "EF02_alert_test_call_seconds": 24,
+  "productive_timeout_unchanged_seconds": 30,
+  "prohibited": [
+    "production/test assertion/pin changes",
+    "global settings/security changes",
+    "commits or publication",
+    "other worktree changes",
+    "historical resource operations"
+  ],
+  "P4_approved": false,
+  "BK023_closed": false
+}

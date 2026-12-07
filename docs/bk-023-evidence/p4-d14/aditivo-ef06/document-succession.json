@@ -1,0 +1,27 @@
+{
+  "bk-023-p4-remediation-report.md": {
+    "current_sha256": "26107cbf43c2ab4d7a4fc25d514a455635fbf5257c70d6655b0c2631316874c3",
+    "pre_addendum_snapshot_sha256": "2e08ed8048e7f60182f4cd6c46fef6565ae8741f8d70bf5c86b1e9b28ec9f283",
+    "new_document": false
+  },
+  "bk-023-p4-coordination-checkpoint.md": {
+    "current_sha256": "926c2777a895c41d6fe3fa454f5c67ff3a983b77cdee23718824e96a37e72979",
+    "pre_addendum_snapshot_sha256": "ab125b58d0d287c5652eab51b1a4f6321aa502c66485f1091b7af6873f2077ac",
+    "new_document": false
+  },
+  "bk-023-p4-runbook.md": {
+    "current_sha256": "f7c2ce5f9b2968bfd5fbed1745323c4e6bf8f61d8a7b2813a2d9bf032a8cd4be",
+    "pre_addendum_snapshot_sha256": "89b07daa0483289ae5fbd9948296538776668be0ff9e530575969a31582d6a87",
+    "new_document": false
+  },
+  "bk-023-p4-skips-review.md": {
+    "current_sha256": "71414ffcd9f677a1f005a23a1750a9ea55aea82facc1d234fe029a41552fe9f9",
+    "pre_addendum_snapshot_sha256": null,
+    "new_document": true
+  },
+  "bk-023-p4-ef02-resumption-checkpoint.md": {
+    "current_sha256": "c7df60630125d3b10033c4cd2a27c508d52c3e3b02c186d421d1f8a5cedc35ee",
+    "pre_addendum_snapshot_sha256": null,
+    "new_document": true
+  }
+}

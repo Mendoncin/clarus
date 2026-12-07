@@ -1,0 +1,132 @@
+"""Explicit serial protocol: collection, then five sessions, then separate 300s diagnostic."""
+import ctypes
+import datetime
+import hashlib
+import importlib.metadata as md
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import sysconfig
+import tempfile
+import time
+import uuid
+
+ORIGIN=Path.cwd().resolve()
+PRIVATE=ORIGIN/"docs/bk-023-evidence/local-only/p4/d14/aditivo-ef02-part2"
+PUB=ORIGIN/"docs/bk-023-evidence/p4-d14/aditivo-ef02-part2"
+BASE=json.loads((PRIVATE/"baseline.json").read_text())
+REPO=Path(BASE["candidate_path_windows"]).resolve()
+sys.path.insert(0,str(PRIVATE))
+sys.path.insert(0,str(REPO/"backend"))
+from tests.systemic_evidence import source_inventory
+from host_observer import Host
+
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+PREFIX="backend/tests/test_evaluation_phase_ef02.py::"
+NODES=[PREFIX+"test_prohibited_module_is_detected["+m+"]" for m in ["openai","django","psycopg","django.db.models"]]+[PREFIX+"test_golden_complete_evaluation["+g+"]" for g in ["G-01","G-05"]]
+def check_sources():assert source_inventory(REPO)==BASE["source_sha256"]
+def environment():
+    def path(v):
+        p=Path(v).resolve() if v else None
+        return {"path":str(p) if p else None,"inside_OneDrive":any("onedrive" in str(x).lower() for x in [p] if x)}
+    return {"OS":platform.platform(),"machine":platform.machine(),"architecture":platform.architecture(),"logical_CPUs":os.cpu_count(),"python":sys.version,"sys_executable":path(sys.executable),"sys_base_executable":path(sys._base_executable),"sys_prefix":path(sys.prefix),"sys_base_prefix":path(sys.base_prefix),"purelib":path(sysconfig.get_paths()["purelib"]),"effective_venv":path(sys.prefix),"OS_temporary":path(tempfile.gettempdir()),"parent_pycache_prefix":path(sys.pycache_prefix),"parent_dont_write_bytecode":sys.dont_write_bytecode,"scorer_pycache_policy":"fresh TemporaryDirectory/pycache passed with -X; -B disables writes; original command unchanged","candidate":path(REPO),"distributions":sorted((d.metadata["Name"],d.version) for d in md.distributions() if d.metadata["Name"]),"disk_capacity":dict(zip(["total","used","free"],shutil.disk_usage(REPO.drive+"\\"))),"monotonic_clock":vars(time.get_clock_info("perf_counter"))}
+def privacy(value):
+    if isinstance(value,str):
+        import re
+        return re.sub(re.escape(str(Path(os.environ["USERPROFILE"]).resolve())),lambda m:"%USERPROFILE%",value,flags=re.I)
+    if isinstance(value,list):return [privacy(v) for v in value]
+    if isinstance(value,tuple):return [privacy(v) for v in value]
+    if isinstance(value,dict):return {k:privacy(v) for k,v in value.items()}
+    return value
+def process_inventory():
+    code="Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -or $_.Name -eq 'pythonw.exe' } | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress"
+    result=subprocess.check_output(["powershell","-NoProfile","-Command",code],text=True,encoding="utf-8",errors="replace",timeout=30)
+    rows=json.loads(result) if result.strip() else []
+    return rows if isinstance(rows,list) else [rows]
+def prepare():
+    check_sources();assert not (REPO/".env").exists()
+    processes=process_inventory()
+    forbidden=[p for p in processes if any(s in (p.get("CommandLine") or "") for s in ["tests.run_systemic","scoring_process.py","-m pytest","ef04_oracle.py","run_focal_corrected.py"])]
+    assert not forbidden,"Another test executor must finish first"
+    (PRIVATE/"processes-before.json").write_text(json.dumps(processes,indent=2))
+    token=uuid.uuid4().hex
+    root=Path(tempfile.gettempdir()).resolve()/("clarus-bk023-ef02-observations-"+token)
+    root.mkdir();(root/"owner").write_text(token)
+    envdata=environment();host=Host();host.sample();time.sleep(1);envdata["host_preflight"]=host.sample();host.close()
+    (PRIVATE/"environment-raw.json").write_text(json.dumps(envdata,indent=2))
+    (PUB/"environment.json").write_text(json.dumps(privacy(envdata),indent=2))
+    plan={"protocol":"six unchanged historical tests x five sessions, serial; fixed rotations, no retries","nodeids":NODES,"golden_justification":{"G-01":"same historical request_payload used by all prohibited-module tests; one unmodified run_scoring call without injection","G-05":"existing AND/multiple-group golden with required_coverage_at_ctx=2/3, one same-path scoring call and exact independent-oracle equality"},"rounds":[{"round":i+1,"nodeids":NODES[i:]+NODES[:i]} for i in range(5)],"session_fixtures":"reset every round; shared within each round as historically defined; rotations are five of six possible first-position offsets, not complete counterbalancing","candidate_name":REPO.name,"source_map_sha256":sha(PUB/"source-sha256.json"),"environment_id":sha(PUB/"environment.json"),"diagnostic":{"module":"openai","timeout_seconds":300,"separate_from_historical_acceptance":True},"observer":"parent-only delegates; no source/security/flags changes; PDH and memory samples once per second in an external private root; CPU/IO counters from child handles after waits; no child trace/profile hooks"}
+    (PUB/"selection-and-protocol.json").write_text(json.dumps(plan,indent=2))
+    state={"root":str(root),"owner":token,"repo":str(REPO),"python":sys.executable,"plan":plan,"sessions":[]}
+    (PRIVATE/"state.json").write_text(json.dumps(state,indent=2))
+    return state
+def session(state,label,nodes,mode,round_number,extra=None):
+    root=Path(state["root"]);output=root/label
+    cfg={"mode":mode,"round":round_number,"nodeids":nodes,"output":str(output),"source_map_sha256":state["plan"]["source_map_sha256"],"environment_id":state["plan"]["environment_id"],"rootdir":str(REPO),"basetemp":str(root/(label+"-pytest"))}
+    if extra:cfg.update(extra)
+    config=root/(label+"-config.json");config.write_text(json.dumps(cfg,indent=2))
+    env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(REPO/"backend"),str(PRIVATE)]),PYTHONDONTWRITEBYTECODE="1",PYTHONIOENCODING="utf-8",PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",DJANGO_SETTINGS_MODULE="config.settings.test",DB_NAME="bk023",DB_HOST="127.0.0.1",DB_PORT="1",DB_USER="synthetic",DB_PASSWORD="synthetic",OPENAI_API_KEY="bk023-synthetic-only",GIT_OPTIONAL_LOCKS="0",EF02_OBSERVER_CONFIG=str(config))
+    for key in ["BK023_MANIFEST","BK023_PROFILE","BK023_EAGER","PYTEST_PLUGINS","CELERY_BROKER_URL","CELERY_BROKER_READ_URL","CELERY_BROKER_WRITE_URL"]:env.pop(key,None)
+    start=time.perf_counter_ns()
+    with (root/(label+".log")).open("w",encoding="utf-8") as log:
+        proc=subprocess.Popen([sys.executable,"-B",str(PRIVATE/"session_driver.py"),str(config)],cwd=REPO,env=env,stdout=log,stderr=subprocess.STDOUT)
+        launcher_pid=proc.pid
+        code=proc.wait()
+    row={"label":label,"mode":mode,"round":round_number,"nodeids":nodes,"launcher_pid":launcher_pid,"exit_code":code,"start_perf_ns":start,"finish_perf_ns":time.perf_counter_ns(),"output":str(output)}
+    state["sessions"].append(row);(PRIVATE/"state.json").write_text(json.dumps(state,indent=2));print(label,"exit",code,flush=True)
+    check_sources()
+    return row
+phase=sys.argv[1]
+if phase=="collect":
+    state=prepare();row=session(state,"collection",NODES,"collection",0)
+    assert row["exit_code"]==0
+    actual=json.loads((Path(row["output"])/"pytest-results.json").read_text())["selected"]
+    assert actual==NODES
+    (PUB/"collection-confirmation.json").write_text(json.dumps({"collected_nodeids":actual,"count":6,"test_bodies_executed":0,"source_parameters":["django","openai","psycopg","django.db.models"],"goldens":["G-01","G-05"],"source_map_sha256":state["plan"]["source_map_sha256"]},indent=2))
+    shutil.copytree(Path(row["output"]),PUB/"collection")
+elif phase=="run":
+    state=json.loads((PRIVATE/"state.json").read_text());assert len(state["sessions"])==1 and state["sessions"][0]["exit_code"]==0
+    for round_data in state["plan"]["rounds"]:
+        row=session(state,"round-"+str(round_data["round"]),round_data["nodeids"],"historical",round_data["round"])
+        d=json.loads((Path(row["output"])/"pytest-results.json").read_text());assert d["selected"]==round_data["nodeids"] and len(d["results"])==6
+        assert d["complete"] and d["counts"]["not_run"]==0,"Incomplete session preserved; do not fill observations with a retry"
+    print("Exactly 30 historical test observations finished; diagnostic not started",flush=True)
+elif phase=="diagnostic":
+    state=json.loads((PRIVATE/"state.json").read_text());assert len(state["sessions"])==6
+    diagdir=Path(state["root"])/"diagnostic-code";diagdir.mkdir()
+    test=diagdir/"test_diagnostic_300.py"
+    test.write_text('''import json, os
+from pathlib import Path
+import pytest
+from apps.documents.evaluation import scoring_client as client
+from tests.test_evaluation_phase_ef02 import worker_copy
+pytest_plugins=["tests.test_evaluation_phase_ef02"]
+def test_openai_diagnostic_300(request_payload,tmp_path,monkeypatch):
+    worker_copy(tmp_path,monkeypatch,"import openai")
+    with pytest.raises(client.ScoringProcessError) as caught:
+        client.run_scoring(request_payload,timeout=300)
+    error=caught.value
+    assert error.code=="operational_boundary_violated"
+    assert "openai" in error.runtime["forbidden_modules"]
+    assert any(m["name"]=="openai" and m["loaded"] and m["origin"].endswith("__init__.py") for m in error.runtime["modules"])
+''')
+    row=session(state,"diagnostic-300",["diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300"],"diagnostic",0,{"rootdir":state["root"],"diagnostic_path":str(test)})
+    print("Separate 300-second diagnostic finished, exit",row["exit_code"],flush=True)
+elif phase=="compare-outside":
+    state=json.loads((PRIVATE/"state.json").read_text());assert len(state["sessions"])==7
+    before=json.loads((PRIVATE/"environment-raw.json").read_text());outside=environment()
+    assert outside["python"]==before["python"] and dict(outside["distributions"])==dict(before["distributions"])
+    assert outside["sys_base_executable"]==before["sys_base_executable"]
+    assert not outside["purelib"]["inside_OneDrive"] and not outside["sys_executable"]["inside_OneDrive"]
+    check_sources();(PRIVATE/"outside-environment-raw.json").write_text(json.dumps(outside,indent=2))
+    (PUB/"outside-environment.json").write_text(json.dumps(privacy(outside),indent=2))
+    original_plan=state["plan"];state["plan"]=dict(original_plan,environment_id=sha(PUB/"outside-environment.json"))
+    test=Path(state["root"])/"diagnostic-code/test_diagnostic_300.py"
+    row=session(state,"comparison-outside",["diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300"],"diagnostic",0,{"rootdir":state["root"],"diagnostic_path":str(test)})
+    row["environment_id"]=state["plan"]["environment_id"];row["python_executable"]=sys.executable
+    state["plan"]=original_plan;(PRIVATE/"state.json").write_text(json.dumps(state,indent=2))
+    print("Optional outside-OneDrive diagnostic finished; separate from 30 observations",flush=True)

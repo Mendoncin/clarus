@@ -1,0 +1,264 @@
+{
+  "git": {
+    "head": "27257be68c4dfc6cb9a54ac8128f5d1eda9daf0b",
+    "branch": "feat/bk-023-systemic-tests",
+    "ancestors": {
+      "8b3fc67": true,
+      "4e6ca76": true,
+      "bb6902e": true,
+      "12a6e3e": true,
+      "aafb919": true,
+      "1558d70": true,
+      "ad149c1": true,
+      "27257be": true
+    },
+    "staged_empty": true,
+    "production_diff_empty": true,
+    "status": [
+      " M backend/tests/widget_browser_server.py",
+      "?? backend/tests/js/systemic-browser.mjs",
+      "?? backend/tests/run_systemic_browser_mutations.py",
+      "?? backend/tests/systemic_browser_support.py",
+      "?? backend/tests/test_systemic_browser.py",
+      "?? docs/bk-023-evidence/p3/",
+      "?? docs/bk-023-p3-implementation-report.md"
+    ],
+    "worktree_registry_unchanged": true
+  },
+  "runs": [
+    {
+      "name": "native-regressions",
+      "exit": 0,
+      "seconds": 109.23,
+      "measurement": "pytest duration",
+      "summary": "252 passed in 109.23s",
+      "selectors": [
+        "backend/tests/test_widget.py",
+        "backend/tests/test_widget_throttling.py",
+        "backend/tests/test_security_abuse.py",
+        "backend/tests/test_rag.py",
+        "backend/tests/test_indexing.py",
+        "backend/tests/test_conversation_sources.py"
+      ],
+      "profile": "native eager"
+    },
+    {
+      "name": "p1-focal",
+      "exit": 0,
+      "seconds": 24.56,
+      "summary": "============================= 3 passed in 20.67s ==============================",
+      "selectors": [
+        "backend/tests/test_systemic_pipeline.py::test_S01_pipeline_and_preindex",
+        "backend/tests/test_systemic_isolation.py::test_S03_competitive_isolation[widget]",
+        "backend/tests/test_systemic_isolation.py::test_selected_sources_exclude_raw_candidates"
+      ],
+      "profile": "systemic C2/E"
+    },
+    {
+      "name": "p3-final",
+      "exit": 0,
+      "seconds": 39.45,
+      "summary": "============================= 2 passed in 36.11s ==============================",
+      "selectors": [
+        "backend/tests/widget_browser_server.py"
+      ],
+      "profile": "systemic C2/E"
+    },
+    {
+      "name": "after-smokes",
+      "exit": 0,
+      "seconds": 41.09,
+      "summary": "",
+      "selectors": [],
+      "profile": "systemic C2/E"
+    }
+  ],
+  "legacy": [
+    {
+      "script": "widget",
+      "before": {
+        "script": "widget",
+        "exit": 0,
+        "seconds": 35.85
+      },
+      "after": {
+        "script": "widget",
+        "exit": 0,
+        "seconds": 9.27
+      },
+      "before_failure_labels": [],
+      "before_summary": "PASS",
+      "after_failure_labels": [],
+      "after_summary": "PASS",
+      "same_exit": true,
+      "same_failure_labels": true,
+      "new_failure_labels": []
+    },
+    {
+      "script": "feedback",
+      "before": {
+        "script": "feedback",
+        "exit": 1,
+        "seconds": 23.48
+      },
+      "after": {
+        "script": "feedback",
+        "exit": 1,
+        "seconds": 12.32
+      },
+      "before_failure_labels": [
+        "FAIL browser scenario"
+      ],
+      "before_summary": "Feedback browser checks: 32 passed, 1 failed. Real Chrome/Django/PostgreSQL; mocked RAG. No screen reader was tested.",
+      "after_failure_labels": [
+        "FAIL browser scenario"
+      ],
+      "after_summary": "Feedback browser checks: 32 passed, 1 failed. Real Chrome/Django/PostgreSQL; mocked RAG. No screen reader was tested.",
+      "same_exit": true,
+      "same_failure_labels": true,
+      "new_failure_labels": []
+    },
+    {
+      "script": "panel",
+      "before": {
+        "script": "panel",
+        "exit": 1,
+        "seconds": 28.36
+      },
+      "after": {
+        "script": "panel",
+        "exit": 1,
+        "seconds": 14.31
+      },
+      "before_failure_labels": [
+        "FAIL canonical v5 panel separates H F T and exact Feedback",
+        "FAIL v4 API keeps all sensitive metrics withheld and feedback live",
+        "FAIL v5 contract keeps cohort families withheld and separately labels Feedback",
+        "FAIL second Institution Analytics is exactly its own Feedback"
+      ],
+      "before_summary": "Panel browser checks: 55 passed, 4 failed. Chrome + Django sessions + isolated PostgreSQL; test mail backend and mocked processing. No screen reader or external SMTP was tested.",
+      "after_failure_labels": [
+        "FAIL canonical v5 panel separates H F T and exact Feedback",
+        "FAIL v4 API keeps all sensitive metrics withheld and feedback live",
+        "FAIL v5 contract keeps cohort families withheld and separately labels Feedback",
+        "FAIL second Institution Analytics is exactly its own Feedback"
+      ],
+      "after_summary": "Panel browser checks: 55 passed, 4 failed. Chrome + Django sessions + isolated PostgreSQL; test mail backend and mocked processing. No screen reader or external SMTP was tested.",
+      "same_exit": true,
+      "same_failure_labels": true,
+      "new_failure_labels": []
+    }
+  ],
+  "checks": {
+    "ruff": {
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "ruff_format": {
+      "exit": 0,
+      "output": "4 files already formatted\n"
+    },
+    "node_syntax": {
+      "exit": 0,
+      "output": ""
+    },
+    "diff_check": {
+      "exit": 0,
+      "output": ""
+    },
+    "source_contract": {
+      "exit": 0,
+      "command": "python -m tests.verify_bk022_sources --current bk023"
+    },
+    "django_check": {
+      "exit": 0,
+      "summary": "System check identified no issues (0 silenced)."
+    },
+    "javascript": {
+      "exit": 0,
+      "passed": 224,
+      "failed": 0,
+      "skipped": 0,
+      "command": "node --test backend/tests/js/*.test.mjs"
+    },
+    "D12_unit": {
+      "exit": 0,
+      "passed": 23,
+      "command": "python -m unittest tests.test_systemic_preflight tests.test_systemic_provider tests.test_systemic_bootstrap tests.test_systemic_linux_preflight -v"
+    }
+  },
+  "cleanup": {
+    "services_removed": [
+      "pg",
+      "redis"
+    ],
+    "broker_before_disposal": {
+      "unacked": 0,
+      "unacked_index": 0,
+      "keys": 0
+    },
+    "test_databases_remaining": [],
+    "media_empty": true,
+    "chrome_profiles_removed": true,
+    "host_process_audit": {
+      "owned_chrome_candidates": 0,
+      "worktree_registry_unchanged": true,
+      "browser_server_candidates": 0,
+      "worker_candidates": 0
+    },
+    "historical_containers_preserved": 9,
+    "private_raw_audit_artifacts_retained": true
+  },
+  "raw_log_sha256": {
+    "after-feedback-server.log": "d117cae129542199a401feb6b20dc666c6b553b25c0f6912603cd9447d6b2a4a",
+    "after-feedback.log": "84b5cf135faff5bed0ef15b64d39cb6d106074d640aa53f6001f7839d85ddc64",
+    "after-panel-server.log": "05fa24177036cacccd0931569430975cc90563a0ccfe45db8bc1cc70e41153cb",
+    "after-panel.log": "4d936e2697b28805c281cff505cbdd44cd832e89670f78c860e386137cce54b3",
+    "after-smokes.log": "990c98aa5fc608a0d7b4c1ee0830e84c1e285c91d77fd1199dc6f92f276e40f3",
+    "after-widget-server.log": "a61a74425ab6e6d1d1030edd61b571ce7594749a25f382c46009d405db94285e",
+    "after-widget.log": "94ecc29bfff4d908a4502855bbd9a7feaa83afed13ac1a0916203424af190b46",
+    "artificial-final.log": "ff019f0e131cebef0dc3d9556c5a857f481c6733458d376126d148dec7d617ba",
+    "before-feedback-server.log": "8e5245fbcb9c49aaf723c11d78a94486282eb91f587eb473563c4abfa596e68c",
+    "before-feedback.log": "84b5cf135faff5bed0ef15b64d39cb6d106074d640aa53f6001f7839d85ddc64",
+    "before-panel-server.log": "fe08c6f3ec85c08de7402731492106a790c58a24b6ba913112e92e908df544af",
+    "before-panel.log": "4d936e2697b28805c281cff505cbdd44cd832e89670f78c860e386137cce54b3",
+    "before-widget-server.log": "39b76a68d6cafdc427b57e98dbae5bb7cc3252fcb574251ed9f4274f448c8550",
+    "before-widget.log": "94ecc29bfff4d908a4502855bbd9a7feaa83afed13ac1a0916203424af190b46",
+    "d12-unit.log": "4fad44a82e6ad235c5018de393cb3600b8afe342549c648fa3412e832a330be0",
+    "django-check.log": "569740892270a412c02f5021e0703ecaafdc8a409e03320c9bdac90bb6558f0b",
+    "finalize.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "js.log": "bad6fab2119efbc00a1199837c313299f2b2cd7f9e2211f348702e856596e2b4",
+    "M-P3-artificial-network-attempt1-restored.log": "1bd5e32962cc2429ff3d9329e0be33edc3df99070fa22ce93b34d0dfb0db2a4d",
+    "M-P3-artificial-network-attempt1.log": "6bf8b2f2b6d6264f0f13bddff0003773b32ce85f0b95e069108e4446c808d8ea",
+    "M-P3-artificial-network-restored.log": "f070cb93751277705f4b6af8333ef71c411db4dbee9f2426d9d40c609bd751ea",
+    "M-P3-artificial-network.log": "536d3e513f5f9d8e72036877069bf8e8bdb460ecc1a5222ee618ba407195c240",
+    "M-P3-bypass-generation-restored.log": "49ff6ecdfe7d3e90c1d1d9031ed531410dbb47c9b0f8bee9f676ef417c27e643",
+    "M-P3-bypass-generation.log": "f917a605adbee49086193452918a81d5712af5cb7062f5243bc9172241655c39",
+    "M-P3-feedback-association-restored.log": "6093b289c92d264741c2d288c4494826ed1e09bd05a1fce8af27379cf86973ea",
+    "M-P3-feedback-association.log": "e65ffe28874fb5f6f9d7edc4f9c84b4ec06510720d3b116525b77e7dc7d6c22f",
+    "M-P3-fixed-answer-attempt1-restored.log": "da176ef73cee3a6d33c2f1411e499a76cf8f753d186a663c70166054f59fc83d",
+    "M-P3-fixed-answer-restored.log": "d6d148fc4b7853dded3f9d3f59a8db496d8e0f5655f64c8d4284d9774a52f649",
+    "M-P3-fixed-answer.log": "03797bab0d0841345ada374c58adfd0c636d85db997629e4c8c08f75751009c2",
+    "M-P3-foreign-source-restored.log": "1618699cb5d147e12edc36f82e967cc9d4e019cec3d68d8955ce0b0d35772511",
+    "M-P3-foreign-source.log": "e10ccb7c4fd7c610833ca3191f1619cff1980ea260bfc20110284c5503994bd8",
+    "M-P3-host-csp-restored.log": "fe65fa96077df3bf87715e0cd18719a0067a26bd47fbfc822792af8b73f3ef46",
+    "M-P3-host-csp.log": "c50fe2ef0d1404fbb6c2e268928b34674b20363dcd57faf93874b3ac953eda73",
+    "mutation-attempt1.log": "e462fa9ebe2106df4ee84654af7acbc8d5ef8f22fbacfc6013f2faaaa4c97841",
+    "mutation-runs.log": "b1700f66d0a708d9c40f2f0dd5c5cd3a7ed6c1c4bc82cfe44b7d430c8f14dba4",
+    "native-regressions.log": "1c5ac682de38ba7202ad9fd5323b9aa689b14f0e801e2c35376d04188445639b",
+    "p1-focal.log": "b57ddb01dcb1c47c3232fe7d90442a11fd305398f18e2737bd680863d3bb2d21",
+    "p3-final.log": "1ad8040b4ac717dd5226b3f74d12aed3b67b6e94b11b96d7b6f5840ab4d933e1",
+    "p3-first.log": "6560bfb145b077e998b8ce63fe816abdfdc6e1d2064a4a9583dc8fe7a6a9656b",
+    "p3-fourth.log": "4e52582c2f1a008325ee8a506468e6fd19ee593133705ba8ad0862ccf4ab3308",
+    "p3-second.log": "ae6d59c2e51a400ab152940999da188032f2ef823c95dabf898e86b552759d38",
+    "p3-third.log": "0c286d986a5241e9531025b94a2af73a9cb83586483e871a11cc0a49a10d3da5",
+    "s10-fifth.log": "cb29606f38f490204315905845e3a0e35168ab92e3bf1e18b253b8196d6fe502",
+    "source-contract.log": "dbefad8473959f34b034ad046beb2b31b040d05b8f374548ff2d7bd375e174e7"
+  },
+  "original_preanalysis": {
+    "available": false,
+    "expected_sha256": "156f7b0c88ac04115bf3b939a838ba4c0ca479555a8f9d1d422fa90ae128d8f2",
+    "reconstructed": false
+  },
+  "status": "BK-023 P3 IMPLEMENTATION COMPLETE — READY FOR INDEPENDENT REVIEW"
+}

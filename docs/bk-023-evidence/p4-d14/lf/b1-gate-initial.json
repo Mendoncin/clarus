@@ -1,0 +1,44 @@
+{
+  "gate": "G-D14-01 / B1",
+  "status": "passed",
+  "recorded_at_utc": "2026-12-03T17:33:28.008714+00:00",
+  "resource_validation": "new owned PostgreSQL; pg-only; DB_NAME=bk023/test_bk023; F07 not enabled",
+  "real_counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "real_cleanup": "passed; owned services retained",
+  "negative_control_module": "backend/tests/test_systemic_c01_safety.py",
+  "negative_controls": 14,
+  "R1_pytest": 78,
+  "source_sha256": {
+    "backend/tests/systemic_c01.py": "f43686d036254866058de53b0c7238283d591e42faa32c40770241c137570d5c",
+    "backend/tests/test_systemic_c01_safety.py": "9272cf39615e1ef390bcad101cf9e1527306020434e6323ef081d035dde5d6a1",
+    "backend/tests/test_systemic_c01_validation.py": "60a82a5e87fa54478185f9e52dfda71420a107e0fb80e8feb0089316818fbee0"
+  },
+  "identity_helpers_and_historical_F07_bytes_unchanged": {
+    "backend/tests/systemic_support.py": "c9cffaea0d8acab0e5e867be306fd187d15866582b6cad4ed53482ad600873e3",
+    "backend/tests/systemic_provider.py": "b76f0fb5fe78001ba88eeb90414318b0c881cf40b2acda9923f75bb356a746f6",
+    "backend/tests/run_systemic.py": "f188d195bd45d8dfbf1fa0f08a282ed2f0864a1527689a9fc652dbb969dbb011",
+    "backend/tests/f07_remediation_worker.py": "313458e9adc66bb2fdc527f17b18cfe349291e05ed02668df8cd43878806b6f9",
+    "backend/tests/f07_rv1_worker.py": "e79ea9b3c98386cdb6c55433b29735dd30459506973522bbdba2ffd7b0100e32",
+    "backend/tests/test_f07_remediation.py": "1d2423c2abf8a16661e4a293aee400079d03866de96c179498da56a888af6dc2"
+  },
+  "evidence": {
+    "controls_summary_sha256": "7aacfdf4eea50ad2d7354ec403b019fbd3f39c8d849435f3b7a9c2464cc26d63",
+    "real_summary_sha256": "f5a9fb82e35f44dc289b76fa256613128fa105207370f123f69d491dbb0beed6"
+  },
+  "focal_security_review": [
+    "Whole argv allowlists; historical target never reaches raw execution",
+    "ID/labels/image/tmpfs/loopback and cluster revalidated before each boundary",
+    "Only exact source and previously absent clone; owner and OID checked before DROP",
+    "Local FunctionType retains historical code object; no global subprocess/psycopg patch",
+    "Original C01 not executable through R5: original unconditional refusal still installed at this gate",
+    "Failure/timeout injection cleanup exercised in real own cluster; injected timeout is not a process-kill proof"
+  ],
+  "next_phase_authorized": "B2 exclusively after this recorded proof"
+}

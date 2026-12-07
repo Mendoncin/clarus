@@ -1,0 +1,29 @@
+[
+  {
+    "document": "docs/bk-023-p1-implementation-report.txt",
+    "before_sha256": "f5d181170be387d71c85f2c3f5c2585b00dbef40d19dfa040099f0f46702f1d5",
+    "after_sha256": "89d79fc0232cbb9c94e9dedf883c2d43ab5e585ff47804e3e8abaf52eeb2f553",
+    "question_marks_before": 47,
+    "question_marks_after": 0,
+    "utf8_without_bom": true,
+    "original_preserved_locally": true
+  },
+  {
+    "document": "docs/bk-023-p1-remediation-report.txt",
+    "before_sha256": "35129eaa6db56b183cf5eb6a8fb7cb34c7549898c0f7d981c51d12492edcec9e",
+    "after_sha256": "1b0a21b9dccbb4324ae695e613a079520064b7da83c01355e3fd341a3db34ef2",
+    "question_marks_before": 110,
+    "question_marks_after": 0,
+    "utf8_without_bom": true,
+    "original_preserved_locally": true
+  },
+  {
+    "document": "docs/bk-023-p1-runbook.txt",
+    "before_sha256": "91282b8f282aa4dba6a3828b1fc751c225b96e5b5771680dca130f9c8e360908",
+    "after_sha256": "be87a53c6343dc94c3f220b963325698e74c1310e788bc4c7a3a52eea3335116",
+    "question_marks_before": 17,
+    "question_marks_after": 0,
+    "utf8_without_bom": true,
+    "original_preserved_locally": true
+  }
+]

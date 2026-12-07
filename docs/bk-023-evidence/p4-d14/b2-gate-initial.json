@@ -1,0 +1,20 @@
+{
+  "gate": "G-D14-02 / B2",
+  "status": "passed",
+  "recorded_at_utc": "2026-12-03T17:43:59.875740+00:00",
+  "B1_preceded_identity_change": true,
+  "identity_preflight": "b2-identity-preflight.json",
+  "focal_result": "b2-f07-focal-fixed/summary.json",
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "focal_C01_property": "passed via unchanged historical code object",
+  "historical_workers": "real guarded processes, including rollback/death cases",
+  "global_execution_enabled": false,
+  "summary_sha256": "a222b74423748fdb56de67d47eb7b2809bc7b328b786fd3117c12a45eafba116"
+}

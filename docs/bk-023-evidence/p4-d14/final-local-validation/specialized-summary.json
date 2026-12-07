@@ -1,0 +1,43 @@
+{
+  "counts": {
+    "passed": 65,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "exit_code": 0,
+  "pytest_seconds": 132.69,
+  "controller_seconds_monotonic": 140.6321218,
+  "collected": 65,
+  "selected_unique": 65,
+  "exact65_R5_skip_identities": true,
+  "source_identity": "same533 bytes as final candidate",
+  "priority_cases": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C23_real_processing_indexing_repeated_without_cost",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C17_actual_retry_keeps_ambiguous_reservation",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R5_actual_unprivileged_application_can_prepare_and_run",
+      "status": "passed"
+    }
+  ],
+  "no_failed_errors_skips_deselections": true,
+  "cleanup": {
+    "passed": true,
+    "container_id_removed": "24e93cbc54b21c57c38cbc0b78b51ab125cc722ece9186fbe5a904dbff3ec3ef",
+    "no_client_backends_or_workers": true,
+    "only_allowed_databases_observed": true,
+    "remaining_privilege_flags_safe": true,
+    "historical_nine_ids_and_stopped_state_preserved": true,
+    "root_archived_and_removed": true,
+    "archive_sha256": "0e481b55320a0de9d6797011db6c7a30ada580bd4768b5577b4fd2a581cdd8af",
+    "archive_CRC_and_individual_SHA256_verified": true
+  }
+}

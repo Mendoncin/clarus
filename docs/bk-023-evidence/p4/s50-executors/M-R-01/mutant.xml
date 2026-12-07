@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="11.393" timestamp="2026-12-02T16:42:28.259909-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_broker" name="test_S20_real_connection_refused" time="10.416"><failure message="AssertionError: PUBLISH_FAILURE_EVENT_MISSING&#10;assert ([])">backend\tests\test_systemic_broker.py:79: in test_S20_real_connection_refused
+    rows = failed_publish(w, doc)
+           ^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_systemic_broker.py:43: in failed_publish
+    assert rows and rows[-1]["error_code"] == "publish_failed", (
+E   AssertionError: PUBLISH_FAILURE_EVENT_MISSING
+E   assert ([])</failure></testcase></testsuite></testsuites>

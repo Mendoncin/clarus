@@ -1,0 +1,351 @@
+"""Build current-round summaries, applicability, checkpoints and report from actual artifacts."""
+import hashlib,json,statistics,zipfile
+from pathlib import Path
+R=Path.cwd();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.loads(p.read_text())
+def save(p,d):p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+gate=read(D/'preflight/environment-gate.json');assert gate['status']=='BLOCKED';assert read(D/'preflight/cleanup.json')['passed']
+special=read(D/'specialized/execution/pytest-results.json');symlink=read(D/'symlink/pytest-results.json');r1=read(D/'r1/summary.json');sources=read(D/'final-source-sha256.json')
+with zipfile.ZipFile(P/'specialized-raw.zip') as z:duration=json.loads(z.read('execution-exit.json'))
+save(D/'specialized-summary.json',{'counts':special['counts'],'exit_code':special['exit_code'],'pytest_seconds':132.69,'controller_seconds_monotonic':duration['seconds_monotonic'],'collected':special['collected'],'selected_unique':len(set(special['selected'])),'exact65_R5_skip_identities':set(special['selected'])==set(read(D/'specialized-selection.json')['nodeids']),'source_identity':'same533 bytes as final candidate','priority_cases':[v for v in special['results'] if any(k in v['nodeid'] for k in ['test_C17_','test_C23_','test_R5_actual_'])],'no_failed_errors_skips_deselections':True,'cleanup':read(D/'specialized-cleanup.json')})
+application=[]
+for profile,relative in [('R2','lf-final/r2-final-candidate'),('R3/S-52','lf-final/r3-final-01'),('R4','lf-final/r4-final-candidate')]:
+    path=R/'docs/bk-023-evidence/p4-d14'/relative/'source-sha256.json';old=read(path);diff=[n for n in sorted(sources.keys()|old.keys()) if sources.get(n)!=old.get(n)]
+    assert set(diff)=={'backend/tests/systemic_evidence.py','backend/tests/test_systemic_evidence.py','backend/tests/test_evaluation_phase_ef06_sut.py'}
+    production=[n for n in sources if n.startswith(('backend/apps/','backend/config/'))];assert all(sources[n]==old[n] for n in production)
+    application.append({'profile':profile,'previous_map':str(path.relative_to(R)),'previous_map_file_sha256':sha(path),'changed_paths':diff,'production_config_UI_bytes_equivalent':True,'reason_no_reexecution':'Only EF06 import outside R2/R3/R4, evidence collector captures monotonic reference to survive G07 monkeypatch, and its R1 regression test. No productive/test-body/browser-asset changes. New R1 verifies collector/source contracts.','limitations':'Previous executions remain attributed to their own candidates; no new R2/R3/R4 claim.'})
+save(D/'R1-R4-source-applicability.json',{'current_R1':{'exit_code':r1['exit_code'],'counts':r1['counts'],'source_map_equal':read(D/'r1/source-sha256.json')==sources},'previous_profiles':application,'S52':'three historical47/47 with exact reversed order preserved; not repeated'})
+samples=[json.loads(x) for x in (D/'preflight/host-60seconds.jsonl').read_text().splitlines()]
+telemetry={'committed_bytes_min':min(s['commit_charge_bytes'] for s in samples),'committed_bytes_max':max(s['commit_charge_bytes'] for s in samples),'commit_limit_bytes':samples[-1]['commit_limit_bytes'],'page_faults_per_second_mean':statistics.mean(s['page_faults_per_second'] for s in samples[1:]),'page_reads_per_second_mean':statistics.mean(s['page_reads_per_second'] for s in samples[1:]),'pages_input_per_second_mean':statistics.mean(s['pages_input_per_second'] for s in samples[1:]),'disk_queue_max':max(s['disk_queue'] for s in samples),'process_groups_last':samples[-1]['process_groups'],'counter_initialization_errors':samples[-1]['counter_initialization_errors'],'global_R5_during_telemetry':False}
+save(D/'preflight/telemetry-summary.json',telemetry)
+# Preserve the CP-1 document versions before adding current outcomes/links.
+for name in ['bk-023-p4-skips-review.md','bk-023-p4-ef02-diagnostic-report.md']:(D/'history'/('CP1-'+name+'.snapshot.txt')).write_bytes((R/'docs'/name).read_bytes())
+events=[{'type':'Docker launcher path adaptation','outcome':'Program Files path absent; read actual per-user installation and started Docker Desktop there; no resource operated on failed call'}, {'type':'native venv bootstrap','outcome':'ensurepip unavailable; recovered with pip bootstrap only inside new owned venv; requirements and original dependency constraints preserved, no global apt/pip change'}, {'type':'Linux cleanup controller refusal','outcome':'Expected one symlink, observed original test link plus two pytest current aliases. Refused before deletion; classified exact3 links and positively verified all source/target paths under own lab; no test repeated'}, {'type':'R5 environmental admission','outcome':'Denied, memory and CPU thresholds failed; no global launch or automatic retry'}]
+save(D/'execution-events.json',events)
+status='BK-023 P4 LOCAL VALIDATION PARTIAL — COORDINATION REQUIRED'
+candidate=read(P/'final-candidate.json')['candidate'].replace('\\','/').split('/')[-1]
+report=f'''# BK-023 P4 — validação final local D-14
+
+**{status}**
+
+F1/F2/F5 foram tratados. **65/65 PostgreSQL especializados passaram** e o teste
+histórico de symlink passou na única tentativa Linux. A candidata LF final tem
+533 fontes verificadas; R1 passou com **86 pytest + 224 JS + verificador**.
+**R5 não foi iniciada**: o gate ambiental obrigatório falhou em memória e CPU.
+Não houve commit, publicação, alteração produtiva, de pins ou asserções. BK-023
+permanece aberto; esta rodada não aprova P4.
+
+## 1. Autoridade e escopo
+
+Instrução expressa da coordenação nesta sessão, após o parecer fornecido
+`D-14 ADDENDUM PART 2 APPROVED WITH DOCUMENTED LIMITATIONS`. Autoriza documentação,
+65 especializados novos, tentativa Linux e uma única global condicionada aos
+gates. Não autoriza produção/publicação. O parecer anterior não substitui a
+revisão independente final desta árvore. A regra de memória ≥2,5 GB e CPU ≤15%
+é obrigatória; não se usou exceção documental para iniciar R5.
+
+## 2. Git inicial/final e preservação
+
+Worktree `clarus-bk023`, branch `feat/bk-023-systemic-tests`, HEAD
+`e6a0d5d0627d576fb1036f5071ec79b73a79cda1`; onze commits P1–P3 confirmados como
+ancestrais. Staging vazio; os mesmos 17 arquivos rastreados modificados foram
+preservados. Tracked/untracked/ignored foram capturados no baseline privado.
+Os índices anteriores conferiram: P4 148 artefatos; D-14 319; parte 1 19;
+parte 2 86. Os 662 artefatos públicos anteriores foram inventariados para
+comparação final. Snapshots dos seis documentos anteriores e dos documentos
+no CP-1 foram preservados; índices históricos não foram reescritos.
+Nenhum outro worktree ou recurso histórico foi alterado. Nenhuma operação Git
+de autoria ocorreu, nem uso de identidade de IA como autor/coautor.
+
+## 3. F1 — evidência BK-022
+
+Confirmados os logs: BK-021 **65 PASS/140,64 s**; BK-022 inicial
+**65 PASS/482,40 s** e remediation-01 **65 PASS/305,78 s**, ambos exit 0.
+Os logs BK-022 só têm pontos/contagens; não contêm nodeids ou JUnit. A identidade
+dos três módulos vem de comando e overlay complementares, com limitação explícita.
+O overlay mais recente confirma indexing/processing/embeddings/rag/generation/
+signals iguais ao HEAD. O diff de backend/apps entre 5a0cee0 e e6a0d5d é vazio.
+Não se atribuiu a execução histórica à árvore atual nem se inventaram nodeids.
+
+## 4. F2 — latência EF02 generalizada
+
+Recálculo nominal dos seis casos nas R5 históricas mostra fatores aproximadamente
+1,2×–2,4× frente à mediana pytest/call controlada; django.db.models chegou a
+**24,9816154 s** na R5 completa. Openai teve timeout em duas de três tentativas
+globais (duas incompletas, uma completa vermelha). As 30 controladas passaram;
+mediana openai run_scoring 14,67 s e máximo 19,45 s. CPU/wait dos scorers controlados
+ficou aproximadamente 0,92–1,00. A amostra é predominantemente trabalho de CPU,
+mas não refuta I/O/paginação na R5 anterior sem telemetria. Pressão de memória é
+plausível, não causa provada. Não se declarou EF02 causalmente resolvido.
+
+## 5. F5 — aplicabilidade e delta real
+
+Análise ampliada a settings/base.py, signals.py, config/observability/*,
+conftest.py e demais módulos apps/config do diff real. Delta posterior BK-022:
+operations.retry_pending, celery_signals, enums events, metrics e opções Redis.
+Guards HC05–08/catálogo têm suporte histórico mais direto. C23 e R5 interno C.2
+exercitam pipeline/contexto e foram revalidados. C17 foi revalidado, com ressalva:
+ele prepara/indexa antes de injetar 429 em run; PASS não demonstra especificamente
+o ramo retry_pending de indexing. C18/C21 não o chamam diretamente nos caminhos
+revistos. O laboratório eager PostgreSQL não substitui prova de publicação real
+de retry no broker. Nenhuma dessas ressalvas reduziu a seleção autorizada de 65.
+
+## 6. Laboratório PostgreSQL especializado
+
+Contêiner pgvector/PostgreSQL 18 novo, imagem/tag/ID/digest registrados, labels
+BK-023 próprios, bridge sem privilégio, tmpfs e porta só loopback. Preflight D-12
+antecedeu conexões e DDL; cluster_name clarus_hc_* coincide com a variável.
+Bancos clarus_eval_*/test_clarus_eval_* próprios; roles/ownership usados pelas
+fixtures originais. Provider original fake_sdk e guard de rede externos ativos.
+Sem .env. Não se usou F07 nem qualquer dos nove históricos. As adaptações foram
+de infraestrutura: settings exatos e guardas de lifecycle antes de create/drop/
+flush; fontes e asserts dos testes não foram modificados.
+
+## 7. Seleção, execução e cobertura dos 65
+
+Coleta real: **65 únicos, zero deselections**, igualdade exata com os 65 skips
+PostgreSQL da R5 histórica (17 + 9 + 39). Execução serial única, sem retries,
+xfails ou skips: **65 PASS, 0 FAIL/ERROR/skip/not_run**, exit 0.
+Pytest **132,69 s**; controlador monotônico **{duration['seconds_monotonic']:.6f} s**.
+Inclui C17, C23, R5 interno C.2, guardas, catálogo/papéis e propriedade de chunks.
+JUnit/JSON/log reais conservam nodeids e fases. As durações históricas são
+referências ambientais, não critérios nem prova causal de desempenho.
+
+## 8. Cleanup especializado / CP-2
+
+Executores terminados; nenhum client backend/worker próprio remanescente,
+apenas bancos permitidos e privilégios seguros do role fase C. Container revalidado
+e removido por ID exato; raiz própria arquivada, CRC e SHA por arquivo conferidos
+antes de remoção. Nove históricos permanecem com os mesmos IDs e parados.
+
+## 9. Symlink Linux / CP-3
+
+Nodeid original `backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape`.
+Filesystem ext4 nativo WSL Ubuntu 24.04, não NTFS/DrvFS. **1 PASS**, exit 0,
+zero erros/skips, única tentativa. Python Linux **3.12.3**, Django 6.1.2 e pins
+diretos preservados; venv novo, sem copiar o Windows e sem mudar o host.
+A diferença de Python impede alegar paridade integral com Windows/R5 ou CI;
+a propriedade de symlink foi exercitada pelo teste original no filesystem adequado.
+
+Link e alvo real ficaram dentro do laboratório. Auditoria observou o link do
+teste e dois aliases current do pytest; todas as resoluções foram verificadas
+como próprias. Fixtures/oráculo originais permaneceram offline. Setup inclui
+produção histórica de artefatos; não é só um probe de os.symlink. JUnit/JSON reais
+preservados, fontes 533 iguais antes/depois. Laboratório/venv/temporários foram
+arquivados na extensão necessária às evidências e removidos com contenção.
+
+## 10. Candidata LF e R1
+
+Nova cópia isolada `{candidate}`, fora do OneDrive,
+com mesmos 533 hashes da candidata aprovada nas partes 1/2 e usada nos 65.
+Cópia sem hardlinks de fontes já canônicas Git/LF, sem .env/manifests privados
+ou gates anteriores. Worktree comparado somente por EOL, sem normalizá-lo.
+Código contém C01 seguro, F07 protegido, runner/watchdog, smokes corrigidos,
+CI-H01, evidências e import EF06 autorizado. Nenhuma fonte mudou nesta rodada.
+
+R1 nesta cópia: **86 pytest + 224 JavaScript + 1 verificador**, exit 0;
+mapa idêntico ao congelado. Gates C01 negativos e contratos estão nessa seleção.
+Não foram copiadas atestações B1/B2 antigas para validar recursos novos.
+Novos B1 real → B2/F07 → B3/global não foram iniciados após a recusa ambiental.
+
+## 11. R2/R3/R4 e S-52
+
+Comparação completa dos mapas encontrou os mesmos três deltas frente às provas
+anteriores: import EF06; coletor systemic_evidence.py capturando monotonic para
+G07; seu controle R1. Produção/config/UI e corpos selecionados dos demais perfis
+estão iguais. Coletor/contratos foram revalidados em R1; não se justificou repetir
+R2/R3/R4. Permanecem provas anteriores atribuídas a suas fontes: R2 **209 PASS**;
+R3/S-52 **3×47/47** com inversão exata; R4 Widget PASS, Feedback **60/60**,
+Panel **59/59**, S-10/S-11 PASS. Não são novas execuções da candidata atual.
+
+## 12. Condições representativas antes da R5
+
+Depois das demais suítes, foram criados **outro PostgreSQL e outro Redis** próprios,
+com imagens prescritas, tmpfs/loopback, ID/labels, system_identifier/run_id e
+sentinela verificados. Ambos ativos durante toda a janela de admissão, sem
+workload de teste concorrente. Esse par normal bk023 representa os processos
+de serviço; F07 e as provas caras só seriam habilitados após admissão ambiental.
+Não foi apresentado como preflight B1/B2/B3 completo de uma R5 que não começou.
+
+Janela monotônica **{gate['window_seconds_monotonic']:.6f} s**, **61 amostras**:
+
+| Métrica | Observado | Gate |
+|---|---:|---:|
+| Memória física disponível mínima | {gate['minimum_available_bytes']/1e9:.3f} GB | ≥2,5 GB |
+| Memória disponível média / máxima | {gate['mean_available_bytes']/1e9:.3f} / {gate['maximum_available_bytes']/1e9:.3f} GB | preferível ≥3 GB |
+| CPU média na janela | {gate['CPU_mean_percent_over_GetSystemTimes_window']:.2f}% | ≤15% |
+| Outra suíte própria ativa | nenhuma | nenhuma |
+| Telemetria essencial | disponível | obrigatória |
+
+Memória é ullAvailPhys do GlobalMemoryStatusEx, não memória estritamente livre.
+CPU deriva dos deltas GetSystemTimes da janela, sem comparar relógios WSL/Windows.
+Ambos os critérios quantitativos falharam. **Admissão bloqueada**, sem ajuste
+de limiar, encerramento de app alheio, configuração de memória/swap ou proteção.
+
+## 13. Telemetria e limites causais
+
+Coleta passiva de CPU, disponível, commit charge/limite, page faults, page reads/
+pages input, fila/atividade de disco e working sets agregados WSL/vmmem/Docker.
+OneDrive/Defender observados apenas por presença/CPU/I/O, sem mudança de estado
+ou alegação de modo de sync/scan. Não se publicaram comandos/processos pessoais.
+Overhead observado por amostra: mediana {gate['observer_overhead_median_seconds']:.6f} s,
+máximo {gate['observer_overhead_maximum_seconds']:.6f} s; sem controle causal sem observador.
+O sidecar identifica Python/sys.executable/sys._base_executable, purelib, venv,
+temporários e pycache. Venv/purelib Windows permanecem no OneDrive; fontes/base/
+temporários fora; timeout/scorer originais intactos.
+
+Commit charge observado {telemetry['committed_bytes_min']/1e9:.3f}–{telemetry['committed_bytes_max']/1e9:.3f} GB,
+limite {telemetry['commit_limit_bytes']/1e9:.3f} GB. Page faults incluem soft/hard;
+page reads/pages input registrados à parte. Esses dados demonstram condições
+atuais insuficientes para o gate, não causalidade dos timeouts históricos.
+Não há telemetria durante R5 nesta rodada, porque não houve R5.
+
+## 14. R5 / CP-4 / CP-5 e EF02
+
+**Zero lançamentos globais novos.** A autorização de uma execução não foi
+consumida. CP-4 registra bloqueio ambiental; CP-5 registra NOT_STARTED com cleanup.
+Não existe JUnit global novo, nem contagens/incompletude inventadas para a suíte
+não iniciada. A coleta histórica 5.230/5.170/60 é referência, não nova coleta.
+
+A R5 anterior conserva **5.102 PASS, 2 FAIL, 66 SKIP, 0 ERROR/not_run,
+60 deselected**, exit 1. EF06 mantém sua correção focal 128 PASS e inclusão futura;
+EF04 mantém a limitação causal da LF antiga, apesar dos PASS posteriores.
+Nenhum timeout EF02/asserção foi alterado. Limiar formal **>24 s** foi definido
+antes da admissão; sem R5 nova, não há durações/alertas globais novos.
+O caso histórico django.db.models a 24,98 s e openai a 30,23 s continuam riscos.
+
+## 15. Cleanup de admissão e resíduos
+
+Par PG/Redis de admissão revalidado e removido por IDs exatos, depois de confirmar
+zero clients/workers, bancos somente iniciais, broker/cache vazios e só sentinela
+em DB2. Media vazia; raiz privada arquivada/CRC+SHA conferidos/removida.
+Nove históricos novamente confirmados intactos/parados. Candidata final preservada.
+Chrome/PostgreSQL externos não receberam encerramentos ou operações.
+Restos históricos clarus-ef02-* são inventariados separadamente sem remoção:
+não há ownership desta rodada que autorize descartá-los.
+
+## 16. Evidências e segurança
+
+Diretório exclusivo `docs/bk-023-evidence/p4-d14/final-local-validation/`.
+Originais/credenciais/manifests/ZIPs privados em local-only da mesma rodada;
+publicáveis guardam identidades sanitizadas, logs e JUnit/JSON reais.
+Índice SHA próprio sem autorreferência, sucessão documental e auditoria final
+preservam todas as evidências e índices anteriores. Não se reescreveu o vermelho.
+
+## 17. Ocorrências classificadas
+
+Adaptação de caminho do Docker; ensurepip ausente resolvido apenas no venv Linux
+novo; cleanup Linux recusado antes dos efeitos ao observar aliases pytest extras,
+depois contido por origem/destino exatos. Não causaram repetição de testes ou
+mudança de asserts. O bloqueio material remanescente é ambiental; não é falha
+funcional provada nem resultado global.
+
+## 18. Gates locais
+
+| Gate | Estado |
+|---|---|
+| 1 — Especializados | Satisfeito: 65/65, cobertura nominal reconciliada |
+| 2 — Symlink | Satisfeito localmente: teste original PASS em Linux nativo |
+| 3 — Ambiente | **Não satisfeito:** disponível e CPU fora dos limites |
+| 4 — R5 | **Pendente:** não iniciada, nenhuma aprovação global nova |
+| 5 — EF02 | Timeout 30 s preservado; validação/alertas globais pendentes |
+| 6 — Segurança | D-12/isolamento/cleanup preservados; gates novos C01/F07 antes da global ainda necessários |
+| 7 — Evidências | JUnit/JSON/seleção/hashes conferidos; relatório sujeito à revisão independente |
+| 8 — Git | HEAD/onze commits/staging preservados, nenhuma publicação |
+
+## 19. Gates externos e riscos residuais
+
+**GitHub Actions hospedado PENDENTE**, mediante autorização separada de publicação.
+**Revisão independente final Claude Code PENDENTE.** Pareceres anteriores não
+aprovam automaticamente a árvore/rodada nova. Riscos: recorrência EF02 sob carga,
+causa não demonstrada, recursos reais F07 e global ainda não revalidados nesta
+rodada, alertas >24 s e limitações anteriores EF04. O PASS dos 65 não comprova
+cobertura de todos os ramos retry/publicação Redis.
+
+## 20. Encaminhamento
+
+A coordenação deve decidir como obter condições de host adequadas; o usuário
+pode encerrar manualmente aplicações pesadas não essenciais. Não reduzir os
+limites ou desativar proteções. **Aguardar nova decisão expressa** antes de novo
+preflight/R5. Na retomada: recuperar candidata/533 hashes, conferir executores e
+recursos, preparar B1 → novo F07/B2 → B3, finalizar observador contínuo/identidade
+do summary e alertas EF02 sem instrumentar o scorer, repetir R1 se houver mudança
+de harness e medir novamente com os serviços efetivos antes de consumir a única
+global autorizada. Não executar outra suíte pesada em paralelo nem repetir R5
+automaticamente. Sem commits/push/PR/merge/rebase/amend/reset destrutivo/clean.
+
+[Checkpoint operacional](bk-023-p4-d14-final-local-validation-checkpoint.md) ·
+[Índice desta rodada](bk-023-evidence/p4-d14/final-local-validation/sha256.json) ·
+[Matriz de skips](bk-023-p4-skips-review.md) ·
+[CP-1](bk-023-evidence/p4-d14/final-local-validation/CP-1-documentation.json) ·
+[CP-2](bk-023-evidence/p4-d14/final-local-validation/CP-2-specialized.json) ·
+[CP-3](bk-023-evidence/p4-d14/final-local-validation/CP-3-symlink.json) ·
+[CP-4](bk-023-evidence/p4-d14/final-local-validation/CP-4-R5-preflight.json) ·
+[CP-5](bk-023-evidence/p4-d14/final-local-validation/CP-5-R5.json).
+'''
+(R/'docs/bk-023-p4-d14-final-local-validation-report.md').write_text(report)
+current=f'''# BK-023 P4 — checkpoint final local D-14
+
+**{status}**
+
+CP-1 completo: F1/F2/F5 tratados. CP-2 completo: 65/65 especializados PASS,
+infra própria descartada. CP-3 completo: symlink histórico 1 PASS em Linux/ext4,
+lab/venv próprios removidos. R1 final: 86 pytest +224 JS +verificador PASS.
+CP-4 bloqueado: disponível {gate['minimum_available_bytes']/1e9:.3f}–{gate['maximum_available_bytes']/1e9:.3f} GB,
+CPU média {gate['CPU_mean_percent_over_GetSystemTimes_window']:.2f}% em 60 s, com PG/Redis próprios ativos.
+CP-5: **R5 NÃO INICIADA**, zero novas globais, autorização única não consumida.
+Par de admissão já descartado por IDs verificados; nove históricos intactos/parados.
+
+## Recuperação obrigatória somente de leitura
+
+1. Conferir worktree clarus-bk023, branch feat/bk-023-systemic-tests, HEAD
+   e6a0d5d0627d576fb1036f5071ec79b73a79cda1, onze ancestrais, staging vazio e
+   17 rastreados modificados preexistentes. Não fazer reset/clean/commit/publicação.
+2. Ler relatório final, CP-1..CP-5 e sha256.json de final-local-validation.
+   Validar hashes; resolver versões antigas via document-succession.json/history,
+   sem reescrever índices anteriores.
+3. Recuperar `docs/bk-023-evidence/local-only/p4/d14/final-local-validation/final-candidate.json`.
+   Candidata preservada: `{candidate}` em LOCALAPPDATA/Temp Windows, fora do OneDrive,
+   com owner e mapa 533. Usar caminho longo, não alias 8.3. Nenhum gate antigo foi
+   copiado. Conferir todos os hashes e worktree LF antes de atribuir novas provas.
+4. Manifests specialized-state.json, linux-state.json e preflight-services-state.json
+   são **históricos, recursos já removidos**. Não executar seus controladores ou
+   reutilizar IDs/raízes. ZIPs privados possuem evidências e hashes de originais.
+5. Inventariar executores Windows/WSL e resíduos históricos clarus-ef02-* somente
+   por leitura; não há autorização para remover antigos sem ownership positivo.
+   Candidata final e anteriores foram preservadas; nenhum executor próprio permanece.
+
+## Condição de retomada
+
+**Aguardar nova decisão expressa da coordenação.** Falhou o gate obrigatório de
+2,5 GB disponíveis e CPU média ≤15%. Não repetir a janela/R5 por tentativa, reduzir
+limiar, fechar apps alheios ou alterar OneDrive/Defender/memória/swap. O usuário
+pode liberar recursos manualmente e apresentar a decisão de retomada.
+
+Depois da nova decisão, preparar recursos novos e gates reais B1 → B2/F07 → B3,
+com R1 correspondente e seleção real not integration/C01 1:1. Nenhuma nova prova
+B1/B2/B3 foi produzida depois da recusa ambiental. Confirmar compatibilidade D-12.
+Medir ambiente com serviços finais efetivos e telemetria essencial antes da global.
+
+O monitor de 60 s desta rodada comprova **preflight**, não monitoramento global
+contínuo. Antes da R5, finalizar seu ciclo contínuo externo e associação de
+processos/intervalos quando viável, registrar sys.executable/base/purelib/venv/
+temporários/pycache no summary, extrair todos os EF02 e formalizar alertas >24 s.
+Não inserir plugin intrusivo no scorer. Se houver mudança de harness, congelar
+novos hashes e revalidar R1; não usar as provas atuais como identidade diferente.
+
+Manter timeout original de 30 s e watchdog externo 10800 s. Uma global apenas,
+sem outras suítes pesadas. Falha permanece falha, sem retry/skip/xfail. Verde com
+EF02 >24 s exige decisão de risco. Não há aprovação automática P4/BK-023.
+
+R2 209, S-52 3×47 e R4 smokes são provas anteriores com análise de aplicabilidade,
+não novas execuções. R5 histórica mantém 5102 PASS/2 FAIL/66 SKIP/60 deselected.
+Parte 2 aprovada com limitações conforme parecer recebido; revisão independente
+final e duas workflows hospedadas continuam pendentes. Nenhum commit/push/PR
+autorizado; não usar identidade de IA para autoria/coautoria Git.
+
+[Relatório completo](bk-023-p4-d14-final-local-validation-report.md).
+'''
+(R/'docs/bk-023-p4-d14-final-local-validation-checkpoint.md').write_text(current)
+print('Final report/checkpoint created; current status PARTIAL; global not started.')

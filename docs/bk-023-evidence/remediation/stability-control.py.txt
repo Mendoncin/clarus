@@ -1,0 +1,30 @@
+﻿
+import json,os,re,subprocess,sys,time
+from pathlib import Path
+sys.path.insert(0,str(Path('backend').resolve()))
+from tests.systemic_support import configure,preflight
+from tests.systemic_provider import install
+manifest=os.environ["BK023_MANIFEST"]
+m=configure(manifest);install(m);preflight()
+evidence=Path('docs/bk-023-evidence/remediation');evidence.mkdir(parents=True,exist_ok=True)
+results=[]
+for ordinal in range(1,11):
+ preflight()
+ started=time.monotonic()
+ env=dict(os.environ,BK023_EAGER='1',PYTHONIOENCODING='utf-8',PYTHONPATH=str(Path('backend').resolve()))
+ command=[sys.executable,'-m','tests.run_systemic','--manifest',manifest]
+ result=subprocess.run(command,env=env,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300)
+ output=result.stdout+result.stderr
+ summary=re.findall(r'=+\s*(13 passed[^\r\n]*?)\s*=+',output)
+ last=summary[-1] if summary else 'expected P1 summary absent'
+ good=result.returncode==0 and bool(summary) and not re.search(r'\b(failed|errors?|skipped|warnings?)\b',last) and 'warnings summary' not in output
+ clean=output
+ for value,label in [(str(Path.cwd()),'<WORKTREE>'),(str(Path.home()),'<USER_HOME>'),(m['root'],'<RUN_ROOT>')]:
+  clean=clean.replace(value,label).replace(value.replace('\\','/'),label)
+ clean=re.sub(r'[A-Za-z]:[\\/]Users[\\/][^\\/\s\x27\x22]+','<USER_HOME>',clean)
+ (evidence/f'round-{ordinal:02d}.txt').write_text(clean,encoding='utf-8')
+ row={'round':ordinal,'scenario_count':13,'exit':result.returncode,'summary':last,'passed':13 if good else None,'failures':0 if good else None,'errors':0 if good else None,'skips':0 if good else None,'warnings':0 if good else None,'wall_seconds':round(time.monotonic()-started,2),'accepted':good,'inherited_BK023_EAGER':'1 (normal runner must remove)'}
+ results.append(row);(evidence/'stability.json').write_text(json.dumps(results,indent=2))
+ print(json.dumps(row),flush=True)
+ if not good:
+  raise SystemExit('Round failed; investigate before restarting stability sequence')

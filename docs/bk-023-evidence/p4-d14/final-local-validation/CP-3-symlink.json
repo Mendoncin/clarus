@@ -1,0 +1,26 @@
+{
+  "checkpoint": "CP-3",
+  "status": "COMPLETE",
+  "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "exit_code": 0,
+  "seconds_monotonic": 34.147168179,
+  "real_symlink_created": true,
+  "source_and_target_within_owned_Linux_lab": true,
+  "filesystem": "native WSL ext4, not NTFS/DrvFS",
+  "Python": "3.12.3 native Linux; direct dependency pins preserved; not an R5 environment equivalence claim",
+  "original_test_and_assertions_preserved": true,
+  "source_files_533_equal_after_test": true,
+  "no_global_host_changes": true,
+  "archive_sha256": "609412337537698ed8aa5d8620c9c481b0b90b21f9a4ea54b233b41d3aca0be9",
+  "archive_CRC_and_file_SHA_verified": true,
+  "cleanup_owned_root_removed": true,
+  "next": "prepare final Windows LF candidate, R1 and gated environmental preflight; no R5 started"
+}

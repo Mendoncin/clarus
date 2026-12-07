@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="29.109" timestamp="2026-12-02T16:48:07.299712-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S11_cross_site_csp_offline" time="28.821" /></testsuite></testsuites>

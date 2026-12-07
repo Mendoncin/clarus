@@ -1,0 +1,77 @@
+[
+  {
+    "name": "r1-first",
+    "exit_code": 0,
+    "counts": {
+      "passed": 281,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 50.826414,
+    "summary_sha256": "a28397a07304e8ef5a15d576d5957bbc4cd1c891d961384da3c4b427d9148fe1",
+    "disposition": "original evidence retained in ignored local-only/p4/development-artifacts"
+  },
+  {
+    "name": "r1",
+    "exit_code": 0,
+    "counts": {
+      "passed": 281,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 51.147899,
+    "summary_sha256": "73fd2385d0aae49f279c6a992031b814a5c3fe52eb49210c3a381e18600e7617",
+    "disposition": "original evidence retained in ignored local-only/p4/development-artifacts"
+  },
+  {
+    "name": "r1-final",
+    "exit_code": 0,
+    "counts": {
+      "passed": 281,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 38.654465,
+    "summary_sha256": "21a808a568b1c9e008240fb0872149af34f68c2ba90bba31e9d7f27dc5c00d81",
+    "disposition": "original evidence retained in ignored local-only/p4/development-artifacts"
+  },
+  {
+    "name": "r1-verified",
+    "exit_code": 0,
+    "counts": {
+      "passed": 281,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 52.37628,
+    "summary_sha256": "d9a64b019db205826078e2acbcdd4aac6e95a224868e2e0211bae03eeddef3ff",
+    "disposition": "original evidence retained in ignored local-only/p4/development-artifacts"
+  },
+  {
+    "name": "r1-delivery",
+    "exit_code": 0,
+    "counts": {
+      "passed": 282,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "not_run": 0
+    },
+    "duration_seconds": 46.199449,
+    "summary_sha256": "c902e9b1cf759d1c957311d8ca68c19cfe41556ba95ea5891988d55f38aca6d3",
+    "disposition": "original evidence retained in ignored local-only/p4/development-artifacts"
+  }
+]

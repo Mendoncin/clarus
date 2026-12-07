@@ -1,0 +1,45 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 1,
+  "total_collected_before_deselection": 1,
+  "selected": [
+    "backend/tests/test_observability_ai.py::test_G07_deterministic_stage_clock"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_observability_ai.py::test_G07_deterministic_stage_clock",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_observability_ai.py::test_G07_deterministic_stage_clock",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.016128299999991214
+    },
+    {
+      "nodeid": "backend/tests/test_observability_ai.py::test_G07_deterministic_stage_clock",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0004386000000522472
+    },
+    {
+      "nodeid": "backend/tests/test_observability_ai.py::test_G07_deterministic_stage_clock",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0006298999999216903
+    }
+  ]
+}

@@ -187,3 +187,7 @@ out/
 
 # Django collectstatic output
 /staticfiles/
+
+# BK-023: original operational logs retained locally, excluded from future commits.
+/docs/bk-023-evidence/local-only/
+/docs/bk-023-runtime-path.txt

@@ -1,0 +1,16 @@
+[
+  {
+    "round": 1,
+    "scenario_count": 13,
+    "exit": 1,
+    "summary": "expected P1 summary absent",
+    "passed": null,
+    "failures": null,
+    "errors": null,
+    "skips": null,
+    "warnings": null,
+    "wall_seconds": 0.26,
+    "accepted": false,
+    "inherited_BK023_EAGER": "1 (normal runner must remove)"
+  }
+]

@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="postgres" tests="1" failures="0" errors="1" skipped="0" time="1.739565"><testcase classname="postgres" name="postgres"><error message="external command exit 3" /></testcase></testsuite>

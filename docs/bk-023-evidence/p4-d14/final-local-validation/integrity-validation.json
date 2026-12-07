@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "specialized65_JUnit_JSON_exact_unique_identities": true,
+  "symlink1_JUnit_JSON_exact_identity": true,
+  "R1_86_pytest_224_JS_1_source_verifier": true,
+  "no_new_global_JUnit_fabricated": true,
+  "source_map533_unchanged": true,
+  "all_previous_evidence_preserved": 662,
+  "all_initial_tracked_bytes_preserved": 1130,
+  "prior_indices_and_historical_document_versions_verified": true,
+  "new_JSON_JSONL_XML_parse": true,
+  "public_profile_path_scan_passed": true,
+  "all_own_runtime_resources_cleaned_except_preserved_source_candidate": true
+}

@@ -1,0 +1,28 @@
+"""Read and preserve initial state; create only this round's evidence roots."""
+import hashlib,json,os,subprocess
+from pathlib import Path
+R=Path.cwd();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+env=dict(os.environ,GIT_OPTIONAL_LOCKS='0')
+def git(*args):return subprocess.check_output(['git.exe',*args],env=env).decode('utf-8')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert git('rev-parse','HEAD').strip()=='e6a0d5d0627d576fb1036f5071ec79b73a79cda1'
+assert git('branch','--show-current').strip()=='feat/bk-023-systemic-tests'
+assert not git('diff','--cached','--name-only').strip()
+commits=git('rev-list','--reverse','5a0cee0..HEAD').splitlines();assert len(commits)==11
+for commit in commits:subprocess.run(['git.exe','merge-base','--is-ancestor',commit,'HEAD'],env=env,check=True)
+assert not D.exists();D.mkdir();(D/'history').mkdir()
+docs=['bk-023-p4-remediation-report.md','bk-023-p4-skips-review.md','bk-023-p4-ef02-diagnostic-report.md','bk-023-p4-ef02-resumption-checkpoint.md','bk-023-p4-runbook.md','bk-023-p4-coordination-checkpoint.md']
+for n in docs:(D/'history'/(n+'.snapshot.txt')).write_bytes((R/'docs'/n).read_bytes())
+indices={}
+for name in ['p4/sha256.json','p4-d14/sha256.json','p4-d14/aditivo-ef06/sha256.json','p4-d14/aditivo-ef02-part2/sha256.json']:
+    p=R/'docs/bk-023-evidence'/name;data=json.loads(p.read_text())
+    for path,s in data['files'].items():assert sha(p.parent/path)==s,path
+    indices[name]={'sha256':sha(p),'verified_artifacts':len(data['files'])}
+evidence={p.relative_to(R).as_posix():sha(p) for p in (R/'docs/bk-023-evidence').rglob('*') if p.is_file() and 'local-only' not in p.parts and not p.is_relative_to(D)}
+tracked=[n for n in git('ls-files','-z').split('\0') if n];raw={n:sha(R/n) for n in tracked if (R/n).is_file()}
+c=json.loads((R/'docs/bk-023-evidence/local-only/p4/d14/aditivo-ef06/candidate.json').read_text())
+baseline={'HEAD':git('rev-parse','HEAD').strip(),'branch':git('branch','--show-current').strip(),'eleven_commits':commits,'tracked_modified_files':git('diff','--name-only').splitlines(),'status_all':git('status','--short','--untracked-files=all'),'ignored_local_evidence':git('status','--short','--ignored','docs/bk-023-evidence/local-only'),'tracked_raw_sha256':raw,'prior_public_evidence_sha256':evidence,'source_sha256':c['source_sha256'],'prior_candidate_windows':c['candidate_path_resolved'],'python_windows':c['python_executable'],'prior_indices':indices,'documents_sha256':{str('docs/'+n):sha(R/'docs'/n) for n in docs}}
+(P/'baseline.json').write_text(json.dumps(baseline,indent=2))
+(D/'baseline.json').write_text(json.dumps({k:v for k,v in baseline.items() if k in ['HEAD','branch','eleven_commits','tracked_modified_files','prior_indices']},indent=2))
+(D/'authority.json').write_text(json.dumps({'source':'explicit coordination instruction in current user message, including independent Claude Code opinion','part2_verdict':'D-14 ADDENDUM PART 2 APPROVED WITH DOCUMENTED LIMITATIONS','authorized':['F1/F2/F5 documentation','all65 specialized PostgreSQL tests on new isolated lab','one focal Linux symlink attempt','final canonical candidate and applicable R1','one global R5 only if all preflight gates pass','passive telemetry and restricted cleanup'],'R5_minimum_available_memory_decimal_bytes':2500000000,'R5_preferred_available_memory_decimal_bytes':3000000000,'R5_maximum_CPU_mean_percent_approximately60seconds':15,'EF02_alert_test_call_seconds':24,'productive_timeout_unchanged_seconds':30,'prohibited':['production/test assertion/pin changes','global settings/security changes','commits or publication','other worktree changes','historical resource operations'],'P4_approved':False,'BK023_closed':False},indent=2))
+print(json.dumps({'baseline_saved':True,'tracked_modified':len(baseline['tracked_modified_files']),'untracked_file_entries':sum(n.startswith('??') for n in baseline['status_all'].splitlines()),'prior_public_artifacts':len(evidence),'indices':indices},indent=2))

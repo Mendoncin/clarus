@@ -1,0 +1,11 @@
+{
+  "candidate": "clarus-bk023-source-c03eaaef3ce54cffa7ca78ecd2ebafd4",
+  "source_files": 533,
+  "all_equal_to_part1_part2_and_specialized": true,
+  "working_tree_canonical_LF_equal": true,
+  "method": "new independent owned copy of already canonical Git-byte candidate; no hardlinks, no .env, no private resource manifests or prior gates",
+  "previous_gate_attestations_copied": false,
+  "all_authorized_code_fixes_present": true,
+  "production_or_pins_modified": false,
+  "source_frozen": true
+}

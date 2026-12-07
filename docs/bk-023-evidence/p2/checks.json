@@ -1,0 +1,52 @@
+[
+  {
+    "command": [
+      "python",
+      "-m",
+      "ruff",
+      "check",
+      "."
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "."
+    ],
+    "exit": 0,
+    "stdout": "531 files already formatted",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "tests.verify_bk022_sources"
+    ],
+    "exit": 0,
+    "stdout": "{'version': 'clarus.capture-source/bk-022/1', 'sha256': '9e688e7116c3348fc79ce380069017e0c133b2ad6a6d0b3dd5c7a31c921bb4b6', 'kind': 'static-source-inventory'}",
+    "stderr": ""
+  },
+  {
+    "command": "configure/install/preflight; django.setup(); call_command(check)",
+    "exit": 0,
+    "stdout": "System check identified no issues (0 silenced)."
+  }
+]

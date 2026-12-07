@@ -89,7 +89,47 @@ async function enter(page) {
   await page.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
   await page.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
 }
+// Trusted CDP input with coordinate and hit-target proof; no synthetic click.
+async function clickChild(page, selector) {
+  await page.call('Page.bringToFront');
+  const target = await page.child(`(() => {
+    const element=document.querySelector(${JSON.stringify(selector)});
+    if(!element) throw Error('CDP target missing');
+    element.scrollIntoView({block:'nearest',inline:'nearest'});
+    const r=element.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    if(r.width<=0 || r.height<=0 || !element.contains(document.elementFromPoint(x,y))) throw Error('CDP child target obscured');
+    window.__cdpClickProof=null;
+    element.addEventListener('click', event => {window.__cdpClickProof={trusted:event.isTrusted,target:element.contains(event.target),hasFocus:document.hasFocus()};}, {once:true});
+    return {x,y,width:innerWidth,height:innerHeight};
+  })()`);
+  assert.ok(target, 'CDP child context unavailable');
+  const offset = await page.evaluate(`(() => {
+    const frame=document.querySelector('iframe');
+    if(!frame) return {x:0,y:0,scaleX:1,scaleY:1,frame:false};
+    const r=frame.getBoundingClientRect(),sx=r.width/frame.offsetWidth,sy=r.height/frame.offsetHeight;
+    const x=r.left+(frame.clientLeft+${target.x})*sx,y=r.top+(frame.clientTop+${target.y})*sy;
+    if(document.elementFromPoint(x,y)!==frame) throw Error('CDP host iframe target obscured');
+    if(frame.clientWidth!==${target.width} || frame.clientHeight!==${target.height}) throw Error('CDP iframe viewport mismatch');
+    return {x:r.left+frame.clientLeft*sx,y:r.top+frame.clientTop*sy,scaleX:sx,scaleY:sy,frame:true};
+  })()`);
+  const x=offset.x+target.x*offset.scaleX,y=offset.y+target.y*offset.scaleY;
+  assert.ok(Number.isFinite(x) && Number.isFinite(y), 'CDP coordinates invalid');
+  await page.call('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
+  await page.call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',buttons:1,clickCount:1});
+  await page.call('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',buttons:0,clickCount:1});
+  const proof=await page.child('window.__cdpClickProof');
+  assert.equal(proof?.trusted,true,'CDP click must be trusted');
+  assert.equal(proof?.target,true,'CDP click must reach requested target');
+  assert.equal(proof?.hasFocus,true,'CDP click must activate child document');
+  console.log('CDP_ACTIVATION '+JSON.stringify({selector,iframe:offset.frame,topLevelCoordinates:{x,y},...proof}));
+}
+async function ensureFocus(page) {
+  await page.call('Page.bringToFront');
+  if(!(await page.child('document.hasFocus()'))) await clickChild(page,'#question');
+  assert.equal(await page.child('document.hasFocus()'),true,'Feedback document focus unavailable after real CDP activation');
+}
 async function focusAction(page, action) {
+  await ensureFocus(page);
   await page.child(`document.querySelector('.feedback button[data-feedback-action="${action}"]').focus(); true`);
   const actual = await page.child(`({tag:document.activeElement?.tagName,action:document.activeElement?.dataset.feedbackAction,hasFocus:document.hasFocus(),disabled:document.querySelector('.feedback button[data-feedback-action="${action}"]').disabled})`);
   assert.equal(actual?.action, action, `initial keyboard focus: ${JSON.stringify(actual)}`);
@@ -153,7 +193,7 @@ async function exercise(page, channel, fixture) {
   // Verify authoritative history using real page reload and the same credentials.
   await page.call('Page.reload', { ignoreCache: true });
   await until(() => page.child(`Boolean(document.querySelector('.feedback button[aria-pressed="true"]'))`), `${channel} feedback restored`);
-  if (channel === 'widget') await page.child(`document.getElementById('launcher').click();true`);
+  if (channel === 'widget') await clickChild(page, '#launcher');
   await focusAction(page, 'comment'); await enter(page);
   await check(`${channel}: reload restores persisted comment`, () => page.child(`document.querySelector('.feedback textarea')?.value===${JSON.stringify(comment)}`));
   // Start a response that commits on the server, then leave its view before delivery.
@@ -170,7 +210,17 @@ async function exercise(page, channel, fixture) {
   await pause(250);
   await check(`${channel}: stale completion cannot steal focus`, () => page.child(`document.activeElement===document.getElementById('question')`));
   await check(`${channel}: stale success is not announced in another view`, () => page.child(`document.getElementById('feedback-status').textContent===''`));
-  await check(`${channel}: CSP remains intact`, () => Promise.resolve(!page.logs.some(log => /violat|refused/i.test(log))));
+  // Preserve the original policy check and its count, proving both policy
+  // families independently instead of discarding Permissions Policy messages.
+  await check(`${channel}: CSP remains intact`, async () => {
+    const permissions=page.logs.filter(log=>/permissions?[- ]policy|focus-without-user-activation/i.test(log));
+    const csp=page.logs.filter(log=>/content[- ]security[- ]policy|\bcsp\b|(?:script|frame|connect|style|img)-src|frame-ancestors/i.test(log));
+    assert.equal(csp.length,0,`${channel}: CSP violations: ${JSON.stringify(csp)}`);
+    assert.equal(permissions.length,0,`${channel}: Permissions Policy violations: ${JSON.stringify(permissions)}`);
+    const unclassified=page.logs.filter(log=>/violat|refused/i.test(log) && !permissions.includes(log) && !csp.includes(log));
+    assert.equal(unclassified.length,0,`${channel}: unclassified policy errors: ${JSON.stringify(unclassified)}`);
+    return true;
+  });
 }
 try {
   const fixture = await fetch(`${base}/__smoke__/feedback-fixture/`).then(r => r.json());
@@ -203,7 +253,8 @@ try {
   await check('F06 A08: reloaded Chat continues with two USER/ASSISTANT pairs', () => flow.child(`document.querySelectorAll('.message.message-user').length===2 && document.querySelectorAll('.message.message-assistant').length===2`));
   const widget = await target(debug, 'http://localhost:8081');
   await until(() => widget.child(`Boolean(document.getElementById('name')?.textContent)`), 'Widget iframe modules initialized');
-  await widget.child(`document.getElementById('launcher').click();document.getElementById('question').value='Pergunta pública';document.getElementById('question').dispatchEvent(new Event('input'));document.getElementById('composer').requestSubmit();true`);
+  await clickChild(widget, '#launcher');
+  await widget.child(`document.getElementById('question').value='Pergunta pública';document.getElementById('question').dispatchEvent(new Event('input'));document.getElementById('composer').requestSubmit();true`);
   await until(() => widget.child(`Boolean(document.querySelector('.feedback'))`), 'persisted Widget response');
   await exercise(widget, 'widget', fixture);
   await check('Widget: controls run inside iframe', () => widget.evaluate(`document.activeElement?.tagName==='IFRAME'`));

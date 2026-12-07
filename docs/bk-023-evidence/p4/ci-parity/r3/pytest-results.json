@@ -1,0 +1,66 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "collected": 2,
+  "selected": [
+    "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+    "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.952600699994946
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.3946668000135105
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S14_real_feedback_default_analytics_closed",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.013629699999001
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.6461461999861058
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.443170000013197
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_feedback_analytics.py::test_S15_real_invalid_and_crossed_feedback",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 2.553304799977923
+    }
+  ]
+}

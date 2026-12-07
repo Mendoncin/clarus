@@ -1,0 +1,413 @@
+{
+  "logs": [
+    {
+      "path": "docs/bk-021-evidence/d14-20261128/specialized-postgres.txt",
+      "sha256": "16a1809a73425343962e984b40b3e8415e3187e24870bb5a0c068418943b08a5",
+      "passed": 65,
+      "pytest_seconds": 140.64,
+      "nodeids_in_log": true,
+      "JUnit_in_log": false
+    },
+    {
+      "path": "docs/bk-022-evidence/specialized-postgres.txt",
+      "sha256": "9fae89ea3cd9e0472d25ab01283f805972932a87f96a35a97cf3ce5bd0f1f707",
+      "passed": 65,
+      "pytest_seconds": 482.4,
+      "nodeids_in_log": false,
+      "JUnit_in_log": false
+    },
+    {
+      "path": "docs/bk-022-evidence/remediation-01/specialized-postgres.txt",
+      "sha256": "efe23496dc03b54ea46b7f5de58afc17ae12057d63cb4dba81b0c4d2e4c6bd7e",
+      "passed": 65,
+      "pytest_seconds": 305.78,
+      "nodeids_in_log": false,
+      "JUnit_in_log": false
+    }
+  ],
+  "BK022_overlay": "docs/bk-022-evidence/remediation-01/lf-overlay.json",
+  "overlay_sha256": "895fd578dee44b67e6649ce175f639c76c609c62d8735e52da732556752f5ad6",
+  "BK022_recorded_command_source": "docs/bk-022-evidence/remediation-01/reproduction.md",
+  "BK022_selection_identity_limit": "Logs contain only dots/counts, not nodeids/JUnit; three-module command and overlay are complementary provenance, not per-test proof from log.",
+  "comparison": [
+    {
+      "path": "backend/apps/accounts/institution_views.py",
+      "BK022_remediation_overlay_LF_sha256": "c22865cebe9625768392cec250a54d83408fd27b2d9f48a02bf5d7c18944352a",
+      "BK022_merge_blob_sha256": "c22865cebe9625768392cec250a54d83408fd27b2d9f48a02bf5d7c18944352a",
+      "BK023_HEAD_blob_sha256": "c22865cebe9625768392cec250a54d83408fd27b2d9f48a02bf5d7c18944352a",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/accounts/invitation_logging.py",
+      "BK022_remediation_overlay_LF_sha256": "f780f4422ea4ad2266fd03a926546726be313b7f5b869f9dd705d9302939e343",
+      "BK022_merge_blob_sha256": "f780f4422ea4ad2266fd03a926546726be313b7f5b869f9dd705d9302939e343",
+      "BK023_HEAD_blob_sha256": "f780f4422ea4ad2266fd03a926546726be313b7f5b869f9dd705d9302939e343",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/accounts/permissions.py",
+      "BK022_remediation_overlay_LF_sha256": "6a6b413f363616bebe57bf3509d6a40564b18dca88c7877a71ebb9bfd98f9d51",
+      "BK022_merge_blob_sha256": "6a6b413f363616bebe57bf3509d6a40564b18dca88c7877a71ebb9bfd98f9d51",
+      "BK023_HEAD_blob_sha256": "6a6b413f363616bebe57bf3509d6a40564b18dca88c7877a71ebb9bfd98f9d51",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/accounts/views.py",
+      "BK022_remediation_overlay_LF_sha256": "0705711cc15bd8ff903ff840ddcbaa6d61a2fb8c9fd48749f499484964a196b2",
+      "BK022_merge_blob_sha256": "0705711cc15bd8ff903ff840ddcbaa6d61a2fb8c9fd48749f499484964a196b2",
+      "BK023_HEAD_blob_sha256": "0705711cc15bd8ff903ff840ddcbaa6d61a2fb8c9fd48749f499484964a196b2",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/assistants/generation.py",
+      "BK022_remediation_overlay_LF_sha256": "b3353fcb3e97a6dd5b80eb97e37bcba96d83899abe27fb080e39ba1d68c57efc",
+      "BK022_merge_blob_sha256": "b3353fcb3e97a6dd5b80eb97e37bcba96d83899abe27fb080e39ba1d68c57efc",
+      "BK023_HEAD_blob_sha256": "b3353fcb3e97a6dd5b80eb97e37bcba96d83899abe27fb080e39ba1d68c57efc",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/conversations/turns.py",
+      "BK022_remediation_overlay_LF_sha256": "47d1233018fbfba368f806d9ee0261d6728b221fd16703b1dd4912d2c781b673",
+      "BK022_merge_blob_sha256": "47d1233018fbfba368f806d9ee0261d6728b221fd16703b1dd4912d2c781b673",
+      "BK023_HEAD_blob_sha256": "47d1233018fbfba368f806d9ee0261d6728b221fd16703b1dd4912d2c781b673",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/conversations/views.py",
+      "BK022_remediation_overlay_LF_sha256": "bfc578fec4dc43484c65cf9a9333e9165c117491d6d1998fb00564458a201c2c",
+      "BK022_merge_blob_sha256": "bfc578fec4dc43484c65cf9a9333e9165c117491d6d1998fb00564458a201c2c",
+      "BK023_HEAD_blob_sha256": "bfc578fec4dc43484c65cf9a9333e9165c117491d6d1998fb00564458a201c2c",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/embeddings.py",
+      "BK022_remediation_overlay_LF_sha256": "c6c591045c4dd6e79887602615d7f6290942e864e39cb904712b9887336bb6e3",
+      "BK022_merge_blob_sha256": "c6c591045c4dd6e79887602615d7f6290942e864e39cb904712b9887336bb6e3",
+      "BK023_HEAD_blob_sha256": "c6c591045c4dd6e79887602615d7f6290942e864e39cb904712b9887336bb6e3",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/indexing.py",
+      "BK022_remediation_overlay_LF_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+      "BK022_merge_blob_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+      "BK023_HEAD_blob_sha256": "05ced832f53dcd20df95a9dc950ccf1a35fb4333920499ca110e50ee4bfabdfe",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/management/commands/index_documents.py",
+      "BK022_remediation_overlay_LF_sha256": "bf854880650430384139a4716ea27c67936b8a43c664cad881c52211c662372e",
+      "BK022_merge_blob_sha256": "bf854880650430384139a4716ea27c67936b8a43c664cad881c52211c662372e",
+      "BK023_HEAD_blob_sha256": "bf854880650430384139a4716ea27c67936b8a43c664cad881c52211c662372e",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/management/commands/operational_metrics.py",
+      "BK022_remediation_overlay_LF_sha256": "a82ec2882fedef4310128fefde54c2facf74961445644ed89af911febe967951",
+      "BK022_merge_blob_sha256": "a82ec2882fedef4310128fefde54c2facf74961445644ed89af911febe967951",
+      "BK023_HEAD_blob_sha256": "a82ec2882fedef4310128fefde54c2facf74961445644ed89af911febe967951",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/operational_backlog.py",
+      "BK022_remediation_overlay_LF_sha256": "9ae6340de3ff49cc0423faaf1d65ed40c84e86d69d7f8ca0fd1741770f6404a8",
+      "BK022_merge_blob_sha256": "9ae6340de3ff49cc0423faaf1d65ed40c84e86d69d7f8ca0fd1741770f6404a8",
+      "BK023_HEAD_blob_sha256": "9ae6340de3ff49cc0423faaf1d65ed40c84e86d69d7f8ca0fd1741770f6404a8",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/processing.py",
+      "BK022_remediation_overlay_LF_sha256": "832a31a53a593d625085bfe615ce28245d69ccf7bb57359a21aca6e9e5ef6138",
+      "BK022_merge_blob_sha256": "832a31a53a593d625085bfe615ce28245d69ccf7bb57359a21aca6e9e5ef6138",
+      "BK023_HEAD_blob_sha256": "832a31a53a593d625085bfe615ce28245d69ccf7bb57359a21aca6e9e5ef6138",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/rag.py",
+      "BK022_remediation_overlay_LF_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+      "BK022_merge_blob_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+      "BK023_HEAD_blob_sha256": "0c88f9c9a71daf6f52b58145ea67cdc1058392281017b455faecd39ffea4e8fd",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/signals.py",
+      "BK022_remediation_overlay_LF_sha256": "6e52c6920aae330d5ad2f179180c17183d983290cd337f3bae5fc419cc81efb9",
+      "BK022_merge_blob_sha256": "6e52c6920aae330d5ad2f179180c17183d983290cd337f3bae5fc419cc81efb9",
+      "BK023_HEAD_blob_sha256": "6e52c6920aae330d5ad2f179180c17183d983290cd337f3bae5fc419cc81efb9",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/documents/views.py",
+      "BK022_remediation_overlay_LF_sha256": "56ab752d7865f0a45c9ea1a223dddc10bbc1caa9fffc45835fe5a5bace2f2f47",
+      "BK022_merge_blob_sha256": "56ab752d7865f0a45c9ea1a223dddc10bbc1caa9fffc45835fe5a5bace2f2f47",
+      "BK023_HEAD_blob_sha256": "56ab752d7865f0a45c9ea1a223dddc10bbc1caa9fffc45835fe5a5bace2f2f47",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/institutions/analytics.py",
+      "BK022_remediation_overlay_LF_sha256": "428dff196089487db9c28426c0f8ed6498cee1f8d21b351aa9fa6bc82a95a95f",
+      "BK022_merge_blob_sha256": "428dff196089487db9c28426c0f8ed6498cee1f8d21b351aa9fa6bc82a95a95f",
+      "BK023_HEAD_blob_sha256": "428dff196089487db9c28426c0f8ed6498cee1f8d21b351aa9fa6bc82a95a95f",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/integrations/authentication.py",
+      "BK022_remediation_overlay_LF_sha256": "9084d540cecfae5a39320f53f9be7ceb7da42644fb77a8ae622b7d13958d2f44",
+      "BK022_merge_blob_sha256": "9084d540cecfae5a39320f53f9be7ceb7da42644fb77a8ae622b7d13958d2f44",
+      "BK023_HEAD_blob_sha256": "9084d540cecfae5a39320f53f9be7ceb7da42644fb77a8ae622b7d13958d2f44",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/integrations/throttling.py",
+      "BK022_remediation_overlay_LF_sha256": "e3b8d684e9237827bdcd4d2c699af0f3d5fb9510aef77872e07efbdbc3ad92e7",
+      "BK022_merge_blob_sha256": "e3b8d684e9237827bdcd4d2c699af0f3d5fb9510aef77872e07efbdbc3ad92e7",
+      "BK023_HEAD_blob_sha256": "e3b8d684e9237827bdcd4d2c699af0f3d5fb9510aef77872e07efbdbc3ad92e7",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/web/views.py",
+      "BK022_remediation_overlay_LF_sha256": "81e6e982e8f5dbe31a57bf9fe5dd0d1528f08d4ef5246047a347b51ca76fe8b9",
+      "BK022_merge_blob_sha256": "81e6e982e8f5dbe31a57bf9fe5dd0d1528f08d4ef5246047a347b51ca76fe8b9",
+      "BK023_HEAD_blob_sha256": "81e6e982e8f5dbe31a57bf9fe5dd0d1528f08d4ef5246047a347b51ca76fe8b9",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/widget/authentication.py",
+      "BK022_remediation_overlay_LF_sha256": "828070bf6a0bf68bd390bab88b001f09e7611040e7d6cd4b23cd564795efc798",
+      "BK022_merge_blob_sha256": "828070bf6a0bf68bd390bab88b001f09e7611040e7d6cd4b23cd564795efc798",
+      "BK023_HEAD_blob_sha256": "828070bf6a0bf68bd390bab88b001f09e7611040e7d6cd4b23cd564795efc798",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/apps/widget/throttling.py",
+      "BK022_remediation_overlay_LF_sha256": "efe8ea6ebf50876cb32aff59ab81b982129698625de965cb6daa4d4f8454b78a",
+      "BK022_merge_blob_sha256": "efe8ea6ebf50876cb32aff59ab81b982129698625de965cb6daa4d4f8454b78a",
+      "BK023_HEAD_blob_sha256": "efe8ea6ebf50876cb32aff59ab81b982129698625de965cb6daa4d4f8454b78a",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/admin_site.py",
+      "BK022_remediation_overlay_LF_sha256": "7b2b92c7be3ffae0f42b639053561bc0ba10bcdba35f281e9d8399dd26bd3590",
+      "BK022_merge_blob_sha256": "7b2b92c7be3ffae0f42b639053561bc0ba10bcdba35f281e9d8399dd26bd3590",
+      "BK023_HEAD_blob_sha256": "7b2b92c7be3ffae0f42b639053561bc0ba10bcdba35f281e9d8399dd26bd3590",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/__init__.py",
+      "BK022_remediation_overlay_LF_sha256": "950df91730e4d9f57ee8285719e34e805b36571ef057bb39d79a8cf894165c4d",
+      "BK022_merge_blob_sha256": "950df91730e4d9f57ee8285719e34e805b36571ef057bb39d79a8cf894165c4d",
+      "BK023_HEAD_blob_sha256": "950df91730e4d9f57ee8285719e34e805b36571ef057bb39d79a8cf894165c4d",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/apps.py",
+      "BK022_remediation_overlay_LF_sha256": "aad8cd0ac91f207289a0e7bb5a837ac04647676039f6b3bd87959bc26ce99884",
+      "BK022_merge_blob_sha256": "aad8cd0ac91f207289a0e7bb5a837ac04647676039f6b3bd87959bc26ce99884",
+      "BK023_HEAD_blob_sha256": "aad8cd0ac91f207289a0e7bb5a837ac04647676039f6b3bd87959bc26ce99884",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/celery_signals.py",
+      "BK022_remediation_overlay_LF_sha256": "d31c4bc34f15db182d1880461478426b4bd19f83608b93cb21e20234559680fb",
+      "BK022_merge_blob_sha256": "d31c4bc34f15db182d1880461478426b4bd19f83608b93cb21e20234559680fb",
+      "BK023_HEAD_blob_sha256": "5ff406eee2d80097568deff9f5208b4071383efe4fadbdd22cc40b8ec0b0bf43",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    },
+    {
+      "path": "backend/config/observability/events.py",
+      "BK022_remediation_overlay_LF_sha256": "0dae0629167944d65502ccc9316c58c1db3b072bf106fbbeca9110f5784addc4",
+      "BK022_merge_blob_sha256": "0dae0629167944d65502ccc9316c58c1db3b072bf106fbbeca9110f5784addc4",
+      "BK023_HEAD_blob_sha256": "33996cd6caf118dc0cd7eb6d30f411cf5402e0e5a0e307c0b6f19087552a0481",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    },
+    {
+      "path": "backend/config/observability/exceptions.py",
+      "BK022_remediation_overlay_LF_sha256": "bff450fdaabf9e107c5d64d2c3503a48ce0962b5d3803fbfd238572157daab37",
+      "BK022_merge_blob_sha256": "bff450fdaabf9e107c5d64d2c3503a48ce0962b5d3803fbfd238572157daab37",
+      "BK023_HEAD_blob_sha256": "bff450fdaabf9e107c5d64d2c3503a48ce0962b5d3803fbfd238572157daab37",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/failures.py",
+      "BK022_remediation_overlay_LF_sha256": "397f7df68c5e841f417fc788fb1c89d978a27e402762a59d5c59c2dfcb0859ec",
+      "BK022_merge_blob_sha256": "397f7df68c5e841f417fc788fb1c89d978a27e402762a59d5c59c2dfcb0859ec",
+      "BK023_HEAD_blob_sha256": "397f7df68c5e841f417fc788fb1c89d978a27e402762a59d5c59c2dfcb0859ec",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/formatting.py",
+      "BK022_remediation_overlay_LF_sha256": "5e0ad4cc1b5a61e250d7dd2820ae3475bc81073b50936c7b64b9e16c4912c43b",
+      "BK022_merge_blob_sha256": "5e0ad4cc1b5a61e250d7dd2820ae3475bc81073b50936c7b64b9e16c4912c43b",
+      "BK023_HEAD_blob_sha256": "5e0ad4cc1b5a61e250d7dd2820ae3475bc81073b50936c7b64b9e16c4912c43b",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/jobs.py",
+      "BK022_remediation_overlay_LF_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+      "BK022_merge_blob_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+      "BK023_HEAD_blob_sha256": "a54f71e91b71cce6472024fad3d68c2cd6e1cb43a245ab9ab533fb74ebe301de",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/metrics.py",
+      "BK022_remediation_overlay_LF_sha256": "9737b41c3e85cbfec5ed6ca1ba333bdea459f6c411ca8a37461157e702946c93",
+      "BK022_merge_blob_sha256": "9737b41c3e85cbfec5ed6ca1ba333bdea459f6c411ca8a37461157e702946c93",
+      "BK023_HEAD_blob_sha256": "3ebf27abc8180e2fbda8949103d0f701da9cd250f081bc9038e3cfdef61b20df",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    },
+    {
+      "path": "backend/config/observability/middleware.py",
+      "BK022_remediation_overlay_LF_sha256": "a7943688b0b92ac22dbb6c7923933b2e6072e0806455615ee730021e1ebf7ace",
+      "BK022_merge_blob_sha256": "a7943688b0b92ac22dbb6c7923933b2e6072e0806455615ee730021e1ebf7ace",
+      "BK023_HEAD_blob_sha256": "a7943688b0b92ac22dbb6c7923933b2e6072e0806455615ee730021e1ebf7ace",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/operations.py",
+      "BK022_remediation_overlay_LF_sha256": "96ad0790f6e57ae1d57b306e65faf8e527153c37afca25ebb7d95750c6bbc61e",
+      "BK022_merge_blob_sha256": "96ad0790f6e57ae1d57b306e65faf8e527153c37afca25ebb7d95750c6bbc61e",
+      "BK023_HEAD_blob_sha256": "e01cc5370390912789044272002edd95937a2dbd0febf9562030b87d23483025",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    },
+    {
+      "path": "backend/config/observability/providers.py",
+      "BK022_remediation_overlay_LF_sha256": "501d6c437a7fbfd44edd1ba3edc2c5ae6e11b06f2999c5ac10021be22a06b7e4",
+      "BK022_merge_blob_sha256": "501d6c437a7fbfd44edd1ba3edc2c5ae6e11b06f2999c5ac10021be22a06b7e4",
+      "BK023_HEAD_blob_sha256": "501d6c437a7fbfd44edd1ba3edc2c5ae6e11b06f2999c5ac10021be22a06b7e4",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/query.py",
+      "BK022_remediation_overlay_LF_sha256": "4adf1980e2a798355365657a1182c768cb9b2dbb82cfd51a759328e180bc3c0e",
+      "BK022_merge_blob_sha256": "4adf1980e2a798355365657a1182c768cb9b2dbb82cfd51a759328e180bc3c0e",
+      "BK023_HEAD_blob_sha256": "4adf1980e2a798355365657a1182c768cb9b2dbb82cfd51a759328e180bc3c0e",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/throttling.py",
+      "BK022_remediation_overlay_LF_sha256": "9a8743a3b1e877786c3494fc0465342bbc8731f31711a20324aadad0c33fd62b",
+      "BK022_merge_blob_sha256": "9a8743a3b1e877786c3494fc0465342bbc8731f31711a20324aadad0c33fd62b",
+      "BK023_HEAD_blob_sha256": "9a8743a3b1e877786c3494fc0465342bbc8731f31711a20324aadad0c33fd62b",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/observability/turns.py",
+      "BK022_remediation_overlay_LF_sha256": "d7446aa5530f09523f584bd826934e1c1d07aaf0f9c7ec5576988570eee03d89",
+      "BK022_merge_blob_sha256": "d7446aa5530f09523f584bd826934e1c1d07aaf0f9c7ec5576988570eee03d89",
+      "BK023_HEAD_blob_sha256": "d7446aa5530f09523f584bd826934e1c1d07aaf0f9c7ec5576988570eee03d89",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/settings/base.py",
+      "BK022_remediation_overlay_LF_sha256": "fa5bfc063b5b325dad5d4d233f914a0f517aaa85d379532a215b98e7d3c41f95",
+      "BK022_merge_blob_sha256": "fa5bfc063b5b325dad5d4d233f914a0f517aaa85d379532a215b98e7d3c41f95",
+      "BK023_HEAD_blob_sha256": "a580c48dfa61ed9e9ffc129d99e346de709eb4ba4eda3e72e4dd5aa7118639af",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    },
+    {
+      "path": "backend/config/settings/observability.py",
+      "BK022_remediation_overlay_LF_sha256": "925c0013a28d1950d1f8a03b517e28bcf60734715cadf842234992838fe39c7f",
+      "BK022_merge_blob_sha256": "925c0013a28d1950d1f8a03b517e28bcf60734715cadf842234992838fe39c7f",
+      "BK023_HEAD_blob_sha256": "925c0013a28d1950d1f8a03b517e28bcf60734715cadf842234992838fe39c7f",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/config/throttling.py",
+      "BK022_remediation_overlay_LF_sha256": "63a16fdffff213c33caf83973c269275a78445d0047b753b9a2a79fcb5d641fd",
+      "BK022_merge_blob_sha256": "63a16fdffff213c33caf83973c269275a78445d0047b753b9a2a79fcb5d641fd",
+      "BK023_HEAD_blob_sha256": "63a16fdffff213c33caf83973c269275a78445d0047b753b9a2a79fcb5d641fd",
+      "overlay_equals_BK023_HEAD": true,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": false
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "BK022_remediation_overlay_LF_sha256": "e961d945d58c142badf45ec567928e5eebfdc6d053dcda00fd867c25e9a994f2",
+      "BK022_merge_blob_sha256": "e961d945d58c142badf45ec567928e5eebfdc6d053dcda00fd867c25e9a994f2",
+      "BK023_HEAD_blob_sha256": "df575381c7083e7aa9cae94829f8d54943efb99f285fab442a9ff608a86d6967",
+      "overlay_equals_BK023_HEAD": false,
+      "overlay_equals_BK022_merge": true,
+      "changed_after_BK022": true
+    }
+  ],
+  "apps_diff_5a0cee0_to_HEAD_empty": true
+}

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="all operations use known relative URLs, correct methods, same-origin credentials and CSRF only for unsafe calls" time="0.010107" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="pagination never follows supplied next URLs and bounds untrusted inputs" time="0.003625" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="400 is normalized without raw error content" time="0.000767" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="401 is normalized without raw error content" time="0.000396" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="403 is normalized without raw error content" time="0.000797" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="404 is normalized without raw error content" time="0.000627" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="409 is normalized without raw error content" time="0.000300" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="429 is normalized without raw error content" time="0.000208" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="500 is normalized without raw error content" time="0.000240" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="502 is normalized without raw error content" time="0.000455" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="503 is normalized without raw error content" time="0.003022" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="stable domain code survives but arbitrary details do not" time="0.000695" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="Retry-After accepts seconds and HTTP dates" time="0.003189" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="network failures are uncertain and never retried" time="0.000557" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="timeout aborts and clears timer without retry" time="0.000460" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="malformed success JSON and unexpected shapes become uncertain failures" time="0.000413" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="insufficient context is a normal successful turn" time="0.000261" classname="test" file="[private]\backend\tests\js\api.test.mjs"/>
+	<testcase name="uncertain send network/0 never repeats POST and reloads authoritative history (J7)" time="0.013126" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain send timeout/0 never repeats POST and reloads authoritative history (J7)" time="0.001428" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain send technical/500 never repeats POST and reloads authoritative history (J7)" time="0.000813" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain send technical/502 never repeats POST and reloads authoritative history (J7)" time="0.000509" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain send technical/503 never repeats POST and reloads authoritative history (J7)" time="0.000434" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain send unexpected/201 never repeats POST and reloads authoritative history (J7)" time="0.000533" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="failed uncertainty recovery exposes reload state without replaying a POST" time="0.000700" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 20 loads newest page and bounded recent context (J8)" time="0.000929" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 100 loads newest page and bounded recent context (J8)" time="0.000771" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 101 loads newest page and bounded recent context (J8)" time="0.000895" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 200 loads newest page and bounded recent context (J8)" time="0.001843" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 201 loads newest page and bounded recent context (J8)" time="0.003122" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="initial history 250 loads newest page and bounded recent context (J8)" time="0.016745" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="overlapping recent pages deduplicate IDs without skipping older history" time="0.001831" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="controller pagination uses known relative routes despite hostile next URLs (J4)" time="0.005389" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="first send continues exactly once to its created ID after conversation navigation" time="0.001575" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="first send continues exactly once to its created ID after new draft navigation" time="0.000481" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="first send continues exactly once to its created ID after assistant navigation" time="0.000496" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="first send continues exactly once to its created ID after popstate navigation" time="0.000437" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="failure after confirmed creation preserves its ID/question and a deliberate retry reuses it" time="0.000466" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="detached failure after create recovers original question and persisted history without another creation" time="0.000659" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation timeout/0 retains context and never guesses a Conversation" time="0.000418" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation network/0 retains context and never guesses a Conversation" time="0.000295" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation technical/500 retains context and never guesses a Conversation" time="0.000166" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation technical/502 retains context and never guesses a Conversation" time="0.000163" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation technical/503 retains context and never guesses a Conversation" time="0.000159" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain creation unexpected/201 retains context and never guesses a Conversation" time="0.000169" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="known creation rejection 400 does not imply persistence or retry" time="0.000315" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="known creation rejection 409 does not imply persistence or retry" time="0.000171" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="known creation rejection 429 does not imply persistence or retry" time="0.000125" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="known creation rejection 403 does not imply persistence or retry" time="0.000117" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="known creation rejection 401 does not imply persistence or retry" time="0.000175" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="uncertain detached creation can recover its Assistant and question without attaching a guessed ID" time="0.000397" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="shared controller guard blocks duplicate create/send and releases on completion" time="0.000285" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="stale history never replaces the newly selected Conversation" time="0.000331" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="ordinary resource 403, unsafe 403, institutional 403 and 401 stay distinct with no replay" time="0.000582" classname="test" file="[private]\backend\tests\js\controller.test.mjs"/>
+	<testcase name="F06 A04/A07 canonical UUIDv4 only; integers cannot reach secure HTTP lookups" time="0.008051" classname="test" file="[private]\backend\tests\js\f06-public-identifiers.test.mjs"/>
+	<testcase name="F06 A08 Chat: chronological server pages survive nonordered UUIDs and tied timestamps" time="0.001690" classname="test" file="[private]\backend\tests\js\f06-public-identifiers.test.mjs"/>
+	<testcase name="F06 A08 Widget: chronological server pages survive nonordered UUIDs and tied timestamps" time="0.000430" classname="test" file="[private]\backend\tests\js\f06-public-identifiers.test.mjs"/>
+	<testcase name="F06 A04: restoring an integer browser URL shows unavailable without any resolver" time="0.001056" classname="test" file="[private]\backend\tests\js\f06-public-identifiers.test.mjs"/>
+	<testcase name="F06 coordinated cache version covers entries and every transitive module import" time="0.104176" classname="test" file="[private]\backend\tests\js\f06-public-identifiers.test.mjs"/>
+	<testcase name="Chat saves confirmed feedback only, blocks duplicate submissions, preserves all message fields and drafts" time="0.008834" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 400/validation stays local without resetting navigation or generation state" time="0.010485" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 403/forbidden stays local without resetting navigation or generation state" time="0.000476" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 404/unavailable stays local without resetting navigation or generation state" time="0.000414" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 409/inactive stays local without resetting navigation or generation state" time="0.000555" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 429/throttled stays local without resetting navigation or generation state" time="0.000748" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 500/technical stays local without resetting navigation or generation state" time="0.000390" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 0/network stays local without resetting navigation or generation state" time="0.000356" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 0/timeout stays local without resetting navigation or generation state" time="0.000452" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Chat Feedback 401 follows login and never invokes send recovery" time="0.000815" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="late Chat Feedback success cannot modify another view even with reused Message ID" time="0.000423" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="late Chat Feedback failure cannot modify another view even with reused Message ID" time="0.000156" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="reload restores authoritative Feedback and rating changes preserve existing comments" time="0.000836" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="chat controller rejects USER and invalid or temporary Feedback targets" time="0.000308" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="widget controller rejects USER and invalid or temporary Feedback targets" time="0.001398" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 404/unavailable preserves session, sources, composer and availability" time="0.000653" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 429/throttled preserves session, sources, composer and availability" time="0.000333" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 400/validation preserves session, sources, composer and availability" time="0.000287" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 500/technical preserves session, sources, composer and availability" time="0.000311" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 0/network preserves session, sources, composer and availability" time="0.000254" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback 0/timeout preserves session, sources, composer and availability" time="0.000285" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget duplicate guard, confirmed update and independent composer work during Feedback save" time="0.000744" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="Widget Feedback authentication clears session and keeps history without recreation or retry" time="0.000537" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="expired Widget credential blocks Feedback without HTTP or implicit recreation" time="0.000381" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="late Widget Feedback cannot affect a deliberately started new session" time="0.000418" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="both API clients use PUT and their exact credential/CSRF contracts" time="0.002046" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="chat full renderer shows only persisted ASSISTANT controls, selected buttons, safe drafts and preserved caret across unrelated renders" time="0.004239" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="widget full renderer shows only persisted ASSISTANT controls, selected buttons, safe drafts and preserved caret across unrelated renders" time="0.008507" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="chat busy buttons retain focus, editor closure falls back locally, and unrelated focus is respected" time="0.003036" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="chat Feedback announcements keep one persistent node through success, failure and navigation" time="0.000982" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="widget busy buttons retain focus, editor closure falls back locally, and unrelated focus is respected" time="0.008175" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="widget Feedback announcements keep one persistent node through success, failure and navigation" time="0.001291" classname="test" file="[private]\backend\tests\js\feedback.test.mjs"/>
+	<testcase name="activation keeps strict Origin/CSRF behavior, posts locally and navigates only to fixed login" time="0.099401" classname="test" file="[private]\backend\tests\js\panel-activation.test.mjs"/>
+	<testcase name="activation validation messages remain text and an existing focused form stays present" time="0.000754" classname="test" file="[private]\backend\tests\js\panel-activation.test.mjs"/>
+	<testcase name="activation rejects duplicate submit while pending and never repeats an uncertain operation" time="0.000946" classname="test" file="[private]\backend\tests\js\panel-activation.test.mjs"/>
+	<testcase name="activation network failures do not expose exceptions or retry passwords" time="0.000507" classname="test" file="[private]\backend\tests\js\panel-activation.test.mjs"/>
+	<testcase name="API sends only month, relative URL and session credentials" time="0.006905" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="month filtering and navigation preserve one result scope" time="0.001812" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="newer month wins over stale results/errors" time="0.000736" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="newer month wins over stale results/errors" time="0.000440" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="month drafts clear displayed values and invalidate pending responses" time="0.000483" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="identical in-flight month queries share a request without polling" time="0.000618" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="leave and return invalidate the previous visit" time="0.000593" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 400 errors clear old values" time="0.001813" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 401 errors clear old values" time="0.002521" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 403 errors clear old values" time="0.000696" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 404 errors clear old values" time="0.000463" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 429 errors clear old values" time="0.000972" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 500 errors clear old values" time="0.000338" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="safe 503 errors clear old values" time="0.000283" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="network and timeout failures remain safe and have no retries" time="0.004373" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel delegates to v5 renderer and separates exact Feedback" time="0.130984" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel not_published is never zero" time="0.000567" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel not_consolidated is never zero" time="0.000298" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel withheld_by_policy is never zero" time="0.000330" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel insufficient_protected_evidence is never zero" time="0.000239" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="canonical panel classification_unavailable is never zero" time="0.000236" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="v4 payload is rejected without a historical fallback" time="0.000485" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="a 503 clears previous data and makes exactly one v5 request" time="0.000414" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="rendering retains month/form focus and uses safe text" time="0.000864" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="template contains only a month filter and documents semantics and partial coverage" time="0.101135" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="rejected stale request cannot overwrite newer month with a network error" time="0.000557" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="zero positive votes is 0%, no evaluations is undefined" time="0.000914" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="N1 methodology and Conversation boundary remain explicit" time="0.002859" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="unpublished v5 keeps exact Feedback and no retry or publication action" time="0.023969" classname="test" file="[private]\backend\tests\js\panel-analytics.test.mjs"/>
+	<testcase name="panel operations use approved relative endpoints, session credentials, JSON and CSRF" time="0.010263" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="multipart uploads retain browser boundaries and downloads use authorized file endpoint" time="0.062801" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 400, never reflecting provider details" time="0.001060" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 401, never reflecting provider details" time="0.000447" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 403, never reflecting provider details" time="0.000303" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 404, never reflecting provider details" time="0.000377" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 409, never reflecting provider details" time="0.000241" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 429, never reflecting provider details" time="0.000218" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 500, never reflecting provider details" time="0.000314" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 502, never reflecting provider details" time="0.000440" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="panel safely normalizes 503, never reflecting provider details" time="0.000390" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="HTML errors, network failure and timeout never retry mutations" time="0.001341" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="pagination is bounded, IDs validated and foreign next URLs are not followed" time="0.012978" classname="test" file="[private]\backend\tests\js\panel-api.test.mjs"/>
+	<testcase name="v5 labels different periods and estimands explicitly" time="0.005560" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="v5 not_published stays unavailable" time="0.000583" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="v5 not_consolidated stays unavailable" time="0.000317" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="v5 withheld_by_policy stays unavailable" time="0.000279" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="v5 insufficient_protected_evidence stays unavailable" time="0.000332" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="v5 classification_unavailable stays unavailable" time="0.000251" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="legacy fields and unsafe injected fields are ignored" time="0.000622" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="wide F interval is displayed with real width and qualified target" time="0.002208" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="T01 valid but broad interval explains limited managerial utility" time="0.000559" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="F05 uses fixed intent-type label without service subjects or assignments" time="0.000663" classname="test" file="[private]\backend\tests\js\panel-cohort-analytics.test.mjs"/>
+	<testcase name="startup authenticates, loads Assistant pages, selects section and handles empty results" time="0.005535" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="member startup never requests administrative data" time="0.000549" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="filters and pages survive refresh and latest response wins across leave-and-return" time="0.001142" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="create metadata then upload, preserve Document on upload failure without duplicates" time="0.001205" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="uncertain creation, processing and user creation are never automatically repeated" time="0.001022" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="busy action guards duplicate activations and READY processing warns about retrieval and indexing" time="0.001301" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="upload retry, download, deletion confirmation and explicit refresh use existing operations" time="0.002604" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="Assistant publication needs confirmation and prompt whitespace remains unchanged" time="0.000929" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="late Assistant save cannot overwrite a newer selection or draft" time="0.000724" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="user creation distinguishes email handoff failure and resend never returns a token" time="0.001709" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="role change confirmation, feedback filters and conflict errors are localized" time="0.001083" classname="test" file="[private]\backend\tests\js\panel-controller.test.mjs"/>
+	<testcase name="malicious names and comments are text, and Feedback cards never render private identifiers" time="0.072761" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="safe processing states and known errors are Portuguese with no diagnostic interpolation" time="0.000557" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="local errors update the persistent region without replacing forms or focus" time="0.000470" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="identical Feedback cards are reused on refresh instead of losing their DOM identity" time="0.000475" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="summary renders operational counters without private activity figures" time="0.001148" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="Assistant form displays neutral Widget publication state and independent activity" time="0.000831" classname="test" file="[private]\backend\tests\js\panel-render.test.mjs"/>
+	<testcase name="selecting Assistant and preparing a draft creates no Conversation" time="0.032018" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="shared guard covers create and send, and creation retains URL-associated identity" time="0.000843" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="send validation rejects blank, oversized, inactive, unready and loading states" time="0.001473" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="success replaces optimistic message, deduplicates persisted IDs and preserves server order" time="0.002346" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="switching Conversation clears messages, sources and pending state; late success cannot contaminate it" time="0.000592" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="switching away and back to the same ID still rejects old generations" time="0.000318" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="uncertain failure removes optimistic state and history restores only persisted records" time="0.000657" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="insufficient context is normal and historical content never reconstructs status" time="0.000371" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="history pages deduplicate and prepend in server chronological order" time="0.000550" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="page bounds cover empty, first and final history pages" time="0.000655" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="only uncertain outcomes request reconciliation and errors remain safe Portuguese text" time="0.002003" classname="test" file="[private]\backend\tests\js\state.test.mjs"/>
+	<testcase name="client creates session publicly and uses Widget header with credentials omitted" time="0.041613" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="validates UUID, token, expiration and constructs pagination locally" time="0.001558" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 400 safely with no retry" time="0.000780" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 401 safely with no retry" time="0.000622" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 404 safely with no retry" time="0.000365" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 429 safely with no retry" time="0.000307" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 500 safely with no retry" time="0.000362" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 502 safely with no retry" time="0.000423" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="Widget maps 503 safely with no retry" time="0.000337" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="network, timeout and unreadable success are uncertain without retries" time="0.001301" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="internal source metadata is rejected at the browser boundary" time="0.000615" classname="test" file="[private]\backend\tests\js\widget-api.test.mjs"/>
+	<testcase name="render/open/greeting creates no session; first valid send creates exactly once" time="0.006454" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="one pending first send blocks duplicate creation and submission" time="0.000829" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="storage persists when available and falls back to memory when denied" time="0.001983" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="restored history uses retained token and reconciles IDs" time="0.000868" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="expired or invalid session is cleared; new conversation requires deliberate action" time="0.000869" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation network/0 never repeats or sends" time="0.003224" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message network/0 refreshes history and never resends" time="0.000885" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation timeout/0 never repeats or sends" time="0.000395" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message timeout/0 refreshes history and never resends" time="0.000391" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation technical/500 never repeats or sends" time="0.000398" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message technical/500 refreshes history and never resends" time="0.000336" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation technical/502 never repeats or sends" time="0.000177" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message technical/502 refreshes history and never resends" time="0.000218" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation technical/503 never repeats or sends" time="0.000162" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message technical/503 refreshes history and never resends" time="0.000177" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain session creation unexpected/201 never repeats or sends" time="0.000206" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="uncertain message unexpected/201 refreshes history and never resends" time="0.000250" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="429 shows Retry-After without retry and 404 becomes unavailable" time="0.000533" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="insufficient context renders as a normal persisted answer" time="0.000476" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="absolute expiration during a visit blocks send without new session or replay" time="0.000526" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="history pagination uses trusted numbered pages and merges older persisted messages" time="0.000850" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="valid send renders exactly one local USER immediately and reconciles persisted IDs" time="0.000878" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="known 400 removes optimistic message and preserves draft without retry" time="0.000538" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="known 401 removes optimistic message and preserves draft without retry" time="0.000287" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="known 429 removes optimistic message and preserves draft without retry" time="0.000218" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="optimistic state disappears before uncertain history refresh finishes" time="0.000564" classname="test" file="[private]\backend\tests\js\widget-controller.test.mjs"/>
+	<testcase name="loader derives origin, builds only the approved frame URL and mounts once" time="0.010086" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="async/defer DOM loading is deferred and duplicate initialization is suppressed before readiness" time="0.001769" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant null fails safely" time="0.001592" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant  fails safely" time="0.001496" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant 1 fails safely" time="0.001406" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant ../escape fails safely" time="0.001486" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant http[private-path] fails safely" time="0.001615" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="invalid assistant 12345678-1234-1234-1234-123456789abc/ fails safely" time="0.001483" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="unsupported script source or absent currentScript fail safely" time="0.002665" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="postMessage validates origin, source and complete bounded schema" time="0.002347" classname="test" file="[private]\backend\tests\js\widget-loader.test.mjs"/>
+	<testcase name="greeting, answer, question and source HTML-like strings remain text with correct roles" time="0.003405" classname="test" file="[private]\backend\tests\js\widget-render.test.mjs"/>
+	<testcase name="optimistic question uses text DOM, shows pending status, then disappears on reconciliation or rejection" time="0.002292" classname="test" file="[private]\backend\tests\js\widget-render.test.mjs"/>
+	<testcase name="pending identity stays separate from persisted Message IDs and sources" time="0.003156" classname="test" file="[private]\backend\tests\js\widget-state.test.mjs"/>
+	<!-- tests 224 -->
+	<!-- suites 0 -->
+	<!-- pass 224 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 1091.6493 -->
+</testsuites>

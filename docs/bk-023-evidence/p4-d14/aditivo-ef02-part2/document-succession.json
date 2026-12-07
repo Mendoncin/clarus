@@ -1,0 +1,30 @@
+{
+  "prior_part1_index_sha256": "ecaf803b1112c1a1a129858b31a5eac0e7f10887f45c268bab9f63fde0f71b7f",
+  "documents": {
+    "docs/bk-023-p4-remediation-report.md": {
+      "prior_part1_sha256": "26107cbf43c2ab4d7a4fc25d514a455635fbf5257c70d6655b0c2631316874c3",
+      "prior_preserved_at": "docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/history/bk-023-p4-remediation-report.md.snapshot.txt",
+      "current_sha256": "66a43617a829b2d857c611dc2048a68d5984f382d6628245b74312fc2dcfd2be"
+    },
+    "docs/bk-023-p4-coordination-checkpoint.md": {
+      "prior_part1_sha256": "926c2777a895c41d6fe3fa454f5c67ff3a983b77cdee23718824e96a37e72979",
+      "prior_preserved_at": "docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/history/bk-023-p4-coordination-checkpoint.md.snapshot.txt",
+      "current_sha256": "e739ab1782fefb89d6175a483db95d94467b0b61eb432492acfa3ee1c160c87b"
+    },
+    "docs/bk-023-p4-runbook.md": {
+      "prior_part1_sha256": "f7c2ce5f9b2968bfd5fbed1745323c4e6bf8f61d8a7b2813a2d9bf032a8cd4be",
+      "prior_preserved_at": "docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/history/bk-023-p4-runbook.md.snapshot.txt",
+      "current_sha256": "6ad1fe35098988cdfa108568898034a8bbddc01cc337720370c8679e35810666"
+    },
+    "docs/bk-023-p4-skips-review.md": {
+      "prior_part1_sha256": "71414ffcd9f677a1f005a23a1750a9ea55aea82facc1d234fe029a41552fe9f9",
+      "prior_preserved_at": "docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/history/bk-023-p4-skips-review.md.snapshot.txt",
+      "current_sha256": "3ce6ccdb102c23fb33397b7aac44d2044f36df3d98ef0a8a1af03a0c8e6b4299"
+    },
+    "docs/bk-023-p4-ef02-resumption-checkpoint.md": {
+      "prior_part1_sha256": "c7df60630125d3b10033c4cd2a27c508d52c3e3b02c186d421d1f8a5cedc35ee",
+      "prior_preserved_at": "docs/bk-023-evidence/p4-d14/aditivo-ef02-part2/history/bk-023-p4-ef02-resumption-checkpoint.md.snapshot.txt",
+      "current_sha256": "c1a923ecdf57324da31f5c1550001f2101be1f3246e956c1a76e36a2530dd4cc"
+    }
+  }
+}

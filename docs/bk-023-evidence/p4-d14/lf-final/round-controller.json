@@ -1,0 +1,14 @@
+[
+  {
+    "step": "nested-EF02",
+    "exit_code": 0,
+    "duration_seconds": 586.1876689000001,
+    "finished_at_utc": "2026-12-03T04:17:58.185208+00:00"
+  },
+  {
+    "step": "R2-S52",
+    "exit_code": 0,
+    "duration_seconds": 1250.3058356000001,
+    "finished_at_utc": "2026-12-03T04:38:48.613963+00:00"
+  }
+]

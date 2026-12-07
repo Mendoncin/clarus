@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="23.618" timestamp="2026-12-02T16:43:47.932089-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_retry" name="test_S44_retry_republication_broker_failure_diagnostic" time="22.583"><failure message="AssertionError: RETRY_PUBLICATION_EVENT_MISSING&#10;assert 0 == 1&#10; +  where 0 = len([])">backend\tests\test_systemic_retry.py:238: in test_S44_retry_republication_broker_failure_diagnostic
+    assert len(failures) == 1, "RETRY_PUBLICATION_EVENT_MISSING"
+E   AssertionError: RETRY_PUBLICATION_EVENT_MISSING
+E   assert 0 == 1
+E    +  where 0 = len([])</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,11 @@
+{
+  "historical_workflow_change": "exact single --current bk023 argument; default verifier unchanged",
+  "historical_workflow_before_sha256": "7c3e62977f293aee725f5be7f3b9081e79866a0d9e7dd9767a3a84b554597299",
+  "historical_workflow_after_sha256": "789c0a4d5cb6841a4eefbc06d69b112c5ae6e32df3da07434b98cb3c96b03bdd",
+  "yaml_structure": "passed (PyYAML BaseLoader)",
+  "new_workflow_R1_R3": "preserved; contents read; R1 no services; R2/R3 loopback tmpfs per-job services pinned by digest",
+  "current_source_verifier": "passed in R1 raw, Linux LF verification and R1 canonical LF candidate",
+  "historical_default_verifier": "expected exit 1 in evolved candidate; historical pins remain verified independently by current mode",
+  "hosted_execution": false,
+  "pending_gate": "G-D14-14 requires separate publication authorization"
+}

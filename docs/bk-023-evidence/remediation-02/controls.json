@@ -1,0 +1,20 @@
+{
+  "tests": 4,
+  "summary": "4 passed in 1.93s",
+  "exit": 0,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "warnings": 0,
+  "C01_real_windows_DELETE_handle": true,
+  "C01_old_reader_PermissionError_observed": true,
+  "C01_succeeded_only_after_handle_release": true,
+  "C01_content_preserved": true,
+  "C02_permanent_denial_timeout": true,
+  "C02_existing_deadline_seconds": 60,
+  "C02_deterministic_clock": true,
+  "C03_malformed_and_empty_JSONDecodeError": true,
+  "worker_exit_and_payload_identity_checked": true,
+  "full_capture_sha256": "8ccc8fc62835fde6bc737c900c91461dd8ae4b4efa8ff17523677a527ee1d8f2",
+  "full_capture_preserved_locally": true
+}

@@ -1,0 +1,91 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 3,
+  "total_collected_before_deselection": 3,
+  "selected": [
+    "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+    "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+    "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.134156399999483
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 3.7497172000003047
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[success]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.29715329999999085
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.0038013000003047637
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 2.9881109999996625
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[failure]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.33304709999993065
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.005346999999346735
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 2.288785800000369
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01_validation.py::test_B1_real_owned_boundary_and_cleanup[timeout]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.42517880000013974
+    }
+  ]
+}

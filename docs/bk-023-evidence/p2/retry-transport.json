@@ -1,0 +1,87 @@
+{
+  "source": "p2-bk023-44d141b5f08f4768bb522905043b49b6.jsonl",
+  "task_id": "509e0725-c221-4714-a615-f536d4f90eba",
+  "initial_publish_confirmed": true,
+  "retry_publish_requested": true,
+  "retry_publish_confirmed": false,
+  "same_logical_task_id": true,
+  "retry_headers": 1,
+  "transport_errors": [
+    "ConnectionRefusedError",
+    "ConnectionRefusedError",
+    "ConnectionRefusedError",
+    "ConnectionRefusedError",
+    "ConnectionRefusedError"
+  ],
+  "postrun_states": [
+    "SUCCESS",
+    "REJECTED"
+  ],
+  "observations": [
+    {
+      "kind": "before_publish",
+      "pid": 9144,
+      "task": "apps.documents.tasks.index_document",
+      "id": "509e0725-c221-4714-a615-f536d4f90eba",
+      "retries": 0
+    },
+    {
+      "kind": "after_publish",
+      "pid": 9144,
+      "task": "apps.documents.tasks.index_document",
+      "id": "509e0725-c221-4714-a615-f536d4f90eba",
+      "retries": 0
+    },
+    {
+      "kind": "postrun",
+      "pid": 9144,
+      "task": "apps.documents.tasks.process_document",
+      "id": "8c7b05e8-8425-4723-8db1-a7a1a09ec606",
+      "state": "SUCCESS"
+    },
+    {
+      "kind": "before_publish",
+      "pid": 9144,
+      "task": "apps.documents.tasks.index_document",
+      "id": "509e0725-c221-4714-a615-f536d4f90eba",
+      "retries": 1
+    },
+    {
+      "kind": "transport_error",
+      "pid": 9144,
+      "port": 49950,
+      "exception_type": "ConnectionRefusedError"
+    },
+    {
+      "kind": "transport_error",
+      "pid": 9144,
+      "port": 49950,
+      "exception_type": "ConnectionRefusedError"
+    },
+    {
+      "kind": "transport_error",
+      "pid": 9144,
+      "port": 49950,
+      "exception_type": "ConnectionRefusedError"
+    },
+    {
+      "kind": "transport_error",
+      "pid": 9144,
+      "port": 49950,
+      "exception_type": "ConnectionRefusedError"
+    },
+    {
+      "kind": "transport_error",
+      "pid": 9144,
+      "port": 49950,
+      "exception_type": "ConnectionRefusedError"
+    },
+    {
+      "kind": "postrun",
+      "pid": 9144,
+      "task": "apps.documents.tasks.index_document",
+      "id": "509e0725-c221-4714-a615-f536d4f90eba",
+      "state": "REJECTED"
+    }
+  ]
+}

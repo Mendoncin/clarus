@@ -1,0 +1,90 @@
+BK-023 P1 — Segunda remediação focalizada
+Revisão recebida: CHANGES REQUIRED. Aprovação técnica permanece exclusivamente com Claude Code.
+
+1. Estado inicial e escopo
+Worktree clarus-bk023; branch feat/bk-023-systemic-tests; HEAD 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3. Alterações locais anteriores do P1 e da primeira remediação preservadas. Não foi criado outro worktree nem alterada a branch. F-03 e F-04 estão encerrados pela revisão e não foram reabertos.
+D-01 permanece B+C2+D+E; P1 exercita B+C2+D e navegador continua reservado ao P3. Nenhuma decisão pendente foi antecipada.
+
+2. F-01 — diagnóstico e correção do leitor
+O writer atômico estava correto; o defeito remanescente era a suposição de que exists() garantia que read_text() já poderia abrir o arquivo no Windows. Um handle com acesso DELETE pode tornar a abertura pelo CRT temporariamente incompatível durante essa janela.
+Worker.start agora delega a wait_ready. O predicate tenta read_text(encoding="utf-8") e captura exclusivamente FileNotFoundError e PermissionError. Uma leitura bem-sucedida retorna o payload em tupla: até um arquivo vazio é então enviado imediatamente a json.loads, sem virar espera. JSONDecodeError não é capturado.
+poll preserva o deadline padrão de 60 segundos, seu intervalo existente e a detecção de encerramento inesperado do worker. Não foi adicionado sleep. Depois da leitura são conferidos PID do payload e fila exclusiva. O PID do subprocesso continua distinto do pytest e o nome da prontidão continua incorporando fila e PID.
+publish_ready, NamedTemporaryFile no mesmo diretório, fechamento antes de os.replace e cleanup do temporário foram preservados byte a byte. O diff focal do leitor está em remediation-02/reader.diff; seu lado anterior foi confirmado contra o SHA256 do snapshot anterior.
+
+3. Controles determinísticos
+Comando: PYTHONPATH=backend; python -m tests.run_systemic --manifest <manifesto descartável comprovado> backend/tests/test_systemic_readiness.py
+Resultado: 4 passed em 1,93 s; zero failures/errors/skips/warnings. Não houve skip por plataforma: os controles rodaram em Windows real.
+C-01: CreateFileW abriu um arquivo já publicado com acesso DELETE e compartilhamento READ|WRITE|DELETE. exists() retornou True e read_text() do protocolo anterior levantou PermissionError real. O novo leitor entrou no polling, observado por Event, e permaneceu aguardando. Após CloseHandle, concluiu com PID/fila corretos e bytes idênticos. Sem sleep de sincronização adicionado.
+C-02: negação permanente de leitura. Relógio monotonic avançado deterministicamente além do prazo existente de 60 s, sem alterar o deadline do harness. Três tentativas resultaram em TIMEOUT worker ready, last=None e diagnóstico com PID/estado/eventos. Não houve sucesso indevido.
+C-03: JSON malformado e arquivo vazio legíveis levantaram JSONDecodeError imediatamente, sem sleep, retry ou espera até timeout.
+Controle adicional: encerramento inesperado do worker permaneceu explícito; PID e fila incorretos no payload foram rejeitados.
+São quatro testes com os subcasos descritos; não inflar a contagem tratando subcasos como testes distintos. Evidências: controls.txt, controls.json e fonte test_systemic_readiness.py.
+
+4. Reprodutibilidade P1
+Iniciada após os controles, com a seleção padrão inalterada: test_systemic_pipeline.py, test_systemic_isolation.py, test_systemic_integration.py — 13 cenários por rodada.
+Cada rodada usa processo pytest novo, PostgreSQL/pgvector e Redis descartáveis, Celery solo em subprocesso real, media própria, serviços de domínio reais e somente a fronteira OpenAI fake já aprovada. O runner cria/remove o banco de teste e limpa media; filas continuam exclusivas por teste.
+O controlador finito interrompe e preserva qualquer falha, sem reiniciar silenciosamente a contagem. Resultados individuais em remediation-02/stability.json e round-01.txt a round-05.txt. Capturas integrais locais têm hashes registrados; os arquivos publicáveis contêm resultados por nodeid, potência vetorial e resumo, sem caminhos operacionais.
+A tabela final consta no fechamento abaixo. Não somar repetições como cenários distintos.
+
+5. Ambiente e D-12
+Docker Engine acessível. A dupla anterior já havia sido removida; os nove contêineres antigos não foram reutilizados. Criada dupla nova com imagens aprovadas, IDs/labels exclusivos, tmpfs sem volumes persistentes e portas próprias em 127.0.0.1.
+resources validou propriedade e descartabilidade antes de qualquer operação nos serviços. Prontidão do PostgreSQL aguardada por pg_isready com condição/deadline finitos. Preflight completo confirmou system_identifier, usuário/banco, pgvector, Redis run_id e sentinela DB2, media própria, fake e rede antes dos controles e da série. Broker DB0 e cache DB1 permanecem separados.
+Nenhuma operação sobre infraestrutura compartilhada foi utilizada como alternativa.
+
+6. Preservação de contratos
+Snapshot SHA256 da primeira remediação confirma: somente systemic_fixtures.py mudou entre as fontes Python existentes. Novo arquivo: test_systemic_readiness.py. Writer, provider, preflight, perfis, processamento, indexação, retrieval, geração, autenticação, fontes e os 13 cenários sistêmicos continuam preservados.
+Os fakes de relógio/processo/diagnóstico dos controles são restritos ao harness determinístico. Não substituem nenhuma fronteira da execução P1 real.
+As 345 regressões já aprovadas independentemente não foram repetidas automaticamente: a mudança não altera seus caminhos de domínio. F-03/F-04 não foram modificados.
+
+7. R-01 — UTF-8 e acentuação
+Restaurados somente termos e frases inequívocos nos três documentos apontados: relatório de implementação, relatório da primeira remediação e runbook. Não foram alterados resultados, durações, critérios ou fatos históricos.
+Ocorrências de ? nos textos antes/depois: implementação 47→0; primeira remediação 110→0; runbook 17→0. Gravação direta em UTF-8 sem BOM, com round-trip estrito; sem caracteres U+FFFD. O transporte dos textos de reparo usou escapes Unicode em JSON ASCII para evitar a perda de acentos no pipeline PowerShell/Python.
+Os bytes anteriores dos três documentos foram preservados em local-only/r2-before-*.txt, ignorado. encoding-repair.json registra hashes e contagens da restauração antes das notas adicionais de fechamento.
+Os dez logs repetitivos anteriores foram consolidados em resultados por teste e resumo individual. Capturas originais preservadas localmente, hashes antes/depois e resultados por rodada em prior-rounds-consolidation.json. O stability.json original permanece com os dez resultados individuais. Isso não modifica a evidência da execução anterior, nem a apresenta como prova da correção nova.
+
+8. Arquivos e diff
+Código existente alterado: backend/tests/systemic_fixtures.py (apenas protocolo de leitura da prontidão e conferência do payload).
+Novo controle: backend/tests/test_systemic_readiness.py.
+Documentação corrigida: docs/bk-023-p1-implementation-report.txt, bk-023-p1-remediation-report.txt, bk-023-p1-runbook.txt.
+Novo relatório: docs/bk-023-p1-remediation-02-report.txt.
+Evidências: docs/bk-023-evidence/remediation-02/*; consolidação dos dez logs anteriores em remediation/round-*.txt. Inventários/hashes publicáveis serão atualizados no fechamento. Originais redundantes continuam em local-only, excluído pelo .gitignore já existente.
+
+9. Verificações adicionais
+Ruff check e ruff format --check aprovados (520 arquivos formatados). git diff --check aprovado. Nenhuma alteração em código de produção, settings de produção ou contratos dos épicos anteriores.
+Limite da prova: Windows/solo e cenários P1; não se declara cobertura de prefork, navegador, carga ou outros pacotes.
+
+10. Fechamento
+Série e cleanup concluídos; resultados e veredito de entrega registrados abaixo. Aprovação técnica continua independente.
+
+RESULTADOS FINAIS INDIVIDUAIS
+Rodada | pytest | failures | errors | skips | warnings | exit
+01 | 13 passed in 79.23s (0:01:19) | 0 | 0 | 0 | 0 | 0
+02 | 13 passed in 74.50s (0:01:14) | 0 | 0 | 0 | 0 | 0
+03 | 13 passed in 74.21s (0:01:14) | 0 | 0 | 0 | 0 | 0
+04 | 13 passed in 71.45s (0:01:11) | 0 | 0 | 0 | 0 | 0
+05 | 13 passed in 71.59s (0:01:11) | 0 | 0 | 0 | 0 | 0
+
+As cinco rodadas completas foram consecutivas, sem falha e sem reinício de contagem. São os mesmos 13 cenários P1 repetidos; não são 65 testes distintos. As capturas integrais estão preservadas em local-only/r2-round-*.txt, ignorado. stability.json contém tanto o hash dos bytes efetivamente gravados quanto o hash do texto normalizado da captura, distinguindo a conversão de quebras de linha do Windows. Os resumos publicáveis mantêm os nodeids, os resultados e a potência vetorial por rodada.
+
+Cleanup e resíduos
+Preflight completo aprovado antes do descarte. Zero workers systemic vivos; broker DB0 e cache DB1 vazios; banco test_bk023 inexistente; media vazia. Os 65 arquivos de prontidão dos workers eram JSON válido e não havia temporários .tmp residuais (contagem de arquivos, não de testes).
+A identidade dos serviços e a propriedade/IDs Docker foram revalidadas imediatamente antes da remoção de cada contêiner próprio. Apenas a dupla desta execução foi removida; os nove contêineres anteriores permaneceram preservados. Root temporário próprio e manifesto removidos após conferir caminho absoluto, owner e ausência de symlinks. Nenhum processo externo foi morto.
+cleanup.json contém as provas sanitizadas. Traces completos foram preservados em local-only/r2-worker-traces.zip; não incluem manifesto/owner no arquivo ZIP e não são destinados a commits.
+
+Git e evidências finais
+Branch feat/bk-023-systemic-tests; HEAD 5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3; staging vazio. Nenhum commit, push, merge, rebase, amend ou PR. Nenhuma alteração de produção ou de outros worktrees.
+Apenas o leitor mudou entre as fontes existentes; o novo arquivo de controles é test_systemic_readiness.py. Acentuação e consolidação de evidências são as alterações documentais autorizadas. O .gitignore e conftest mantêm as alterações P1 anteriores, sem mudança nesta rodada.
+Ruff check, Ruff format --check (520 arquivos) e git diff --check aprovados. git-final.json, checks.json, published-files.txt e sha256.json registram o fechamento sem caminhos operacionais.
+Os hashes publicáveis foram atualizados após restaurar documentos e consolidar logs; o inventário anterior foi preservado localmente para não apresentar hashes obsoletos como verificação do conteúdo atual.
+
+Findings
+F-01 resolvido: polling baseado em leitura, somente FileNotFoundError/PermissionError transitórios; C-01 nativo, C-02, C-03 e identidade/worker exit aprovados; cinco rodadas completas aprovadas.
+R-01 resolvido: acentuação inequívoca restaurada nos três documentos em UTF-8, sem alterar evidências técnicas. Capturas históricas consolidadas com rastreabilidade.
+F-03 e F-04 permanecem encerrados conforme a revisão independente; não foram reabertos. Nenhuma pendência técnica identificada dentro deste escopo focal.
+As provas são do perfil Windows/solo e do P1 autorizado. Não se declara cobertura de outros sistemas operacionais, prefork, navegador, carga ou pacotes P2–P4.
+
+VEREDITO DE ENTREGA
+REMEDIATION IMPLEMENTED — READY FOR INDEPENDENT RE-REVIEW
+A aprovação técnica permanece exclusivamente com o Claude Code.
+
+O arquivo de controles usa o marker integration para execução opt-in, pois C-01 exige semântica nativa do Windows. O runner explícito dos controles limpa addopts e seleciona os quatro casos; não houve alteração nos corpos dos controles após sua aprovação. Nenhuma suíte global recebe uma exigência implícita de plataforma.

@@ -1,0 +1,346 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 65,
+  "total_collected_before_deselection": 65,
+  "selected": [
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C23_real_processing_indexing_repeated_without_cost",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_real_search_and_answer_question_scoped_budgeted",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C04_extra_document_refused_without_removal_or_provider",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[model]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[text]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[vector]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[position]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[processed_text]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[file]",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C02_server_marker_mismatch_refuses_before_write",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C07_cross_tenant_fake_search_aborts_before_generation",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C16_actual_provider_not_called_with_insufficient_budget",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C17_actual_retry_keeps_ambiguous_reservation",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C18_embedding_auth_raw_error_aborts_without_retry",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C21_interrupt_actual_provider_preserves_reservation",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_other_embedding_variant_is_separate_institution",
+    "backend/tests/test_evaluation_phase_c_postgres.py::test_C24_real_data_disguised_by_reserved_slug_refused",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC05_unprivileged_role_passes_all_guards",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-SUPERUSER]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-owner]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEDB]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEROLE]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-SUPERUSER]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-owner]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEDB]",
+    "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEROLE]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-super]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-owner]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-createdb]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-createrole]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-super]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-owner]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-createdb]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-createrole]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[super-False]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[owner-False]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[super-True]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[owner-True]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[createdb-True]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[createrole-True]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[super]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[owner]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[createdb]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[createrole]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R5_actual_unprivileged_application_can_prepare_and_run",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[BYPASSRLS]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[REPLICATION]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[pg_execute_server_program]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[pg_write_server_files]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_connection_change_aborts_before_application_sql",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_membership_change_rechecked_inside_operation",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_membership_rechecked_before_provider_call",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[None]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row1]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row2]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row3]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_actual_catalog_permission_failure",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_session_identity_remains_checked_after_set_role",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[decoy]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[cross_tenant]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[wrong_document]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[missing]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[mixed]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[valid]",
+    "backend/tests/test_evaluation_phase_c2_postgres.py::test_M2_trusting_declared_source_mutation"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 0,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 65,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C23_real_processing_indexing_repeated_without_cost",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_real_search_and_answer_question_scoped_budgeted",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C04_extra_document_refused_without_removal_or_provider",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[model]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[text]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[vector]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[position]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[processed_text]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_C24_incompatible_existing_corpus_refused[file]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C02_server_marker_mismatch_refuses_before_write",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C07_cross_tenant_fake_search_aborts_before_generation",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C16_actual_provider_not_called_with_insufficient_budget",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C17_actual_retry_keeps_ambiguous_reservation",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C18_embedding_auth_raw_error_aborts_without_retry",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C21_interrupt_actual_provider_preserves_reservation",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C05_other_embedding_variant_is_separate_institution",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_postgres.py::test_C24_real_data_disguised_by_reserved_slug_refused",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC05_unprivileged_role_passes_all_guards",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-SUPERUSER]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-owner]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEDB]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEROLE]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-SUPERUSER]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-owner]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEDB]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c_hardening_postgres.py::test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEROLE]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-super]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-owner]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-createdb]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[direct-createrole]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-super]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-owner]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-createdb]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R1_R2_R3_membership_before_writes[transitive-createrole]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[super-False]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[owner-False]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[super-True]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[owner-True]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[createdb-True]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M1_membership_guard_removal[createrole-True]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[super]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[owner]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[createdb]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R6_member_even_without_set_or_inherit[createrole]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R5_actual_unprivileged_application_can_prepare_and_run",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[BYPASSRLS]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[REPLICATION]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[pg_execute_server_program]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_policy_has_no_unapproved_expansion[pg_write_server_files]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_connection_change_aborts_before_application_sql",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_membership_change_rechecked_inside_operation",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_membership_rechecked_before_provider_call",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[None]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row1]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row2]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_missing_membership_metadata_fails_closed[bad_row3]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_R7_actual_catalog_permission_failure",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_session_identity_remains_checked_after_set_role",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[decoy]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[cross_tenant]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[wrong_document]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[missing]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[mixed]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_C2_11_14_actual_chunk_ownership[valid]",
+      "status": "not_run"
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_c2_postgres.py::test_M2_trusting_declared_source_mutation",
+      "status": "not_run"
+    }
+  ],
+  "reports": []
+}

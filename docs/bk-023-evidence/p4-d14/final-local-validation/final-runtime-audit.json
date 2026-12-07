@@ -1,0 +1,24 @@
+{
+  "own_test_executor_PIDs_remaining": [],
+  "own_containers_remaining": [],
+  "historical_nine_exact_ids_preserved": [
+    "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5"
+  ],
+  "historical_nine_stopped": true,
+  "candidate": "clarus-bk023-source-c03eaaef3ce54cffa7ca78ecd2ebafd4",
+  "candidate_owner_verified": true,
+  "source_files533_equal": true,
+  "source_frozen_during_R1_and_admission": true,
+  "historical_temp_directories_inventoried": 5,
+  "historical_temp_directories_removed": 0,
+  "external_Chrome_and_PostgreSQL_not_operated": true,
+  "no_process_killed_by_this_round": true
+}

@@ -1,0 +1,82 @@
+{
+  "kind": "read-only reconciliation of final and historical evidence; no test rerun",
+  "original_P4_artifacts_verified": 148,
+  "pre_resumption_evidence_files_unchanged": 416,
+  "pre_resumption_mismatches": [],
+  "D14_summary_hash_references_checked": 203,
+  "present_artifact_hash_mismatches": [],
+  "incomplete_inherited_B1_reference_paths": [
+    "lf/b1-final-real-resource/source-sha256.json",
+    "lf/b1-final-real-resource/c01-boundary/pytest-results.json",
+    "lf/b1-final-real-resource/c01-boundary/pytest.xml",
+    "lf/b1-real-resource/source-sha256.json",
+    "lf/b1-real-resource/c01-boundary/pytest-results.json",
+    "lf/b1-real-resource/c01-boundary/pytest.xml",
+    "lf-final/b1-final-real-resource/source-sha256.json",
+    "lf-final/b1-final-real-resource/c01-boundary/pytest-results.json",
+    "lf-final/b1-final-real-resource/c01-boundary/pytest.xml",
+    "lf-final/b1-real-resource/source-sha256.json",
+    "lf-final/b1-real-resource/c01-boundary/pytest-results.json",
+    "lf-final/b1-real-resource/c01-boundary/pytest.xml"
+  ],
+  "incomplete_inherited_B1_copies_are_not_current_proofs": true,
+  "D14_XML_parsed": 87,
+  "R5_final": {
+    "counts": {
+      "passed": 5102,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 66,
+      "deselected": 60,
+      "not_run": 0
+    },
+    "pytest_exit_code": 1,
+    "JUnit_cases": 5170,
+    "unique_raw_JUnit_identities": 5170,
+    "unique_original_public_JUnit_identities": 5150,
+    "unique_supplement_JUnit_identities": 5170,
+    "identity_supplement_metadata": "r5-final-candidate/identity-preserving/metadata.json",
+    "same_collected_and_executed_selection": true,
+    "all_selected_cases_accounted_for": true,
+    "watchdog_timed_out": false,
+    "source_frozen_before_after": true,
+    "duration_seconds": 6784.199937,
+    "skips_by_pytest_reason": {
+      "Requires an explicitly disposable test_clarus_eval_* database": 26,
+      "Requires a provisioned disposable PostgreSQL C.2 cluster": 39,
+      "Host does not permit creating symlinks": 1
+    },
+    "G07_passed": true
+  },
+  "candidate_comparison": {
+    "source_files": 533,
+    "same_as_previous_LF_candidate": 531,
+    "changed_files": [
+      "backend/tests/systemic_evidence.py",
+      "backend/tests/test_systemic_evidence.py"
+    ],
+    "earlier_R2_R3_R4_not_relabelled": true
+  },
+  "remaining_test_findings": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai]",
+      "phase": "call",
+      "status": "failed",
+      "seconds": 30.226671599999918,
+      "exception_message": "AssertionError: assert 'timeout' == 'operational_...dary_violated'\n  \n  - operational_boundary_violated\n  + timeout",
+      "location": "[private]\\backend\\tests\\test_evaluation_phase_ef02.py",
+      "line": 293
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches",
+      "phase": "call",
+      "status": "failed",
+      "seconds": 1.152263199999652,
+      "exception_message": "AssertionError: BK-022 protected blob changed: backend/config/observability/celery_signals.py",
+      "location": "[private]\\backend\\tests\\bk022_capture_contract.py",
+      "line": 100
+    }
+  ],
+  "external_review_pending": true,
+  "hosted_CI_pending": true
+}

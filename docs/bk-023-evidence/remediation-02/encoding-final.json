@@ -1,0 +1,26 @@
+[
+  {
+    "document": "docs/bk-023-p1-implementation-report.txt",
+    "utf8": true,
+    "replacement_characters": 0,
+    "sha256": "ce24db583685b026ab49f6028b5ad7eaa7d6e47303671b121c503fed88c5c2a6"
+  },
+  {
+    "document": "docs/bk-023-p1-remediation-report.txt",
+    "utf8": true,
+    "replacement_characters": 0,
+    "sha256": "8d10f3287bd344aab4fb1e0856633acad1d42753461eb995616f23d00eb28b81"
+  },
+  {
+    "document": "docs/bk-023-p1-runbook.txt",
+    "utf8": true,
+    "replacement_characters": 0,
+    "sha256": "d7e131bd59dc88f73ef8095e554aed2299dfbbab4f25bea1230e4cce3d49849c"
+  },
+  {
+    "document": "docs/bk-023-p1-remediation-02-report.txt",
+    "utf8": true,
+    "replacement_characters": 0,
+    "sha256": "f0fb2a00e5c565283bcfe1b8f689c941872629eda47d154c7758d390a714b013"
+  }
+]

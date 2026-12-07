@@ -1,0 +1,47 @@
+{
+  "archives": [
+    {
+      "archive_ordinal": 1,
+      "sha256": "f4f56862126f4d29aa19a6d1155725aa840d6a7f25f6a9c7fe1d24ef4aa0a68d",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 2,
+      "sha256": "45b143dd9b917e788adeaf607e3a2fc7ff2c13a16705936646161b75a20999dd",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 3,
+      "sha256": "84103a71fe0a920320b06f2562c54c0616e5cae61b8e3a1165ffdee02f16a989",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 4,
+      "sha256": "a5493eb61fe5cca2a83045d1b39d18feeb2bf19f3fab2ad33740c261cd79a572",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 5,
+      "sha256": "b337aac1d7786656d02bd952952da5aaaa9b8759295198cef36b509566e9f6ab",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 6,
+      "sha256": "c2a39606a6a140010ce0948d80b7d23e79812e4da0efb1f58916d10864c49a77",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    },
+    {
+      "archive_ordinal": 7,
+      "sha256": "b3cd58ee634884af7106f531a9a518df3e087afec58ed09bc38fe466a4bc37b1",
+      "CRC": "passed",
+      "manifest_owner_container_binding": "passed"
+    }
+  ],
+  "all_seven_verified": true
+}

@@ -1,0 +1,53 @@
+BK-023 P1 — Execução local (PowerShell; somente no worktree clarus-bk023)
+
+Pré-requisitos: dependências já fixadas em requirements-dev.txt, Docker Engine acessível.
+Não usar os contêineres antigos, .env, DB_HOST herdado ou Redis institucional.
+O runner exige um manifesto local por execução e não cria serviços automaticamente.
+
+1. Crie recursos novos manualmente. Não reutilize IDs de outra execução:
+
+$run = [guid]::NewGuid().ToString('N')
+$root = Join-Path ([IO.Path]::GetTempPath()) ('clarus-bk023-' + $run)
+New-Item -ItemType Directory -Path $root | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $root media) | Out-Null
+[IO.File]::WriteAllText((Join-Path $root owner), $run)
+# Escolha portas loopback livres; colisões fazem docker run falhar.
+$pgPort = 19431
+$redisPort = 19432
+$pgId = docker run -d --name "bk023-pg-$run" --label "clarus.bk023.owner=$run" --label clarus.bk023.disposable=true --network bridge --tmpfs /var/lib/postgresql -p "127.0.0.1:${pgPort}:5432" -e POSTGRES_USER=bk023 -e "POSTGRES_PASSWORD=$run" -e POSTGRES_DB=bk023 pgvector/pgvector:pg18
+if ($LASTEXITCODE) { throw 'PostgreSQL container creation failed' }
+$redisId = docker run -d --name "bk023-redis-$run" --label "clarus.bk023.owner=$run" --label clarus.bk023.disposable=true --network bridge --tmpfs /data -p "127.0.0.1:${redisPort}:6379" redis:7.4.11 redis-server --appendonly no
+if ($LASTEXITCODE) { throw 'Redis container creation failed; preserve recorded PG ID for verified cleanup' }
+$manifest = Join-Path $root manifest.json
+$json = @{run=$run;root=$root;pg_port=$pgPort;redis_port=$redisPort;pg_id=$pgId.Trim();redis_id=$redisId.Trim()} | ConvertTo-Json
+[IO.File]::WriteAllText($manifest, $json, (New-Object Text.UTF8Encoding($false)))
+$env:PYTHONPATH = Join-Path (Get-Location) backend
+python -m tests.systemic_support --identify $manifest
+
+A identificação valida labels, IDs, imagem, tmpfs, portas e propriedade ANTES de consultar serviços. Depois captura system_identifier/run_id e cria sentinela NX no Redis DB2. Só use --identify em recursos recém-criados. Se PG ainda estiver inicializando, consulte docker logs do ID registrado e reexecute após prontidão; não contorne rejeições.
+
+2. Validações:
+python -m unittest tests.test_systemic_preflight tests.test_systemic_provider -v
+python -m tests.run_systemic --manifest $manifest
+python -m tests.run_systemic_mutations --manifest $manifest
+
+O runner usa DB0 broker e DB1 cache, banco test_bk023 criado pelo Django e media temporária. Bloqueia egresso em ambos os processos. Código 3 significa ENV no preflight/cleanup/skip inesperado; pytest mantém seus demais códigos. Falhas inesperadas de worker e timeout recebem diagnóstico próprio; um assert ainda exige investigação para classificar produto versus teste. Não é um classificador automático de defeitos.
+
+S-02 é eager, sem prova de Redis/subprocesso. Outros cenários documentais usam pool solo. Executar serialmente; não iniciar duas suítes sobre o mesmo manifesto. Mutantes são aplicados somente em cópias temporárias dentro deste worktree e restaurados antes da repetição legítima.
+
+O runner carrega explicitamente pytest-django e desabilita plugins opcionais. Isso evita o warning anyio de assert rewriting após importação do SDK; nenhum teste P1 usa anyio.
+
+3. Descarte:
+Após encerrar todos os workers da execução, chamar preflight() com configure($manifest) e install(m). Revalidar cada container por docker inspect + validate_container(m, kind, info) imediatamente antes de docker rm -f <ID>. Não utilizar nomes genéricos, docker prune ou remoção de volumes compartilhados. O armazenamento do serviço é tmpfs. O runner já limpa media após preflight; logs sintéticos podem ser preservados para revisão. O manifesto contém senha sintética e fica fora do Git.
+
+Limites: Windows/solo; sem prefork, navegador, broker silencioso, políticas novas de concorrência, CI ou provider externo. Evidências locais não estabelecem política D-13. Nenhuma alteração de produção.
+
+Correções da revisão independente (P1):
+- Prontidão: JSON escrito em temporário exclusivo no mesmo diretório, fechado e publicado com os.replace. Leitor continua exigindo PID/fila exclusivos, sem relaxamento ou sleep adicional.
+- Perfil normal remove BK023_EAGER herdado; --regression define explicitamente 1.
+- Controles focados: python -m unittest tests.test_systemic_bootstrap -v.
+- D-01 aprovada = B+C2+D+E. P1 exercita B+C2+D; E permanece nos cenários de navegador do P3, sem antecipação.
+- Artefatos brutos históricos em bk-023-evidence/local-only são ignorados; não adicionar com git add -f. A evidência sanitizada da remediação fica em bk-023-evidence/remediation. Manifestos e caminhos temporários não devem entrar no Git.
+
+Segunda correção focalizada da prontidão: o writer atômico permanece igual. Worker.wait_ready tenta abrir o arquivo dentro do polling, trata apenas FileNotFoundError/PermissionError como indisponibilidade transitória e confere PID/fila depois da leitura. JSON inválido, inclusive vazio, falha imediatamente. Deadline e detecção de worker encerrado permanecem iguais.
+Controles Windows: python -m tests.run_systemic --manifest $manifest backend/tests/test_systemic_readiness.py. C-01 usa handle real de DELETE; C-02 verifica negação permanente; C-03 verifica JSON inválido. Não iniciar duas suítes simultaneamente sobre o mesmo manifesto. Resultados da segunda remediação ficam em bk-023-evidence/remediation-02; logs brutos locais continuam ignorados.

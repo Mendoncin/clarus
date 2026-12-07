@@ -1,0 +1,27 @@
+{
+  "yaml_parser": "PyYAML BaseLoader",
+  "triggers": [
+    "push: R1",
+    "pull_request: R1,R2,R3"
+  ],
+  "least_privilege": "contents: read",
+  "images_pinned_by_digest": true,
+  "historical_workflow_sha256": "6804084c0c30a76a258170c2115040a6ebfd991f5134d321eed9605b13706c45",
+  "platform_execution": false,
+  "local_validation": "structure, real disposable job-service parity, commands and selected tests",
+  "runtime_dependencies": "requirements-dev pins plus kombu==5.6.2 redis==6.4.0",
+  "runner": "ubuntu-24.04",
+  "python": "3.13",
+  "node": "24.14.0",
+  "limitation": "No push permitted; Ubuntu GitHub Actions execution remains unverified.",
+  "historical_workflow_exact_command": {
+    "command": "python -m tests.verify_bk022_sources",
+    "exit_code": 1,
+    "failure": "BK-022 protected blob changed: backend/config/observability/celery_signals.py",
+    "classification": "historical invocation remains pinned to BK-022 current-tree mode; D-16/D-17 successor is BK-023",
+    "proposed_treatment": "coordination to approve one-line --current bk023 invocation while retaining historical checks/pins",
+    "workflow_preserved": true
+  },
+  "ci_node_version": "24.14.0",
+  "ci_node_rationale": "exact version observed locally; test runner uses built-in Node JUnit, no npm dependency"
+}

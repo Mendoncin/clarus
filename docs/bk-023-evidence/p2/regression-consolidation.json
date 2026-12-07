@@ -1,0 +1,32 @@
+{
+  "broad": {
+    "passed": 434,
+    "failed": 4,
+    "teardown_errors": 7,
+    "seconds": 287.69
+  },
+  "native_recheck": {
+    "passed": 11,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "warnings": 0,
+    "seconds": 2.26
+  },
+  "unique_validated_across_profiles": 438,
+  "single_green_broad_round": false,
+  "affected_nodes": [
+    "backend/tests/test_embeddings.py::test_guard",
+    "backend/tests/test_embeddings.py::test_production_key[   ]",
+    "backend/tests/test_embeddings.py::test_production_key[  fake-key  ]",
+    "backend/tests/test_embeddings.py::test_production_key[None]",
+    "backend/tests/test_embeddings.py::test_production_key[]",
+    "backend/tests/test_generation.py::test_offline_guard",
+    "backend/tests/test_jobs.py::test_configuration",
+    "backend/tests/test_jobs.py::test_production_requires_broker[   ]",
+    "backend/tests/test_jobs.py::test_production_requires_broker[None]",
+    "backend/tests/test_jobs.py::test_production_requires_broker[]",
+    "backend/tests/test_jobs.py::test_publish_requires_json"
+  ],
+  "explanation": "Historical configuration/offline guards need unchanged config.settings.test, not systemic Redis/fake overrides; real DB guard and network preflight retained."
+}

@@ -4,6 +4,14 @@ import openai
 import pytest
 
 
+def pytest_configure():
+    import os
+
+    from .systemic_round import guard_direct_pytest
+
+    guard_direct_pytest(os.environ)
+
+
 @pytest.fixture(autouse=True)
 def historical_v4_properties_only(request, monkeypatch):
     """Explicit pre-F08 algorithm regressions; NEVER the runtime contract.
@@ -60,11 +68,25 @@ def historical_v4_properties_only(request, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def isolated_media(settings, tmp_path):
-    settings.MEDIA_ROOT = tmp_path
+    import os
+
+    settings.MEDIA_ROOT = (
+        os.environ["MEDIA_ROOT"]
+        if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings"
+        else tmp_path
+    )
 
 
 @pytest.fixture(autouse=True)
 def forbid_real_embedding_client(monkeypatch, settings):
+    import os
+
+    if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings":
+        from .systemic_provider import FakeOpenAI
+
+        settings.OPENAI_API_KEY = "bk023-synthetic-only"
+        monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
+        return
     settings.OPENAI_API_KEY = ""
 
     def forbidden(*args, **kwargs):
@@ -148,6 +170,17 @@ def append_only_database_owner_teardown():
     original = TransactionTestCase._fixture_teardown
 
     def teardown(self):
+        import os
+
+        if os.environ.get("DJANGO_SETTINGS_MODULE") == "tests.systemic_settings":
+            from .systemic_guards import WORKERS
+            from .systemic_support import preflight, require
+
+            require(
+                not any(w.poll() is None for w in WORKERS),
+                "live worker before owner maintenance",
+            )
+            preflight()
         with (
             owner_maintenance(trigger="analytics_release_truncate_guard"),
             owner_maintenance(trigger="kg_integrity_truncate_guard"),

@@ -6,7 +6,7 @@ import json
 import pytest
 from apps.documents.evaluation import reevaluation as r
 
-from . import bk022_capture_contract as current
+from . import bk023_capture_contract as current
 from . import ef06_support as h
 
 

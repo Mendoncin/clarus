@@ -1,0 +1,88 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0 -- [private-path]
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: specialized_settings (from env)
+rootdir: [private]
+configfile: pyproject.toml
+collecting ... collected 65 items
+
+<Dir clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a>
+  <Dir backend>
+    <Package tests>
+      <Module test_evaluation_phase_c_postgres.py>
+        Real PostgreSQL/pgvector T08 integration, fake SDK only.
+        
+        Use an explicitly disposable test_clarus_eval_* database. The test-only session
+        switch exercises the runner as an unprivileged role, then restores the owner.
+        <Function test_C23_real_processing_indexing_repeated_without_cost>
+        <Function test_real_search_and_answer_question_scoped_budgeted>
+        <Function test_C04_extra_document_refused_without_removal_or_provider>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[model]>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[text]>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[vector]>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[position]>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[processed_text]>
+        <Function test_C05_C24_incompatible_existing_corpus_refused[file]>
+        <Function test_C02_server_marker_mismatch_refuses_before_write>
+        <Function test_C07_cross_tenant_fake_search_aborts_before_generation>
+        <Function test_C16_actual_provider_not_called_with_insufficient_budget>
+        <Function test_C17_actual_retry_keeps_ambiguous_reservation>
+        <Function test_C18_embedding_auth_raw_error_aborts_without_retry>
+        <Function test_C21_interrupt_actual_provider_preserves_reservation>
+        <Function test_C05_other_embedding_variant_is_separate_institution>
+        <Function test_C24_real_data_disguised_by_reserved_slug_refused>
+      <Module test_evaluation_phase_c_hardening_postgres.py>
+        Privilege checks on an explicitly pinned disposable PostgreSQL cluster only.
+        <Function test_HC05_unprivileged_role_passes_all_guards>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-SUPERUSER]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-owner]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEDB]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-active-CREATEROLE]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-SUPERUSER]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-owner]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEDB]>
+        <Function test_HC06_07_08_privilege_guard_is_independently_sensitive[guard-removed-killed-CREATEROLE]>
+      <Module test_evaluation_phase_c2_postgres.py>
+        C.2: real application logins on a separately identified disposable cluster.
+        <Function test_R1_R2_R3_membership_before_writes[direct-super]>
+        <Function test_R1_R2_R3_membership_before_writes[direct-owner]>
+        <Function test_R1_R2_R3_membership_before_writes[direct-createdb]>
+        <Function test_R1_R2_R3_membership_before_writes[direct-createrole]>
+        <Function test_R1_R2_R3_membership_before_writes[transitive-super]>
+        <Function test_R1_R2_R3_membership_before_writes[transitive-owner]>
+        <Function test_R1_R2_R3_membership_before_writes[transitive-createdb]>
+        <Function test_R1_R2_R3_membership_before_writes[transitive-createrole]>
+        <Function test_M1_membership_guard_removal[super-False]>
+        <Function test_M1_membership_guard_removal[owner-False]>
+        <Function test_M1_membership_guard_removal[super-True]>
+        <Function test_M1_membership_guard_removal[owner-True]>
+        <Function test_M1_membership_guard_removal[createdb-True]>
+        <Function test_M1_membership_guard_removal[createrole-True]>
+        <Function test_R6_member_even_without_set_or_inherit[super]>
+        <Function test_R6_member_even_without_set_or_inherit[owner]>
+        <Function test_R6_member_even_without_set_or_inherit[createdb]>
+        <Function test_R6_member_even_without_set_or_inherit[createrole]>
+        <Function test_R5_actual_unprivileged_application_can_prepare_and_run>
+        <Function test_policy_has_no_unapproved_expansion[BYPASSRLS]>
+        <Function test_policy_has_no_unapproved_expansion[REPLICATION]>
+        <Function test_policy_has_no_unapproved_expansion[pg_execute_server_program]>
+        <Function test_policy_has_no_unapproved_expansion[pg_write_server_files]>
+        <Function test_connection_change_aborts_before_application_sql>
+        <Function test_membership_change_rechecked_inside_operation>
+        <Function test_membership_rechecked_before_provider_call>
+        <Function test_R7_missing_membership_metadata_fails_closed[None]>
+        <Function test_R7_missing_membership_metadata_fails_closed[bad_row1]>
+        <Function test_R7_missing_membership_metadata_fails_closed[bad_row2]>
+        <Function test_R7_missing_membership_metadata_fails_closed[bad_row3]>
+        <Function test_R7_actual_catalog_permission_failure>
+        <Function test_session_identity_remains_checked_after_set_role>
+        <Function test_C2_11_14_actual_chunk_ownership[decoy]>
+        <Function test_C2_11_14_actual_chunk_ownership[cross_tenant]>
+        <Function test_C2_11_14_actual_chunk_ownership[wrong_document]>
+        <Function test_C2_11_14_actual_chunk_ownership[missing]>
+        <Function test_C2_11_14_actual_chunk_ownership[mixed]>
+        <Function test_C2_11_14_actual_chunk_ownership[valid]>
+        <Function test_M2_trusting_declared_source_mutation>
+
+- generated xml file: [private]\collection\pytest.xml -
+========================= 65 tests collected in 1.21s =========================

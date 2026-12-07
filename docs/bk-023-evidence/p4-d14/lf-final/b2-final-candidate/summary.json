@@ -1,0 +1,298 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R5",
+  "run_id": "b7b4e5f9588b4155bb434fc73eaef1fb",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes",
+    "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death"
+  ],
+  "preflight": "passed",
+  "cleanup": "passed; owned services retained",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "04ca6bea5c682e88fa2d9b41ac2150868c997652e0ff34b9f1759d8754f5afc5",
+      "system_identifier": "7715162042726137905",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "executor": "pytest",
+      "exit_code": 0,
+      "complete": true,
+      "collected": 8,
+      "total_collected_before_deselection": 8,
+      "selected": [
+        "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+        "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+        "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+        "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+        "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]"
+      ],
+      "deselected": [],
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "deselected": 0
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+          "status": "passed"
+        }
+      ],
+      "reports": [
+        {
+          "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 5.337344399998983
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 9.781760199999553
+        },
+        {
+          "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.6793401000013546
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 2.4493987999994715
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 7.316381200000251
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.9563923999994586
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.23419689999900584
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 3.5675946999999724
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.5398635000001377
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.2729293000011239
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 7.567341400001169
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.506209499999386
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.2056153000012273
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 3.2592867000003025
+        },
+        {
+          "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.4966595000005327
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.21375169999919308
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 5.452717899999698
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.5012826000001951
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.1998223999999027
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 5.008839400001307
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.5242753000002267
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+          "phase": "setup",
+          "status": "passed",
+          "seconds": 0.22135789999992994
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+          "phase": "call",
+          "status": "passed",
+          "seconds": 5.812556899998526
+        },
+        {
+          "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+          "phase": "teardown",
+          "status": "passed",
+          "seconds": 0.710171700000501
+        }
+      ],
+      "adaptations": [
+        {
+          "original": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+          "adapted": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+          "property": "real pg_dump/restore with continuity of external authority",
+          "original_collected": false,
+          "original_deselected": false,
+          "adapted_selected": true,
+          "adapted_result": "passed"
+        }
+      ],
+      "name": "f07",
+      "duration_seconds": 67.09551689999898,
+      "pytest_exit_code": 0
+    }
+  ],
+  "limitations": [],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "phase": "B2 focal, not global execution",
+  "cleanup_invariants": {
+    "workers_alive": 0,
+    "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+    "tracked_worker_pids": 14,
+    "test_databases": [],
+    "media_empty": true
+  },
+  "services_after": [
+    {
+      "kind": "postgresql",
+      "container_id": "04ca6bea5c682e88fa2d9b41ac2150868c997652e0ff34b9f1759d8754f5afc5",
+      "system_identifier": "7715162042726137905",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    }
+  ],
+  "exit_code": 0,
+  "duration_seconds": 70.472911,
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "source-sha256.json": "a3f8a183ca52c3240771fed4882d608d3ea3aa12f0fb3aad24eb89cc607833e1",
+    "f07/pytest-results.json": "3f8afc4dae6d5a09b272548fac88c3d05b3274abbf4c1053769d07ac0b8888a0",
+    "f07/pytest.xml": "4798ffee8b36e5b83211aebb0e9710fa0f5ae763d4186fb03c88432bb0b56e4d",
+    "f07/r5-boundary.json": "cc7c3bfcfc45692792d4ad6eec06051c8603f1a76437d6dff76cc662ac77df85"
+  }
+}

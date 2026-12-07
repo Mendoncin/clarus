@@ -1,0 +1,45 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 1,
+  "total_collected_before_deselection": 1,
+  "selected": [
+    "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 8.294513199999983
+    },
+    {
+      "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 14.584593899999845
+    },
+    {
+      "nodeid": "diagnostic-code/test_diagnostic_300.py::test_openai_diagnostic_300",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0006260000000111177
+    }
+  ]
+}

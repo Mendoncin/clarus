@@ -1,0 +1,30 @@
+[
+  {
+    "command": "ruff check .",
+    "exit": 0,
+    "summary": "All checks passed!",
+    "stderr_lines": 0
+  },
+  {
+    "command": "ruff format --check .",
+    "exit": 0,
+    "summary": "542 files already formatted",
+    "stderr_lines": 0
+  },
+  {
+    "command": "git diff --check",
+    "exit": 0,
+    "summary": "",
+    "stderr_lines": 0
+  },
+  {
+    "command": "python manage.py check (call_command after configure/install/preflight/django.setup)",
+    "exit": 0,
+    "summary": "System check identified no issues (0 silenced)."
+  },
+  {
+    "command": "python -m tests.verify_bk022_sources --current bk023",
+    "exit": 0,
+    "summary": "{'version': 'clarus.capture-source/bk-023/1', 'sha256': '1fdc96e539ef051cead6065fd074bcfb3a26e0fd6fbbeea5cbc73676eedfa45f', 'kind': 'static-source-inventory'}"
+  }
+]

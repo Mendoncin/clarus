@@ -1,0 +1,17 @@
+{
+  "kind": "final candidate round after explicit nested Django plugin remediation",
+  "current_profile_directories": [
+    "r1-final-candidate",
+    "b1-lf-real-resource",
+    "b2-final-candidate",
+    "r4-final-candidate",
+    "nested-final-candidate",
+    "r2-final-candidate",
+    "r3-final-01",
+    "r3-final-02",
+    "r3-final-reverse",
+    "r5-final-candidate"
+  ],
+  "inherited_artifacts": "Other copied gate/diagnostic files retain earlier executions, not new final-round results. Current sources are bound by each current profile source-sha256.",
+  "pending_global_execution": true
+}

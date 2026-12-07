@@ -1,0 +1,98 @@
+[
+  {
+    "id": "04ca6bea5c682e88fa2d9b41ac2150868c997652e0ff34b9f1759d8754f5afc5",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "8d6bfb2f7c830d1b991f1572a0ef67aaadefaa8af793092b20ef0535054bfd5e",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "2cb2805f179fb0992b3e2d5c2539179f5b81a8d847859c121839b9e8a73c0317",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "2d4a429467c706db25dee908708170fae5fccb3183134a833168c1fbb08b4196",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "d95d118cd17d1adaa9d6c1b0776c0ecadb540cdb919fe0b421e8f93783428b1b",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "4d90df1218844168f6d670329c8a1aec01bbb1d7734eb0ed09d7330d9409ce5a",
+    "name": "BK023 owned container (private ownership token omitted)",
+    "state": "exited",
+    "protected": false
+  },
+  {
+    "id": "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "name": "clarus-bk020-phasec-postgres",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "name": "clarus-bk012-postgres",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5",
+    "name": "libraryservice-celery-beat-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "name": "libraryservice-celery-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "name": "libraryservice-web-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "name": "libraryservice-db-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "name": "libraryservice-redis-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "name": "py-dockerize-cinema-app-1",
+    "state": "exited",
+    "protected": true
+  },
+  {
+    "id": "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "name": "py-dockerize-cinema-db-1",
+    "state": "exited",
+    "protected": true
+  }
+]

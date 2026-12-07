@@ -1,0 +1,133 @@
+{
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "branch": "feat/bk-023-systemic-tests",
+  "staging": "",
+  "untracked": [
+    "BK-023-pre-analise-tecnica-completa.md"
+  ],
+  "ancestry": {
+    "8b3fc67": 0,
+    "4e6ca76": 0,
+    "bb6902e": 0,
+    "12a6e3e": 0,
+    "aafb919": 0,
+    "1558d70": 0,
+    "ad149c1": 0,
+    "27257be": 0,
+    "74c472c": 0,
+    "49ae6fd": 0,
+    "e6a0d5d": 0
+  },
+  "tracked_files_hashed": 1130,
+  "ignored_files_inventoried": 749,
+  "protected_worktrees": {
+    "Clarus": {
+      "native_status_exit": 0,
+      "status": "# branch.oid ff07f4b270c0254d44f657cd40268d360167ebd8\n# branch.head feat/bk-020-ai-evaluation\n1 .M N... 100644 100644 100644 e6f077b78884bdf8f608a48ec8ad0e675f632544 e6f077b78884bdf8f608a48ec8ad0e675f632544 .gitignore\n1 .M N... 100644 100644 100644 5acfc84c3f7715409ce7baa8860f7015e5da030d 5acfc84c3f7715409ce7baa8860f7015e5da030d backend/apps/documents/evaluation/comparison.py\n1 .M N... 100644 100644 100644 6423f3071c9382a432486ce1ea5db328ea8c0eca 6423f3071c9382a432486ce1ea5db328ea8c0eca backend/apps/documents/evaluation/comparison_schema.py\n1 .M N... 100644 100644 100644 c930ec967a92d409075945f32d8d8d12d39a70c8 c930ec967a92d409075945f32d8d8d12d39a70c8 backend/apps/documents/evaluation/runner.py\n1 .M N... 100644 100644 100644 848f99c7645392167b8867025fba210c54b88e90 848f99c7645392167b8867025fba210c54b88e90 backend/evaluation/PHASE_D.md\n1 .M N... 100644 100644 100644 123ccbfc0d3ecabc1a6fc8d61a8ad21822418bd8 123ccbfc0d3ecabc1a6fc8d61a8ad21822418bd8 backend/tests/test_evaluation_phase_d.py\n1 .M N... 100644 100644 100644 60d0fe80da726ee0ea444566d4dc92849d85140e 60d0fe80da726ee0ea444566d4dc92849d85140e backend/tests/test_evaluation_phase_d2.py\n? backend/apps/documents/evaluation/identity.py\n? backend/evaluation/PHASE_E.md\n? backend/evaluation/PHASE_E_REPORT.md\n? backend/tests/test_evaluation_phase_e.py\n? backend/tests/test_evaluation_phase_e1.py\n? backend/tests/test_evaluation_phase_e1_mutations.py\n? backend/tests/test_evaluation_phase_e_mutations.py\n"
+    },
+    "clarus-main": {
+      "native_status_exit": 0,
+      "status": "# branch.oid b913b03e4a043fdc5865bd44da98366860f031ec\n# branch.head feat/bk-021-security-hardening\n# branch.upstream origin/feat/bk-021-security-hardening\n# branch.ab +0 -0\n"
+    },
+    "clarus-bk022": {
+      "native_status_exit": 0,
+      "status": "# branch.oid 2faf52f7c5e191f698fbf53442287574b2cb9055\n# branch.head feat/bk-022-observability\n# branch.upstream origin/feat/bk-022-observability\n# branch.ab +0 -0\n"
+    },
+    "clarus-bk020-e-f01": {
+      "native_status_exit": 128,
+      "status": ""
+    },
+    "clarus-bk020-e-f04": {
+      "native_status_exit": 128,
+      "status": ""
+    },
+    "clarus-bk020-e-f05": {
+      "native_status_exit": 128,
+      "status": ""
+    },
+    "clarus-bk020-e-f05-c01": {
+      "native_status_exit": 128,
+      "status": ""
+    },
+    "clarus-bk020-e-f06": {
+      "native_status_exit": 128,
+      "status": ""
+    },
+    "clarus-bk020-e-f08": {
+      "native_status_exit": 128,
+      "status": ""
+    }
+  },
+  "registered_worktrees": [
+    {
+      "name": "Clarus",
+      "head": "ff07f4b270c0254d44f657cd40268d360167ebd8",
+      "branch": "refs/heads/feat/bk-020-ai-evaluation",
+      "locked": false,
+      "prunable": false
+    },
+    {
+      "name": "clarus-bk020-e-f01",
+      "head": "b77ce5d86525e84bf30841b7a3eb6ace68bdd048",
+      "branch": "refs/heads/feat/bk-020-e-f01-evaluator-boundary",
+      "locked": "BK-020 E-F02 managed with WSL Git; preserve cross-environment worktree metadata",
+      "prunable": false
+    },
+    {
+      "name": "clarus-bk020-e-f04",
+      "head": "6b86603fc7e6ab1786535ca6a882cfc5503fec2a",
+      "branch": "refs/heads/feat/bk-020-e-f04-offline-reevaluation",
+      "locked": false,
+      "prunable": "gitdir file points to non-existent location"
+    },
+    {
+      "name": "clarus-bk020-e-f05",
+      "head": "0be3f136b0b98b80e68d7ff3a82f4d3c8910a88d",
+      "branch": "refs/heads/feat/bk-020-e-f05-evaluator-uniformity",
+      "locked": false,
+      "prunable": "gitdir file points to non-existent location"
+    },
+    {
+      "name": "clarus-bk020-e-f05-c01",
+      "head": "bcffa557bf44846fe1b06d9b837d332f85f256b5",
+      "branch": "refs/heads/fix/bk-020-e-f05-c01",
+      "locked": false,
+      "prunable": "gitdir file points to non-existent location"
+    },
+    {
+      "name": "clarus-bk020-e-f06",
+      "head": "481ff7a90921d6910ee4b51cb317eaefe56dbbd2",
+      "branch": "refs/heads/feat/bk-020-e-f06-report-compatibility",
+      "locked": false,
+      "prunable": "gitdir file points to non-existent location"
+    },
+    {
+      "name": "clarus-bk020-e-f08",
+      "head": "ebdd70b35d0761d509c12077ee0cee07d5bde6fd",
+      "branch": "refs/heads/feat/bk-020-e-f08-technical-closure",
+      "locked": false,
+      "prunable": "gitdir file points to non-existent location"
+    },
+    {
+      "name": "clarus-bk022",
+      "head": "2faf52f7c5e191f698fbf53442287574b2cb9055",
+      "branch": "refs/heads/feat/bk-022-observability",
+      "locked": false,
+      "prunable": false
+    },
+    {
+      "name": "clarus-bk023",
+      "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+      "branch": "refs/heads/feat/bk-023-systemic-tests",
+      "locked": false,
+      "prunable": false
+    },
+    {
+      "name": "clarus-main",
+      "head": "b913b03e4a043fdc5865bd44da98366860f031ec",
+      "branch": "refs/heads/feat/bk-021-security-hardening",
+      "locked": false,
+      "prunable": false
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="15.942" timestamp="2026-12-02T16:46:43.104485-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S10_widget_real_rag" time="14.922"><failure message="AssertionError: P3_FEEDBACK_MESSAGE_MISSING&#10;assert (None)">backend\tests\test_systemic_browser.py:138: in test_S10_widget_real_rag
+    assert feedback and feedback.rating == "positive", "P3_FEEDBACK_MESSAGE_MISSING"
+E   AssertionError: P3_FEEDBACK_MESSAGE_MISSING
+E   assert (None)</failure></testcase></testsuite></testsuites>

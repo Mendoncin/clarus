@@ -1,0 +1,21 @@
+{
+  "after_original_executor_exit": true,
+  "after_original_R2_S52_completion": true,
+  "files": {
+    "backend/tests/systemic_r5.py": {
+      "before_sha256": "02342e9ca1402e1a674d3be956e61458199bb2a8da0d732d8a7361e546da2295",
+      "after_sha256": "000021021357ab72760b75a2343f074ac21a123ac33a351d5e25b7b6b5ad9c96"
+    },
+    "backend/tests/systemic_evidence.py": {
+      "before_sha256": "dbcb8c02b45e2ef3b40b1eecf5bb7bc3941d23d0314c5a8367691093586af3cd",
+      "after_sha256": "851c36543540b4a0d41d94ab2ed8e6e41e5d898118e6b5939b51558790e57c4d"
+    },
+    "backend/tests/test_systemic_r5_safety.py": {
+      "before_sha256": "7808255c767b1651ae1293acc3004ca1664e92c204a503fc1ad94d065c60e67c",
+      "after_sha256": "7ff3c1b2305d29947ac648c9288fdc89c8424565c6e9c8dcb8dfacc5fe76dce2"
+    }
+  },
+  "production_files_promoted": [],
+  "observer_clock": "WSL UTC",
+  "observed_at": "2026-12-03T18:54:43.715218+00:00"
+}

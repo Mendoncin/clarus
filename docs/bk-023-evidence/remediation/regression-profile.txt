@@ -1,0 +1,51 @@
+feat/bk-023-systemic-tests
+5a0cee0365aaf95ad73bf3330aaaf4ba62b0ddf3
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0 -- <USER_HOME>\OneDrive\Documentos\Portfólio\Clarus\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: tests.systemic_settings (from env)
+rootdir: <WORKTREE>
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+backend/tests/test_indexing.py::test_transient_second_batch_retries_without_partial_writes PASSED [ 50%]
+backend/tests/test_rag.py::test_conflicting_assistant_is_wrapped_in_grounding PASSED [100%]
+
+=================================== PASSES ====================================
+_________ test_transient_second_batch_retries_without_partial_writes __________
+---------------------------- Captured stderr setup ----------------------------
+Creating test database for alias 'default'...
+
+---------------------------- Captured stderr call -----------------------------
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"f2ede761-a579-49d6-960b-a19a73901978","correlation_origin":"task","ts":"2026-12-01T16:43:50.395915+00:00","event_id":"139f776e-d1ff-4dcc-a204-08962d209f17","event":"task.started","component":"celery","outcome":"started","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"f2ede761-a579-49d6-960b-a19a73901978","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"operation":"embedding","model":"text-embedding-3-small","call_id":"a3c2f8fc-dfb1-4ece-b281-567ae4c8f73b","duration_ms":2.943,"usage_status":"not_returned","ts":"2026-12-01T16:43:50.403842+00:00","event_id":"007c06f5-d198-4b97-b202-8f6cc6c057e9","event":"provider.call","component":"provider","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"f2ede761-a579-49d6-960b-a19a73901978","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"operation":"embedding","model":"text-embedding-3-small","call_id":"eb2c7776-fe42-4114-8011-acd633ab7a4f","duration_ms":8.472,"error_category":"connection","error_code":"embedding_provider_unavailable","usage_status":"unknown","exception_type":"APIConnectionError","stack":["backend/apps/documents/embeddings.py:70:embed_texts","<external>:1169:__call__","<external>:1173:_mock_call","<external>:1240:_execute_mock_call","backend/tests/test_indexing.py:469:create"],"ts":"2026-12-01T16:43:50.426308+00:00","event_id":"d16d2180-c087-47e5-858b-37e443ec32df","event":"provider.call","component":"provider","outcome":"failure","level":"WARNING","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"f2ede761-a579-49d6-960b-a19a73901978","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"failed_stage":"embed","error_code":"embedding_provider_unavailable","recovery":"retry","chunk_count":2,"duration_ms":31.059,"stage_durations_ms":{"claim":3.808,"index_chunk":0.051,"embed":27.009},"exception_type":"TransientEmbeddingError","stack":["backend/apps/documents/indexing.py:88:index_document","backend/apps/documents/embeddings.py:79:embed_texts"],"ts":"2026-12-01T16:43:50.429745+00:00","event_id":"92fd44ce-f472-4907-8ab8-8f221aef5ea1","event":"document.indexing","component":"documents","outcome":"retry","level":"WARNING","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":1,"correlation_id":"f2ede761-a579-49d6-960b-a19a73901978","correlation_origin":"task","duration_ms":62.683,"recovery":"retry","exception_type":"TransientEmbeddingError","stack":["<external>:38:run","backend/apps/documents/tasks.py:16:index_document","backend/apps/documents/indexing.py:88:index_document","backend/apps/documents/embeddings.py:79:embed_texts"],"ts":"2026-12-01T16:43:50.462809+00:00","event_id":"03bed9b9-a011-4fd6-8df4-dfd45bb573bc","event":"task.retry","component":"celery","outcome":"retry","level":"WARNING","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"c5365116-214a-4d1d-bed6-b8c3d62f1fa5","correlation_origin":"task","ts":"2026-12-01T16:43:50.463953+00:00","event_id":"94e279ec-0c3d-4d21-9cb7-4a0079ca9511","event":"task.started","component":"celery","outcome":"started","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"c5365116-214a-4d1d-bed6-b8c3d62f1fa5","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"operation":"embedding","model":"text-embedding-3-small","call_id":"a586eba0-fe6e-4e60-a107-cf205692f5cb","duration_ms":2.357,"usage_status":"not_returned","ts":"2026-12-01T16:43:50.470411+00:00","event_id":"473afcd7-6f8e-4008-b5f2-9c4c7b1e67fd","event":"provider.call","component":"provider","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"c5365116-214a-4d1d-bed6-b8c3d62f1fa5","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"operation":"embedding","model":"text-embedding-3-small","call_id":"0e917e24-185e-4a0a-9635-542bf1b65d69","duration_ms":2.748,"usage_status":"not_returned","ts":"2026-12-01T16:43:50.473600+00:00","event_id":"6b71e776-f6ac-4c1c-86da-6463d95aa41e","event":"provider.call","component":"provider","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"c5365116-214a-4d1d-bed6-b8c3d62f1fa5","correlation_origin":"task","document_id":1,"processing_attempt":1,"institution_id":1,"processing_generation":0,"recovery":"none","chunk_count":2,"duration_ms":19.591,"stage_durations_ms":{"claim":3.497,"index_chunk":0.041,"embed":6.238,"index_write":9.772},"ts":"2026-12-01T16:43:50.484019+00:00","event_id":"ad8d3567-17fd-4e60-9287-af28a2a2918a","event":"document.indexing","component":"documents","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+{"service":"worker","task_id":"780f6697-eda6-45db-86bd-d1d85613d061","task_name":"apps.documents.tasks.index_document","attempt":2,"correlation_id":"c5365116-214a-4d1d-bed6-b8c3d62f1fa5","correlation_origin":"task","duration_ms":30.021,"ts":"2026-12-01T16:43:50.493970+00:00","event_id":"bd5d98f6-bdac-409d-a61a-6b0fd269ea7a","event":"task.succeeded","component":"celery","outcome":"success","level":"INFO","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     clarus.events:events.py:554 task.started
+INFO     clarus.events:events.py:554 provider.call
+WARNING  clarus.events:events.py:554 provider.call
+WARNING  clarus.events:events.py:554 document.indexing
+WARNING  clarus.events:events.py:554 task.retry
+INFO     clarus.events:events.py:554 task.started
+INFO     clarus.events:events.py:554 provider.call
+INFO     clarus.events:events.py:554 provider.call
+INFO     clarus.events:events.py:554 document.indexing
+INFO     clarus.events:events.py:554 task.succeeded
+_____________ test_conflicting_assistant_is_wrapped_in_grounding ______________
+---------------------------- Captured stderr call -----------------------------
+{"institution_id":23,"assistant_id":17,"operation":"generation","model":"gpt-6-luna","call_id":"08ef2d86-822d-4ca0-a0ec-1ec74fe2efa9","duration_ms":0.079,"usage_status":"not_returned","ts":"2026-12-01T16:43:51.433713+00:00","event_id":"907de91f-f5ac-4f64-8b23-859a6c34733f","event":"provider.call","component":"provider","outcome":"success","level":"INFO","service":"command","schema":"clarus.events/1"}
+{"institution_id":23,"assistant_id":17,"retrieved_chunk_count":1,"selected_chunk_count":1,"source_document_count":1,"context_chars":13,"top_score":0.8,"lowest_selected_score":0.8,"ts":"2026-12-01T16:43:51.434223+00:00","event_id":"79236ed2-5255-4751-ab8f-c20aa1e2df29","event":"rag.retrieval","component":"rag","outcome":"answered","level":"INFO","service":"command","schema":"clarus.events/1"}
+------------------------------ Captured log call ------------------------------
+INFO     apps.assistants.generation:events.py:554 provider.call
+INFO     apps.documents.rag:events.py:554 RAG completed assistant_id=17 status=answered candidates=1 selected=1 sources=1 top_score=0.8000 lowest_selected_score=0.8000 context_chars=13
+-------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+
+============================== 2 passed in 5.61s ==============================

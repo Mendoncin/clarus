@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="17.437" timestamp="2026-12-02T16:44:42.630263-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S10_widget_real_rag" time="16.503"><failure message="AssertionError: P3_REAL_SDK_GENERATION_MISSING&#10;assert 0 == 1&#10; +  where 0 = len([])">backend\tests\test_systemic_browser.py:136: in test_S10_widget_real_rag
+    message = verify_turn(w, docs, markers, browser)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_systemic_browser.py:86: in verify_turn
+    assert len(calls) == browser["successfulTurns"], "P3_REAL_SDK_GENERATION_MISSING"
+E   AssertionError: P3_REAL_SDK_GENERATION_MISSING
+E   assert 0 == 1
+E    +  where 0 = len([])</failure></testcase></testsuite></testsuites>

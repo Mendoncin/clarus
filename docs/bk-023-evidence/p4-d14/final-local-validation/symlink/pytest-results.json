@@ -1,0 +1,45 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 1,
+  "total_collected_before_deselection": 1,
+  "selected": [
+    "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 1,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 31.374256432999573
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 0.0499150469995584
+    },
+    {
+      "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.0011884010000358103
+    }
+  ]
+}

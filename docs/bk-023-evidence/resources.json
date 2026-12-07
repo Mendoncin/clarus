@@ -1,0 +1,43 @@
+{
+  "containers": {
+    "pg": {
+      "id": "d1930faf9bb219b231759196083c21b8ae1db2cc134de0c393c4de2a16bb9278",
+      "image": "pgvector/pgvector:pg18",
+      "running": true,
+      "tmpfs": {
+        "/var/lib/postgresql": ""
+      },
+      "mounts": [],
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62700"
+          }
+        ]
+      }
+    },
+    "redis": {
+      "id": "f18a60b134f6fd74c2c2f7fa696a37264319b0ae788fd7df2b16036e59b29da8",
+      "image": "redis:7.4.11",
+      "running": true,
+      "tmpfs": {
+        "/data": ""
+      },
+      "mounts": [],
+      "ports": {
+        "6379/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62701"
+          }
+        ]
+      }
+    }
+  },
+  "media": "<RUN_ROOT>/media",
+  "identities_verified": true,
+  "postgres_version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "pgvector_available": "0.8.7",
+  "redis_version": "7.4.11"
+}

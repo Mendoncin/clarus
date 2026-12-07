@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="33.151" timestamp="2026-12-02T17:00:02.385699-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_browser" name="test_S11_cross_site_csp_offline" time="31.983"><failure message="AssertionError: CDP creating target&#10;  CDP enabling target&#10;  CDP target navigation started&#10;  fil[private-path]    const error = Error(`P3_DEADLINE ${label}`);&#10;                  ^&#10;  &#10;  Error: P3_DEADLINE P3_REAL_NETWORK_EVENT_MISSING&#10;      at until (fil[private-path]      at async fil[private-path] {&#10;    observedCheck: 'P3_REAL_NETWORK_EVENT_MISSING'&#10;  }&#10;  &#10;  Node.js v24.14.0&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', '[private-path]', '[private-path]'], returncode=1, stdout='CDP creating target\nCDP enabling target\nCDP target navigation started\n', stderr=&quot;fil[private-path]  const error = Error(`P3_DEADLINE ${label}`);\n                ^\n\nError: P3_DEADLINE P3_REAL_NETWORK_EVENT_MISSING\n    at until (fil[private-path]    at async fil[private-path] {\n  observedCheck: 'P3_REAL_NETWORK_EVENT_MISSING'\n}\n\nNode.js v24.14.0\n&quot;).returncode">backend\tests\test_systemic_browser.py:173: in test_S11_cross_site_csp_offline
+    browser, requests = run_browser(w, settings, "S11", markers)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\test_systemic_browser.py:68: in run_browser
+    assert process.returncode == 0, process.stdout + process.stderr
+E   AssertionError: CDP creating target
+E     CDP enabling target
+E     CDP target navigation started
+E     fil[private-path]
+E       const error = Error(`P3_DEADLINE ${label}`);
+E                     ^
+E     
+E     Error: P3_DEADLINE P3_REAL_NETWORK_EVENT_MISSING
+E         at until (fil[private-path]
+E         at async fil[private-path] {
+E       observedCheck: 'P3_REAL_NETWORK_EVENT_MISSING'
+E     }
+E     
+E     Node.js v24.14.0
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['node', '[private-path]', '[private-path]'], returncode=1, stdout='CDP creating target\nCDP enabling target\nCDP target navigation started\n', stderr="fil[private-path]  const error = Error(`P3_DEADLINE ${label}`);\n                ^\n\nError: P3_DEADLINE P3_REAL_NETWORK_EVENT_MISSING\n    at until (fil[private-path]    at async fil[private-path] {\n  observedCheck: 'P3_REAL_NETWORK_EVENT_MISSING'\n}\n\nNode.js v24.14.0\n").returncode</failure></testcase></testsuite></testsuites>

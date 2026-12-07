@@ -1,0 +1,32 @@
+"""Preserve real focal artifacts, then remove only the positively owned native lab."""
+import hashlib,json,os,shutil,zipfile
+from pathlib import Path
+import xml.etree.ElementTree as ET
+R=Path.cwd();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+s=json.loads((P/'linux-state.json').read_text());root=Path(s['root']);assert root.parent==Path('/tmp') and (root/'owner').read_text()==s['owner'];assert s['phase']=='focal_finished'
+try:os.kill(s['active_executor_PID'],0)
+except ProcessLookupError:pass
+else:raise AssertionError('focal executor PID still exists; inspect ownership before cleanup')
+base=json.loads((P/'baseline.json').read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert all(sha(Path(s['candidate'])/n)==h for n,h in base['source_sha256'].items())
+result=json.loads((root/'result/pytest-results.json').read_text());xml=ET.parse(root/'result/pytest.xml');assert len(xml.findall('.//testcase'))==1
+run=json.loads((root/'execution.json').read_text())
+links=run['symlink_creation_events'];assert len(links)==3
+assert sum(row['link_relative'].endswith('/links/linked') for row in links)==1
+assert sum(row['link_relative'].endswith('current') for row in links)==2
+for row in run['symlink_creation_events']:
+    link=root/row['link_relative'];target=root/row['target_relative'];assert link.is_symlink() and link.resolve()==target.resolve() and target.resolve().is_relative_to(root)
+names=['pytest.log','execution.json','environment.json','result/pytest-results.json','result/pytest.xml']
+target=D/'symlink';target.mkdir()
+for n in names:
+    out=target/Path(n).name;out.write_text((root/n).read_text().replace(str(root),'[owned-linux-root]'))
+files={p.relative_to(root).as_posix():sha(p) for p in root.rglob('*') if p.is_file() and not p.is_symlink() and not any(v in {'candidate','venv'} for v in p.relative_to(root).parts)}
+archive=P/'symlink-raw.zip';assert not archive.exists()
+with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+    for n in files:z.write(root/n,n)
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    for n,h in files.items():assert hashlib.sha256(z.read(n)).hexdigest()==h
+(P/'symlink-archive-sha256.json').write_text(json.dumps(files,indent=2));shutil.rmtree(root);assert not root.exists()
+status='COMPLETE' if result['counts']['passed']==1 and result['counts']['skipped']==result['counts']['failed']==result['counts']['errors']==0 else 'FINDING'
+(D/'CP-3-symlink.json').write_text(json.dumps({'checkpoint':'CP-3','status':status,'nodeid':s['test_nodeid'],'counts':result['counts'],'exit_code':run['exit_code'],'seconds_monotonic':run['seconds_monotonic'],'real_symlink_created':True,'source_and_target_within_owned_Linux_lab':True,'filesystem':'native WSL ext4, not NTFS/DrvFS','Python':'3.12.3 native Linux; direct dependency pins preserved; not an R5 environment equivalence claim','original_test_and_assertions_preserved':True,'source_files_533_equal_after_test':True,'no_global_host_changes':True,'archive_sha256':sha(archive),'archive_CRC_and_file_SHA_verified':True,'cleanup_owned_root_removed':True,'next':'prepare final Windows LF candidate, R1 and gated environmental preflight; no R5 started'},indent=2));print('CP-3',status,result['counts'],'owned Linux root archived and removed.')

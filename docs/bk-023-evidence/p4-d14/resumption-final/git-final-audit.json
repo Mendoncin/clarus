@@ -1,0 +1,105 @@
+{
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "branch": "feat/bk-023-systemic-tests",
+  "staging_empty": true,
+  "approved_commit_ancestry": {
+    "8b3fc67": 0,
+    "4e6ca76": 0,
+    "bb6902e": 0,
+    "12a6e3e": 0,
+    "aafb919": 0,
+    "1558d70": 0,
+    "ad149c1": 0,
+    "27257be": 0,
+    "74c472c": 0,
+    "49ae6fd": 0,
+    "e6a0d5d": 0
+  },
+  "tracked_modified_files": [
+    ".github/workflows/bk022-contracts.yml",
+    "backend/tests/js/feedback-browser-smoke.mjs",
+    "backend/tests/js/systemic-browser.mjs",
+    "backend/tests/panel_browser_server.py",
+    "backend/tests/run_systemic.py",
+    "backend/tests/run_systemic_browser_mutations.py",
+    "backend/tests/run_systemic_mutations.py",
+    "backend/tests/systemic_fixtures.py",
+    "backend/tests/systemic_guards.py",
+    "backend/tests/systemic_provider.py",
+    "backend/tests/systemic_settings.py",
+    "backend/tests/systemic_support.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_browser.py",
+    "backend/tests/test_systemic_regressions.py",
+    "backend/tests/test_systemic_retry.py"
+  ],
+  "untracked_files": 495,
+  "raw_production_files_identical_to_D14_initial": 258,
+  "production_mismatches": [],
+  "other_worktrees_read_only_status": {
+    "Clarus": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": true
+    },
+    "clarus-main": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": true
+    },
+    "clarus-bk022": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": true
+    },
+    "clarus-bk020-e-f01": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    },
+    "clarus-bk020-e-f04": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    },
+    "clarus-bk020-e-f05": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    },
+    "clarus-bk020-e-f05-c01": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    },
+    "clarus-bk020-e-f06": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    },
+    "clarus-bk020-e-f08": {
+      "present": true,
+      "read_only_status_exit": 0,
+      "same_status_as_D14_initial": null,
+      "comparison_limitation": "Initial native Git status failed with exit 128; current read-only explicit WSL git-dir succeeds",
+      "current_tracked_and_untracked_clean": true,
+      "head_matches_initial_worktree_registry": true
+    }
+  },
+  "commits_push_merge_rebase_reset_clean_restore_amend_PR_performed": false
+}

@@ -1,0 +1,17 @@
+{
+  "gate": "B3",
+  "status": "passed",
+  "selection": "historical not integration plus explicit C01 adapter admission",
+  "collected_before_deselection": 5227,
+  "selected": 5167,
+  "deselected": 60,
+  "mapping": {
+    "original": "backend/tests/test_f07_remediation.py::test_C01_real_pg_dump_restore_keeps_authority_current",
+    "adapted": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current"
+  },
+  "execution_limit_seconds": 10800,
+  "external_watchdog": "owned Popen tree; deadline tested in R1",
+  "external_cleanup": "worker inventory before exact owned DB cleanup; own media guarded",
+  "r1_summary_sha256": "758ba45c36f04ad2354853436c092d1ed73124ecc0c11dd721f9160c9083b8a9",
+  "historical_target_audit_sha256": "01e03c1a8b24a260d72c783e1a735df7476c0889bc99af7689ea695f44fe3ea2"
+}

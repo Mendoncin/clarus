@@ -1,0 +1,54 @@
+{
+  "HEAD": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "branch": "feat/bk-023-systemic-tests",
+  "eleven_commits": [
+    "8b3fc6774cc77b4fbf64a85f83da1892cbdeed99",
+    "4e6ca76899c94b733fa3d9505c2d12d60384d9ab",
+    "bb6902e785f5224984ae56fb63a321092ddb8eb9",
+    "12a6e3e2b9f8761050918aa1cddc22e2a9bfa04e",
+    "aafb919f70a6a22c4c8c5de42467f6b6c04035df",
+    "1558d70a532b5d707165dc82ca2c4d72bf90072d",
+    "ad149c1e2302189661efac71853e0afc7fe7f6f6",
+    "27257be68c4dfc6cb9a54ac8128f5d1eda9daf0b",
+    "74c472c158932c7c5947b453b81e0619a4653cc2",
+    "49ae6fdfe814de6d9b5dac0026a6ad7834b24a51",
+    "e6a0d5d0627d576fb1036f5071ec79b73a79cda1"
+  ],
+  "tracked_modified_files": [
+    ".github/workflows/bk022-contracts.yml",
+    "backend/tests/js/feedback-browser-smoke.mjs",
+    "backend/tests/js/systemic-browser.mjs",
+    "backend/tests/panel_browser_server.py",
+    "backend/tests/run_systemic.py",
+    "backend/tests/run_systemic_browser_mutations.py",
+    "backend/tests/run_systemic_mutations.py",
+    "backend/tests/systemic_fixtures.py",
+    "backend/tests/systemic_guards.py",
+    "backend/tests/systemic_provider.py",
+    "backend/tests/systemic_settings.py",
+    "backend/tests/systemic_support.py",
+    "backend/tests/test_evaluation_phase_ef06_sut.py",
+    "backend/tests/test_systemic_broker.py",
+    "backend/tests/test_systemic_browser.py",
+    "backend/tests/test_systemic_regressions.py",
+    "backend/tests/test_systemic_retry.py"
+  ],
+  "prior_indices": {
+    "p4/sha256.json": {
+      "sha256": "5b12d0fa4111c6597f9b4dbf249e3404f33facd872b1f776ce5a08d37183e551",
+      "verified_artifacts": 148
+    },
+    "p4-d14/sha256.json": {
+      "sha256": "27be5ed7182c1f112345e9fcffd792352b32763f11b5f02ceca0274ed9359722",
+      "verified_artifacts": 319
+    },
+    "p4-d14/aditivo-ef06/sha256.json": {
+      "sha256": "ecaf803b1112c1a1a129858b31a5eac0e7f10887f45c268bab9f63fde0f71b7f",
+      "verified_artifacts": 19
+    },
+    "p4-d14/aditivo-ef02-part2/sha256.json": {
+      "sha256": "3569f3fe51837c34dc62d1e1ab0271bd42ec7a69596aa54d4f391720cd7a875c",
+      "verified_artifacts": 86
+    }
+  }
+}

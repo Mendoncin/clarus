@@ -1,0 +1,15 @@
+{
+  "OS": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.12.3",
+  "source_files_533_equal": true,
+  "candidate_contains_env": false,
+  "filesystem": "ext2/ext3",
+  "mount": "ext4",
+  "symlink_creation_and_resolution": true,
+  "all_link_source_destination_paths_owned": true,
+  "host_security_settings_changed": false,
+  "venv_creation_exit_code": 1,
+  "Windows_venv_copied": false,
+  "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape"
+}

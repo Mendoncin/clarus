@@ -1,0 +1,15 @@
+{
+  "gate": "B2 resumption-final new F07 cluster",
+  "status": "passed",
+  "focal_result": "b2-final-candidate/summary.json",
+  "summary_sha256": "804479024ad4e482386395d813d56cc10b31c7d500bf35abf45791febcb79308",
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "B1_before_new_F07_database": true
+}

@@ -1,0 +1,25 @@
+"""Copy verified canonical sources, freeze them and run the approved R1 profile."""
+import hashlib,json,os,shutil,subprocess,sys,tempfile,time,uuid
+from pathlib import Path
+R=Path.cwd().resolve();P=R/'docs/bk-023-evidence/local-only/p4/d14/final-local-validation';D=R/'docs/bk-023-evidence/p4-d14/final-local-validation'
+assert json.loads((D/'CP-3-symlink.json').read_text())['status']=='COMPLETE'
+b=json.loads((P/'baseline.json').read_text());source=Path(b['prior_candidate_windows']);token=uuid.uuid4().hex;target=Path(tempfile.gettempdir()).resolve()/('clarus-bk023-source-'+token)
+def ignore(folder,names):
+    out={n for n in names if n in {'__pycache__','.pytest_cache','BK023_SOURCE_OWNER'}}
+    p=Path(folder)
+    if p.name=='bk-023-evidence':out.update(n for n in names if n in {'p4','p4-d14','local-only'})
+    return out
+shutil.copytree(source,target,ignore=ignore);(target/'BK023_SOURCE_OWNER').write_text(token)
+sys.path.insert(0,str(target/'backend'));from tests.systemic_evidence import source_inventory
+inventory=source_inventory(target);assert inventory==b['source_sha256'] and len(inventory)==533;assert not (target/'.env').exists()
+assert all(hashlib.sha256((R/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==h for n,h in inventory.items())
+state={'candidate':str(target),'owner':token,'source_sha256':inventory,'python':sys.executable,'candidate_frozen':True,'phase':'R1_running','R5_started':False};(P/'final-candidate.json').write_text(json.dumps(state,indent=2))
+(D/'final-source-sha256.json').write_text(json.dumps(inventory,indent=2))
+(D/'final-candidate-proof.json').write_text(json.dumps({'candidate':target.name,'source_files':533,'all_equal_to_part1_part2_and_specialized':True,'working_tree_canonical_LF_equal':True,'method':'new independent owned copy of already canonical Git-byte candidate; no hardlinks, no .env, no private resource manifests or prior gates','previous_gate_attestations_copied':False,'all_authorized_code_fixes_present':True,'production_or_pins_modified':False,'source_frozen':True},indent=2))
+env=dict(os.environ,PYTHONPATH=str(target/'backend'),PYTHONDONTWRITEBYTECODE='1',PYTHONIOENCODING='utf-8',GIT_OPTIONAL_LOCKS='0')
+for k in ['BK023_MANIFEST','BK023_PROFILE','BK023_EAGER','PYTEST_PLUGINS','CLARUS_EF02_TEST_GIT_DIR']:env.pop(k,None)
+start=time.perf_counter_ns()
+with (P/'final-R1.log').open('w',encoding='utf-8') as log:
+    child=subprocess.Popen([sys.executable,'-B','-m','tests.run_systemic','--profile','R1','--output',str(D/'r1')],cwd=target,env=env,stdout=log,stderr=subprocess.STDOUT)
+    state['R1_launcher_PID']=child.pid;(P/'final-candidate.json').write_text(json.dumps(state,indent=2));code=child.wait()
+state.update(phase='R1_finished',R1_exit_code=code,R1_seconds_monotonic=(time.perf_counter_ns()-start)/1e9);assert source_inventory(target)==inventory;(P/'final-candidate.json').write_text(json.dumps(state,indent=2));print('Final canonical candidate R1 exit',code,flush=True)

@@ -1,0 +1,16 @@
+{
+  "phase": "specialized tests active; preliminary only, not R5 admission",
+  "sample": {
+    "perf_ns": 5005966190500,
+    "observer_pid": 20164,
+    "memory_load_percent": 88,
+    "memory_total_bytes": 8299847680,
+    "memory_available_bytes": 967225344,
+    "disk_sample_status": 0,
+    "disk_bytes_per_second": 13374693.877551021,
+    "disk_queue": 1.0,
+    "disk_seconds_per_transfer": 0.0004272,
+    "counter_initialization_errors": {},
+    "sampling_seconds": 0.0013008
+  }
+}

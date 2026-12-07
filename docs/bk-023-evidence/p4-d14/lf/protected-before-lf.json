@@ -1,0 +1,47 @@
+[
+  {
+    "id": "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "name": "clarus-bk020-phasec-postgres",
+    "state": "exited"
+  },
+  {
+    "id": "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "name": "clarus-bk012-postgres",
+    "state": "exited"
+  },
+  {
+    "id": "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5",
+    "name": "libraryservice-celery-beat-1",
+    "state": "exited"
+  },
+  {
+    "id": "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "name": "libraryservice-celery-1",
+    "state": "exited"
+  },
+  {
+    "id": "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "name": "libraryservice-web-1",
+    "state": "exited"
+  },
+  {
+    "id": "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "name": "libraryservice-db-1",
+    "state": "exited"
+  },
+  {
+    "id": "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "name": "libraryservice-redis-1",
+    "state": "exited"
+  },
+  {
+    "id": "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "name": "py-dockerize-cinema-app-1",
+    "state": "exited"
+  },
+  {
+    "id": "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "name": "py-dockerize-cinema-db-1",
+    "state": "exited"
+  }
+]

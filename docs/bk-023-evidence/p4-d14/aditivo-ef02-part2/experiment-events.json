@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "metadata_preflight_failure",
+    "experiment": "optional comparison-outside",
+    "test_body_executed": false,
+    "observed_exit_code": 1,
+    "exception": "AssertionError",
+    "cause": "Python tuple pairs from metadata compared to JSON list pairs; values/versions agree",
+    "correction": "compare dict(distributions) on both sides",
+    "provenance": "reconstructed event description from observed tool output; not a raw pytest result",
+    "historical_observations_retried": false
+  }
+]

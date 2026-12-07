@@ -1,0 +1,121 @@
+{
+  "resource_roots_removed": 7,
+  "own_containers_removed": 9,
+  "rows": [
+    {
+      "scope": "current final execution",
+      "container_ids_removed": [
+        "7c527952e6cfe5ba562df760c2ec5da7ac9576d6738a9955aa4a0fffcae08889"
+      ],
+      "invariants": {
+        "workers_alive": 0,
+        "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+        "tracked_worker_pids": 0,
+        "test_databases": [],
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "f4f56862126f4d29aa19a6d1155725aa840d6a7f25f6a9c7fe1d24ef4aa0a68d"
+    },
+    {
+      "scope": "current final execution",
+      "container_ids_removed": [
+        "a8144815921542b3293493d1951dbf0c798568b2917cc4a295cb1fc03a5d4fba"
+      ],
+      "runner_cleanup_invariants": {
+        "workers_alive": 0,
+        "independent_worker_process_inventory": "zero live matching owned PID and known worker launch module",
+        "tracked_worker_pids": 64,
+        "test_databases": [],
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "45b143dd9b917e788adeaf607e3a2fc7ff2c13a16705936646161b75a20999dd",
+      "private_archive_CRC_verified": true,
+      "guarded_readonly_recovery": true,
+      "readonly_entries_recovered": 437
+    },
+    {
+      "scope": "stopped prior D14 execution",
+      "container_ids_removed": [
+        "04ca6bea5c682e88fa2d9b41ac2150868c997652e0ff34b9f1759d8754f5afc5"
+      ],
+      "invariants": {
+        "state": "stopped; tmpfs not reused",
+        "current_SQL_or_Redis_probe": "not performed",
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "84103a71fe0a920320b06f2562c54c0616e5cae61b8e3a1165ffdee02f16a989"
+    },
+    {
+      "scope": "stopped prior D14 execution",
+      "container_ids_removed": [
+        "2d4a429467c706db25dee908708170fae5fccb3183134a833168c1fbb08b4196"
+      ],
+      "invariants": {
+        "state": "stopped; tmpfs not reused",
+        "current_SQL_or_Redis_probe": "not performed",
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "a5493eb61fe5cca2a83045d1b39d18feeb2bf19f3fab2ad33740c261cd79a572"
+    },
+    {
+      "scope": "stopped prior D14 execution",
+      "container_ids_removed": [
+        "d9791c12399ec1aa068e8434a66e52d0ca121bcc7c6db8db6ad97e887b058240",
+        "2cb2805f179fb0992b3e2d5c2539179f5b81a8d847859c121839b9e8a73c0317"
+      ],
+      "invariants": {
+        "state": "stopped; tmpfs not reused",
+        "current_SQL_or_Redis_probe": "not performed",
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "b337aac1d7786656d02bd952952da5aaaa9b8759295198cef36b509566e9f6ab"
+    },
+    {
+      "scope": "stopped prior D14 execution",
+      "container_ids_removed": [
+        "8d6bfb2f7c830d1b991f1572a0ef67aaadefaa8af793092b20ef0535054bfd5e"
+      ],
+      "invariants": {
+        "state": "stopped; tmpfs not reused",
+        "current_SQL_or_Redis_probe": "not performed",
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "c2a39606a6a140010ce0948d80b7d23e79812e4da0efb1f58916d10864c49a77"
+    },
+    {
+      "scope": "stopped prior D14 execution",
+      "container_ids_removed": [
+        "4d90df1218844168f6d670329c8a1aec01bbb1d7734eb0ed09d7330d9409ce5a",
+        "d95d118cd17d1adaa9d6c1b0776c0ecadb540cdb919fe0b421e8f93783428b1b"
+      ],
+      "invariants": {
+        "state": "stopped; tmpfs not reused",
+        "current_SQL_or_Redis_probe": "not performed",
+        "media_empty": true
+      },
+      "root_removed": true,
+      "private_archive_sha256": "b3cd58ee634884af7106f531a9a518df3e087afec58ed09bc38fe466a4bc37b1"
+    }
+  ],
+  "protected_container_ids_preserved_stopped": [
+    "20675559c7e6e5da7f7a8ee0ca5c4f374f73644d5eecc33f5545b8ae741065c5",
+    "389306a5a37a3801eaebe0ab51b7f6fab3fe21f44095ab815b7af77f68654eb1",
+    "3de2f739e5bf175f6a0a6e48e92070db66ac20a488d79a06fc437a51fa1edbed",
+    "4e66ec522cea3bfea9b687d174576bc7132a257a976076df448dea44f33c63aa",
+    "a8ce352523b06d961840c4eecdd850ccd43c29674a0de466d52193ea48ace3e3",
+    "ab3e22b7cee72b1961ce85be9686621cbff9e53de96a513e15ea818977ff5a6a",
+    "c256c9edce7ec119a2871710a85997829295c9a7fa07ecebe15b10cf1c294491",
+    "f66f052e3390181f70eb13bb8ca42e0934c5f4b39c7a7b0de94ec0125f46b7f1",
+    "fc494e230faf89eac277299a8e1f8c839859461355ec44a38c762a7066c18fe5"
+  ],
+  "unproven_old_root_preserved": "separate owner-sentinel directory without manifest; no container matched; preserved without deletion",
+  "source_candidates_and_private_EF04_reports_preserved": true,
+  "no_prefix_cleanup": true,
+  "no_test_executors_before_disposal": true
+}

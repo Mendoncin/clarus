@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="19.755" timestamp="2026-12-02T16:39:54.249418-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_isolation" name="test_S03_competitive_isolation[chat]" time="18.131"><failure message="AssertionError: UNAUTHORIZED_SOURCE">backend\tests\test_systemic_isolation.py:57: in test_S03_competitive_isolation
+    a = ask(
+backend\tests\systemic_fixtures.py:432: in ask
+    assert source_ids &lt;= allowed_ids, "UNAUTHORIZED_SOURCE"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: UNAUTHORIZED_SOURCE</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,40 @@
+{
+  "kind": "static diagnosis; does not replace failed global assertion",
+  "failing_test": "backend/tests/test_evaluation_phase_ef06_sut.py::test_current_capture_inventory_still_matches",
+  "historical_test_imports": "bk022_capture_contract",
+  "approved_current_verifier": "tests.verify_bk022_sources --current bk023",
+  "contract_differences": [
+    {
+      "path": "backend/config/settings/base.py",
+      "bk022_expected": "fa5bfc063b5b325dad5d4d233f914a0f517aaa85d379532a215b98e7d3c41f95",
+      "bk023_expected": "a580c48dfa61ed9e9ffc129d99e346de709eb4ba4eda3e72e4dd5aa7118639af",
+      "candidate_canonical_sha256": "a580c48dfa61ed9e9ffc129d99e346de709eb4ba4eda3e72e4dd5aa7118639af"
+    },
+    {
+      "path": "backend/config/observability/metrics.py",
+      "bk022_expected": "9737b41c3e85cbfec5ed6ca1ba333bdea459f6c411ca8a37461157e702946c93",
+      "bk023_expected": "3ebf27abc8180e2fbda8949103d0f701da9cd250f081bc9038e3cfdef61b20df",
+      "candidate_canonical_sha256": "3ebf27abc8180e2fbda8949103d0f701da9cd250f081bc9038e3cfdef61b20df"
+    },
+    {
+      "path": "backend/config/observability/operations.py",
+      "bk022_expected": "96ad0790f6e57ae1d57b306e65faf8e527153c37afca25ebb7d95750c6bbc61e",
+      "bk023_expected": "e01cc5370390912789044272002edd95937a2dbd0febf9562030b87d23483025",
+      "candidate_canonical_sha256": "e01cc5370390912789044272002edd95937a2dbd0febf9562030b87d23483025"
+    },
+    {
+      "path": "backend/config/observability/events.py",
+      "bk022_expected": "0dae0629167944d65502ccc9316c58c1db3b072bf106fbbeca9110f5784addc4",
+      "bk023_expected": "33996cd6caf118dc0cd7eb6d30f411cf5402e0e5a0e307c0b6f19087552a0481",
+      "candidate_canonical_sha256": "33996cd6caf118dc0cd7eb6d30f411cf5402e0e5a0e307c0b6f19087552a0481"
+    },
+    {
+      "path": "backend/config/observability/celery_signals.py",
+      "bk022_expected": "d31c4bc34f15db182d1880461478426b4bd19f83608b93cb21e20234559680fb",
+      "bk023_expected": "5ff406eee2d80097568deff9f5208b4071383efe4fadbdd22cc40b8ec0b0bf43",
+      "candidate_canonical_sha256": "5ff406eee2d80097568deff9f5208b4071383efe4fadbdd22cc40b8ec0b0bf43"
+    }
+  ],
+  "historical_assertion_and_pins_modified": false,
+  "status": "unresolved global finding; reviewer/coordination decision required"
+}

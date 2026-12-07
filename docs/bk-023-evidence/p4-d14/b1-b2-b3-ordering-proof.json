@@ -1,0 +1,53 @@
+{
+  "original_B1_summary_sha256_matches": true,
+  "original_B1_controls_summary_sha256_matches": true,
+  "original_B2_depends_on_exact_initial_B1_gate": true,
+  "original_identity_helpers_unchanged_at_B1": true,
+  "LF_B2_depends_on_exact_LF_B1_gate": true,
+  "LF_controller": [
+    {
+      "step": "input-preflight",
+      "exit_code": 0,
+      "duration_seconds": 0.5795357000006334,
+      "finished_at_utc": "2026-12-03T02:47:15.971243+00:00"
+    },
+    {
+      "step": "prepare-pair",
+      "exit_code": 0,
+      "duration_seconds": 14.881536099999721,
+      "finished_at_utc": "2026-12-03T02:47:31.247226+00:00"
+    },
+    {
+      "step": "R1",
+      "exit_code": 0,
+      "duration_seconds": 43.923698100000365,
+      "finished_at_utc": "2026-12-03T02:48:15.196538+00:00"
+    },
+    {
+      "step": "B1-real",
+      "exit_code": 0,
+      "duration_seconds": 22.893399200000204,
+      "finished_at_utc": "2026-12-03T02:48:38.131713+00:00"
+    },
+    {
+      "step": "prepare-F07",
+      "exit_code": 0,
+      "duration_seconds": 6.907814600000165,
+      "finished_at_utc": "2026-12-03T02:48:45.097196+00:00"
+    },
+    {
+      "step": "B2-focal",
+      "exit_code": 0,
+      "duration_seconds": 59.415302299999894,
+      "finished_at_utc": "2026-12-03T02:49:44.536946+00:00"
+    },
+    {
+      "step": "R4",
+      "exit_code": 0,
+      "duration_seconds": 132.4711744999995,
+      "finished_at_utc": "2026-12-03T02:51:57.089104+00:00"
+    }
+  ],
+  "clock_policy": "Do not compare raw timestamps across WSL and Windows: clock-observation.json records skew. Native durations are monotonic; stage order is enforced by exit gates and hash dependencies. LF controller timestamps originate on Windows.",
+  "implementation_order": "B1 validated before original F07 identity helper edits; LF runtime repeats B1 before creating its fresh F07 database"
+}

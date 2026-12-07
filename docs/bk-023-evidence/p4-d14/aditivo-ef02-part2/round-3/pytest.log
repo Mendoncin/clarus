@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0 -- %USERPROFILE%\OneDrive\Documentos\Portfólio\Clarus\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings.test (from env)
+rootdir: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-source-0558e23bfd9442c988a034f05cd80f3a
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[psycopg] PASSED [ 16%]
+backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django.db.models] PASSED [ 33%]
+backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-01] PASSED [ 50%]
+backend/tests/test_evaluation_phase_ef02.py::test_golden_complete_evaluation[G-05] PASSED [ 66%]
+backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[openai] PASSED [ 83%]
+backend/tests/test_evaluation_phase_ef02.py::test_prohibited_module_is_detected[django] PASSED [100%]
+
+- generated xml file: %USERPROFILE%\AppData\Local\Temp\clarus-bk023-ef02-observations-aaf5cc52ac86464cadab9f4a0dfddbd4\round-3\pytest.xml -
+======================== 6 passed in 68.83s (0:01:08) =========================

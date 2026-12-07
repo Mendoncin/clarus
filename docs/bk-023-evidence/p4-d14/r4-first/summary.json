@@ -1,0 +1,379 @@
+{
+  "schema": "clarus.systemic-evidence/1",
+  "profile": "R4",
+  "run_id": "8ebcddca71ad40f9b2b650bd79825fe2",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "source": "working tree; see source-sha256.json",
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.15",
+    "node": "v24.14.0",
+    "packages": {
+      "Django": "6.1.2",
+      "pytest": "9.1.1",
+      "pytest-django": "4.14.0",
+      "psycopg": "3.3.6",
+      "pgvector": "0.5.1",
+      "celery": "5.6.3",
+      "kombu": "5.6.2",
+      "redis": "6.4.0",
+      "openai": "3.39.0"
+    }
+  },
+  "selected": [
+    "widget-browser-smoke.mjs",
+    "feedback-browser-smoke.mjs",
+    "panel-browser-smoke.mjs",
+    "backend/tests/test_systemic_browser.py"
+  ],
+  "preflight": "passed",
+  "cleanup": "failed: ENV rejected: test database residue",
+  "services": [
+    {
+      "kind": "postgresql",
+      "container_id": "4d90df1218844168f6d670329c8a1aec01bbb1d7734eb0ed09d7330d9409ce5a",
+      "system_identifier": "7715131821644447787",
+      "version": "PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_available": "0.8.7",
+      "disposable_verified": true
+    },
+    {
+      "kind": "redis",
+      "container_id": "d95d118cd17d1adaa9d6c1b0776c0ecadb540cdb919fe0b421e8f93783428b1b",
+      "run_id": "3c27e73018b3a96cdafd8e9efcace9bf5605f078",
+      "version": "7.4.11",
+      "broker_db": 0,
+      "cache_db": 1,
+      "sentinel_db": 2,
+      "disposable_verified": true
+    }
+  ],
+  "processes": [
+    {
+      "name": "smoke-widget",
+      "executor": "Chrome/CDP historical smoke",
+      "results": [
+        {
+          "nodeid": " actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.",
+          "status": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "duration_seconds": 14.753115000000435,
+      "server_cleanup": true
+    },
+    {
+      "name": "smoke-feedback",
+      "executor": "Chrome/CDP historical smoke",
+      "results": [
+        {
+          "nodeid": "F06 A04: old integer link has no private history or integer resolver",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A07: Chat DOM and URL carry public UUIDs",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: positive server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: negative server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Comentar Enter keeps focus within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: unrelated rerender preserves draft and selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: unrelated render does not repeat announcements",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Salvar Enter keeps focus during save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: Salvar Enter keeps focus after save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: comment remains literal text",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: closing editor falls back within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: error preserves Feedback button focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: error announced through persistent region",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: local 404 preserves chat and sources",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: async completion respects manually moved focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: reload restores persisted comment",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: stale completion cannot steal focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: stale success is not announced in another view",
+          "status": "passed"
+        },
+        {
+          "nodeid": "chat: CSP remains intact",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Chat: Feedback never invokes RAG",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A08: Chat creation uses UUID URL",
+          "status": "passed"
+        },
+        {
+          "nodeid": "F06 A08: reloaded Chat continues with two USER/ASSISTANT pairs",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: positive server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative Enter keeps focus while saving",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent saving announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: busy keyboard activation does not duplicate PUT",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative Enter keeps focus after success",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: negative server-confirmed selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: persistent success announcement",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Comentar Enter keeps focus within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: unrelated rerender preserves draft and selection",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: unrelated render does not repeat announcements",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Salvar Enter keeps focus during save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: Salvar Enter keeps focus after save",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: comment remains literal text",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: closing editor falls back within same Message",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: error preserves Feedback button focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: error announced through persistent region",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: local 404 preserves chat and sources",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: async completion respects manually moved focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: reload restores persisted comment",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: stale completion cannot steal focus",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: stale success is not announced in another view",
+          "status": "passed"
+        },
+        {
+          "nodeid": "widget: CSP remains intact",
+          "status": "passed"
+        },
+        {
+          "nodeid": "Widget: controls run inside iframe",
+          "status": "passed"
+        }
+      ],
+      "counts": {
+        "passed": 60,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "duration_seconds": 18.906156199999714,
+      "server_cleanup": true
+    },
+    {
+      "name": "environment",
+      "executor": "profile preflight",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "environment",
+          "status": "errors",
+          "diagnostic": "HTTP Error 404: Not Found"
+        }
+      ]
+    },
+    {
+      "name": "cleanup",
+      "executor": "resource invariants",
+      "exit_code": 3,
+      "counts": {
+        "errors": 1
+      },
+      "results": [
+        {
+          "nodeid": "cleanup",
+          "status": "errors"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "HTTP Error 404: Not Found"
+  ],
+  "counts_overlap": "Per-profile counts must not be summed as unique tests.",
+  "order": "forward",
+  "preflight_error": "HTTP Error 404: Not Found",
+  "exit_code": 3,
+  "duration_seconds": 45.513735,
+  "counts": {
+    "passed": 61,
+    "failed": 0,
+    "errors": 2,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "artifacts": {
+    "cleanup.xml": "025154e4cf35ff16683c4bd3e6576f42c96356185615de4a47e5d86c017ec257",
+    "environment.xml": "1741af7305c2fdd9839759812c98c3b3038e5d78e83cae2873f0c0086e32406e",
+    "source-sha256.json": "d7086376604eb5bd16bec6643c07e89bb364ec2bdd3ab1dc899b6abcb12a5615",
+    "smoke-feedback/smoke.xml": "eb2b184e56cec512b09c206aca47194e5abc69e7ad44337dfff288ee7c17c9ac",
+    "smoke-widget/smoke.xml": "a83e2a93b76ff177bab773ebec10843662be2b12f5ee812f9b2804dbe875ff55"
+  }
+}

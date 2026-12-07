@@ -1,0 +1,10 @@
+{
+  "reason": "R5 diagnostic run established CRLF corruption of the pinned Unicode JSON; canonical export and B3 preflight now enforce the existing digest before any test body",
+  "files_before_sha256": {
+    "backend/tests/systemic_r5.py": "02342e9ca1402e1a674d3be956e61458199bb2a8da0d732d8a7361e546da2295",
+    "backend/tests/systemic_evidence.py": "dbcb8c02b45e2ef3b40b1eecf5bb7bc3941d23d0314c5a8367691093586af3cd",
+    "backend/tests/test_systemic_r5_safety.py": "7808255c767b1651ae1293acc3004ca1664e92c204a503fc1ad94d065c60e67c"
+  },
+  "production_edits": false,
+  "promotion_to_worktree": "only these test helpers after the original frozen executions finish; never the production data file"
+}

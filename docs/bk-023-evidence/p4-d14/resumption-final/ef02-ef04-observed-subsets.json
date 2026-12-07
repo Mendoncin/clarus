@@ -1,0 +1,606 @@
+{
+  "kind": "completed module subsets observed during the one global run; final global artifacts remain authoritative",
+  "source_map_sha256": "682ad0de3a30aab6dab622c2766cc8c18884cc9ed89ffbda7561c5997cb9233e",
+  "groups": {
+    "test_evaluation_phase_ef02_mutations.py": {
+      "counts": {
+        "passed": 12
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-01]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-02]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-03]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-04]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-05]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-06]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-07]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-08]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-09]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-10]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-11]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef02_mutations.py::test_mutation_is_killed[M-12]",
+          "status": "passed"
+        }
+      ]
+    },
+    "test_evaluation_phase_ef04.py": {
+      "counts": {
+        "passed": 113,
+        "skipped": 1
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[dev36]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[divergent]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[insufficient]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[adversarial]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A1_D1_historical_persisted_golden[retry]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_dev_population_AND_OR",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A5_F1_F2_DN07[failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A5_F1_F2_DN07[aborted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A5_F1_F2_DN07[dry_run]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A5_F1_F2_DN07[duplicates]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-diagnostic_ranking]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-effective_context]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-observation_consistency]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-rag_retrieval]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-response]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[missing-sources]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-diagnostic_ranking]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-effective_context]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-observation_consistency]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-rag_retrieval]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-response]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A2_A6_C2_required_observations[None-sources]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A3_usage_null_and_exact_response",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[rank]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[truncate]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[comparable]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[population]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[unknown_case_key]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[unknown_top_key]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[missing_outcome]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[technical_error]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_A4_C5_strict_contract[invalid_status]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[{\"x\":1,\"x\":2}]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[{\"x\":NaN}]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[{\"x\":Infinity}]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[{\"x\":1e999}]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[{]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[[]]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_strict_json[\"\\ud800\"]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H2_size",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[dirty]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[unknown]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[missing_commit]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[c69298b]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[unknown_schema]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[E+E.1]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B5_E3_G1_G2[holdout]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_proven_producer_blobs[44881d0cd1deae8f382f0dd19012086bdc2fc113]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_proven_producer_blobs[ff07f4b270c0254d44f657cd40268d360167ebd8]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_proven_producer_blobs[b77ce5d86525e84bf30841b7a3eb6ace68bdd048]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_literal_never_executes[X = build()]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_literal_never_executes[X = \"a\"\\nX = \"b\"]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_literal_never_executes[if True:\\n X = \"a\"]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_literal_never_executes[import evil\\nX = evil.value]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_literal_unavailable_git",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[dataset_resealed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[version]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[corpus_byte]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[case_digest]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[identities]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[manifest_digest]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B1_B2_B3_B4_B6_artifacts[run_documents]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_traversal[../manifest.json]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_traversal[/private/manifest.json]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_traversal[C:/private/manifest.json]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_traversal[a/../manifest.json]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_traversal[a\\\\manifest.json]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_B4_case_digest_before_scorer",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D2_exact_divergence",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D3_I4_no_partial_or_fallback[timeout]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D3_I4_no_partial_or_fallback[start_failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D3_I4_no_partial_or_fallback[invalid_output]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D3_I4_no_partial_or_fallback[identity_failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_D3_I4_no_partial_or_fallback[scoring_failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_partial_late_failure",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C7_H4_invalid_chunks_sources",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C7_contradictory_chunk_id",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C1_C6_adapter_preserves_observations",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_E1_E2_E4_identity_isolation",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_G3_comparator_rejects_derived",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H3_private_sanitized",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_I1_I2_I3_offline_immutable_repeat",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_dirty_real_historical_run_refused",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_c69298b_real_source_contract_refused",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_I4_actual_client_failure[timeout]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_I4_actual_client_failure[malformed_output]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_missing_source_chunk_ids_observed_not_invented",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_real_UNVERIFIED_preserved",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_H1_symlink_escape",
+          "status": "skipped"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_report_redacts_untrusted_reason[SECRET /private/password=synthetic-historical_reason_redacted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_report_redacts_untrusted_reason[preflight_failed-preflight_failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_parent_import_is_Django_free",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_c69298b_persisted_legacy_producer_refused",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[min_score-0.5]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[generation_timeout-False]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[concurrency-True]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[max_context_chars-None]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[grounding_instructions_digest-invalid]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_pipeline_rejects_impossible_historical_types[temperature-0.2]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_duplicate_candidate_cannot_be_evaluated",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_all_historical_golden_files_pass_final_reader",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_forged_manifest_is_rejected_before_extraction",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unregistered_descendant",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_answerability_only",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_one_ulp",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_legitimate_population",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[null-aborted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[null-failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[empty_object-aborted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[empty_object-failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[evaluation-aborted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[evaluation-failed]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[string-aborted]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04.py::test_C01_unexpected_evaluation[string-failed]",
+          "status": "passed"
+        }
+      ]
+    },
+    "test_evaluation_phase_ef04_mutations.py": {
+      "counts": {
+        "passed": 18
+      },
+      "results": [
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M01]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M02]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M03]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M04]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M06]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_adapter_mutants_killed[M07]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M05_checkout_literal_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M08_failed_attempt_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_digest_mutants_killed[M09]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_digest_mutants_killed[M10]",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M11_unverified_promotion_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M12_partial_success_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M13_run_immutability_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M14_sanitization_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_M04_abstention_contract_difference",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_C01_X2_registry_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_C01_X5b_answerability_killed",
+          "status": "passed"
+        },
+        {
+          "nodeid": "backend/tests/test_evaluation_phase_ef04_mutations.py::test_C01_X5c_tolerance_killed",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "prior_EF04_global_cause_still_unproven": true,
+  "global_still_running": true
+}

@@ -1,0 +1,251 @@
+[
+  {
+    "original": "docs/bk-023-cleanup.txt",
+    "sha256": "d75662fc9ac1674432a71c466e86544e03c22a4a34a9096e62ae09655a30ec0f",
+    "bytes": 2314,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-diff-check.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-django-check.txt",
+    "sha256": "569740892270a412c02f5021e0703ecaafdc8a409e03320c9bdac90bb6558f0b",
+    "bytes": 100,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-infrastructure.txt",
+    "sha256": "e30b889284227e35f73b5abee5f3970c1b50f4b1487942a61f68dcebd42add02",
+    "bytes": 4046,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-mutation-b-winner.txt",
+    "sha256": "eb027e3c9d93d99f555252b306f59dcef385e7a1b501b1550cfac18059087e49",
+    "bytes": 978,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-mutations-run.txt",
+    "sha256": "752bb65f47c6fa4c4b3dba5bc76e54869ddea5a114f40a1edb79ad1fed819a68",
+    "bytes": 3888,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-final.txt",
+    "sha256": "4777fb51117d49cec62fd32feefd7b724193aed1cbcddae46ff0c96b890a442b",
+    "bytes": 4650,
+    "summary": "13 passed, 1 warning in 67.36s (0:01:07)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-first.txt",
+    "sha256": "800b9ea6bd219bb04cd60b96de2dfbc983edc8ade54518ad62521149f787bd1b",
+    "bytes": 115522,
+    "summary": "13 failed, 1 warning in 69.81s (0:01:09)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-fourth.txt",
+    "sha256": "3a1eba94d041d7918c7815b64531f4309459c0e66ba29866f97e849590fe5d86",
+    "bytes": 4650,
+    "summary": "13 passed, 1 warning in 77.34s (0:01:17)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-resume-final.txt",
+    "sha256": "7f8b81add30af4429c1d73ca2c352d8813b33831b5cdf9c962bbff220e2dbdff",
+    "bytes": 363836,
+    "summary": "13 passed in 82.60s (0:01:22)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-second.txt",
+    "sha256": "eb3539207fb882b3bbe6b21038420ee35f2e5739cde081320afdc5bdc86d36f9",
+    "bytes": 249956,
+    "summary": "13 failed, 1 warning in 75.23s (0:01:15)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-p1-third.txt",
+    "sha256": "9d0987932aad033e0003ecad0d6f7254d9e061cfaad5077c22bf397144bc660c",
+    "bytes": 27444,
+    "summary": "1 failed, 12 passed, 1 warning, 1 error in 71.46s (0:01:11)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-regression-corrected.txt",
+    "sha256": "8418aa3cf09c35ae22a36953b9a70fdc811c3c3611793bc7b0e951c1bda015dd",
+    "bytes": 376938,
+    "summary": "38 passed in 34.74s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-regression-final-two.txt",
+    "sha256": "858a93a9cd8d49973af565f68c28b44a0e3a48e874084d125d7525f3a4072c03",
+    "bytes": 19250,
+    "summary": "2 passed in 6.75s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-regressions.txt",
+    "sha256": "4f7f2fecd462de4a894090893876c41fda7626e828c08ae36a3582fcbc8a13be",
+    "bytes": 1434286,
+    "summary": "345 passed, 40 errors in 225.08s (0:03:45)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-ruff-check.txt",
+    "sha256": "af352a86840ad0af3d37ea0d9197f868363a6dac6b1c2ef5d2722f6b41d2d9af",
+    "bytes": 42,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-ruff-format.txt",
+    "sha256": "8bdc81b05921ed89a8fbcdcc00f2412b029aaef4475f64dbbf0e89eec518ddd4",
+    "bytes": 60,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-runtime-path.txt",
+    "sha256": "997c9e52dbb6c55c34f0a938e43d623c676dd7cee650ecdff3ebab7bf620331e",
+    "bytes": 96,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-s01-initial.txt",
+    "sha256": "2308c79b45f1c11d4e9fda0a422542332c93b5423cb1117b4bd4922bf4ae79e0",
+    "bytes": 27350,
+    "summary": "1 failed, 1 warning in 77.72s (0:01:17)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-source-contracts.txt",
+    "sha256": "2c1129e1ec91498b73c5bf1bf8f5bc39284181fa38ecbe88b4f30a0aa7ca24ce",
+    "bytes": 322,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/files.txt",
+    "sha256": "42f871492335487dfa4d1289adbb2ff90608861504e90c788f5e70772d802fa7",
+    "bytes": 1874,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/git-final.txt",
+    "sha256": "ba6a7d157f3fa9fb9c3efa7906f9629c5cf539240064689dfe52891f087f6697",
+    "bytes": 2736,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-01-restored.txt",
+    "sha256": "bca54edefec8bbf80ae343533a2edabad4deb65db8afd5189863f562f9bf6d4c",
+    "bytes": 17921,
+    "summary": "1 passed in 16.80s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-01.txt",
+    "sha256": "34c85568e3e0af90331444ee96772712b77a6e0c3ccdb2c41bdf01c4b8254402",
+    "bytes": 11575,
+    "summary": "1 failed in 61.50s (0:01:01)",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-02-restored.txt",
+    "sha256": "0e6222901e707434cb4b92ac3582b61aea8c07516ae473adaf98a2e66dd3cfce",
+    "bytes": 729,
+    "summary": "1 passed in 16.90s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-02.txt",
+    "sha256": "69fdbb9e53c8fd292966801fbb39a858bf44280013c43dfd84881ff8c7d814d8",
+    "bytes": 14731,
+    "summary": "1 failed in 23.03s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-03-restored.txt",
+    "sha256": "3c3dc748a3c01978a4997cda84419631fee3d0b3a6060e2a5894c3e9a2a876f5",
+    "bytes": 731,
+    "summary": "1 passed in 14.48s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-03.txt",
+    "sha256": "0c65514534fe669cad678c645884177cbad4a245469e44f89f8b4d5702c1a40a",
+    "bytes": 7340,
+    "summary": "1 failed in 13.70s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-04-restored.txt",
+    "sha256": "2af6835c780cab5b829b4d3400050ac9055e884e3644680f177f1b00bcd4df3c",
+    "bytes": 9173,
+    "summary": "1 passed in 13.36s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/M-P1-04.txt",
+    "sha256": "7e0568b076d91331a059a1927d51fc625f356b5df8b3f513435e4941456d56f2",
+    "bytes": 9624,
+    "summary": "1 failed in 14.08s",
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/sha256.json",
+    "sha256": "6c80ab23d3dee7e30f72fb2045af772db054b3ae0282b1331fe7b01e25ff766f",
+    "bytes": 5712,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/staging-final.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/synthetic-traces.zip",
+    "sha256": "278c36c2aed6ee1f3f8d9b58a41798116005c85821b42ab58cf30bce11a14f72",
+    "bytes": 223166,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/worktrees-final.txt",
+    "sha256": "8377cb9cb160e59b7a71a466ff2691292b829927d0d6783867fbc01cf90b3cf1",
+    "bytes": 4354,
+    "summary": null,
+    "disposition": "retained locally; ignored; redundant raw log/operational metadata"
+  },
+  {
+    "original": "docs/bk-023-evidence/resources.json",
+    "sha256": "660f9f08a4aae45e0b0a5c45611e0aff22739c0e4530d6cc585570693721169a",
+    "disposition": "published media path sanitized; original retained locally"
+  },
+  {
+    "original": "docs/bk-023-p1-preparation-report.txt",
+    "sha256": "45baeb991b241d3b2aa843ceff0bb2d2616ef2c290c503b7cce957ac561eb852",
+    "bytes": 12718,
+    "disposition": "published historical narrative sanitized; original retained locally"
+  }
+]

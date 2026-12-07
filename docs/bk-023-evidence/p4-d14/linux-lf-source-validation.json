@@ -1,0 +1,22 @@
+{
+  "platform": "Linux/WSL isolated local clone, LF candidate overlay; no commit",
+  "head": "e6a0d5d0627d576fb1036f5071ec79b73a79cda1",
+  "candidate_files_overlaid": 583,
+  "files_contain_CRLF": false,
+  "source_verification": [
+    {
+      "mode": "current",
+      "exit_code": 0,
+      "log_sha256": "f2019fa59e841342f43bcae55b8d9982319cf5e64f7563ceddb1d73d98570173",
+      "result": "{'version': 'clarus.capture-source/bk-023/1', 'sha256': '1fdc96e539ef051cead6065fd074bcfb3a26e0fd6fbbeea5cbc73676eedfa45f', 'kind': 'static-source-inventory'}"
+    },
+    {
+      "mode": "historical",
+      "exit_code": 1,
+      "log_sha256": "47967dca0c4d10aef3aeba73561c1f7eb66eeb71b2168bad2f53d25860a71cf7",
+      "result": "Expected historical current-tree rejection: celery_signals.py"
+    }
+  ],
+  "github_actions_execution": false,
+  "limitation": "Standard-library source verification only; not Ubuntu hosted Actions or full dependency/service parity"
+}

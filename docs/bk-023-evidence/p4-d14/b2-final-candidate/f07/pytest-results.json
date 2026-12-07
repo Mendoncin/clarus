@@ -1,0 +1,206 @@
+{
+  "executor": "pytest",
+  "exit_code": 0,
+  "complete": true,
+  "collected": 8,
+  "total_collected_before_deselection": 8,
+  "selected": [
+    "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+    "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+    "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+    "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+    "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]"
+  ],
+  "deselected": [],
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "results": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+      "status": "passed"
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+      "status": "passed"
+    }
+  ],
+  "reports": [
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 4.447171300000264
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 10.867170700000315
+    },
+    {
+      "nodeid": "backend/tests/test_systemic_c01.py::test_C01_owned_dump_restore_keeps_authority_current",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.46762699999999313
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.26526100000046426
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 4.071520399999827
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[same]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.7865351999998893
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.3610923999995066
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 6.1091500999991695
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[different]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 1.43420419999984
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.5061114000000089
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.9114395999995395
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[families]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.8611025000000154
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.33988359999966633
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 5.379774799999723
+    },
+    {
+      "nodeid": "backend/tests/test_f07_remediation.py::test_A06_A07_D01_D13_independent_processes[recover]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.6446026000003258
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.2621069000006173
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 7.953317299999981
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[rollback]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.8158041999995476
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.2610053999997035
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 8.835860799999864
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_writer]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.6195183999998335
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+      "phase": "setup",
+      "status": "passed",
+      "seconds": 0.24316060000001016
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+      "phase": "call",
+      "status": "passed",
+      "seconds": 6.016079099999843
+    },
+    {
+      "nodeid": "backend/tests/test_f07_rv1.py::test_RV1_rollback_and_process_death[kill_auditor]",
+      "phase": "teardown",
+      "status": "passed",
+      "seconds": 0.8747983000002932
+    }
+  ]
+}

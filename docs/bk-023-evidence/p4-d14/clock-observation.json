@@ -1,0 +1,14 @@
+{
+  "windows_host_utc": "2026-12-03T03:18:29.668557+00:00",
+  "windows_host_America_Bahia": "2026-12-03T00:18:29.668557-03:00",
+  "owned_postgresql_utc": "2026-12-03T18:48:12.781900+00:00",
+  "native_monotonic_seconds": 8792.9413186,
+  "clocks_modified": false,
+  "wsl_observer_utc_before": "2026-12-03T18:48:12.217786+00:00",
+  "wsl_observer_utc_after": "2026-12-03T18:48:12.868746+00:00",
+  "observed_wsl_minus_windows_seconds_bounds": [
+    55782.549229,
+    55783.200189
+  ],
+  "interpretation": "Wall clocks differ; recorded timestamps retain their originating environment. Execution order uses controller dependencies/hashes; durations and watchdogs use native monotonic clocks. No OS/product clock changed."
+}

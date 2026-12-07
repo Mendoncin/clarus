@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.959" timestamp="2026-12-02T16:41:37.069988-03:00" hostname="BiosNotebooks"><testcase classname="backend.tests.test_systemic_isolation" name="test_selected_sources_exclude_raw_candidates" time="9.994"><failure message="AssertionError: SOURCES_NOT_SELECTED">backend\tests\test_systemic_isolation.py:130: in test_selected_sources_exclude_raw_candidates
+    message = ask(w, chat(w.a), QUERY, [doc, decoy], forbidden=["EVID-DECOY-"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\systemic_fixtures.py:430: in ask
+    assert source_ids == selected_ids, "SOURCES_NOT_SELECTED"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SOURCES_NOT_SELECTED</failure></testcase></testsuite></testsuites>

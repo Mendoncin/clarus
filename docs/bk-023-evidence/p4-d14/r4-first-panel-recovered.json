@@ -1,0 +1,19 @@
+{
+  "raw_private_capture_sha256": "6ccc51aa2a76b7f1a755cdd8bb1df9c27cb64ab958bc899fcc3943e0eb12893b",
+  "observed_executor_console": "0 passed, 1 failed",
+  "functional_checks_executed": 0,
+  "functional_checks_not_reached": 59,
+  "counts": {
+    "passed": 0,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "executor_exit_code": null,
+  "exit_code_limitation": "The launcher shutdown exception prevented retaining the Node return code; no code is inferred from labels",
+  "failure": "FAIL browser scenario: SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+  "junit": "r4-first-panel-recovered.xml",
+  "purpose": "Supplement original r4-first summary, which recorded the cleanup/environment error before appending the Panel phase; never substitutes the final green R4",
+  "duration_seconds": null,
+  "junit_time_semantics": "0 represents an unrecorded phase duration, not an observed zero-second run"
+}

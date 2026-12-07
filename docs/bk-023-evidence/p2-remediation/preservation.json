@@ -1,0 +1,68 @@
+{
+  "immutable_preexisting_files_checked": 17,
+  "all_match_initial_sha256": true,
+  "protected_worktrees": [
+    {
+      "worktree": "Clarus",
+      "status": [
+        " M .gitignore",
+        " M backend/apps/documents/evaluation/comparison.py",
+        " M backend/apps/documents/evaluation/comparison_schema.py",
+        " M backend/apps/documents/evaluation/runner.py",
+        " M backend/evaluation/PHASE_D.md",
+        " M backend/tests/test_evaluation_phase_d.py",
+        " M backend/tests/test_evaluation_phase_d2.py",
+        "?? backend/apps/documents/evaluation/identity.py",
+        "?? backend/evaluation/PHASE_E.md",
+        "?? backend/evaluation/PHASE_E_REPORT.md",
+        "?? backend/tests/test_evaluation_phase_e.py",
+        "?? backend/tests/test_evaluation_phase_e1.py",
+        "?? backend/tests/test_evaluation_phase_e1_mutations.py",
+        "?? backend/tests/test_evaluation_phase_e_mutations.py"
+      ],
+      "head": "ff07f4b270c0254d44f657cd40268d360167ebd8"
+    },
+    {
+      "worktree": "clarus-bk020-e-f01",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk020-e-f04",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk020-e-f05",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk020-e-f05-c01",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk020-e-f06",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk020-e-f08",
+      "registered_but_missing": true,
+      "metadata_preserved": true
+    },
+    {
+      "worktree": "clarus-bk022",
+      "status": [],
+      "head": "2faf52f7c5e191f698fbf53442287574b2cb9055"
+    },
+    {
+      "worktree": "clarus-main",
+      "status": [],
+      "head": "b913b03e4a043fdc5865bd44da98366860f031ec"
+    }
+  ],
+  "head_preserved": true,
+  "staging_empty": true
+}

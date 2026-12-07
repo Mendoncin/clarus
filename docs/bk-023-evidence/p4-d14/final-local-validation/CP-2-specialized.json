@@ -1,0 +1,15 @@
+{
+  "checkpoint": "CP-2",
+  "status": "COMPLETE",
+  "counts": {
+    "passed": 65,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "deselected": 0
+  },
+  "cleanup": "passed",
+  "R5_started": false,
+  "next": "single focal symlink attempt in appropriate native Linux filesystem"
+}

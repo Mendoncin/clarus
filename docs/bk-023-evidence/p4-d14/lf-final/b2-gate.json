@@ -1,0 +1,16 @@
+{
+  "gate": "G-D14-02 / B2 LF candidate",
+  "status": "passed",
+  "recorded_at_utc": "2026-12-03T04:00:37.167714+00:00",
+  "focal_result": "b2-final-candidate/summary.json",
+  "summary_sha256": "36a06c6d38e3847db1fe574ce96719f4818d0bf2ce85d2c7f3b02f8022b4b735",
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "B1_before_new_F07_database": true
+}

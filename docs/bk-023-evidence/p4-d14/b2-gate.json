@@ -1,0 +1,20 @@
+{
+  "gate": "G-D14-02 / B2",
+  "status": "passed",
+  "recorded_at_utc": "2026-12-03T18:00:03.926319+00:00",
+  "initial_order_proof": "b2-gate-initial.json",
+  "B1_preceded_identity_change": true,
+  "focal_result": "b2-final-candidate/summary.json",
+  "summary_sha256": "a2fdea0cd09ac6c96fb4c3eaf569119ded52ab8ed9fc29ded050ec47721ed02e",
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "not_run": 0
+  },
+  "candidate_source_map_equal_to_R1_and_R4": true,
+  "historical_workers": "guarded real F07 processes; rollback and process death",
+  "C01_property": "passed via unchanged historical bytecode with own structured I/O boundary"
+}
