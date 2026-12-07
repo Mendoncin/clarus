@@ -1,0 +1,25 @@
+{
+  "schema": "bk-023-closure-index/1",
+  "decision_date": "2026-12-06",
+  "decisions": [
+    "BK-023 D-20",
+    "BK-023 D-21"
+  ],
+  "reference_head": "d910b85b514def31f5fed442f5e74ad2c798abda",
+  "source_inventory": {
+    "count": 535,
+    "sha256": "f5071a6cb35c481baf807f6601ee4e7157e8638c49bf4069a700d44bd05bd80c"
+  },
+  "note": "Index excludes itself. Private evidence is referenced by hash only.",
+  "files": {
+    "docs/bk-023-closure-report.md": "d0fe323da86eb7b927a26fc21aa6b0acd72d6b02568b3e51e137141bb791d1ae",
+    "docs/bk-023-operational-pendencies.md": "5e6a2caef01aac442cd1a3a8373eef1695881377fe7d54c9fca688b9219ed5d4",
+    "docs/bk-023-evidence/closure/independent-closure-audit-d910b85.md": "ee913f6532c9219ec98084070a4098080e3d1ac010035959c2e96b5f70885437"
+  },
+  "private_evidence": {
+    "clarus-bk023/linux-global-diagnostic-postfix-20261206T050715Z/SHA256SUMS": "06e3b4721924ee3741a64f74814b6d31c984b8de9bf7c34d1c24a8e5a6ad90ad",
+    "clarus-bk023/linux-global-diagnostic-postfix-20261206T050715Z/report.json": "8330dd69af0513292253d6192b7562f6bdc7838e115572aa7734fa182dcbc612",
+    "clarus-bk023/linux-global-diagnostic-postfix-20261206T050715Z/global/junit.xml": "2241d4ba52dcbbcfdeb35e9daeb57fee9e718bc786f04e69487bcc23e4b6fcb5",
+    "clarus-bk023/linux-scorer-portability-review-20261206T045327Z/review.json": "b6eec8e7608320690c6c18af93445a6e3eb72a9b370804265c066ec9cea1afa6"
+  }
+}
