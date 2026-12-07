@@ -3,19 +3,11 @@ import pytest
 from . import bk022_capture_contract as old
 from . import bk023_capture_contract as current
 from . import ef06_support as historical
-
-
-def working():
-    return {
-        p.relative_to(historical.ROOT).as_posix(): p.read_bytes().replace(
-            b"\r\n", b"\n"
-        )
-        for p in (historical.ROOT / "backend").rglob("*.py")
-    }
+from .bk024_capture_contract import BK023_BASELINE
 
 
 def test_bk023_successor_does_not_repin_bk022():
-    sources = working()
+    sources = historical.git_sources(BK023_BASELINE)
     assert current.guard_sources(sources)["version"] == current.VERSION
     assert (
         old.guard_sources(

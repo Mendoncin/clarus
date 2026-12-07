@@ -21,6 +21,7 @@ R1 = [
     TESTS + name + ".py"
     for name in (
         "test_bk023_capture_contract",
+        "test_bk024_capture_contract",
         "test_bk022_capture_contract",
         "test_systemic_preflight",
         "test_systemic_provider",
@@ -657,7 +658,7 @@ def main():
                         "-m",
                         "tests.verify_bk022_sources",
                         "--current",
-                        "bk023",
+                        "bk024",
                     ],
                 ),
             )

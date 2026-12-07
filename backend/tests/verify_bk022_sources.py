@@ -2,6 +2,8 @@
 
 from . import bk021_capture_contract as bk021
 from . import bk022_capture_contract as bk022
+from . import bk023_capture_contract as bk023
+from . import bk024_capture_contract as bk024
 from . import ef06_support as bk020
 
 
@@ -9,7 +11,10 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--current", choices=["bk022", "bk023"], default="bk022")
+    contracts = {"bk022": bk022, "bk023": bk023, "bk024": bk024}
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--current", choices=contracts, default="bk022")
+    selection.add_argument("--historical-only", action="store_true")
     args = parser.parse_args()
     for producer in bk020.PRODUCERS:
         bk020.guard_sources(bk020.git_sources(producer))
@@ -17,18 +22,11 @@ def main():
     # Independently verify the immutable reviewed BK-022 commit even when the
     # caller explicitly selects its authorized successor for the working tree.
     bk022.guard_sources(bk020.git_sources("2faf52f7c5e191f698fbf53442287574b2cb9055"))
-    sources = {
-        path.relative_to(bk020.ROOT).as_posix(): path.read_bytes().replace(
-            b"\r\n", b"\n"
-        )
-        for path in (bk020.ROOT / "backend").rglob("*.py")
-    }
-    if args.current == "bk023":
-        from . import bk023_capture_contract
-
-        print(bk023_capture_contract.guard_sources(sources))
-    else:
-        print(bk022.guard_sources(sources))
+    baseline = bk023.guard_sources(bk020.git_sources(bk024.BK023_BASELINE))
+    if args.historical_only:
+        print(baseline)
+        return
+    print(contracts[args.current].guard_sources(bk024.working_sources()))
 
 
 if __name__ == "__main__":

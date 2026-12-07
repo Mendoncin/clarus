@@ -20,7 +20,7 @@ jobs:
           node-version: '24.14.0'
       - name: Install the repository pins and approved transport versions
         run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
-      - name: R1 without services
+      - name: R1 without services (BK-024 current capture contract)
         env:
           PYTHONPATH: backend
         run: python -m tests.run_systemic --profile R1 --output docs/bk-023-evidence/ci/r1
