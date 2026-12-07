@@ -19,19 +19,44 @@ if os.environ.get("DJANGO_DEBUG", "false").lower() not in {"0", "false"}:
 
 DEBUG = False
 
-if not os.environ.get("MEDIA_ROOT"):
-    raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
-MEDIA_ROOT = os.environ["MEDIA_ROOT"]
+if CLARUS_PROCESS_ROLE == "migrate":  # noqa: F405
+    for _name in ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT"):
+        if not os.environ[_name].strip():
+            raise ImproperlyConfigured(f"{_name} is required for migrations.")
+    CELERY_BROKER_URL = None
+    OPENAI_API_KEY = ""
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+else:
+    if not os.environ.get("MEDIA_ROOT"):
+        raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
+    MEDIA_ROOT = os.environ["MEDIA_ROOT"]
 
-CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
-if not CELERY_BROKER_URL:
-    raise ImproperlyConfigured("CELERY_BROKER_URL is required in production.")
-# Celery resolves this environment override ahead of the Django setting.
-os.environ["CELERY_BROKER_URL"] = CELERY_BROKER_URL
+    CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
+    if not CELERY_BROKER_URL:
+        raise ImproperlyConfigured("CELERY_BROKER_URL is required in production.")
+    # Celery resolves this environment override ahead of the Django setting.
+    os.environ["CELERY_BROKER_URL"] = CELERY_BROKER_URL
 
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-if not OPENAI_API_KEY:
-    raise ImproperlyConfigured("OPENAI_API_KEY is required in production.")
+    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not OPENAI_API_KEY:
+        raise ImproperlyConfigured("OPENAI_API_KEY is required in production.")
+
+    CACHE_URL = os.environ.get("CACHE_URL", "").strip()
+    if not CACHE_URL:
+        raise ImproperlyConfigured("CACHE_URL is required in production.")
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+            "KEY_PREFIX": "clarus",
+        }
+    }
+    CLARUS_INSTITUTION_AI_REQUIRED = True
+    CLARUS_INSTITUTION_AI_RATE = positive_rate(  # noqa: F405
+        os.environ.get("CLARUS_INSTITUTION_AI_RATE"),
+        name="CLARUS_INSTITUTION_AI_RATE",
+        required=True,
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -39,16 +64,6 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-CACHE_URL = os.environ.get("CACHE_URL", "").strip()
-if not CACHE_URL:
-    raise ImproperlyConfigured("CACHE_URL is required in production.")
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": CACHE_URL,
-        "KEY_PREFIX": "clarus",
-    }
-}
 API_DOCS_ENABLED = False
 
 SESSION_COOKIE_SECURE = True
@@ -58,13 +73,6 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 12 * 60 * 60
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or BASE_DIR.parent / "staticfiles"  # noqa: F405
-
-CLARUS_INSTITUTION_AI_REQUIRED = True
-CLARUS_INSTITUTION_AI_RATE = positive_rate(  # noqa: F405
-    os.environ.get("CLARUS_INSTITUTION_AI_RATE"),
-    name="CLARUS_INSTITUTION_AI_RATE",
-    required=True,
-)
 
 
 def _deployment_bool(name):
