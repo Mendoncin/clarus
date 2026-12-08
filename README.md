@@ -36,6 +36,7 @@ fi
 docker compose --env-file /dev/null build api
 docker compose --env-file /dev/null up -d --wait postgres redis
 docker compose --env-file /dev/null run --rm migrate
+docker compose --env-file /dev/null run --rm grants
 docker compose --env-file /dev/null up --no-build -d --wait api worker
 curl --fail http://localhost:8000/health/
 docker compose --env-file /dev/null exec -T api python manage.py readiness
@@ -45,6 +46,17 @@ docker compose --env-file /dev/null exec -T api python - < deploy/smoke.py
 On an installation with only the legacy Docker builder, build the same image
 with `DOCKER_BUILDKIT=0 docker build --build-arg VCS_REF="$CLARUS_VCS_REF"
 -t clarus:bk024-local .` before starting Compose.
+
+Compose bootstraps PostgreSQL as `clarus_admin`. Run `migrate` and then
+`grants` explicitly as shown above. Both use `clarus_owner` and belong to the
+`ops` profile, which Compose enables for a directly targeted service.
+`up api worker` starts the runtime as `clarus_app` with PostgreSQL and Redis.
+On a new volume, `/health/` can report liveness before the schema is ready.
+The readiness command exits with an error and reports
+`migrations: pending_migrations`. Apply migrations and grants before sending
+work to the API or worker. See the
+[PostgreSQL roles runbook](docs/bk-024-p1-postgres.md) for updates, verification,
+and backup and recovery of a Phase 1 volume.
 
 Set `CLARUS_LOCAL_PORT` to change the published host port. `docker compose
 --env-file /dev/null down` stops the project. The smoke runs readiness before
