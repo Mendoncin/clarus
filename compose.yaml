@@ -1,16 +1,19 @@
 name: clarus-bk024-local
 
 x-clarus-image: &clarus-image "${CLARUS_LOCAL_IMAGE:-clarus:bk024-local}"
+x-postgres-image: &postgres-image pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+x-owner-password: &owner-password clarus-local-synthetic-owner
+x-app-password: &app-password clarus-local-synthetic-app
 x-database: &database
   DB_HOST: postgres
   DB_PORT: "5432"
   DB_NAME: clarus_local
-  DB_USER: clarus_local
-  DB_PASSWORD: clarus-local-synthetic-db
 x-runtime: &runtime
   image: *clarus-image
   environment:
     <<: *database
+    DB_USER: clarus_app
+    DB_PASSWORD: *app-password
     DJANGO_SETTINGS_MODULE: local_settings
     DJANGO_SECRET_KEY: clarus-local-synthetic-secret-for-compose-smoke-only-95411
     DJANGO_ALLOWED_HOSTS: clarus.local,localhost
@@ -31,15 +34,19 @@ x-runtime: &runtime
 
 services:
   postgres:
-    image: pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+    image: *postgres-image
     environment:
       POSTGRES_DB: clarus_local
-      POSTGRES_USER: clarus_local
-      POSTGRES_PASSWORD: clarus-local-synthetic-db
+      POSTGRES_USER: clarus_admin
+      POSTGRES_PASSWORD: clarus-local-synthetic-admin
+      CLARUS_OWNER_PASSWORD: *owner-password
+      CLARUS_APP_PASSWORD: *app-password
     volumes:
       - postgres:/var/lib/postgresql
+      - ./deploy/postgres:/opt/clarus-postgres:ro
+      - ./deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: [CMD, pg_isready, -h, 127.0.0.1, -U, clarus_local, -d, clarus_local]
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, clarus_admin, -d, clarus_local]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -82,9 +89,29 @@ services:
     profiles: [ops]
     environment:
       <<: *database
+      DB_USER: clarus_owner
+      DB_PASSWORD: *owner-password
       DJANGO_SECRET_KEY: clarus-local-synthetic-secret-for-compose-smoke-only-95411
       CLARUS_PROCESS_ROLE: migrate
     command: [python, manage.py, migrate, --noinput]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  grants:
+    image: *postgres-image
+    profiles: [ops]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: clarus_local
+      PGUSER: clarus_owner
+      PGPASSWORD: *owner-password
+      PGCONNECT_TIMEOUT: "5"
+    volumes:
+      - ./deploy/postgres:/opt/clarus-postgres:ro
+    entrypoint: [psql, -X, --quiet, --no-password]
+    command: [--file=/opt/clarus-postgres/grants.sql]
     depends_on:
       postgres:
         condition: service_healthy
