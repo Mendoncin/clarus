@@ -327,7 +327,7 @@ def test_no_institution_redirect_loop(people, inactive):
     assert client.get("/api/me/").status_code == 403
 
 
-def test_production_browser_security(monkeypatch):
+def test_production_browser_security(monkeypatch, production_http_env):
     monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
     monkeypatch.delenv("CLARUS_TRUST_PROXY_SSL_HEADER", raising=False)
     import runpy

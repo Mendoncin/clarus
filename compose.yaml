@@ -17,6 +17,7 @@ x-runtime: &runtime
     DJANGO_SETTINGS_MODULE: local_settings
     DJANGO_SECRET_KEY: clarus-local-synthetic-secret-for-compose-smoke-only-95411
     DJANGO_ALLOWED_HOSTS: clarus.local,localhost
+    CLARUS_PUBLIC_BASE_URL: https://clarus.local
     OPENAI_API_KEY: clarus-local-fake-only
     CLARUS_INSTITUTION_AI_RATE: 100/hour
     CELERY_BROKER_URL: redis://redis:6379/0

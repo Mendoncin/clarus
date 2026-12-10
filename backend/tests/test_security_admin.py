@@ -189,6 +189,7 @@ def startup(entrypoint, **overrides):
         CACHE_URL="redis://127.0.0.1:1/1",
         OPENAI_API_KEY="synthetic-no-network",
         DJANGO_ALLOWED_HOSTS="clarus.example",
+        CLARUS_PUBLIC_BASE_URL="https://clarus.example",
         PYTHON_DOTENV_DISABLED="1",
         PYTHONPATH=str(Path(__file__).resolve().parents[1]),
     )

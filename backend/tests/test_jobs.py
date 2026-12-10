@@ -220,6 +220,8 @@ def test_production_uses_explicit_broker(broker, tmp_path):
         CELERY_BROKER_URL=broker,
         OPENAI_API_KEY="test-only",
         CACHE_URL="redis://localhost:6379/1",
+        DJANGO_ALLOWED_HOSTS="clarus.example",
+        CLARUS_PUBLIC_BASE_URL="https://clarus.example",
         # Keep local .env values from reintroducing read/write overrides.
         PYTHON_DOTENV_DISABLED="1",
         DB_NAME="configuration_only",

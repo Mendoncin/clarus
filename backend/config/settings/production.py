@@ -3,6 +3,7 @@ import os
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
+from .production_http import allowed_hosts, csrf_origins, public_origin
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
 if (
@@ -57,12 +58,13 @@ else:
         name="CLARUS_INSTITUTION_AI_RATE",
         required=True,
     )
-
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
-    if host.strip()
-]
+    ALLOWED_HOSTS = allowed_hosts(os.environ.get("DJANGO_ALLOWED_HOSTS", ""))
+    CLARUS_PUBLIC_BASE_URL = public_origin(
+        os.environ.get("CLARUS_PUBLIC_BASE_URL", ""), ALLOWED_HOSTS
+    )
+    CSRF_TRUSTED_ORIGINS = csrf_origins(
+        os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", ""), CLARUS_PUBLIC_BASE_URL
+    )
 
 API_DOCS_ENABLED = False
 
@@ -96,13 +98,21 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = _deployment_bool(
     "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS"
 )
 SECURE_HSTS_PRELOAD = _deployment_bool("DJANGO_SECURE_HSTS_PRELOAD")
-SECURE_PROXY_SSL_HEADER = (
-    ("HTTP_X_FORWARDED_PROTO", "https")
-    if _deployment_bool("CLARUS_TRUST_PROXY_SSL_HEADER")
-    else None
-)
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
-]
+USE_X_FORWARDED_HOST = False
+USE_X_FORWARDED_PORT = False
+for _name in (
+    "DJANGO_USE_X_FORWARDED_HOST",
+    "DJANGO_USE_X_FORWARDED_PORT",
+    "USE_X_FORWARDED_HOST",
+    "USE_X_FORWARDED_PORT",
+):
+    if _deployment_bool(_name):
+        raise ImproperlyConfigured(f"{_name} must be false in production.")
+
+_trust_scheme = _deployment_bool("CLARUS_TRUST_PROXY_SSL_HEADER")
+if _trust_scheme != (NUM_PROXIES > 0):  # noqa: F405
+    raise ImproperlyConfigured(
+        "CLARUS_TRUST_PROXY_SSL_HEADER must be true exactly when "
+        "CLARUS_NUM_PROXIES is positive."
+    )
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if _trust_scheme else None

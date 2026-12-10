@@ -344,6 +344,8 @@ def test_A05_exact_production_subprocess(tmp_path):
         DJANGO_SECRET_KEY="synthetic-bk022-production-probe-" + "x" * 40,
         DJANGO_DEBUG="false",
         DJANGO_ALLOWED_HOSTS="testserver",
+        CLARUS_PUBLIC_BASE_URL="https://testserver",
+        PYTHON_DOTENV_DISABLED="1",
         OPENAI_API_KEY="fake-not-used",
         CELERY_BROKER_URL="redis://127.0.0.1:55481/0",
         CACHE_URL="redis://127.0.0.1:55481/1",

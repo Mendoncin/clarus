@@ -24,6 +24,8 @@ RUNTIME_ENV = {
     "OPENAI_API_KEY": "synthetic-no-network",
     "MEDIA_ROOT": "/tmp/clarus-synthetic-media",
     "CLARUS_INSTITUTION_AI_RATE": "10/hour",
+    "DJANGO_ALLOWED_HOSTS": "clarus.example",
+    "CLARUS_PUBLIC_BASE_URL": "https://clarus.example",
 }
 
 
