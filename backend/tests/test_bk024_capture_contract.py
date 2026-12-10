@@ -4,14 +4,15 @@ from . import bk022_capture_contract as discovery
 from . import bk023_capture_contract as previous
 from . import bk024_capture_contract as current
 from . import ef06_support as historical
+from .bk024_capture_v2_contract import BK024_V1_BASELINE
 
 
 @pytest.fixture(scope="module")
 def sources():
-    return current.working_sources()
+    return historical.git_sources(BK024_V1_BASELINE)
 
 
-def test_current_inventory_and_historical_baseline(sources):
+def test_frozen_inventory_and_predecessor_baseline(sources):
     assert current.guard_sources(sources) == {
         "version": current.VERSION,
         "sha256": current.CONTRACT_SHA256,
