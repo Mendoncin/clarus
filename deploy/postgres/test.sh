@@ -8,11 +8,16 @@ suffix=$(basename "$workdir" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')
 fresh="clarus-bk024-p1-test-$suffix"
 legacy="clarus-bk024-p1-legacy-$suffix"
 export CLARUS_LOCAL_IMAGE=${CLARUS_LOCAL_IMAGE:-clarus:bk024-local}
+compose_overrides=()
+if [[ -n "${BK024_TEST_COMPOSE_OVERRIDE:-}" ]]; then
+    compose_overrides=(-f "$BK024_TEST_COMPOSE_OVERRIDE")
+fi
 
 compose() {
     local project=$1
     shift
-    docker compose --env-file /dev/null -p "$project" -f compose.yaml -f "$workdir/$project.yaml" "$@"
+    docker compose --env-file /dev/null -p "$project" -f compose.yaml \
+        -f "$workdir/$project.yaml" "${compose_overrides[@]}" "$@"
 }
 
 cleanup() {
