@@ -1,7 +1,9 @@
 import io
 import os
+import ssl
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -18,9 +20,28 @@ DATABASE_ENV = {
     "DB_HOST": "127.0.0.1",
     "DB_PORT": "1",
 }
+
+
+def _test_ca():
+    if sys.platform == "win32":
+        bundle = Path(_CA_DIRECTORY.name) / "platform-roots.pem"
+        bundle.write_text(
+            "".join(
+                ssl.DER_cert_to_PEM_cert(certificate)
+                for certificate, encoding, _ in ssl.enum_certificates("ROOT")
+                if encoding == "x509_asn"
+            ),
+            encoding="ascii",
+        )
+        return str(bundle)
+    return ssl.get_default_verify_paths().cafile or "/etc/ssl/certs/ca-certificates.crt"
+
+
+_CA_DIRECTORY = tempfile.TemporaryDirectory()
 RUNTIME_ENV = {
-    "CACHE_URL": "redis://127.0.0.1:1/1",
-    "CELERY_BROKER_URL": "redis://127.0.0.1:1/0",
+    "CACHE_URL": "rediss://throttle:synthetic-cache@cache.example:1/0",
+    "CELERY_BROKER_URL": "rediss://producer:synthetic-broker@broker.example:1/0",
+    "CLARUS_REDIS_CA_FILE": _test_ca(),
     "OPENAI_API_KEY": "synthetic-no-network",
     "MEDIA_ROOT": "/tmp/clarus-synthetic-media",
     "CLARUS_INSTITUTION_AI_RATE": "10/hour",
@@ -153,3 +174,69 @@ def test_readiness_probe_timeout_and_diagnostics_are_sanitized(tmp_path):
         "broker: unavailable_or_probe_failed",
     ]
     assert errors.getvalue() == ""
+
+
+@pytest.mark.parametrize(
+    "overrides, expected",
+    [
+        (
+            {"CELERY_BROKER_URL": "redis://user:SECRET_MARKER@broker.example/0"},
+            "CELERY_BROKER_URL",
+        ),
+        ({"CACHE_URL": "redis://user:SECRET_MARKER@cache.example/0"}, "CACHE_URL"),
+        (
+            {
+                "CELERY_BROKER_URL": "rediss://user:SECRET_MARKER@broker.example/0?ssl_cert_reqs=none"
+            },
+            "CELERY_BROKER_URL",
+        ),
+        (
+            {
+                "CACHE_URL": "rediss://user:SECRET_MARKER@cache.example/0?ssl_check_hostname=false"
+            },
+            "CACHE_URL",
+        ),
+        ({"CACHE_URL": "rediss://user:@cache.example/0"}, "CACHE_URL"),
+        ({"CACHE_URL": "rediss://default:SECRET_MARKER@cache.example/0"}, "CACHE_URL"),
+        (
+            {"CACHE_URL": "rediss://throttle:synthetic-cache@broker.example:1/1"},
+            "separate endpoints",
+        ),
+        (
+            {"CACHE_URL": "rediss://producer:synthetic-cache@cache.example:1/0"},
+            "separate endpoints",
+        ),
+        (
+            {"CACHE_URL": "rediss://throttle:synthetic-broker@cache.example:1/0"},
+            "separate endpoints",
+        ),
+        (
+            {
+                "CELERY_BROKER_URL": "rediss://user:SECRET_MARKER@broker.example/0;redis://elsewhere"
+            },
+            "CELERY_BROKER_URL",
+        ),
+        (
+            {"CELERY_BROKER_WRITE_URL": "redis://user:SECRET_MARKER@elsewhere"},
+            "CELERY_BROKER_WRITE_URL",
+        ),
+        (
+            {"CELERY_BROKER_READ_URL": "redis://user:SECRET_MARKER@elsewhere"},
+            "CELERY_BROKER_READ_URL",
+        ),
+        (
+            {"CELERY_RESULT_BACKEND": "redis://user:SECRET_MARKER@elsewhere"},
+            "CELERY_RESULT_BACKEND",
+        ),
+        ({"CLARUS_REDIS_CA_FILE": "/synthetic/missing/ca.pem"}, "CLARUS_REDIS_CA_FILE"),
+    ],
+)
+def test_production_rejects_insecure_redis_configuration(overrides, expected):
+    result = run_python(
+        "manage.py",
+        "check",
+        DJANGO_SETTINGS_MODULE="config.settings.production",
+        **(RUNTIME_ENV | overrides),
+    )
+    assert result.returncode != 0 and expected in result.stderr
+    assert "SECRET_MARKER" not in result.stderr

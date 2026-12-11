@@ -15,6 +15,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 from rest_framework.throttling import SimpleRateThrottle
 
+from .test_deploy_runtime import RUNTIME_ENV
 from .test_documents_api import tenants as tenants_fixture
 
 tenants = tenants_fixture
@@ -185,8 +186,9 @@ def startup(entrypoint, **overrides):
         CLARUS_INSTITUTION_AI_RATE="100/hour",
         DJANGO_SECRET_KEY="synthetic-production-configuration-only-" * 3,
         MEDIA_ROOT=str(Path.cwd() / "synthetic-private-media"),
-        CELERY_BROKER_URL="redis://127.0.0.1:1/0",
-        CACHE_URL="redis://127.0.0.1:1/1",
+        CELERY_BROKER_URL=RUNTIME_ENV["CELERY_BROKER_URL"],
+        CACHE_URL=RUNTIME_ENV["CACHE_URL"],
+        CLARUS_REDIS_CA_FILE=RUNTIME_ENV["CLARUS_REDIS_CA_FILE"],
         OPENAI_API_KEY="synthetic-no-network",
         DJANGO_ALLOWED_HOSTS="clarus.example",
         CLARUS_PUBLIC_BASE_URL="https://clarus.example",

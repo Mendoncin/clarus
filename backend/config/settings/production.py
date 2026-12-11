@@ -1,118 +1,20 @@
 import os
 
-from django.core.exceptions import ImproperlyConfigured
-
 from .base import *  # noqa: F403
-from .production_http import allowed_hosts, csrf_origins, public_origin
+from .production_common import production_settings
+from .redis_transport import production_redis_tls
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
-if (
-    not SECRET_KEY
-    or SECRET_KEY.startswith("django-insecure-")
-    or SECRET_KEY.lower() in {"change-me", "changeme"}
-):
-    raise ImproperlyConfigured(
-        "DJANGO_SECRET_KEY must be an explicit production secret."
+_configuration = production_settings()
+if CLARUS_PROCESS_ROLE != "migrate":  # noqa: F405
+    _tls = production_redis_tls(
+        _configuration["CELERY_BROKER_URL"], _configuration["CACHE_URL"]
     )
-
-if os.environ.get("DJANGO_DEBUG", "false").lower() not in {"0", "false"}:
-    raise ImproperlyConfigured("DJANGO_DEBUG must be false in production.")
-
-DEBUG = False
-
-if CLARUS_PROCESS_ROLE == "migrate":  # noqa: F405
-    for _name in ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT"):
-        if not os.environ[_name].strip():
-            raise ImproperlyConfigured(f"{_name} is required for migrations.")
-    CELERY_BROKER_URL = None
-    OPENAI_API_KEY = ""
-    CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
-else:
-    if not os.environ.get("MEDIA_ROOT"):
-        raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
-    MEDIA_ROOT = os.environ["MEDIA_ROOT"]
-
-    CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
-    if not CELERY_BROKER_URL:
-        raise ImproperlyConfigured("CELERY_BROKER_URL is required in production.")
-    # Celery resolves this environment override ahead of the Django setting.
-    os.environ["CELERY_BROKER_URL"] = CELERY_BROKER_URL
-
-    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-    if not OPENAI_API_KEY:
-        raise ImproperlyConfigured("OPENAI_API_KEY is required in production.")
-
-    CACHE_URL = os.environ.get("CACHE_URL", "").strip()
-    if not CACHE_URL:
-        raise ImproperlyConfigured("CACHE_URL is required in production.")
-    CACHES = {
-        "default": {
-            "BACKEND": "django.core.cache.backends.redis.RedisCache",
-            "LOCATION": CACHE_URL,
-            "KEY_PREFIX": "clarus",
-        }
+    _configuration["CELERY_BROKER_USE_SSL"] = _tls
+    _configuration["CACHES"]["default"]["OPTIONS"] = _tls.copy()
+    _configuration["CELERY_BROKER_TRANSPORT_OPTIONS"] = {
+        **CELERY_BROKER_TRANSPORT_OPTIONS,  # noqa: F405
+        "global_keyprefix": "clarus:broker:",
     }
-    CLARUS_INSTITUTION_AI_REQUIRED = True
-    CLARUS_INSTITUTION_AI_RATE = positive_rate(  # noqa: F405
-        os.environ.get("CLARUS_INSTITUTION_AI_RATE"),
-        name="CLARUS_INSTITUTION_AI_RATE",
-        required=True,
-    )
-    ALLOWED_HOSTS = allowed_hosts(os.environ.get("DJANGO_ALLOWED_HOSTS", ""))
-    CLARUS_PUBLIC_BASE_URL = public_origin(
-        os.environ.get("CLARUS_PUBLIC_BASE_URL", ""), ALLOWED_HOSTS
-    )
-    CSRF_TRUSTED_ORIGINS = csrf_origins(
-        os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", ""), CLARUS_PUBLIC_BASE_URL
-    )
-
-API_DOCS_ENABLED = False
-
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_AGE = 12 * 60 * 60
-STATIC_ROOT = os.environ.get("STATIC_ROOT") or BASE_DIR.parent / "staticfiles"  # noqa: F405
-
-
-def _deployment_bool(name):
-    value = os.environ.get(name, "false").lower()
-    if value not in {"0", "1", "true", "false"}:
-        raise ImproperlyConfigured(f"{name} must be true or false.")
-    return value in {"1", "true"}
-
-
-# Explicit deployment controls: these do not provision TLS or a trusted proxy.
-SECURE_SSL_REDIRECT = _deployment_bool("DJANGO_SECURE_SSL_REDIRECT")
-try:
-    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "0"))
-except ValueError as error:
-    raise ImproperlyConfigured(
-        "DJANGO_SECURE_HSTS_SECONDS must be non-negative."
-    ) from error
-if SECURE_HSTS_SECONDS < 0:
-    raise ImproperlyConfigured("DJANGO_SECURE_HSTS_SECONDS must be non-negative.")
-SECURE_HSTS_INCLUDE_SUBDOMAINS = _deployment_bool(
-    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS"
-)
-SECURE_HSTS_PRELOAD = _deployment_bool("DJANGO_SECURE_HSTS_PRELOAD")
-USE_X_FORWARDED_HOST = False
-USE_X_FORWARDED_PORT = False
-for _name in (
-    "DJANGO_USE_X_FORWARDED_HOST",
-    "DJANGO_USE_X_FORWARDED_PORT",
-    "USE_X_FORWARDED_HOST",
-    "USE_X_FORWARDED_PORT",
-):
-    if _deployment_bool(_name):
-        raise ImproperlyConfigured(f"{_name} must be false in production.")
-
-_trust_scheme = _deployment_bool("CLARUS_TRUST_PROXY_SSL_HEADER")
-if _trust_scheme != (NUM_PROXIES > 0):  # noqa: F405
-    raise ImproperlyConfigured(
-        "CLARUS_TRUST_PROXY_SSL_HEADER must be true exactly when "
-        "CLARUS_NUM_PROXIES is positive."
-    )
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if _trust_scheme else None
+    # Celery resolves this environment override ahead of the Django setting.
+    os.environ["CELERY_BROKER_URL"] = _configuration["CELERY_BROKER_URL"]
+globals().update(_configuration)

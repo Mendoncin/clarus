@@ -1,10 +1,21 @@
 """Compose-only settings mounted outside the runtime image."""
 
+import os
 from hashlib import sha256
 from types import SimpleNamespace
 
 import openai
-from config.settings.production import *  # noqa: F403
+
+if os.environ.get("CLARUS_BK024_P4_TLS") == "1":
+    from config.settings.production import *  # noqa: F403
+else:
+    from config.settings.base import *  # noqa: F403
+    from config.settings.production_common import production_settings
+
+    # The historical disposable Compose service uses plaintext Redis.
+    _configuration = production_settings()
+    os.environ["CELERY_BROKER_URL"] = _configuration["CELERY_BROKER_URL"]
+    globals().update(_configuration)
 
 
 class LocalOpenAI:
