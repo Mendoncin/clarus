@@ -14,7 +14,7 @@ jobs:
         run: |
           git cat-file -e b913b03e4a043fdc5865bd44da98366860f031ec^{commit}
           git merge-base --is-ancestor b913b03e4a043fdc5865bd44da98366860f031ec HEAD
-      - name: Verify historical BK-020 through BK-024/1 and the current BK-024/2 tree
+      - name: Verify historical BK-020 through BK-024/2 and the current BK-024/3 tree
         env:
           PYTHONPATH: backend
         run: python -m tests.verify_bk022_sources --current bk024
