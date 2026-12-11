@@ -22,12 +22,26 @@ from rest_framework.response import Response
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 
 from .file_validation import DocumentFileUploadSerializer, FilenameLengthHandler
-from .models import Document, DocumentFile
-from .processing import dispatch_after_commit, reset_for_processing
+from .models import CLEAR_RECOVERY, Document, DocumentFile
+from .processing import (
+    ProcessingPublication,
+    dispatch_after_commit,
+    reset_for_processing,
+)
 from .serializers import DocumentFileSerializer, DocumentSerializer
 from .signals import delete_blob
 
 logger = logging.getLogger(__name__)
+PUBLICATION_HEADER = "X-Clarus-Task-Publication"
+PUBLICATION_HEADER_SCHEMA = OpenApiParameter(
+    PUBLICATION_HEADER,
+    str,
+    location=OpenApiParameter.HEADER,
+    enum=["published", "unconfirmed", "deferred"],
+    response=[201, 202, 503],
+    description="Status of the post-commit task publication. Published means the producer received confirmation.",
+)
+
 FILE_ERRORS = {
     400: OpenApiResponse(description="Standard field validation errors."),
     401: OpenApiResponse(description="Valid Token authentication required."),
@@ -120,23 +134,50 @@ class DocumentViewSet(
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution)
 
-    @extend_schema(request=None, responses={202: DocumentSerializer, **FILE_ERRORS})
+    @extend_schema(
+        request=None,
+        parameters=[PUBLICATION_HEADER_SCHEMA],
+        responses={
+            202: DocumentSerializer,
+            **FILE_ERRORS,
+            503: OpenApiResponse(
+                description="task_publication_unconfirmed. PostgreSQL has already committed the processing request."
+            ),
+        },
+    )
     @action(detail=True, methods=["post"])
     def process(self, request, pk=None):
         document = self.get_object()
+        publication = ProcessingPublication()
         try:
-            identity = reset_for_processing(document.pk)
+            identity = reset_for_processing(document.pk, publication=publication)
         except Document.DoesNotExist:
             raise NotFound() from None
         if identity is None:
             return self.no_file()
-        return Response(self.get_serializer(self.get_object()).data, status=202)
+        headers = {PUBLICATION_HEADER: publication.status}
+        if publication.status == "unconfirmed":
+            return Response(
+                {
+                    "detail": "Processing task publication could not be confirmed.",
+                    "code": "task_publication_unconfirmed",
+                },
+                status=503,
+                headers=headers,
+            )
+        return Response(
+            self.get_serializer(self.get_object()).data, status=202, headers=headers
+        )
 
     def locked_document(self, document):
         # Drop the nullable file join before locking (PostgreSQL cannot lock
         # the nullable side of an outer join). Preserve institutional scoping.
         return get_object_or_404(
-            self.get_queryset().select_related(None).select_for_update(), pk=document.pk
+            self.get_queryset()
+            .select_related(None)
+            .only("pk", "status", "processing_generation")
+            .select_for_update(),
+            pk=document.pk,
         )
 
     def initialize_request(self, request, *args, **kwargs):
@@ -204,6 +245,7 @@ class DocumentViewSet(
 
     @extend_schema(
         request={"multipart/form-data": DocumentFileUploadSerializer},
+        parameters=[PUBLICATION_HEADER_SCHEMA],
         responses={
             201: DocumentFileSerializer,
             **FILE_ERRORS,
@@ -279,7 +321,7 @@ class DocumentViewSet(
                 ):
                     raise IntegrityError("File lifecycle conflict")
                 attached.save(force_insert=True)
-                dispatch_after_commit(
+                publication = dispatch_after_commit(
                     document.pk, attached.pk, locked.processing_generation
                 )
         except Exception as error:
@@ -287,7 +329,11 @@ class DocumentViewSet(
             if isinstance(error, IntegrityError):
                 return self.file_conflict()
             raise
-        return Response(DocumentFileSerializer(attached).data, status=201)
+        return Response(
+            DocumentFileSerializer(attached).data,
+            status=201,
+            headers={PUBLICATION_HEADER: publication.status},
+        )
 
     @extend_schema(request=None, responses={204: None, **FILE_ERRORS})
     @file.mapping.delete
@@ -301,6 +347,7 @@ class DocumentViewSet(
             if attached is None:
                 return self.no_file()
             attached.delete()
+            Document.objects.filter(pk=document.pk).update(**CLEAR_RECOVERY)
         return Response(status=204)
 
     @staticmethod

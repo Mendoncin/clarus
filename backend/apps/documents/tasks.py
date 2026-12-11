@@ -11,20 +11,36 @@ from .embeddings import TransientEmbeddingError
 logger = logging.getLogger(__name__)
 
 
-@shared_task(autoretry_for=(TransientEmbeddingError,), **RETRY_POLICY)
-def index_document(document_id: int, processing_attempt: int):
-    indexing.index_document(document_id, processing_attempt)
+@shared_task(bind=True, autoretry_for=(TransientEmbeddingError,), **RETRY_POLICY)
+def index_document(self, document_id: int, processing_attempt: int, revision: int = 0):
+    redelivered = (self.request.delivery_info or {}).get("redelivered") is True
+    indexing.index_document(
+        document_id, processing_attempt, revision=revision, redelivered=redelivered
+    )
 
 
 @shared_task(
     bind=True, autoretry_for=(processing.TransientProcessingError,), **RETRY_POLICY
 )
 def process_document(
-    self, document_id: int, document_file_id: int, processing_generation: int
+    self,
+    document_id: int,
+    document_file_id: int,
+    processing_generation: int,
+    recovery_id: str | None = None,
 ):
+    retry_delivery = (
+        self.request.retries > 0
+        or (self.request.delivery_info or {}).get("redelivered") is True
+    )
     try:
         processing.process_document(
-            document_id, document_file_id, processing_generation
+            document_id,
+            document_file_id,
+            processing_generation,
+            recovery_id=recovery_id,
+            task_id=self.request.id,
+            retry_delivery=retry_delivery,
         )
     except processing.TransientProcessingError as error:
         if self.request.retries >= self.max_retries:

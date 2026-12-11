@@ -73,10 +73,10 @@ migration_state=$(admin_sql "$fresh" --command "SELECT count(*),
     pg_get_userbyid((SELECT relowner FROM pg_class WHERE oid = 'public.django_migrations'::regclass)),
     has_table_privilege('clarus_app', 'public.django_migrations', 'SELECT')
     FROM public.django_migrations")
-[[ "$migration_state" == '55|clarus_owner|f' ]]
+[[ "$migration_state" == '57|clarus_owner|f' ]]
 compose "$fresh" run --rm -T grants
 [[ "$(admin_sql "$fresh" --command "SELECT has_table_privilege('clarus_app', 'public.django_migrations', 'SELECT')")" == t ]]
-printf 'Explicit migrate applied 55 migrations as clarus_owner. Explicit grants restored runtime access.\n'
+printf 'Explicit migrate applied 57 migrations as clarus_owner. Explicit grants restored runtime access.\n'
 compose "$fresh" up --no-build -d --wait api worker
 compose "$fresh" exec -T api python - < deploy/smoke.py
 compose "$fresh" exec -T worker python - <<'PY'

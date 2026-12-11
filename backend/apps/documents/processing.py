@@ -7,6 +7,7 @@ import codecs
 import logging
 import re
 import unicodedata
+from dataclasses import dataclass
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
 from zlib import error as ZlibError
@@ -48,7 +49,7 @@ from .limits import (
     check_chunks,
     check_text,
 )
-from .models import Chunk, Document, DocumentFile
+from .models import CLEAR_RECOVERY, Chunk, Document, DocumentFile
 
 logger = logging.getLogger(__name__)
 
@@ -79,17 +80,29 @@ def normalize_text(raw: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
+@dataclass
+class ProcessingPublication:
+    status: str = "deferred"
+
+
 def dispatch_after_commit(
-    document_id: int, document_file_id: int, processing_generation: int
+    document_id: int,
+    document_file_id: int,
+    processing_generation: int,
+    *,
+    publication: ProcessingPublication | None = None,
 ):
     """Publication failure leaves committed pending state recoverable via /process/."""
 
+    publication = publication if publication is not None else ProcessingPublication()
+
     def publish():
+        publication.status = "unconfirmed"
         from config.observability.jobs import publish as publish_task
 
         from .tasks import process_document
 
-        publish_task(
+        result = publish_task(
             process_document,
             document_id,
             document_file_id,
@@ -105,10 +118,16 @@ def dispatch_after_commit(
             processing_generation=processing_generation,
         )
 
+        if result is not None:
+            publication.status = "published"
+
     transaction.on_commit(publish, robust=True)
+    return publication
 
 
-def reset_for_processing(document_id: int):
+def reset_for_processing(
+    document_id: int, *, publication: ProcessingPublication | None = None
+):
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
@@ -126,13 +145,31 @@ def reset_for_processing(document_id: int):
             processing_error="",
             processed_at=None,
             processing_generation=generation,
+            processing_task_id=None,
+            index_status="",
+            index_since=None,
+            index_revision=0,
+            index_claim_token=None,
             updated_at=timezone.now(),
+            **CLEAR_RECOVERY,
         )
-        dispatch_after_commit(document.pk, attached.pk, generation)
+        dispatch_after_commit(
+            document.pk, attached.pk, generation, publication=publication
+        )
         return attached.pk, generation
 
 
-def _claim(document_id, document_file_id, processing_generation):
+def _claim(
+    document_id,
+    document_file_id,
+    processing_generation,
+    recovery_id=None,
+    *,
+    task_id=None,
+    retry_delivery=False,
+):
+    if recovery_id is not None and task_id is not None and task_id != recovery_id:
+        return None
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
@@ -142,6 +179,9 @@ def _claim(document_id, document_file_id, processing_generation):
                 "institution_id",
                 "processing_generation",
                 "processing_attempt",
+                "processing_task_id",
+                "recovery_kind",
+                "recovery_task_id",
             )
             .filter(pk=document_id)
             .first()
@@ -157,11 +197,26 @@ def _claim(document_id, document_file_id, processing_generation):
             not in (Document.Status.PENDING, Document.Status.PROCESSING)
         ):
             return None
+        if document.status == Document.Status.PENDING:
+            if recovery_id is not None and (
+                document.recovery_kind != Document.RecoveryKind.PROCESS
+                or str(document.recovery_task_id) != recovery_id
+            ):
+                return None
+        elif task_id is not None:
+            # Only a retry or broker redelivery of the running task can reclaim.
+            # Null also covers claims started before task identity was recorded.
+            if not retry_delivery or document.processing_task_id not in (None, task_id):
+                return None
+        elif recovery_id is not None:
+            return None
         attempt = document.processing_attempt + 1
         Document.objects.filter(pk=document_id).update(
             status=Document.Status.PROCESSING,
             processing_attempt=attempt,
+            processing_task_id=task_id,
             updated_at=timezone.now(),
+            **CLEAR_RECOVERY,
         )
         attached._clarus_institution_id = document.institution_id
         return attached, attempt
@@ -185,6 +240,7 @@ def mark_failed(
         document_id, document_file_id, processing_generation, processing_attempt
     ).update(
         status=Document.Status.FAILED,
+        processing_task_id=None,
         processed_text="",
         processing_error=code,
         processed_at=None,
@@ -202,10 +258,15 @@ def _finalize(
         document_id, document_file_id, processing_generation, processing_attempt
     ).update(
         status=Document.Status.READY,
+        processing_task_id=None,
         processed_text=text,
         processing_error="",
         processed_at=now,
         updated_at=now,
+        index_status=Document.IndexStatus.PENDING,
+        index_since=now,
+        index_revision=0,
+        index_claim_token=None,
     )
     if changed:
         indexing.dispatch_after_commit(document_id, processing_attempt)
@@ -362,7 +423,13 @@ def _extract(data, content_type):
 
 
 def process_document(
-    document_id: int, document_file_id: int, processing_generation: int
+    document_id: int,
+    document_file_id: int,
+    processing_generation: int,
+    *,
+    recovery_id=None,
+    task_id=None,
+    retry_delivery=False,
 ):
     with scoped_context(
         document_id=document_id,
@@ -377,7 +444,14 @@ def process_document(
         recovery = "none"
         try:
             with stages.stage("claim"):
-                claim = _claim(document_id, document_file_id, processing_generation)
+                claim = _claim(
+                    document_id,
+                    document_file_id,
+                    processing_generation,
+                    recovery_id=recovery_id,
+                    task_id=task_id,
+                    retry_delivery=retry_delivery,
+                )
             if claim is None:
                 result = "obsolete"
                 return

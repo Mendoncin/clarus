@@ -6,6 +6,16 @@ from pgvector.django import VectorField
 
 from apps.assistants.models import Assistant
 
+CLEAR_RECOVERY = {
+    "recovery_kind": "",
+    "recovery_task_id": None,
+    "recovery_due_at": None,
+    "recovery_lease": None,
+    "recovery_published": False,
+    "recovery_publish_failures": 0,
+    "recovery_exhausted_at": None,
+}
+
 
 class Document(models.Model):
     class Status(models.TextChoices):
@@ -32,6 +42,45 @@ class Document(models.Model):
     processed_at = models.DateTimeField(null=True, blank=True)
     processing_generation = models.PositiveBigIntegerField(default=0, editable=False)
     processing_attempt = models.PositiveBigIntegerField(default=0, editable=False)
+    processing_task_id = models.TextField(null=True, editable=False)
+
+    class IndexStatus(models.TextChoices):
+        PENDING = "pending", "Pending"
+        RUNNING = "running", "Running"
+        DONE = "done", "Done"
+        FAILED = "failed", "Failed"
+
+    # Blank denotes a legacy READY document with no durable indexing evidence.
+    index_status = models.CharField(
+        max_length=8,
+        choices=IndexStatus.choices,
+        default="",
+        blank=True,
+        editable=False,
+    )
+    index_since = models.DateTimeField(null=True, editable=False)
+    index_revision = models.PositiveBigIntegerField(default=0, editable=False)
+    index_claim_token = models.UUIDField(null=True, editable=False)
+
+    class RecoveryKind(models.TextChoices):
+        PROCESS = "process", "Process"
+        INDEX = "index", "Index"
+
+    recovery_count = models.PositiveIntegerField(default=0, editable=False)
+    recovery_kind = models.CharField(
+        max_length=7,
+        choices=RecoveryKind.choices,
+        default="",
+        blank=True,
+        editable=False,
+    )
+    recovery_task_id = models.UUIDField(null=True, editable=False)
+    # Due to retry, lease expiry, or publication aging depending on intent phase.
+    recovery_due_at = models.DateTimeField(null=True, editable=False)
+    recovery_lease = models.UUIDField(null=True, editable=False)
+    recovery_published = models.BooleanField(default=False, editable=False)
+    recovery_publish_failures = models.PositiveIntegerField(default=0, editable=False)
+    recovery_exhausted_at = models.DateTimeField(null=True, editable=False)
 
     class Meta:
         constraints = [

@@ -1,8 +1,11 @@
 """T09: controlled interleavings, independent PostgreSQL connections, real RAG."""
 
+import json
+import os
 import threading
 
 import pytest
+import redis
 from django.db import connection
 
 from .systemic_fixtures import ask, chat, indexed, poll, upload
@@ -361,13 +364,37 @@ def test_S18_obsolete_processing_and_indexing_converge(systemic, monkeypatch):
         and e.get("processing_attempt") == old_attempt
         for e in w.events()
     )
-    # Consume both real post-commit messages; obsolete processing stays fenced.
+    # Capture both real queued IDs. An acknowledged duplicate index must leave
+    # the current chunks untouched now that the managed index has completed.
+    with redis.Redis.from_url(os.environ["BK023_BROKER"], socket_timeout=3) as broker:
+        queued = {
+            json.loads(payload)["headers"]["id"]
+            for payload in broker.lrange(w.worker.queue, 0, -1)
+        }
+    assert len(queued) == 2
+    offset = w.worker.log_path.stat().st_size
     w.worker.start()
+
+    def terminal():
+        events = set()
+        for line in w.worker.log_path.read_bytes()[offset:].splitlines():
+            if line.startswith(b"{") and line.endswith(b"}"):
+                event = json.loads(line)
+                if event["event"] == "task.succeeded":
+                    events.add(event["task_id"])
+        return queued <= events
+
     poll(
-        lambda: set(doc.chunks.values_list("pk", flat=True)) != current_ids,
-        stage="queued current index committed",
+        terminal,
+        stage="queued extraction and duplicate index acknowledged",
         worker=w.worker,
     )
+    assert set(doc.chunks.values_list("pk", flat=True)) == current_ids
+    assert not any(
+        call["pid"] == w.worker.process.pid and call["kind"] == "embedding"
+        for call in w.worker.rows()
+    )
+    w.worker.stop()
     indexed(w, doc, TEXT)
     assert doc.processing_generation == old_generation + 1
     assert doc.processing_attempt == old_attempt + 1
