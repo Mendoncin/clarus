@@ -2,6 +2,7 @@ import pytest
 
 from . import bk024_capture_v2_contract as previous
 from . import bk024_capture_v3_contract as current
+from . import bk024_capture_v4_contract as successor
 from . import ef06_support as historical
 
 SETTINGS = "backend/config/settings/base.py"
@@ -12,7 +13,7 @@ MODULE = b"def Target(*args): pass\n"
 
 @pytest.fixture(scope="module")
 def sources():
-    return current.working_sources()
+    return successor.historical_v3_sources()
 
 
 def test_candidate_and_frozen_v2_validate_independently(sources):

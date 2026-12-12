@@ -6,6 +6,7 @@ from . import bk022_capture_contract as discovery
 from . import bk024_capture_contract as previous
 from . import bk024_capture_v2_contract as current
 from . import bk024_capture_v3_contract as successor
+from . import bk024_capture_v4_contract as candidate
 from . import ef06_support as historical
 from . import verify_bk022_sources
 
@@ -284,11 +285,12 @@ def test_source_verifier_distinguishes_historical_and_current(monkeypatch, capsy
     historical_output = capsys.readouterr().out
     assert previous.VERSION in historical_output
     assert current.VERSION in historical_output
-    assert successor.VERSION not in historical_output
+    assert successor.VERSION in historical_output
+    assert candidate.VERSION not in historical_output
     assert "Current working tree was not verified" in historical_output
 
     monkeypatch.setattr("sys.argv", ["verify", "--current", "bk024"])
     verify_bk022_sources.main()
     current_output = capsys.readouterr().out
-    assert successor.VERSION in current_output
-    assert successor.CONTRACT_SHA256 in current_output
+    assert candidate.VERSION in current_output
+    assert candidate.CONTRACT_SHA256 in current_output

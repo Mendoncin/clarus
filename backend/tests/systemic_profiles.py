@@ -24,6 +24,7 @@ R1 = [
         "test_bk024_capture_contract",
         "test_bk024_capture_v2_contract",
         "test_bk024_capture_v3_contract",
+        "test_bk024_capture_v4_contract",
         "test_bk022_capture_contract",
         "test_systemic_preflight",
         "test_systemic_provider",
