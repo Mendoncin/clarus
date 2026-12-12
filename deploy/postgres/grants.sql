@@ -103,6 +103,7 @@ INSERT INTO pg_temp.table_policy (relname, privileges) VALUES
     ('documents_chunk',                         '{SELECT,INSERT,DELETE}'),
     ('documents_document',                      '{SELECT,INSERT,UPDATE,DELETE}'),
     ('documents_documentfile',                  '{SELECT,INSERT,DELETE}'),
+    ('documents_storagecleanup',                '{SELECT,INSERT,UPDATE,DELETE}'),
     ('institutions_analyticscohortrelease',     '{SELECT,INSERT}'),
     ('institutions_analyticsmonthlypublication','{SELECT}'),
     ('institutions_analyticsprivacyrelease',    '{SELECT}'),

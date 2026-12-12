@@ -95,8 +95,8 @@ compose run --rm -T migrate
            has_table_privilege('clarus_app', c.oid, 'SELECT')
     FROM django_migrations CROSS JOIN pg_class c
     WHERE c.oid = 'public.django_migrations'::regclass
-    GROUP BY c.relowner, c.oid")" == '57|clarus_owner|f' ]]
-printf '57 migrations applied with clarus_owner ownership and grants still pending.\n'
+    GROUP BY c.relowner, c.oid")" == '58|clarus_owner|f' ]]
+printf '58 migrations applied with clarus_owner ownership and grants still pending.\n'
 
 [[ "$(compose run --rm --no-deps -T grants -At -c 'SELECT session_user, current_user')" == 'clarus_owner|clarus_owner' ]]
 compose run --rm --no-deps -T grants

@@ -15,21 +15,26 @@ from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.negotiation import DefaultContentNegotiation
-from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.permissions import HasActiveInstitution, IsInstitutionAdmin
 
-from .file_validation import DocumentFileUploadSerializer, FilenameLengthHandler
+from .file_validation import (
+    DocumentFileUploadSerializer,
+    DocumentMultipartParser,
+    FilenameLengthHandler,
+)
 from .models import CLEAR_RECOVERY, Document, DocumentFile
 from .processing import (
     ProcessingPublication,
     dispatch_after_commit,
     reset_for_processing,
 )
+from .s3_storage import upload_digest
 from .serializers import DocumentFileSerializer, DocumentSerializer
 from .signals import delete_blob
+from .source_storage import attach_remote, is_remote, open_source, selected_s3
 
 logger = logging.getLogger(__name__)
 PUBLICATION_HEADER = "X-Clarus-Task-Publication"
@@ -200,13 +205,16 @@ class DocumentViewSet(
                 )
             },
             **FILE_ERRORS,
+            503: OpenApiResponse(
+                description="storage_unavailable: file storage is unavailable."
+            ),
         }
     )
     @action(
         detail=True,
         methods=["get"],
         url_path="file",
-        parser_classes=[MultiPartParser],
+        parser_classes=[DocumentMultipartParser],
         serializer_class=DocumentFileUploadSerializer,
         content_negotiation_class=FileContentNegotiation,
     )
@@ -216,24 +224,27 @@ class DocumentViewSet(
         if attached is None:
             return self.no_file()
         try:
-            stream = attached.file.open("rb")
+            stream = open_source(attached, document.institution_id)
         except FileNotFoundError as error:
-            emit(
-                "storage.failure",
-                component="documents",
-                outcome="failure",
-                level="ERROR",
-                logger=logger,
-                legacy_message="Document file blob missing",
-                document_id=document.pk,
-                institution_id=document.institution_id,
-                error_code="file_missing",
-                **exception_fields(error),
-            )
+            if not is_remote(attached):
+                emit(
+                    "storage.failure",
+                    component="documents",
+                    outcome="failure",
+                    level="ERROR",
+                    logger=logger,
+                    legacy_message="Document file blob missing",
+                    document_id=document.pk,
+                    institution_id=document.institution_id,
+                    error_code="file_missing",
+                    **exception_fields(error),
+                )
             return Response(
                 {"detail": "Stored file is unavailable.", "code": "file_blob_missing"},
                 status=404,
             )
+        except OSError:
+            return self.storage_unavailable()
         response = FileResponse(
             stream,
             as_attachment=True,
@@ -271,6 +282,38 @@ class DocumentViewSet(
             content_type=serializer.canonical_content_type,
             size=upload.size,
         )
+        storage = selected_s3()
+        if storage is not None:
+            try:
+                attached.storage_sha256 = upload_digest(upload)
+            except ValueError:
+                raise serializers.ValidationError(
+                    {"file": ["Incomplete document upload."]}
+                ) from None
+            try:
+                publication = attach_remote(
+                    attached,
+                    upload,
+                    storage,
+                    self.locked_document,
+                    dispatch_after_commit,
+                )
+            except IntegrityError:
+                return self.file_conflict()
+            except OSError:
+                return self.storage_unavailable()
+        else:
+            publication = self.attach_local(attached, upload)
+            if isinstance(publication, Response):
+                return publication
+        return Response(
+            DocumentFileSerializer(attached).data,
+            status=201,
+            headers={PUBLICATION_HEADER: publication.status},
+        )
+
+    def attach_local(self, attached, upload):
+        document = attached.document
         field = attached.file.field
         storage = attached.file.storage
         # Own the UUID key before writing: FieldFile.save() only exposes the
@@ -302,13 +345,7 @@ class DocumentViewSet(
                 **exception_fields(error),
             )
             delete_blob(storage, attempted_name, document_id=document.pk)
-            return Response(
-                {
-                    "detail": "File storage is unavailable.",
-                    "code": "storage_unavailable",
-                },
-                status=503,
-            )
+            return self.storage_unavailable()
         # Assign the returned key as an already stored file, avoiding a second
         # physical write when inserting the model. It may differ after a collision.
         attached.file = stored_name
@@ -329,11 +366,7 @@ class DocumentViewSet(
             if isinstance(error, IntegrityError):
                 return self.file_conflict()
             raise
-        return Response(
-            DocumentFileSerializer(attached).data,
-            status=201,
-            headers={PUBLICATION_HEADER: publication.status},
-        )
+        return publication
 
     @extend_schema(request=None, responses={204: None, **FILE_ERRORS})
     @file.mapping.delete
@@ -355,6 +388,13 @@ class DocumentViewSet(
         return Response(
             {"detail": "Document has no attached file.", "code": "file_not_found"},
             status=404,
+        )
+
+    @staticmethod
+    def storage_unavailable():
+        return Response(
+            {"detail": "File storage is unavailable.", "code": "storage_unavailable"},
+            status=503,
         )
 
     @staticmethod

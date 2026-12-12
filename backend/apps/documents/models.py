@@ -163,6 +163,8 @@ class DocumentFile(models.Model):
     original_name = models.CharField(max_length=255)
     content_type = models.CharField(max_length=100)
     size = models.PositiveBigIntegerField()
+    storage_token = models.UUIDField(null=True, editable=False)
+    storage_sha256 = models.CharField(max_length=64, db_default="", editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -174,4 +176,27 @@ class DocumentFile(models.Model):
             models.CheckConstraint(
                 condition=models.Q(size__gt=0), name="document_files_size_positive"
             ),
+            models.UniqueConstraint(
+                fields=["file"],
+                condition=models.Q(storage_token__isnull=False),
+                name="document_files_unique_object",
+            ),
+        ]
+
+
+class StorageCleanup(models.Model):
+    """Durable S3 reservation or committed deletion awaiting confirmation."""
+
+    key = models.CharField(max_length=100, primary_key=True)
+    namespace = models.CharField(max_length=20)
+    token = models.UUIDField()
+    institution_id = models.PositiveBigIntegerField()
+    document_id = models.PositiveBigIntegerField()
+    due_at = models.DateTimeField()
+    upload = models.BooleanField()
+    absence_seen = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["namespace", "due_at"], name="doc_storage_cleanup_due")
         ]

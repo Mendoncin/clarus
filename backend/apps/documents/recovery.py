@@ -15,6 +15,8 @@ from redis.exceptions import OutOfMemoryError
 from apps.institutions.models import Institution
 
 from .models import CLEAR_RECOVERY, Chunk, Document, DocumentFile
+from .s3_storage import StorageIntegrityError
+from .source_storage import is_remote, probe_source
 
 
 @dataclass(frozen=True)
@@ -114,9 +116,31 @@ def candidates(documents, policy, now):
 def _source(document):
     return (
         DocumentFile.objects.filter(document_id=document.pk)
-        .only("pk", "file", "created_at")
+        .only(
+            "pk",
+            "document_id",
+            "file",
+            "created_at",
+            "storage_token",
+            "storage_sha256",
+            "size",
+        )
         .first()
     )
+
+
+def _source_error(source, institution_id):
+    try:
+        if not probe_source(source, institution_id):
+            return "file_missing"
+    except FileNotFoundError:
+        return "file_missing"
+    except StorageIntegrityError:
+        return "corrupted_file"
+    except OSError:
+        # Preserve the historical classification of local filesystem errors.
+        return "storage_unavailable" if is_remote(source) else "file_missing"
+    return None
 
 
 def _stage(document_id, institution_id, policy):
@@ -124,14 +148,7 @@ def _stage(document_id, institution_id, policy):
     if snapshot is None:
         return None
     source = _source(snapshot) if snapshot.status == Document.Status.PENDING else None
-    available = source is None
-    if source is not None:
-        try:
-            available = bool(source.file.name) and source.file.storage.exists(
-                source.file.name
-            )
-        except OSError:
-            available = False
+    source_error = _source_error(source, institution_id) if source is not None else None
 
     with transaction.atomic():
         institution = (
@@ -144,6 +161,7 @@ def _stage(document_id, institution_id, policy):
         document = (
             Document.objects.select_for_update(skip_locked=True)
             .filter(pk=document_id, institution_id=institution.pk)
+            .filter(Q(recovery_kind="") | Q(recovery_published=True))
             .first()
         )
         if document is None:
@@ -160,17 +178,18 @@ def _stage(document_id, institution_id, policy):
             current = _source(document)
             if (
                 current is None
-                or (current.pk, current.file.name) != (source.pk, source.file.name)
+                or (current.pk, current.file.name, current.storage_token)
+                != (source.pk, source.file.name, source.storage_token)
                 or not _age(
                     max(current.created_at, document.updated_at), policy.pending_seconds
                 )
             ):
                 return None
-            if not available:
+            if source_error:
                 Document.objects.filter(pk=document.pk).update(
                     recovery_due_at=now + timedelta(seconds=policy.alert_seconds)
                 )
-                return document, "file_missing"
+                return document, source_error
             kind = Document.RecoveryKind.PROCESS
         elif (
             document.status == Document.Status.READY
@@ -269,11 +288,48 @@ def _lease(document_id, policy):
         )
 
 
+def _recheck_remote_intent(intent, policy):
+    if intent.kind != Document.RecoveryKind.PROCESS:
+        return None
+    source = DocumentFile.objects.filter(
+        pk=intent.args[1],
+        document_id=intent.document_id,
+        document__institution_id=intent.institution_id,
+    ).first()
+    if source is None or not is_remote(source):
+        return None
+    error = _source_error(source, intent.institution_id)
+    if error:
+        Document.objects.filter(
+            pk=intent.document_id,
+            processing_generation=intent.args[2],
+            recovery_lease=intent.lease,
+            recovery_task_id=intent.task_id,
+        ).update(
+            recovery_lease=None,
+            recovery_due_at=timezone.now() + timedelta(seconds=policy.alert_seconds),
+        )
+        emit(
+            "document.reconciliation",
+            component="documents",
+            outcome="rejected",
+            level="WARNING",
+            error_code=error,
+            task_id=intent.task_id,
+            institution_id=intent.institution_id,
+            document_id=intent.document_id,
+        )
+    return error
+
+
 def _publish(intent, policy):
     from .tasks import index_document, process_document
 
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Recovery publication requires a committed lease")
+    error = _recheck_remote_intent(intent, policy)
+    if error:
+        return error
     task = (
         process_document
         if intent.kind == Document.RecoveryKind.PROCESS
@@ -393,6 +449,11 @@ def run(policy, *, institution_id=None, dry_run=False):
         .order_by("recovery_due_at", "pk")
     )
     fresh = candidates(active, policy, now)
+    source_total = {
+        "file_missing": "missing_source",
+        "storage_unavailable": "unavailable_source",
+        "corrupted_file": "invalid_source",
+    }
     totals = {
         "eligible": fresh.count(),
         "publication_due": retry.count(),
@@ -404,7 +465,7 @@ def run(policy, *, institution_id=None, dry_run=False):
         "staged": 0,
         "published": 0,
         "publication_failed": 0,
-        "missing_source": 0,
+        **dict.fromkeys(source_total.values(), 0),
     }
     report("started")
     if old_pending or stale or legacy_index:
@@ -437,7 +498,7 @@ def run(policy, *, institution_id=None, dry_run=False):
                     continue
                 document, error = staged
                 if error:
-                    totals["missing_source"] += 1
+                    totals[source_total[error]] += 1
                     report("rejected", code=error, document=document)
                     continue
                 totals["staged"] += 1
@@ -450,6 +511,9 @@ def run(policy, *, institution_id=None, dry_run=False):
                     remaining -= 1
                     per_institution[tenant] = per_institution.get(tenant, 0) + 1
                 published = _publish(intent, policy)
-                totals["published" if published else "publication_failed"] += 1
+                if isinstance(published, str):
+                    totals[source_total[published]] += 1
+                else:
+                    totals["published" if published else "publication_failed"] += 1
     report("success")
     return totals

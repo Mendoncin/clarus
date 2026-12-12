@@ -7,6 +7,7 @@ import codecs
 import logging
 import re
 import unicodedata
+from contextlib import nullcontext
 from dataclasses import dataclass
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
@@ -19,6 +20,7 @@ from config.observability.events import (
     scoped_context,
 )
 from config.observability.operations import Stages, retry_pending
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from docx import Document as DocxDocument
@@ -50,6 +52,8 @@ from .limits import (
     check_text,
 )
 from .models import CLEAR_RECOVERY, Chunk, Document, DocumentFile
+from .s3_storage import StorageIntegrityError
+from .source_storage import is_remote, open_source
 
 logger = logging.getLogger(__name__)
 
@@ -275,10 +279,19 @@ def _finalize(
 
 def _read_file(attached):
     try:
-        with attached.file.open("rb") as stream:
-            return stream.read()
+        stream = open_source(attached, attached._clarus_institution_id)
+        if is_remote(attached):
+            return stream
+        with stream:
+            limit = settings.CLARUS_DOCUMENT_FILE_MAX_SIZE
+            data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise DocumentProcessingError("content_too_large")
+        return data
     except FileNotFoundError as error:
         raise DocumentProcessingError("file_missing") from error
+    except StorageIntegrityError as error:
+        raise DocumentProcessingError("corrupted_file") from error
     except OSError as error:
         raise TransientProcessingError("Storage read unavailable") from error
 
@@ -296,10 +309,12 @@ def _read_file(attached):
     jbig2dec_binary=None,
 )
 def _extract_pdf(data):
+    if isinstance(data, bytes):
+        data = BytesIO(data)
     try:
         # Unsupported encryption can fail during reader construction itself.
         try:
-            reader = PdfReader(BytesIO(data))
+            reader = PdfReader(data)
         except (DependencyError, NotImplementedError) as error:
             raise DocumentProcessingError("encrypted_file") from error
         if reader.is_encrypted:
@@ -343,8 +358,10 @@ def _extract_pdf(data):
 
 
 def _extract_docx(data):
+    if isinstance(data, bytes):
+        data = BytesIO(data)
     try:
-        with ZipFile(BytesIO(data)) as archive:
+        with ZipFile(data) as archive:
             parts = archive.infolist()
             if len(parts) > MAX_DOCX_PARTS:
                 raise DocumentProcessingError("content_too_large")
@@ -375,7 +392,7 @@ def _extract_docx(data):
                             raise DocumentProcessingError("content_too_large")
         # KeyError is the public package/ZIP loading path's missing-part error;
         # ValueError rejects a package whose main part is not a Word document.
-        document = DocxDocument(BytesIO(data))
+        document = DocxDocument(data)
     except (
         PackageNotFoundError,
         BadZipFile,
@@ -403,12 +420,14 @@ def _extract(data, content_type):
     if content_type == "application/pdf":
         return _extract_pdf(data)
     if content_type == "text/plain":
+        if isinstance(data, bytes):
+            data = BytesIO(data)
         try:
             decoder = codecs.getincrementaldecoder("utf-8-sig")()
 
             def parts():
-                for offset in range(0, len(data), 64 * 1024):
-                    yield decoder.decode(data[offset : offset + 64 * 1024])
+                while block := data.read(64 * 1024):
+                    yield decoder.decode(block)
                 yield decoder.decode(b"", final=True)
 
             return bounded_join(parts(), "")
@@ -462,8 +481,9 @@ def process_document(
             )
             with stages.stage("read"):
                 data = _read_file(attached)
-            with stages.stage("extract"):
-                raw = check_text(_extract(data, attached.content_type))
+            with nullcontext(data) if isinstance(data, bytes) else data:
+                with stages.stage("extract"):
+                    raw = check_text(_extract(data, attached.content_type))
             with stages.stage("normalize"):
                 text = check_text(normalize_text(raw))
                 if not text:
