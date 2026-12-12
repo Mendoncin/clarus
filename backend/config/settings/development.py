@@ -1,6 +1,9 @@
 import os
 
 from .base import *  # noqa: F403
+from .document_storage import document_storages
+
+STORAGES = document_storages(STORAGES)  # noqa: F405
 
 SECRET_KEY = os.getenv(
     "DJANGO_SECRET_KEY",

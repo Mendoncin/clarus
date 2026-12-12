@@ -7,6 +7,8 @@ from django.core.exceptions import ImproperlyConfigured
 from config.rates import positive_rate
 
 from .base import BASE_DIR, CLARUS_PROCESS_ROLE, NUM_PROXIES
+from .base import STORAGES as BASE_STORAGES
+from .document_storage import document_storages
 from .production_http import allowed_hosts, csrf_origins, public_origin
 
 
@@ -41,9 +43,10 @@ def production_settings():
         OPENAI_API_KEY = ""
         CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
     else:
-        if not os.environ.get("MEDIA_ROOT"):
+        STORAGES = document_storages(BASE_STORAGES, production=True)
+        if "document_objects" not in STORAGES and not os.environ.get("MEDIA_ROOT"):
             raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
-        MEDIA_ROOT = os.environ["MEDIA_ROOT"]
+        MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or BASE_DIR.parent / "media"
 
         CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "").strip()
         if not CELERY_BROKER_URL:
