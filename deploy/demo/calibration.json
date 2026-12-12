@@ -1,0 +1,82 @@
+{
+  "_comment": "answered exige fonte e trecho esperados. absent e other_institution exigem fallback sem fontes. holdout não foi usado para ajustar o provider: seus acertos são medidos, e só as ausências são obrigatórias. upload muda de ausente para respondida depois do envio do arquivo.",
+  "universidade": {
+    "answered": [
+      ["Qual é o prazo de matrícula dos calouros?", "Guia de matrícula", "1 a 12 de fevereiro"],
+      ["Quais documentos preciso para me matricular?", "Guia de matrícula", "histórico escolar"],
+      ["Até quando vai a rematrícula dos veteranos?", "Guia de matrícula", "19 de fevereiro"],
+      ["Quando começam as aulas?", "Calendário acadêmico", "1 de março"],
+      ["Quando são as provas finais?", "Calendário acadêmico", "5 a 9 de julho"],
+      ["Qual é a frequência mínima para ser aprovado?", "Regulamento dos estudantes", "75 por cento"],
+      ["Até quando posso trancar uma disciplina?", "Regulamento dos estudantes", "30 de abril"],
+      ["Qual é o horário de atendimento?", "Regulamento dos estudantes", "8h às 20h"]
+    ],
+    "absent": [
+      "Qual é a capital da França?",
+      "Como faço um bolo de chocolate?",
+      "Quem ganhou a Copa do Mundo?",
+      "Quanto custa a mensalidade?"
+    ],
+    "other_institution": [
+      "Quantos dias de férias eu tenho?",
+      "Qual é o valor do vale-refeição?",
+      "Posso fazer trabalho remoto?",
+      "Como peço reembolso de viagem?"
+    ],
+    "holdout": {
+      "answered": [
+        ["Que dia terminam as aulas do primeiro semestre?", "Calendário acadêmico", "2 de julho"],
+        ["Com quantas faltas eu reprovo?", "Regulamento dos estudantes", "75 por cento"],
+        ["A secretaria atende até que horas?", "Regulamento dos estudantes", "8h às 20h"]
+      ],
+      "absent": ["Onde estaciono minha moto?", "Qual é a previsão do tempo para amanhã?", "O plano de saúde cobre meus dependentes?"]
+    }
+  },
+  "empresa": {
+    "answered": [
+      ["Qual é o valor do vale-refeição?", "Guia de benefícios", "38 reais"],
+      ["O plano de saúde cobre dependentes?", "Guia de benefícios", "dependentes"],
+      ["Qual é o valor do auxílio-creche?", "Guia de benefícios", "420 reais"],
+      ["Quantos dias de férias eu tenho?", "Política de férias", "30 dias"],
+      ["Com quanta antecedência devo pedir férias?", "Política de férias", "45 dias"],
+      ["Posso dividir as férias?", "Política de férias", "três períodos"],
+      ["Posso fazer trabalho remoto?", "Políticas internas", "três dias por semana"],
+      ["Como peço reembolso de viagem?", "Políticas internas", "nota fiscal"],
+      ["Qual é o horário de atendimento?", "Políticas internas", "9h às 17h"]
+    ],
+    "absent": [
+      "Qual é a capital da França?",
+      "Como faço um bolo de chocolate?",
+      "Quem ganhou a Copa do Mundo?",
+      "Quando sai o décimo terceiro salário?"
+    ],
+    "other_institution": [
+      "Qual é o prazo de matrícula dos calouros?",
+      "Quando são as provas finais?",
+      "Até quando posso trancar uma disciplina?",
+      "Qual é a frequência mínima para ser aprovado?"
+    ],
+    "holdout": {
+      "answered": [
+        ["Em quantos períodos posso parcelar minhas férias?", "Política de férias", "três períodos"],
+        ["Quantos dias por semana posso trabalhar de casa?", "Políticas internas", "três dias por semana"],
+        ["Tenho direito a auxílio para creche do meu filho?", "Guia de benefícios", "420 reais"]
+      ],
+      "absent": ["Quando começam as aulas?", "Qual é a previsão do tempo para amanhã?", "Como renovo um livro emprestado?"]
+    }
+  },
+  "upload": {
+    "universidade": {
+      "file": "universidade-biblioteca.txt",
+      "name": "Guia da biblioteca",
+      "question": "A biblioteca abre aos sábados?",
+      "expected": "9h às 13h"
+    },
+    "empresa": {
+      "file": "empresa-estacionamento.txt",
+      "name": "Guia do estacionamento",
+      "question": "Quantas vagas tem o estacionamento?",
+      "expected": "60 vagas"
+    }
+  }
+}
