@@ -6,7 +6,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 # Importing bootstrap checks the settings module and runs django.setup().
-from bootstrap import DEMO, OPERATOR, STATE, api_token
+from bootstrap import DEMO, OPERATOR, STATE, authenticated_request, current_installation
+from demo_identity import MISMATCH, STEPS, StateMismatch, read_journal
 
 # isort: split
 
@@ -14,7 +15,7 @@ from apps.accounts.models import User  # noqa: E402
 from apps.assistants.models import Assistant  # noqa: E402
 from apps.documents.models import Chunk, Document  # noqa: E402
 from apps.documents.rag import ANSWERED, answer_question  # noqa: E402
-from demo_http import expect, request  # noqa: E402
+from demo_http import request  # noqa: E402
 from django.conf import settings  # noqa: E402
 from synthetic_provider import LABEL  # noqa: E402
 
@@ -31,8 +32,12 @@ def check(name, passed, detail=""):
 def wait_for_documents(ids):
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
-        ready = Document.objects.filter(pk__in=ids, status="ready", index_status="done")
-        if ready.count() == len(ids):
+        state = list(
+            Document.objects.filter(pk__in=ids).values_list("status", "index_status")
+        )
+        if len(state) != len(ids) or any(status == "failed" for status, _ in state):
+            return False
+        if all(item == ("ready", "done") for item in state):
             return True
         time.sleep(0.5)
     return False
@@ -92,44 +97,42 @@ def isolation(state, key, other):
 
     for role in ("admin", "member"):
         user = User.objects.get(email=f"{role}@{key}.example")
-        with api_token(user) as token:
-            for kind in ("assistants", "documents"):
-                rows = expect(200, "GET", f"/api/{kind}/", token=token)["results"]
-                listed = {row["id"] for row in rows}
-                check(
-                    f"{key}/{role} lista só {kind} próprios",
-                    ids(key, kind) <= listed and not ids(other, kind) & listed,
-                )
-                foreign = min(ids(other, kind))
-                for method in ("GET", "PATCH", "DELETE"):
-                    status, _ = request(
-                        method,
-                        f"/api/{kind}/{foreign}/",
-                        token=token,
-                        body={} if method == "PATCH" else None,
-                    )
-                    wanted = 403 if role == "member" and method != "GET" else 404
-                    check(
-                        f"{key}/{role} {method} {kind} alheio", status == wanted, status
-                    )
-            foreign = min(ids(other, "documents"))
-            status, _ = request("GET", f"/api/documents/{foreign}/file/", token=token)
-            check(f"{key}/{role} download alheio", status == 404, status)
-            status, _ = request("GET", "/api/institution/summary/", token=token)
+
+        def get(path):
+            return authenticated_request(user, "get", path)
+
+        for kind in ("assistants", "documents"):
+            response = get(f"/api/{kind}/")
+            listed = {row["id"] for row in response.data["results"]}
             check(
-                f"{key}/{role} resumo institucional",
-                status == (200 if role == "admin" else 403),
-                status,
+                f"{key}/{role} lista só {kind} próprios",
+                ids(key, kind) <= listed and not ids(other, kind) & listed,
             )
-            if role == "admin":
-                metrics = expect(
-                    200, "GET", "/api/institution/analytics/cohorts/", token=token
-                )
-                text = json.dumps(metrics)
-                check(
-                    f"{key} Analytics segue bloqueado",
-                    '"interval"' not in text and '"estimate"' not in text,
-                )
+            foreign = min(ids(other, kind))
+            check(
+                f"{key}/{role} GET {kind} alheio",
+                get(f"/api/{kind}/{foreign}/").status_code == 404,
+            )
+        foreign = min(ids(other, "documents"))
+        check(
+            f"{key}/{role} download alheio",
+            get(f"/api/documents/{foreign}/file/").status_code == 404,
+        )
+        status = get("/api/institution/summary/").status_code
+        check(
+            f"{key}/{role} resumo institucional",
+            status == (200 if role == "admin" else 403),
+            status,
+        )
+        if role == "admin":
+            metrics = get("/api/institution/analytics/cohorts/")
+            text = json.dumps(metrics.data)
+            check(
+                f"{key} Analytics segue bloqueado",
+                metrics.status_code == 200
+                and '"interval"' not in text
+                and '"estimate"' not in text,
+            )
 
 
 def http_policy(state):
@@ -174,7 +177,12 @@ def http_policy(state):
 
 
 def main():
-    state = json.loads(STATE.read_text())
+    try:
+        state = read_journal(STATE, current_installation(), settings.SECRET_KEY)
+        if len(state) != len(STEPS):
+            raise StateMismatch(MISMATCH)
+    except StateMismatch:
+        raise SystemExit(MISMATCH) from None
     documents = [
         state[f"{k}/{name}"]["id"] for k in DEMO for name in DEMO[k]["documents"]
     ]
@@ -187,6 +195,9 @@ def main():
         calibration(key, Assistant.objects.get(pk=state[f"{key}/assistant"]["id"]))
         isolation(state, key, other)
     print(f"\n{len(failures)} falha(s).")
+    print(
+        "NÃO EXECUTADAS mutações em objetos de outra instituição (verify somente leitura)."
+    )
     raise SystemExit(bool(failures))
 
 

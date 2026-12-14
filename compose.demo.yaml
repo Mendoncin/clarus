@@ -2,7 +2,17 @@
 # Start it with deploy/demo/demo.sh, which supplies the generated credentials.
 name: clarus-demo
 
-x-image: &image clarus:demo
+x-image: &image "${DEMO_IMAGE:-clarus:demo}"
+x-media-mount: &media-mount
+  type: volume
+  source: media
+  target: /var/lib/clarus/media
+  volume: {nocopy: true}
+x-state-mount: &state-mount
+  type: volume
+  source: state
+  target: /state
+  volume: {nocopy: true}
 x-valkey: &valkey
   image: docker.io/valkey/valkey:8.1.13@sha256:714a930c76d0122f7233ef9a8a86341156e08db5cbeecb3ba8ca745d4e41d7cf
   command: [sh, -c, 'exec valkey-server --requirepass "$$REDISCLI_AUTH" --appendonly yes --maxmemory 64mb --maxmemory-policy noeviction']
@@ -14,6 +24,7 @@ x-valkey: &valkey
 
 x-environment: &environment
   CLARUS_DEMO: synthetic-local-only
+  DEMO_INSTALLATION_ID: "${DEMO_INSTALLATION_ID:-}"
   DEMO_API_PORT: "${DEMO_API_PORT:-18080}"
   DEMO_HOST_PAGE_PORT: "${DEMO_HOST_PAGE_PORT:-18081}"
   PYTHONPATH: /app:/opt/clarus-demo
@@ -39,7 +50,7 @@ x-runtime: &runtime
   init: true
   environment: *environment
   volumes:
-    - media:/var/lib/clarus/media
+    - *media-mount
     - ./deploy/demo:/opt/clarus-demo:ro
   depends_on: &services
     postgres: {condition: service_healthy}
@@ -56,7 +67,10 @@ services:
       CLARUS_OWNER_PASSWORD: "${DEMO_OWNER_PASSWORD:?}"
       CLARUS_APP_PASSWORD: "${DEMO_APP_PASSWORD:?}"
     volumes:
-      - postgres:/var/lib/postgresql
+      - type: volume
+        source: postgres
+        target: /var/lib/postgresql
+        volume: {nocopy: true}
       - ./deploy/postgres:/opt/clarus-postgres:ro
       - ./deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
@@ -69,13 +83,21 @@ services:
     <<: *valkey
     environment:
       REDISCLI_AUTH: "${DEMO_BROKER_PASSWORD:?}"
-    volumes: ["broker:/data"]
+    volumes:
+      - type: volume
+        source: broker
+        target: /data
+        volume: {nocopy: true}
 
   cache:
     <<: *valkey
     environment:
       REDISCLI_AUTH: "${DEMO_CACHE_PASSWORD:?}"
-    volumes: ["cache:/data"]
+    volumes:
+      - type: volume
+        source: cache
+        target: /data
+        volume: {nocopy: true}
 
   api:
     <<: *runtime
@@ -102,7 +124,7 @@ services:
     <<: *runtime
     command: [python, /opt/clarus/worker_supervisor.py, celery, -A, config, worker, --loglevel=INFO, --concurrency=2]
     volumes:
-      - media:/var/lib/clarus/media
+      - *media-mount
       - ./deploy/demo:/opt/clarus-demo:ro
       - ./deploy/bk024-p4/worker_supervisor.py:/opt/clarus/worker_supervisor.py:ro
     stop_grace_period: 165s
@@ -111,7 +133,7 @@ services:
     <<: *runtime
     command: [python, /opt/clarus/reconcile_periodic.py]
     volumes:
-      - media:/var/lib/clarus/media
+      - *media-mount
       - ./deploy/demo:/opt/clarus-demo:ro
       - ./deploy/bk024-p4/reconcile_periodic.py:/opt/clarus/reconcile_periodic.py:ro
     healthcheck:
@@ -129,7 +151,8 @@ services:
     volumes:
       - ./deploy/demo/host_page.py:/opt/clarus-demo/host_page.py:ro
       - ./deploy/demo/demo_origins.py:/opt/clarus-demo/demo_origins.py:ro
-      - state:/state:ro
+      - <<: *state-mount
+        read_only: true
     environment:
       DEMO_API_PORT: "${DEMO_API_PORT:-18080}"
 
@@ -204,7 +227,7 @@ services:
     user: "0:0"
     network_mode: none
     command: [chown, "10001:10001", /state]
-    volumes: ["state:/state"]
+    volumes: [*state-mount]
 
   bootstrap:
     <<: *runtime
@@ -218,8 +241,9 @@ services:
       DEMO_EMPRESA_ADMIN_PASSWORD: "${DEMO_EMPRESA_ADMIN_PASSWORD:?}"
       DEMO_EMPRESA_MEMBER_PASSWORD: "${DEMO_EMPRESA_MEMBER_PASSWORD:?}"
     volumes:
+      - *media-mount
       - ./deploy/demo:/opt/clarus-demo:ro
-      - state:/state
+      - *state-mount
 
   verify:
     <<: *runtime
@@ -227,7 +251,8 @@ services:
     command: [python, /opt/clarus-demo/verify.py]
     volumes:
       - ./deploy/demo:/opt/clarus-demo:ro
-      - state:/state:ro
+      - <<: *state-mount
+        read_only: true
 
 volumes:
   postgres:

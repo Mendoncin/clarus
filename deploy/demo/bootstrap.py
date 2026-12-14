@@ -5,8 +5,8 @@ run skips recorded steps, so renamed, edited or deleted records stay that way.
 """
 
 import fcntl
-import json
 import os
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -22,12 +22,19 @@ from apps.accounts.models import User  # noqa: E402
 from apps.assistants.models import Assistant  # noqa: E402
 from apps.documents.models import Document  # noqa: E402
 from apps.institutions.models import Institution  # noqa: E402
-from demo_http import request  # noqa: E402
+from demo_identity import (  # noqa: E402
+    MISMATCH,
+    STATE,
+    StateMismatch,
+    read_journal,
+    write_journal,
+)
+from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
 from django.db import InterfaceError, OperationalError, connection, transaction  # noqa: E402
-from rest_framework.authtoken.models import Token  # noqa: E402
+from django.urls import resolve  # noqa: E402
+from rest_framework.test import APIRequestFactory, force_authenticate  # noqa: E402
 
 DOCUMENTS = Path(__file__).with_name("documents")
-STATE = Path("/state/demo-state.json")
 LOCK_KEY = (0x434C4152, 0x44454D4F)  # CLAR/DEMO, scoped by PostgreSQL to this database.
 LOCK_SECONDS = 45
 OPERATOR = "operador@demo.example"
@@ -66,18 +73,43 @@ DEMO = {
 class State:
     def __init__(self, require_lock):
         self.require_lock = require_lock
-        self.steps = json.loads(STATE.read_text()) if STATE.exists() else {}
+        self.installation = current_installation()
+        self.steps = read_journal(STATE, self.installation, settings.SECRET_KEY)
 
     def once(self, key, create):
         self.require_lock()
         if key not in self.steps:
             self.steps[key] = create()
             self.require_lock()
-            temporary = STATE.with_suffix(".new")
-            temporary.write_text(json.dumps(self.steps, indent=1))
-            temporary.replace(STATE)
-            print(f"criado: {key}")
+            write_journal(STATE, self.installation, self.steps, settings.SECRET_KEY)
+            print(f"criado: {key}", flush=True)
         return self.steps[key]
+
+
+def current_installation():
+    installation = os.environ.get("DEMO_INSTALLATION_ID", "")
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT shobj_description(oid, 'pg_database') FROM pg_database "
+            "WHERE datname = current_database()"
+        )
+        if not installation or cursor.fetchone() != (f"clarus-demo:{installation}",):
+            raise StateMismatch(MISMATCH)
+    return installation
+
+
+def initialize(mode):
+    installation = current_installation()
+    if STATE.exists() or STATE.is_symlink():
+        if mode != "--adopt":
+            read_journal(STATE, installation, settings.SECRET_KEY)
+            return
+        steps = read_journal(STATE, installation, settings.SECRET_KEY, legacy=True)
+    else:
+        if mode == "--adopt":
+            raise StateMismatch(MISMATCH)
+        steps = {}
+    write_journal(STATE, installation, steps, settings.SECRET_KEY)
 
 
 @contextmanager
@@ -100,7 +132,10 @@ def exclusive_bootstrap():
     deadline = time.monotonic() + LOCK_SECONDS
     # The journal lives outside PostgreSQL. Keep a lock on its local volume as
     # well, so a client that loses its DB session cannot race its successor's write.
-    with STATE.with_suffix(".lock").open("a") as journal_lock:
+    fd = os.open(
+        STATE.with_suffix(".lock"), os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600
+    )
+    with os.fdopen(fd, "a") as journal_lock:
         while True:
             try:
                 fcntl.flock(journal_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -131,7 +166,7 @@ def check_target(state):
     # The first recorded step creates no institution, so an interrupted run still
     # has its state. Institutions without state mean lost state or a foreign database.
     if not state.steps and Institution.objects.exists():
-        raise SystemExit("Bootstrap recusado: há dados, mas não há estado da demo.")
+        raise StateMismatch(MISMATCH)
 
 
 def create_user(email, variable, **fields):
@@ -139,17 +174,6 @@ def create_user(email, variable, **fields):
     if not User.objects.filter(email=email).exists():
         User.objects.create_user(email, os.environ[variable], **fields)
     return {"email": email}
-
-
-@contextmanager
-def api_token(user):
-    """Use a token for this run and remove it only if this run created it."""
-    token, created = Token.objects.get_or_create(user=user)
-    try:
-        yield token.key
-    finally:
-        if created:
-            token.delete()
 
 
 def create_assistant(institution, data):
@@ -167,21 +191,36 @@ def create_assistant(institution, data):
     return {"id": item.pk, "public_id": str(item.public_id)}
 
 
-def create_document(token, institution, assistant, path, name):
+def authenticated_request(user, method, path, data=None):
+    """Dispatch the existing view in-process, with no credential to persist."""
+    factory = APIRequestFactory()
+    request = getattr(factory, method)(path, data, HTTP_HOST="localhost")
+    if user.is_active:
+        force_authenticate(request, user=user)
+    view = resolve(path)
+    return view.func(request, *view.args, **view.kwargs)
+
+
+def create_document(admin, institution, assistant, path, name):
     document, _ = Document.objects.get_or_create(
         institution=institution, assistant_id=assistant["id"], name=name
     )
-    document_id = document.pk
-    # 409 means an interrupted run had already attached the file.
-    status, _ = request(
-        "POST",
-        f"/api/documents/{document_id}/file/",
-        token=token,
-        file=(path.name, path.read_bytes()),
+    response = authenticated_request(
+        admin,
+        "post",
+        f"/api/documents/{document.pk}/file/",
+        {
+            "file": SimpleUploadedFile(
+                path.name, path.read_bytes(), content_type="text/plain"
+            )
+        },
     )
-    if status not in (201, 409):
-        raise RuntimeError(f"Envio de {path.name} retornou {status}.")
-    return {"id": document_id}
+    # An interrupted run may have attached the file before advancing the journal.
+    if response.status_code != 201 and not (
+        response.status_code == 409 and hasattr(document, "file")
+    ):
+        raise RuntimeError(f"Envio de {path.name} retornou {response.status_code}.")
+    return {"id": document.pk}
 
 
 def seed(require_lock):
@@ -221,25 +260,29 @@ def seed(require_lock):
         if not pending:
             continue
         admin = User.objects.get(email=f"admin@{key}.example")
-        with api_token(admin) as token:
-            assistant = state.once(
-                f"{key}/assistant",
-                lambda: create_assistant(institution, data["assistant"]),
+        assistant = state.once(
+            f"{key}/assistant",
+            lambda: create_assistant(institution, data["assistant"]),
+        )
+        for filename, name in data["documents"].items():
+            state.once(
+                f"{key}/{filename}",
+                lambda: create_document(
+                    admin, institution, assistant, DOCUMENTS / key / filename, name
+                ),
             )
-            for filename, name in data["documents"].items():
-                state.once(
-                    f"{key}/{filename}",
-                    lambda: create_document(
-                        token, institution, assistant, DOCUMENTS / key / filename, name
-                    ),
-                )
     print("Dados fictícios prontos.")
 
 
-def main():
+def main(mode=None):
     try:
         with exclusive_bootstrap() as require_lock:
-            seed(require_lock)
+            if mode in ("--initialize", "--adopt"):
+                initialize(mode)
+            else:
+                seed(require_lock)
+    except (StateMismatch, OSError):
+        raise SystemExit(MISMATCH) from None
     except (OperationalError, InterfaceError):
         raise SystemExit(
             "Bootstrap interrompido: sessão PostgreSQL indisponível."
@@ -247,4 +290,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
