@@ -1,86 +1,154 @@
 # Demonstração local do Clarus
 
-Ambiente local com duas instituições fictícias e um provider sintético. Não usa AWS, IA paga nem dados reais. Não serve para produção.
+Duas instituições fictícias, documentos de exemplo e um provider sintético. A demonstração usa HTTP em loopback e foi validada com Docker rootless. Ela serve para exercitar a operação e os fluxos manuais em uma máquina local.
 
-## Iniciar
+## Pré-requisitos
 
-Requisitos: Docker com Compose, Bash, Git, Python 3 e as portas 18080 e 18081 livres. Se o Docker do usuário for rootless, execute antes `export DOCKER_CONTEXT=rootless`.
+- Linux, Docker Engine rootless com contexto local `rootless` e Docker Compose. A configuração de rede e as interfaces foram verificadas com Engine 29.10.1 e Compose 5.8.1.
+- Bash, Git, GNU Coreutils e Python 3.10 ou posterior no host. O sistema de arquivos dos volumes deve informar a data de nascimento dos diretórios. As portas 18080 e 18081 devem estar livres para a demo principal. Use `DOCKER_CONTEXT=rootless` se selecionar o contexto no ambiente e deixe `DOCKER_HOST` vazio.
+- Estado local em `~/.local/state/clarus-demo/`, com diretório de modo 0700. Os arquivos locais e os cinco volumes Docker fazem parte da mesma instalação. Use um checkout no mesmo caminho durante seu ciclo de vida.
+- Para o teste de navegador, Node 22 ou posterior e Chrome ou Chromium. Prefira um perfil de navegador separado por instância porque cookies de localhost atravessam portas.
+
+## Operar
 
 ```sh
-deploy/demo/demo.sh up       # constrói, migra, cria os dados e inicia
+deploy/demo/demo.sh up
 deploy/demo/demo.sh status
-deploy/demo/demo.sh verify   # calibração, isolamento e respostas HTTP
-deploy/demo/demo.sh down     # para e preserva os dados
+deploy/demo/demo.sh verify
+deploy/demo/demo.sh down
 ```
 
-`up` pode ser repetido. O bootstrap mantém as etapas já registradas e preserva edições e exclusões manuais. O PostgreSQL serializa a carga por banco e o volume de estado protege o arquivo de progresso durante a operação. Uma segunda execução aguarda até 45 segundos por exclusividade. Em caso de interrupção, execute `up` novamente para retomar.
+`up` valida o contexto, as portas e a identidade, aplica migrations e grants e aguarda as cargas. Cada etapa é indicada na saída. Um código diferente de zero indica falha. Interrompa e execute `up` novamente para retomar uma inicialização consistente. A exclusão de um documento ou a edição de um assistente após o bootstrap fica registrada como ação do operador, e as etapas concluídas não são repetidas.
 
-Para atualizar uma demo que ainda usa a rede anterior, execute `down` seguido de `up`. A troca refaz os contêineres e as redes. Preserve as opções padrão do `down` e o diretório de credenciais para reutilizar os cinco volumes.
+`status` lista o estado de cada carga, consulta o worker com um ping Celery e informa o progresso do journal. Uma demo parada tem código zero se o estado local está consistente. Uma demo ativa degradada ou divergente tem código diferente de zero. Com o banco parado, a identidade PostgreSQL fica marcada como não executada.
+
+`verify` lê o estado, confere portas, healthchecks, rotas internas, política HTTP, Widget, isolamento de leitura e calibração sintética. A saída indica reprovação e verificações não executadas. Os testes de escrita no navegador e a sonda ativa de egress são ensaios separados para instâncias descartáveis. A calibração espera os documentos iniciais disponíveis. Edições e exclusões manuais podem mudar seu resultado.
+
+`down` para os contêineres da demo e retém contêineres, redes, volumes, journal e credenciais. Use `up` para voltar com os mesmos dados.
+
+### Inicialização com volumes verificados
+
+O `up` fixa os cinco volumes num guarda Docker antes de preparar os contêineres. Confere os labels e metadados do objeto, a geração física do diretório e o dispositivo e inode montados. Confere os marcadores de uma instalação vinculada ou o estado vazio dos volumes de uma reconstrução. O Compose cria sem iniciar as cargas e usa `nocopy` em todos os volumes nomeados para impedir a cópia de conteúdo da imagem durante a criação. A ferramenta revê o inventário, as montagens e os IDs preparados antes de iniciar o PostgreSQL por ID. O guarda permanece registrado até o início dos demais serviços. Migrations e bootstrap usam as dependências já verificadas.
+
+Se a identidade não puder ser comprovada, preserve os volumes e os registros locais. Uma reconstrução parada antes da validação mantém o recibo e recusa gerar credenciais para o substituto. Após uma interrupção com os objetos originais presentes, repita `up`. Um recibo antigo sem a prova da geração física exige diagnóstico autorizado antes de reconstruir, pois o sistema de arquivos pode reutilizar inodes.
+
+### Perda de redes
+
+Os IDs de redes e contêineres pertencem ao inventário operacional. A identidade persistente combina instalação, credenciais, journal autenticado, PostgreSQL e volumes. Se uma rede sumir depois de `down`, execute `status` e depois `up`. O operador verifica primeiro a configuração Compose e os dados persistentes. Remove somente os contêineres parados com conexões obsoletas, por ID completo, e deixa o Compose recriar as redes esperadas. Novos IDs de rede são normais. Use `verify` após a recuperação.
+
+Uma rede reservada precisa ter a origem Compose, a bridge, as opções de isolamento e as conexões esperadas. Label divergente, topologia diferente ou conexão com um recurso externo interrompe a operação. Preserve o inventário para diagnóstico. Se o reset indicar que o PostgreSQL está sem rede válida, recupere as redes com `up` antes de autorizar o reset.
 
 | Endereço | Conteúdo |
 | --- | --- |
 | <http://localhost:18080/login/> | Login, Chat e Painel |
 | <http://localhost:18080/admin/> | Django Admin |
-| <http://localhost:18081/> | Sites externos fictícios com o Widget |
+| <http://localhost:18081/> | Sites externos fictícios com Widget |
 
-Use `localhost`. O endereço `127.0.0.1` é recusado pelo Clarus, e nele o Widget fica bloqueado.
+Use `localhost` no navegador. A aplicação recusa o Host `127.0.0.1`.
 
-## Credenciais
+### Credenciais e diagnóstico
 
-O primeiro `up` gera senhas aleatórias em `~/.local/state/clarus-demo/` (ou em `CLARUS_DEMO_HOME`), com acesso só do usuário local:
-
-```sh
-cat ~/.local/state/clarus-demo/credentials.txt
-```
-
-Guarde também `demo.env`: sem ele, os volumes existentes ficam inacessíveis. O arquivo mostra as senhas iniciais e não acompanha trocas posteriores.
+Consulte `~/.local/state/clarus-demo/credentials.txt` localmente para ver as senhas iniciais. O arquivo `demo.env` guarda as credenciais de acesso aos serviços. Guarde cópias protegidas de ambos e de `identity.json` junto com o backup autenticado. Trate os arquivos e os dados de backup como segredos.
 
 | Conta | Papel |
 | --- | --- |
-| `admin@universidade.example`, `admin@empresa.example` | Administração da instituição |
-| `member@universidade.example`, `member@empresa.example` | Membro, só com o Chat |
+| `admin@universidade.example` e `admin@empresa.example` | Administração da instituição |
+| `member@universidade.example` e `member@empresa.example` | Membro com acesso ao Chat |
 | `operador@demo.example` | Django Admin, sem instituição |
 
-## Roteiro
+Para adotar uma E1 válida, inventarie a instalação, preserve credenciais e dados e mantenha o projeto, o checkout e as portas originais. Execute `up` da E2 apenas quando a adoção estiver autorizada. A primeira execução verifica o journal completo, as instituições registradas, o acesso PostgreSQL e a origem Compose. Em caso de interrupção, preserve o marcador e execute `up` no mesmo alvo. A adoção registra um comentário no banco e passa a autenticar o journal em `state`. Uma E1 com journal incompleto ou âncoras alteradas exige diagnóstico. Depois da adoção, execute `verify`, pare a demo e crie um backup autenticado.
 
-1. Entre como `admin@universidade.example`. No Chat, pergunte "Qual é o horário de atendimento?". A resposta cita 8h às 20h e mostra a fonte.
-2. Pergunte "A biblioteca abre aos sábados?". Não há informação suficiente.
-3. No Painel, em Documentos, envie `deploy/demo/documents/upload/universidade-biblioteca.txt`. Use o botão de atualizar até aparecer "Pronto" e repita a pergunta.
-4. Avalie uma resposta, reabra a conversa e veja a avaliação em Feedbacks.
-5. Pergunte "Quantos dias de férias eu tenho?". A Universidade não conhece os documentos da Empresa.
-6. Entre como `admin@empresa.example`. A pergunta do passo 1 agora cita 9h às 17h, e a do passo 5 é respondida.
-7. Abra <http://localhost:18081/> e use o Widget de cada instituição.
+Em caso de `DEMO_STATE_MISMATCH`, preserve os recursos e confira banco, credenciais, marcador e journal da mesma instalação. `DEMO_VOLUME_MISMATCH` indica ausência ou substituição de um objeto de volume. Se a demo legada tiver um token administrativo, confirme sua origem com o operador antes de revogá-lo. O bootstrap e o verify da E2 executam as verificações autenticadas em processo, sem emitir tokens.
 
-**Criar assistentes:** o Painel edita assistentes, mas não tem tela para criá-los. Entre no Django Admin como operador, abra Assistants e adicione um, escolhendo a instituição. Para usar o Widget nele, habilite-o e informe a origem `http://localhost:18081`. A página externa mostra só os assistentes iniciais.
+### Backup e restauração
 
-## Limites
-
-- **As respostas não vêm de uma IA.** O provider compara palavras e uma pequena lista de sinônimos, e cita uma linha do documento. Toda resposta gerada começa com "[Resposta sintética da demonstração, sem IA real]". Ele não mostra a qualidade semântica de um LLM.
-- Paráfrases fora da lista falham. Exemplo conhecido: "Quantos dias por semana posso trabalhar de casa?" não encontra a política de trabalho remoto.
-- Textos longos ou de outros assuntos são encontrados com menos precisão. Prefira arquivos curtos, como os de `documents/upload/`.
-- As métricas de Analytics bloqueadas por governança continuam bloqueadas.
-- Os limites de uso reais continuam ativos, como 10 mensagens por minuto no Chat e 5 logins por minuto.
-- A API mantém `DEBUG=True` no ambiente local. As respostas de erro técnico da demo exibem mensagens fixas, sem dados da requisição, settings, valores de exceções ou variáveis locais.
-- Somente `ingress` publica as portas em loopback. API, página externa, worker, reconciliador, PostgreSQL, broker e cache participam apenas da bridge interna em modo `isolated`. O relay escuta na interface `browser` e liga portas fixas aos dois serviços HTTP na bridge interna. Ele transporta HTTP, inclusive requisições autenticadas, sem registrar conteúdo ou receber credenciais dos serviços. O Compose desabilita o encaminhamento IPv4 no namespace do próprio relay (`net.ipv4.ip_forward=0`).
-- E-mails não são enviados. Ficam em `/tmp/clarus-demo-mail` no container da API e somem com ele.
-
-## Verificação no navegador
-
-Exige Node 22 ou mais novo e Chrome ou Chromium. Acrescenta documentos, conversas e um assistente aos dados da demo.
+Use a mesma identificação e as mesmas portas da instalação em todos os comandos. Exemplo para a demo principal:
 
 ```sh
+deploy/demo/demo.sh down
+deploy/demo/demo.sh --backup-directory "$HOME/backups/clarus-snapshot" backup
+# Após perda de volume, com a demo parada e os metadados locais preservados
+deploy/demo/demo.sh --backup-directory "$HOME/backups/clarus-snapshot" restore
+deploy/demo/demo.sh up
+deploy/demo/demo.sh verify
+```
+
+Crie o diretório pai antes do backup. O diretório final deve ser novo, absoluto e externo ao checkout e ao estado local. O comando valida PostgreSQL e journal, arquiva os cinco volumes e autentica o manifesto com as credenciais existentes. O manifesto associa as somas dos arquivos ao projeto, à identidade da instalação, ao banco e ao Compose. A captura é offline. Se a captura for interrompida antes de escrever o manifesto, inicie outro backup em um diretório novo.
+
+Para restaurar, confira o inventário e digite literalmente `RESTORE <projeto>`. A demo principal exige terminal interativo. `restore` valida a assinatura, o conjunto de arquivos, as credenciais e a identidade. Volumes ausentes podem ser recriados. Volumes existentes precisam estar vazios ou corresponder ao conteúdo do mesmo snapshot. O procedimento recusa dados divergentes e serviços ativos. Para um volume vazio, extrai em um diretório temporário no próprio volume e publica as entradas sem sobrescrever arquivos. Depois valida os dados restaurados, os marcadores, o journal assinado e o cluster físico. O `up` seguinte testa as credenciais PostgreSQL, o OID e o comentário do banco antes das migrations. Execute `verify` para concluir.
+
+Em uma interrupção, preserve `restore.json` e retome com o mesmo backup e uma nova confirmação. O plano bloqueia outros comandos até terminar. Preserve o plano e o inventário se um volume divergir. Os tarballs antigos sem manifesto autenticado continuam úteis como cópias de dados, mas não fornecem prova para revincular volumes recriados. O procedimento cobre a mesma instalação com a configuração e os metadados originais. Ele não migra dados para outro projeto e não mescla snapshots com volumes que receberam novas gravações. Arquivos especiais e links estão fora do formato suportado.
+
+O volume pode conter o diretório temporário do plano ou sua variante com o sufixo `.cleanup`. Depois de publicar e conferir o conteúdo, o guarda troca o nome do diretório de forma atômica e conclui a limpeza. Na retomada, a ferramenta confere novamente o conteúdo contra o arquivo autenticado antes de apagar temporários remanescentes. Isso também permite retomar a limpeza antiga com `ready` ausente quando o conteúdo publicado é integralmente verificável. Preserve diretórios desconhecidos e metadados divergentes para diagnóstico. A ferramenta recusa reconstruir conteúdo divergente ou descartar um temporário sem prova.
+
+O próximo comando recolhe o guarda temporário registrado em `guard.json` após uma interrupção. Mantenha o arquivo até a retomada e evite iniciar serviços pelo Compose diretamente durante uma captura ou restauração.
+
+## Instância descartável e reset
+
+Escolha um ID alfanumérico minúsculo e duas portas diferentes das portas principais. Use o mesmo ID e as mesmas portas em todos os comandos. Neste exemplo, o projeto é `clarus-demo-test-ensaio`, e seu estado fica em `~/.local/state/clarus-demo-instances/ensaio/`.
+
+```sh
+deploy/demo/demo.sh --instance ensaio --ports 18180 18181 up
+deploy/demo/demo.sh --instance ensaio --ports 18180 18181 status
+deploy/demo/demo.sh --instance ensaio --ports 18180 18181 verify
+deploy/demo/demo.sh --instance ensaio --ports 18180 18181 down
+deploy/demo/demo.sh --instance ensaio --ports 18180 18181 reset
+```
+
+Revise o inventário apresentado. Digite literalmente `RESET clarus-demo-test-ensaio` para autorizar a perda de dados. Entrada vazia, EOF ou qualquer texto diferente recusa o reset. Somente uma instância descartável identificada aceita a confirmação via stdin sem terminal interativo.
+
+O reset exige uma identidade E2 vinculada com os marcadores de volume gravados por `up`. Verifica a origem Compose, redes, montagens, volumes, banco e diretório e recusa recursos compartilhados. Para conferir um banco parado, inicia temporariamente apenas o PostgreSQL já identificado e volta a pará-lo. O reset remove contêineres e redes por ID completo. Um contêiner de guarda sem rede, com raiz somente leitura e sem acesso ao socket Docker, mantém os cinco volumes montados. Após conferir metadados, inode montado e marcadores, o guarda esvazia os dados pelo descritor de cada volume. Os cinco objetos Docker ficam retidos e vazios. A semântica atual foi preservada para auditoria. A ratificação formal da diferença em relação à D59 original permanece pendente de registro primário.
+
+Se a operação for interrompida, mantenha `reset.json` e o guarda da operação. Use `status` para diagnóstico. Repita `reset` e confirme novamente quando o inventário corresponder ao plano. A retomada exige os mesmos cinco volumes, aceita a ausência de contêineres ou redes já removidos e só aceita a ausência de um marcador em volume vazio.
+
+Se um volume do plano estiver ausente, substituído, com label divergente ou inacessível ao guarda, preserve o plano, o recibo e o inventário. Se o objeto original estiver apenas temporariamente indisponível, resolva o acesso ao mesmo objeto antes de retomar. Se a prova original se perdeu, a ferramenta bloqueia esse alvo. Solicite uma operação de recuperação autorizada a partir do backup e da identidade preservados, ou use uma instância independente. Criar um substituto, editar o plano ou iniciar os serviços diretamente pode afetar dados alheios. Um backup compatível suporta `restore` após perda de volume de uma instalação vinculada, sem um reset pendente.
+
+Planos anteriores ao guarda exigem revisão antes de qualquer remoção. A proteção do Docker impede remover o volume enquanto houver referência registrada. Ela pressupõe que outro operador do daemon preserve o guarda e use a API do Docker, sem manipular os diretórios do daemon ou escrever diretamente no volume durante a operação.
+
+Depois de `Reset concluído`, execute `up` com o mesmo alvo. O comando verifica o recibo local `reuse.json` e a identidade e o estado vazio dos cinco volumes. Em seguida gera novas credenciais e journal e carrega duas instituições, cinco usuários, dois assistentes e seis documentos. Para o projeto principal, o comando é `deploy/demo/demo.sh reset`, com confirmação `RESET clarus-demo` em terminal interativo.
+
+## Roteiro manual
+
+1. Abra o login e entre como `admin@universidade.example`. Abra o Painel e consulte o Assistente Acadêmico.
+2. Em Documentos, envie `deploy/demo/documents/upload/universidade-biblioteca.txt`. Atualize a lista até aparecer **Pronto**.
+3. No Chat, pergunte "Qual é o horário de atendimento?" e confira 8h às 20h e a fonte. Pergunte "A biblioteca abre aos sábados?" para consultar o documento enviado.
+4. Pergunte "Quantos dias de férias eu tenho?" para verificar a resposta de contexto insuficiente. Reabra a conversa pelo histórico, avalie uma resposta e localize a avaliação em Feedbacks.
+5. Na página externa, abra o Widget da Universidade e faça uma pergunta presente nas fontes.
+6. Saia e entre como `admin@empresa.example`. Confira os documentos e o Assistente de RH. O horário de atendimento cita 9h às 17h, e a pergunta sobre férias encontra fonte própria. Consulte o resumo institucional e o estado dos indicadores bloqueados.
+7. No Django Admin, entre como `operador@demo.example`, abra **Assistants** e crie um assistente vinculado à instituição escolhida. Para habilitar o Widget, use a origem da página externa. A página de exemplo lista os dois assistentes iniciais.
+8. Use `down`, consulte `status`, execute `up` e confirme que o documento, a conversa, o feedback e o assistente adicional permanecem acessíveis com as mesmas credenciais.
+9. Execute `status` e `verify`. Em uma instância descartável, faça um reset, reconstrua com `up` e confira os novos dados iniciais e credenciais.
+
+### Automação de navegador e rede
+
+O navegador automatizado cria documentos, conversas, feedback e um assistente. Use uma instância descartável limpa.
+
+```sh
+CLARUS_DEMO_HOME="$HOME/.local/state/clarus-demo-instances/ensaio" \
+DEMO_API_PORT=18180 DEMO_HOST_PAGE_PORT=18181 \
 CLARUS_BROWSER=/usr/bin/google-chrome node deploy/demo/browser_check.mjs
 ```
 
-`verify` e este teste usam os nomes e senhas iniciais. Falham se eles forem alterados.
+- Para B1/B3, use `DOCKER_CONTEXT=rootless python3 deploy/demo/tests/egress_check.py --project clarus-demo-test-ensaio --lan IP_IPV4_DO_HOST`. O ensaio exige DNS no host, `nsenter` e `ip`. Confirma controles positivos TCP/UDP, isolamento de egress e encaminhamento IPv4/IPv6 no namespace descartável.
+- Para B2, execute `http_check.py --project clarus-demo-test-ensaio --port 18180 --env-file CAMINHO_CANÔNICO_DEMO_ENV` com o override descartável de Gunicorn `fixtures:application`, `PYTHONPATH=/opt/clarus-demo/tests:/opt/clarus-demo:/app` e `CLARUS_E1_FIXTURE=disposable-synthetic`. Recrie a API com a configuração da demo após o ensaio.
+- Para N1/N2, `bootstrap_check.py --project clarus-demo-test-ensaio --env-file CAMINHO_CANÔNICO_DEMO_ENV --scenario pair` ou `crash` requer PostgreSQL migrado, grants aplicados, journal E2 vazio e API ativa. Use bases descartáveis independentes para os cenários. No banco completado pelo ensaio `crash`, execute `session-loss` e depois `preserve` para exercitar a perda de sessão e as alterações manuais.
 
+Override B2 para o segundo arquivo `-f` do Compose, somente na instância descartável:
 
-## Provas de remediação E1
+```yaml
+services:
+  api:
+    command: [gunicorn, --config, /app/gunicorn.conf.py, "fixtures:application"]
+    environment:
+      PYTHONPATH: /opt/clarus-demo/tests:/opt/clarus-demo:/app
+      CLARUS_E1_FIXTURE: disposable-synthetic
+```
 
-Execute estes testes exclusivamente em um projeto Compose descartável com nome `clarus-demo-test-<id>`, portas distintas, volumes próprios e arquivo de credenciais sintéticas fora do repositório. Os controles de rede foram verificados no Docker Engine rootless 29.10.1 e Compose 5.8.1. Use `DEMO_API_PORT` e `DEMO_HOST_PAGE_PORT` no ambiente do Compose e do teste de navegador para as portas do projeto. O `demo.sh` continua operando o projeto original.
+## Limites
 
-- `python3 deploy/demo/tests/egress_check.py --project "$project" --lan "$TEST_LAN_IP"` exige um IP IPv4 do host e resolução externa disponível no host. O controle positivo confirma SYN, conexão TCP e UDP no observador descartável fora da bridge interna. A ausência de observador, listener LAN ou DNS de controle falha o teste. A prova verifica as sete cargas, o DNS interno, o gateway do frontend, outra rede Docker, o IP direto da LAN e as tentativas de encaminhamento a um destino arbitrário. Para B3, o mesmo teste verifica o sysctl efetivo e as interfaces IPv6. Ele usa `nsenter` e `ip` no host rootless para preparar rotas IPv4 temporárias apenas entre os namespaces descartáveis e um observador sintético. Os clientes usam sockets convencionais nos namespaces de broker e cache, com UID 0 e `CAP_NET_RAW` efetiva. O teste falha se a sonda ou os controles positivos não puderem ser executados.
-- `python3 deploy/demo/tests/http_check.py --project "$project" --port "$DEMO_API_PORT" --env-file "$fixture_env"` usa credenciais identificáveis com prefixo `e1fixture`. Para criar os erros controlados, adicione em um override descartável da API um comando Gunicorn com `fixtures:application`, `PYTHONPATH=/opt/clarus-demo/tests:/opt/clarus-demo:/app` e `CLARUS_E1_FIXTURE=disposable-synthetic`. O fixture recusa as portas da demo original. Recrie a API com o Compose normal depois do ensaio.
-- `python3 deploy/demo/tests/bootstrap_check.py --project "$project" --env-file "$fixture_env" --scenario pair` exige a base nova já migrada, grants aplicados, volume de estado inicializado e API ativa. Use uma segunda base nova para `--scenario crash`. No ambiente desse segundo ensaio, execute `--scenario session-loss` para o teste de timeout e sessão interrompida e depois `--scenario preserve` para verificar as modificações manuais.
-
-A remediação cobre B1, B2, B3 e N1. A redução de capabilities do Valkey fica como hardening separado. Alterar o usuário requer validar inicialização e propriedade dos dados AOF em volumes preexistentes. Permanecem documentados N2, token administrativo retido após SIGKILL, N3, traceback diante de base recriada com o volume de estado antigo, N4, respostas que mostram apenas títulos em parte do holdout, N5, saudação cortada no Widget, e N6, ausência de `X-Content-Type-Options` nos estáticos.
+- O provider sintético compara palavras e um vocabulário pequeno. O prefixo `[Resposta sintética da demonstração, sem IA real]` identifica a saída. Paráfrases fora do vocabulário e documentos longos reduzem a qualidade. N4 registra respostas que trazem somente o título em parte do holdout.
+- A criação de assistentes acontece no Django Admin. As métricas de Analytics bloqueadas por governança continuam bloqueadas. Os limites de login e Chat continuam ativos.
+- N5 registra a saudação cortada no Widget. N6 registra a ausência de `X-Content-Type-Options` nos estáticos.
+- O ambiente tem HTTP local e nenhum domínio público. Somente o ingress publica portas em loopback. As cargas usam a bridge interna isolada. O relay liga portas fixas, tem encaminhamento IPv4 desabilitado e transporta HTTP autenticado. A API usa `DEBUG=True` com relatórios sanitizados. Esses controles pertencem à demonstração local e não constituem prova de segurança de produção.
+- Docker rootful está fora da validação. O Valkey ainda executa com privilégios elevados. A recuperação de documentos em `PROCESSING` segue as limitações históricas do reconciliador.
+- E-mails ficam em `/tmp/clarus-demo-mail` dentro do contêiner da API e desaparecem quando ele é removido.

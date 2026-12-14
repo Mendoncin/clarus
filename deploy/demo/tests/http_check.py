@@ -4,6 +4,7 @@ import argparse
 import base64
 import html
 import http.client
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -20,9 +21,16 @@ def main():
         not re.fullmatch(r"clarus-demo-test-[a-z0-9]+", args.project)
         or args.port == 18080
     ):
-        parser.error("Use a disposable E1 project and its dedicated port.")
+        parser.error("Use a disposable demo project and its dedicated port.")
     values = [line.split("=", 1)[1] for line in args.env_file.read_text().splitlines()]
-    assert values and all(value.startswith("e1fixture") for value in values)
+    if not values or not all(value.startswith("e1fixture") for value in values):
+        instance = args.project.removeprefix("clarus-demo-test-")
+        state = Path.home() / ".local/state/clarus-demo-instances" / instance
+        if args.env_file != state / "demo.env" or args.env_file.is_symlink():
+            parser.error("Use the canonical E2 disposable credentials.")
+        identity = json.loads((state / "identity.json").read_text())
+        if identity["project"] != args.project or identity["ports"][0] != args.port:
+            parser.error("The E2 identity and port do not match.")
     marker = "e1fixture-private:/+%&<>"
     variants = {
         form.encode()

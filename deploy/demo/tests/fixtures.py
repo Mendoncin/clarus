@@ -80,6 +80,14 @@ def bootstrap_probe(identity, mode):
     def observed_once(state, key, create):
         if mode == "pause" and key == "universidade/assistant":
             pause()
+        if mode == "upload" and key == "universidade/matricula.txt":
+
+            def after_upload():
+                result = create()
+                pause()
+                return result
+
+            return once(state, key, after_upload)
         return once(state, key, create)
 
     if mode == "timeout":

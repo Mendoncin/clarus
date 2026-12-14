@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -71,6 +72,7 @@ with connection.cursor() as cursor:
     cursor.execute("SELECT current_database()")
     assert cursor.fetchone() == ("clarus_local",)
 import json
+import os
 steps = json.loads(bootstrap.STATE.read_text())
 assert Assistant.objects.filter(pk=steps["universidade/assistant"]["id"]).update(name="Edited by fixture")
 bootstrap.Document.objects.filter(pk=steps["universidade/matricula.txt"]["id"]).delete()
@@ -185,7 +187,7 @@ import bootstrap
 bootstrap.Institution.objects.create(slug="e1-foreign-fixture", name="Foreign fixture")
 """)
     refused = boot(check=False)
-    assert refused.returncode != 0 and "há dados, mas não há estado" in refused.stderr
+    assert refused.returncode != 0 and "DEMO_STATE_MISMATCH" in refused.stderr
     assert counts() == [1, 0, 0, 0, 0]
     cmd(
         "exec",
@@ -204,23 +206,30 @@ bootstrap.Institution.objects.create(slug="e1-foreign-fixture", name="Foreign fi
     )
     print("Invalid database settings and foreign data without a journal were refused.")
 
+    crashes = args.scenario in ("crash", "upload-crash")
+    upload = args.scenario == "upload-crash"
+    partial = [1, 3, 1, 1, 1] if upload else [1, 3, 0, 0, 1]
     with ExitStack() as stack:
-        first = start(stack, "first", "pause")
+        first = start(stack, "first", "upload" if upload else "pause")
         wait_for(lambda: marker(first, first, "paused"))
-        assert counts() == [1, 3, 0, 0, 1], "Unexpected partial state or advisory lock"
+        assert counts() == partial, "Unexpected partial state or advisory lock"
+        # In E1 this barrier followed creation of an institutional admin token.
+        verify(
+            "import bootstrap; from rest_framework.authtoken.models import Token; assert not Token.objects.exists()"
+        )
         others = [start(stack, "second", "continue")]
-        if args.scenario == "crash":
+        if crashes:
             others.append(start(stack, "third", "continue"))
         for item in others:
             wait_for(lambda: marker(first, item, "started"))
         assert all(not marker(first, item, "exclusive") for item in others)
-        assert counts() == [1, 3, 0, 0, 1]
-        if args.scenario == "crash":
+        assert counts() == partial
+        if crashes:
             run("docker", "kill", "--signal", "KILL", first)
         else:
             run("docker", "exec", first, "touch", f"/state/test-{first}.release")
         for item in [first, *others]:
-            expected = "137" if item == first and args.scenario == "crash" else "0"
+            expected = "137" if item == first and crashes else "0"
             assert run("docker", "wait", item).stdout.strip() == expected
             output = run("docker", "logs", item)
             assert not any(
@@ -229,6 +238,12 @@ bootstrap.Institution.objects.create(slug="e1-foreign-fixture", name="Foreign fi
         assert counts() == [2, 5, 2, 6, 0]
     boot()
     assert counts() == [2, 5, 2, 6, 0]
+    verify("""
+import bootstrap
+from rest_framework.authtoken.models import Token
+assert not Token.objects.exists()
+""")
+    print("No administrative token at the former emission boundary or after recovery.")
     print(
         f"{len(others) + 1} concurrent bootstraps, partial rows, {args.scenario} and repeat: 2/5/2/6, no advisory locks."
     )
@@ -240,19 +255,31 @@ def main():
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument(
         "--scenario",
-        choices=("pair", "crash", "session-loss", "preserve"),
+        choices=("pair", "crash", "upload-crash", "session-loss", "preserve"),
         required=True,
     )
     args = parser.parse_args()
     if not re.fullmatch(r"clarus-demo-test-[a-z0-9]+", args.project):
         parser.error("Use an exclusive disposable project.")
+    state = (
+        Path.home()
+        / ".local/state/clarus-demo-instances"
+        / args.project.removeprefix("clarus-demo-test-")
+    )
+    if args.env_file != state / "demo.env" or args.env_file.is_symlink():
+        parser.error("Use the canonical disposable instance credentials.")
+    identity = json.loads((state / "identity.json").read_text())
+    if identity["project"] != args.project or identity["phase"] != "bound":
+        parser.error("Use a bound disposable E2 instance.")
+    os.environ.update(
+        DEMO_IMAGE="clarus:" + args.project,
+        DEMO_INSTALLATION_ID=identity["installation"],
+        DEMO_API_PORT=str(identity["ports"][0]),
+        DEMO_HOST_PAGE_PORT=str(identity["ports"][1]),
+    )
     args.secrets = [
         line.split("=", 1)[1] for line in args.env_file.read_text().splitlines()
     ]
-    if not args.secrets or not all(
-        value.startswith("e1fixture") for value in args.secrets
-    ):
-        parser.error("Use dedicated synthetic credentials.")
     exercise(args)
 
 
