@@ -17,6 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import demo_backup  # noqa: E402
 import volume_tool  # noqa: E402
+from demo_identity import (  # noqa: E402
+    StateMismatch,
+    atomic_json,
+    matches_volume_generation,
+    read_journal,
+    volume_generation,
+    write_journal,
+)
 from lifecycle import CONFIG, NOCOPY_CONFIGS, Demo, Failure, digest  # noqa: E402
 from volume_guard import GuardError, VolumeGuard  # noqa: E402
 
@@ -46,6 +54,111 @@ class LifecycleRemediationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(Failure, "geração física"):
             Demo.base_matches(demo, {"volume": volumes})
+
+    def test_legacy_volume_device_is_historical_but_birth_and_inventory_must_match(
+        self,
+    ):
+        name = "demo_media"
+        volumes = {name: ["creation", 27, {"project": "demo"}]}
+        previous = {name: [1, "birth"]}
+        observed = {name: [2, "birth"]}
+        demo = SimpleNamespace(
+            identity={"volume": volumes, "volume_birth": previous},
+            volume_birth=Mock(return_value=observed),
+        )
+        Demo.base_matches(demo, {"volume": volumes})
+        self.assertEqual(demo.identity["volume_birth"], previous)
+        for different in (
+            ["later creation", 27, {"project": "demo"}],
+            ["creation", 28, {"project": "demo"}],
+            ["creation", 27, {"project": "other"}],
+        ):
+            with self.subTest(different=different):
+                with self.assertRaisesRegex(
+                    Failure, "volumes ausentes ou substituídos"
+                ):
+                    Demo.base_matches(demo, {"volume": {name: different}})
+        demo.volume_birth.return_value = {name: [2, "different birth"]}
+        with self.assertRaisesRegex(Failure, "geração física"):
+            Demo.base_matches(demo, {"volume": volumes})
+
+    def test_generation_format_rejects_missing_malformed_and_changed_proofs(self):
+        current = {"demo_media": [7, "birth"], "demo_state": [7, "state birth"]}
+        proof = volume_generation(current)
+        self.assertEqual(
+            proof,
+            {
+                "version": 2,
+                "births": {"demo_media": "birth", "demo_state": "state birth"},
+            },
+        )
+        self.assertTrue(
+            matches_volume_generation(proof, {k: [8, v[1]] for k, v in current.items()})
+        )
+        for incorrect in (
+            None,
+            {},
+            {"version": 3, "births": proof["births"]},
+            {"version": 2, "births": {"demo_media": "birth"}},
+            {"version": 2, "births": proof["births"] | {"demo_media": "new"}},
+            {"demo_media": ["7", "birth"], "demo_state": [7, "state birth"]},
+        ):
+            with self.subTest(incorrect=incorrect):
+                self.assertFalse(matches_volume_generation(incorrect, current))
+
+    def test_receipt_uses_live_observation_after_device_renumbering(self):
+        demo = Demo.__new__(Demo)
+        demo.project = "demo"
+        demo.reuse = self.root / "reuse.json"
+        volumes = {
+            f"demo_{key}": ["creation", 27, {}]
+            for key in ("postgres", "broker", "cache", "media", "state")
+        }
+        current = {name: [2, name] for name in volumes}
+        demo.volume_birth = Mock(return_value=current)
+        inventory = {"volume": volumes, "container": {}, "network": {}}
+        receipt = {"project": demo.project, "volumes": volumes}
+        for generation in (
+            {name: [1, name] for name in volumes},
+            volume_generation(current),
+        ):
+            atomic_json(demo.reuse, receipt | {"volume_birth": generation})
+            before = demo.reuse.read_bytes()
+            self.assertEqual(demo.reuse_proof(inventory), (volumes, current))
+            self.assertEqual(demo.reuse.read_bytes(), before)
+        atomic_json(demo.reuse, receipt)
+        with self.assertRaisesRegex(Failure, "Recibo sem prova"):
+            demo.reuse_proof(inventory)
+
+    def test_filesystem_without_birth_is_rejected(self):
+        demo = SimpleNamespace(docker_root=self.root, run=Mock(return_value="2 27 -"))
+        with self.assertRaisesRegex(Failure, "Geração física não comprovada"):
+            Demo.volume_birth(demo, {"demo_media": ["creation", 27, {}]})
+
+    def test_journal_and_database_still_require_installation_identity(self):
+        journal = self.root / "demo-state.json"
+        steps = {"operator": {"email": "operador@demo.example"}}
+        write_journal(journal, "known", steps, "secret")
+        self.assertEqual(read_journal(journal, "known", "secret"), steps)
+        with self.assertRaises(StateMismatch):
+            read_journal(journal, "foreign", "secret")
+        journal.write_text(json.dumps(steps))
+        self.assertEqual(read_journal(journal, "", "", legacy=True), steps)
+        with self.assertRaises(StateMismatch):
+            read_journal(journal, "known", "secret")
+        demo = SimpleNamespace(
+            identity={"installation": "known", "database": ["cluster", "db"]},
+            db_proof=lambda: [
+                "other cluster",
+                "db",
+                "clarus-demo:known",
+                True,
+                True,
+                True,
+            ],
+        )
+        with self.assertRaises(StateMismatch):
+            Demo.validate_database(demo)
 
     def test_only_reviewed_compose_transition_accepts_older_manifest(self):
         current = digest(CONFIG)
@@ -109,10 +222,13 @@ class LifecycleRemediationTests(unittest.TestCase):
             ),
             ExitStack() as stack,
         ):
-            with self.assertRaisesRegex(ValueError, "Identidade da montagem"):
-                volume_tool.open_mounts(
-                    {"media": [stat.st_dev, stat.st_ino + 1]}, stack
-                )
+            for proof in (
+                [stat.st_dev, stat.st_ino + 1],
+                [stat.st_dev + 1, stat.st_ino],
+            ):
+                with self.subTest(proof=proof):
+                    with self.assertRaisesRegex(ValueError, "Identidade da montagem"):
+                        volume_tool.open_mounts({"media": proof}, stack)
 
     def test_failed_guard_inspection_releases_only_the_created_id(self):
         name = "testvol_media"

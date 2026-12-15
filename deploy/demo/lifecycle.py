@@ -26,8 +26,10 @@ from demo_identity import (
     StateMismatch,
     atomic_json,
     atomic_write,
+    matches_volume_generation,
     read_journal,
     sync_directory,
+    volume_generation,
 )
 from volume_guard import GuardError, VolumeGuard
 
@@ -563,9 +565,12 @@ class Demo:
             "DEMO_VOLUME_MISMATCH: volumes ausentes ou substituídos. "
             "Use restore com um backup autenticado da instalação.",
         )
-        if self.identity.get("volume_birth"):
+        if "volume_birth" in self.identity:
             require(
-                self.volume_birth(inventory["volume"]) == self.identity["volume_birth"],
+                matches_volume_generation(
+                    self.identity["volume_birth"],
+                    self.volume_birth(inventory["volume"]),
+                ),
                 "DEMO_VOLUME_MISMATCH: geração física dos volumes divergente.",
             )
 
@@ -668,14 +673,15 @@ class Demo:
             not detail,
             f"Reconstrução bloqueada, volumes retidos {detail}. Preserve o recibo e consulte o runbook.",
         )
+        observed = self.volume_birth(volumes)
         require(
-            receipt.get("volume_birth")
-            and receipt["volume_birth"] == self.volume_birth(volumes),
+            matches_volume_generation(receipt.get("volume_birth"), observed),
             "Recibo sem prova da geração dos volumes, ou prova divergente. Preserve o recibo.",
         )
-        return volumes, receipt["volume_birth"]
+        return volumes, observed
 
     def volume_birth(self, volumes):
+        """Observe device and birth together for checks within this invocation."""
         paths = [str(self.docker_root / "volumes" / name / "_data") for name in volumes]
         evidence = self.run(
             ["env", "TZ=UTC", "stat", "--printf=%d %i %w\\n", *paths],
@@ -1050,7 +1056,12 @@ class Demo:
                         self.identity["phase"] == "new", "Prova dos volumes ausente."
                     )
                     volumes = self.provision_volumes()
-            birth = self.identity.get("volume_birth") or self.volume_birth(volumes)
+            birth = self.volume_birth(volumes)
+            if "volume_birth" in self.identity:
+                require(
+                    matches_volume_generation(self.identity["volume_birth"], birth),
+                    "DEMO_VOLUME_MISMATCH: geração física dos volumes divergente.",
+                )
 
         def verify():
             current = self.inventory()
@@ -1075,10 +1086,10 @@ class Demo:
             else:
                 guard.run(verify, "pin")
             if self.identity is None:
-                self.new_identity(volumes=volumes, birth=birth)
+                self.new_identity(volumes=volumes, birth=volume_generation(birth))
             elif "volume_birth" not in self.identity:
                 self.identity["volume"] = volumes
-                self.identity["volume_birth"] = birth
+                self.identity["volume_birth"] = volume_generation(birth)
                 self.save_identity()
             self.up_with_volumes(guard, verify)
 
@@ -1462,6 +1473,7 @@ class Demo:
 
     def reset(self, inventory):
         directory = self.directory_id() if self.home.exists() else None
+        birth = self.volume_birth(inventory["volume"]) if inventory["volume"] else {}
         if not self.plan.exists():
             require(
                 self.identity and self.identity["phase"] == "bound",
@@ -1503,7 +1515,7 @@ class Demo:
                 "config": digest(CONFIG),
                 "installation": self.identity["installation"],
                 "resources": inventory,
-                "volume_birth": self.volume_birth(inventory["volume"]),
+                "volume_birth": volume_generation(birth),
                 "local": self.local_snapshot(),
                 "guard": secrets.token_hex(12),
                 "image": self.image_id(),
@@ -1532,6 +1544,11 @@ class Demo:
                     "Instalação substituída.",
                 )
         self.require_config(plan["config"])
+        if "volume_birth" in plan:
+            require(
+                matches_volume_generation(plan["volume_birth"], birth),
+                "Geração física dos volumes do plano diverge. Preserve o plano.",
+            )
         local = self.local_snapshot()
         self.assert_subset(
             inventory | {"local": local}, plan["resources"] | {"local": plan["local"]}
@@ -1568,7 +1585,7 @@ class Demo:
             plan_identity = self.plan_proof()
         try:
             require(self.plan_proof() == plan_identity, "Plano de reset substituído.")
-            self.remove(plan)
+            self.remove(plan, birth)
         except (Failure, GuardError, OSError) as error:
             detail = (
                 str(error)
@@ -1580,7 +1597,7 @@ class Demo:
             ) from None
         print(f"Reset concluído para {self.project}.")
 
-    def remove(self, plan):
+    def remove(self, plan, birth):
         proof = plan["resources"]
         local = plan["local"]
         plan_identity = self.plan_proof()
@@ -1603,11 +1620,10 @@ class Demo:
                 not detail,
                 f"Volumes do plano {detail}. Preserve o plano e consulte o runbook.",
             )
-            if plan.get("volume_birth"):
-                require(
-                    self.volume_birth(current["volume"]) == plan["volume_birth"],
-                    "Geração física dos volumes do plano diverge. Preserve o plano.",
-                )
+            require(
+                self.volume_birth(current["volume"]) == birth,
+                "Geração operacional dos volumes mudou durante o reset. Preserve o plano.",
+            )
             self.assert_subset(
                 current | {"local": self.local_snapshot()}, proof | {"local": local}
             )
@@ -1655,23 +1671,28 @@ class Demo:
                 ),
                 "Os recursos ainda não foram completamente limpos.",
             )
-            receipt = {
-                "project": self.project,
-                "volumes": proof["volume"],
-                "volume_birth": self.volume_birth(proof["volume"]),
-            }
+            receipt = {"project": self.project, "volumes": proof["volume"]}
             if self.reuse.exists():
                 local_file(self.reuse)
                 previous = json.loads(self.reuse.read_text())
+                has_birth = "volume_birth" in previous
+                previous_birth = previous.pop("volume_birth", None)
                 require(
                     previous == receipt
-                    or previous == {k: receipt[k] for k in ("project", "volumes")},
+                    and (
+                        not has_birth
+                        or matches_volume_generation(previous_birth, birth)
+                    ),
                     "Recibo de reset divergente.",
                 )
-                if previous != receipt:
-                    atomic_json(self.reuse, receipt)
+                if not has_birth:
+                    atomic_json(
+                        self.reuse, receipt | {"volume_birth": volume_generation(birth)}
+                    )
             else:
-                atomic_json(self.reuse, receipt)
+                atomic_json(
+                    self.reuse, receipt | {"volume_birth": volume_generation(birth)}
+                )
             guard.remove()
             recheck()
             info = os.stat(self.plan.name, dir_fd=fd, follow_symlinks=False)
@@ -1754,9 +1775,11 @@ class Demo:
                     not detail,
                     f"Reset incompleto, volumes {detail}. Preserve o plano e consulte o runbook.",
                 )
-                if plan.get("volume_birth"):
+                if "volume_birth" in plan:
                     require(
-                        self.volume_birth(inventory["volume"]) == plan["volume_birth"],
+                        matches_volume_generation(
+                            plan["volume_birth"], self.volume_birth(inventory["volume"])
+                        ),
                         "Reset incompleto, geração física divergente. Preserve o plano.",
                     )
                 if command == "status":

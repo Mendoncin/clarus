@@ -11,7 +11,7 @@ import tempfile
 from contextlib import nullcontext
 from tarfile import TarError
 
-from demo_identity import atomic_json, sync_directory
+from demo_identity import atomic_json, sync_directory, volume_generation
 from volume_guard import TOOL, VolumeGuard
 from volume_tool import validate_tar
 
@@ -130,9 +130,14 @@ def backup(demo, inventory):
     demo.reset_database(inventory)
     directory.mkdir(mode=0o700)
     volumes = inventory["volume"]
+    birth = demo.volume_birth(volumes)
 
     def verify():
         require(cold_inventory(demo) == inventory, "Inventário mudou durante o backup.")
+        require(
+            demo.volume_birth(volumes) == birth,
+            "Geração operacional dos volumes mudou durante o backup.",
+        )
 
     with demo.temporary_guard(volumes, writable=False) as guard:
         guard.run(verify, "check", demo.volume_markers())
@@ -311,11 +316,16 @@ def restore(demo, inventory):
                 pending_volumes(preflight, archives, plan["token"], resuming=False)
         atomic_json(demo.restore_plan, plan)
     volumes = prepare(demo, plan, archives)
+    birth = demo.volume_birth(volumes)
 
     def verify():
         require(
             cold_inventory(demo)["volume"] == volumes,
             "Inventário mudou durante a restauração.",
+        )
+        require(
+            demo.volume_birth(volumes) == birth,
+            "Geração operacional dos volumes mudou durante a restauração.",
         )
 
     guard = restore_guard(demo, plan)
@@ -343,7 +353,7 @@ def restore(demo, inventory):
         demo.check_cluster()
         verify()
         demo.identity["volume"] = volumes
-        demo.identity["volume_birth"] = demo.volume_birth(volumes)
+        demo.identity["volume_birth"] = volume_generation(birth)
         demo.save_identity()
     finally:
         guard.remove()

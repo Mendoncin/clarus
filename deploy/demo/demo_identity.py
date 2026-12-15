@@ -27,6 +27,33 @@ class StateMismatch(Exception):
     pass
 
 
+def volume_generation(observed):
+    """Persistent part of a live volume-directory observation."""
+    return {
+        "version": 2,
+        "births": {name: proof[1] for name, proof in observed.items()},
+    }
+
+
+def matches_volume_generation(recorded, observed):
+    if not isinstance(recorded, dict):
+        return False
+    if "version" in recorded:
+        return type(recorded["version"]) is int and recorded == volume_generation(
+            observed
+        )
+    # E2 originally stored [device, birth] under each volume name. The device
+    # is historical information. The exact birth must still match for all volumes.
+    return recorded.keys() == observed.keys() and all(
+        isinstance(proof, list)
+        and len(proof) == 2
+        and type(proof[0]) is int
+        and proof[0] >= 0
+        and proof[1] == observed[name][1]
+        for name, proof in recorded.items()
+    )
+
+
 def atomic_json(path, value):
     atomic_write(path, json.dumps(value, indent=1) + "\n")
 
