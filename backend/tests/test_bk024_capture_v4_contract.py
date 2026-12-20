@@ -2,12 +2,13 @@ import pytest
 
 from . import bk024_capture_v3_contract as previous
 from . import bk024_capture_v4_contract as current
+from . import bk024_capture_v5_contract as successor
 from . import ef06_support as historical
 
 
 @pytest.fixture(scope="module")
 def sources():
-    return current.working_sources()
+    return successor.historical_v4_sources()
 
 
 def test_v4_and_frozen_v3_verify_their_own_trees(sources):

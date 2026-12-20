@@ -1,5 +1,7 @@
 # BK-024 P5 — Fontes documentais privadas
 
+> Registro histórico do P5. Para configuração, implantação, recuperação e limpeza vigentes, consulte [P6-E3](bk-024-p6-e3.md).
+
 O P5 implementa D36 com armazenamento compatível com S3 selecionado por configuração e D37 com Moto local. A revisão independente do Claude Code é o gate de aceite. O contrato de fontes `clarus.capture-source/bk-024/4` é candidato.
 
 ## Mapa anterior e pontos de integração

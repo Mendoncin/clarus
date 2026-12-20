@@ -7,6 +7,7 @@ from . import bk024_capture_contract as bk024
 from . import bk024_capture_v2_contract as bk024_v2
 from . import bk024_capture_v3_contract as bk024_v3
 from . import bk024_capture_v4_contract as bk024_v4
+from . import bk024_capture_v5_contract as bk024_v5
 from . import ef06_support as bk020
 
 
@@ -14,7 +15,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser()
-    contracts = {"bk022": bk022, "bk023": bk023, "bk024": bk024_v4}
+    contracts = {"bk022": bk022, "bk023": bk023, "bk024": bk024_v5}
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--current", choices=contracts, default="bk022")
     selection.add_argument("--historical-only", action="store_true")
@@ -29,14 +30,16 @@ def main():
     bk024_baseline = bk024.guard_sources(bk020.git_sources(bk024_v2.BK024_V1_BASELINE))
     bk024_v2_baseline = bk024_v2.guard_sources(bk024_v3.historical_v2_sources())
     bk024_v3_baseline = bk024_v3.guard_sources(bk024_v4.historical_v3_sources())
+    bk024_v4_baseline = bk024_v4.guard_sources(bk024_v5.historical_v4_sources())
     if args.historical_only:
         print(baseline)
         print(bk024_baseline)
         print(bk024_v2_baseline)
         print(bk024_v3_baseline)
+        print(bk024_v4_baseline)
         print("Current working tree was not verified (--historical-only).")
         return
-    print(contracts[args.current].guard_sources(bk024_v4.working_sources()))
+    print(contracts[args.current].guard_sources(bk024_v5.working_sources()))
 
 
 if __name__ == "__main__":
