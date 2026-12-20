@@ -140,34 +140,7 @@ BEGIN
 END
 $$;
 
-\if :{?verify_only}
-\else
-    \ir defaults.sql
-
-    SELECT format('REVOKE SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.%I FROM PUBLIC, clarus_app CASCADE', relname)
-    FROM pg_temp.domain_relations WHERE relkind IN ('r', 'p', 'v', 'm', 'f') \gexec
-    SELECT DISTINCT format('REVOKE SELECT (%1$I), INSERT (%1$I), UPDATE (%1$I), REFERENCES (%1$I) ON public.%2$I FROM PUBLIC, clarus_app CASCADE',
-                           a.attname, r.relname)
-    FROM pg_attribute a JOIN pg_temp.domain_relations r ON r.oid = a.attrelid
-    CROSS JOIN LATERAL aclexplode(a.attacl) acl
-    WHERE a.attnum > 0 AND NOT a.attisdropped AND acl.grantee IN (0, 'clarus_app'::regrole) \gexec
-
-    SELECT format('GRANT %s ON TABLE public.%I TO clarus_app', array_to_string(privileges, ', '), relname)
-    FROM pg_temp.table_policy \gexec
-    SELECT format('GRANT UPDATE (%s) ON TABLE public.%I TO clarus_app', string_agg(quote_ident(col), ', '), relname)
-    FROM pg_temp.table_policy CROSS JOIN LATERAL unnest(update_columns) col GROUP BY relname \gexec
-
-    SELECT format('REVOKE SELECT, UPDATE, USAGE ON SEQUENCE public.%I FROM PUBLIC, clarus_app CASCADE', relname)
-    FROM pg_temp.domain_relations WHERE relkind = 'S' \gexec
-    SELECT format('GRANT USAGE ON SEQUENCE public.%I TO clarus_app', relname)
-    FROM pg_temp.sequence_policy \gexec
-
-    -- Existing trigger routines are never called directly by the application.
-    SELECT format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, clarus_app CASCADE', oid::regprocedure)
-    FROM pg_temp.domain_routines WHERE prorettype = 'trigger'::regtype \gexec
-\endif
-
-DO $$
+CREATE FUNCTION pg_temp.check_domain_acl() RETURNS void LANGUAGE plpgsql AS $$
 DECLARE drift text;
 BEGIN
     SELECT string_agg(DISTINCT r.relname::text, ', ' ORDER BY r.relname::text) INTO drift
@@ -227,5 +200,58 @@ BEGIN
 END
 $$;
 
+\if :{?verify_only}
+\else
+    -- Same effective checks on both sides of reconciliation. An empty
+    -- installation has no runtime ACL on any domain table or sequence.
+    DO $$
+    BEGIN
+        PERFORM pg_temp.check_domain_acl();
+        RAISE NOTICE 'Grant preflight consistent';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM LIKE 'Table grant drift:%'
+           AND NOT EXISTS (
+               SELECT FROM pg_class c JOIN pg_temp.domain_relations r ON r.oid=c.oid
+               WHERE c.relacl IS NOT NULL
+           ) AND NOT EXISTS (
+            SELECT FROM pg_temp.domain_relations r
+            WHERE CASE WHEN relkind = 'S' THEN has_sequence_privilege('clarus_app', oid, 'SELECT,UPDATE,USAGE')
+                WHEN relkind IN ('r','p','m','v','f') THEN
+                has_table_privilege('clarus_app', oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
+                OR has_any_column_privilege('clarus_app', oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+                ELSE false END
+        ) THEN
+            RAISE NOTICE 'Initial grant application (pristine relation ACLs): %', SQLERRM;
+        ELSE
+            RAISE WARNING 'Grant drift before correction: %', SQLERRM;
+        END IF;
+    END
+    $$;
+    \ir defaults.sql
+
+    SELECT format('REVOKE SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.%I FROM PUBLIC, clarus_app CASCADE', relname)
+    FROM pg_temp.domain_relations WHERE relkind IN ('r', 'p', 'v', 'm', 'f') \gexec
+    SELECT DISTINCT format('REVOKE SELECT (%1$I), INSERT (%1$I), UPDATE (%1$I), REFERENCES (%1$I) ON public.%2$I FROM PUBLIC, clarus_app CASCADE',
+                           a.attname, r.relname)
+    FROM pg_attribute a JOIN pg_temp.domain_relations r ON r.oid = a.attrelid
+    CROSS JOIN LATERAL aclexplode(a.attacl) acl
+    WHERE a.attnum > 0 AND NOT a.attisdropped AND acl.grantee IN (0, 'clarus_app'::regrole) \gexec
+
+    SELECT format('GRANT %s ON TABLE public.%I TO clarus_app', array_to_string(privileges, ', '), relname)
+    FROM pg_temp.table_policy \gexec
+    SELECT format('GRANT UPDATE (%s) ON TABLE public.%I TO clarus_app', string_agg(quote_ident(col), ', '), relname)
+    FROM pg_temp.table_policy CROSS JOIN LATERAL unnest(update_columns) col GROUP BY relname \gexec
+
+    SELECT format('REVOKE SELECT, UPDATE, USAGE ON SEQUENCE public.%I FROM PUBLIC, clarus_app CASCADE', relname)
+    FROM pg_temp.domain_relations WHERE relkind = 'S' \gexec
+    SELECT format('GRANT USAGE ON SEQUENCE public.%I TO clarus_app', relname)
+    FROM pg_temp.sequence_policy \gexec
+
+    -- Existing trigger routines are never called directly by the application.
+    SELECT format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, clarus_app CASCADE', oid::regprocedure)
+    FROM pg_temp.domain_routines WHERE prorettype = 'trigger'::regtype \gexec
+\endif
+
+SELECT pg_temp.check_domain_acl();
 COMMIT;
 \echo PostgreSQL Clarus ownership and grants verified

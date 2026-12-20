@@ -1593,7 +1593,7 @@ class Demo:
                 else "Falha de acesso ao estado."
             )
             raise Failure(
-                f"Reset incompleto. Repita reset para retomar. {detail}"
+                f"Reset incompleto. Consulte status antes de retomar. {detail}"
             ) from None
         print(f"Reset concluído para {self.project}.")
 
@@ -1784,7 +1784,7 @@ class Demo:
                     )
                 if command == "status":
                     print(
-                        "Reset incompleto. Execute reset e confirme novamente para retomar."
+                        "Reset incompleto. Retome com reset e confirmação literal somente se a identidade local permanecer a mesma. Se o dispositivo foi renumerado ou a identidade divergir, não repita o reset. Preserve plano, guarda e volumes e consulte o runbook."
                     )
                     return 1
             if command == "status":

@@ -103,6 +103,8 @@ O reset exige uma identidade E2 vinculada com os marcadores de volume gravados p
 
 Em 14/12/2026, a coordenação ratificou o aditivo à D59. O reset pode destruir os dados dos cinco volumes comprovadamente autorizados, mantendo os objetos Docker vazios para prevenir substituições concorrentes. O próximo `up` verifica suas identidades e cria uma instalação nova, com novo banco, journal e credenciais. A autorização se limita a esses volumes e exige interromper a operação diante de divergência. Os dados da instalação anterior não são reutilizados.
 
+Durante um reset interrompido, uma renumeração de dispositivo ou mudança de identidade local pode impedir a comprovação do plano original, mesmo quando a geração dos volumes coincide. Nesse caso, não repita a operação. Preserve plano, guarda, volumes e inventário. Solicite diagnóstico da instalação original antes de qualquer retomada. Não edite o plano nem revincule recursos.
+
 Se a operação for interrompida, mantenha `reset.json` e o guarda da operação. Use `status` para diagnóstico. Repita `reset` e confirme novamente quando o inventário corresponder ao plano. A retomada exige os mesmos cinco volumes, aceita a ausência de contêineres ou redes já removidos e só aceita a ausência de um marcador em volume vazio.
 
 A renumeração do dispositivo dos volumes pode ser validada também num plano pendente. Os vínculos do plano com o diretório e os arquivos locais de estado continuam sujeitos às verificações originais. Se o mesmo evento mudar a identidade desses arquivos ou do diretório, preserve o plano e solicite diagnóstico autorizado antes de retomar.

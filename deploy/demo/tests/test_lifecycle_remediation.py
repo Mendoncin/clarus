@@ -35,6 +35,38 @@ class LifecycleRemediationTests(unittest.TestCase):
         self.addCleanup(workspace.cleanup)
         self.root = Path(workspace.name)
 
+    def test_pending_reset_status_warns_about_device_renumbering(self):
+        demo = Mock(
+            project="clarus-demo-test-e3",
+            lock_path=self.root / "lock",
+            plan=self.root / "reset.json",
+            reuse=self.root / "reuse.json",
+            restore_plan=self.root / "restore.json",
+        )
+        plan = json.dumps(
+            dict(
+                version=2,
+                project=demo.project,
+                guard="a" * 24,
+                resources={"volume": {}},
+            )
+        )
+        demo.plan.write_text(plan)
+        demo.inventory.return_value = {"volume": {}}
+        demo.volume_difference.return_value = ""
+        with patch("builtins.print") as output:
+            self.assertEqual(Demo.operate(demo, "status"), 1)
+        message = output.call_args.args[0]
+        for text in (
+            "renumerado",
+            "não repita",
+            "Preserve plano",
+            "confirmação literal",
+        ):
+            self.assertIn(text, message)
+        self.assertEqual(demo.plan.read_text(), plan)
+        demo.reset.assert_not_called()
+
     def test_network_replacement_keeps_the_volume_proof_required(self):
         volumes = {"demo_media": ["creation", 27, {"project": "demo"}]}
         demo = SimpleNamespace(

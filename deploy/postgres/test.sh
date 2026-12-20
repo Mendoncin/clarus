@@ -73,10 +73,10 @@ migration_state=$(admin_sql "$fresh" --command "SELECT count(*),
     pg_get_userbyid((SELECT relowner FROM pg_class WHERE oid = 'public.django_migrations'::regclass)),
     has_table_privilege('clarus_app', 'public.django_migrations', 'SELECT')
     FROM public.django_migrations")
-[[ "$migration_state" == '58|clarus_owner|f' ]]
+[[ "$migration_state" == '59|clarus_owner|f' ]]
 compose "$fresh" run --rm -T grants
 [[ "$(admin_sql "$fresh" --command "SELECT has_table_privilege('clarus_app', 'public.django_migrations', 'SELECT')")" == t ]]
-printf 'Explicit migrate applied 58 migrations as clarus_owner. Explicit grants restored runtime access.\n'
+printf 'Explicit migrate applied 59 migrations as clarus_owner. Explicit grants restored runtime access.\n'
 compose "$fresh" up --no-build -d --wait api worker
 compose "$fresh" exec -T api python - < deploy/smoke.py
 compose "$fresh" exec -T worker python - <<'PY'
@@ -136,7 +136,8 @@ expect_verifier_failure 'Column grant drift: django_migrations'
 admin_sql "$fresh" --command 'GRANT clarus_owner TO clarus_app WITH INHERIT FALSE, SET TRUE'
 expect_verifier_failure 'Clarus role attributes or memberships have drifted'
 admin_sql "$fresh" --command 'REVOKE clarus_owner FROM clarus_app'
-compose "$fresh" run --rm --no-deps -T grants
+compose "$fresh" run --rm --no-deps -T grants 2>&1 | tee "$workdir/correct.log"
+grep -F 'Grant drift before correction: Column grant drift: django_migrations' "$workdir/correct.log"
 verify "$fresh"
 owner_sql --command 'ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner GRANT SELECT ON TABLES TO clarus_app'
 expect_verifier_failure 'Default privilege drift for clarus_owner'
