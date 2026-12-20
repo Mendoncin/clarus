@@ -5,6 +5,7 @@ import re
 from contextlib import closing
 from hashlib import sha256
 from tempfile import TemporaryFile
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import boto3
@@ -92,7 +93,15 @@ class PrivateDocumentStorage(Storage):
         # A dedicated session avoids credentials cached by other AWS clients.
         client = boto3.session.Session().client("s3", **self._options)
         client.meta.events.register_first("before-send.s3", self._require_origin)
+        # Intercept failed responses before botocore's regional retry handler
+        # can recursively issue HeadBucket. Only this client has fixed origin.
+        client.meta.events.register_first("needs-retry.s3", self._reject_redirect)
         return client
+
+    @staticmethod
+    def _reject_redirect(response, operation, **kwargs):
+        if response and response[0].status_code >= 300:
+            raise ClientError(response[1], operation.name)
 
     def _require_origin(self, request, **kwargs):
         origin = urlsplit(request.url)
@@ -116,7 +125,15 @@ class PrivateDocumentStorage(Storage):
         except ClientError as error:
             code = error.response.get("Error", {}).get("Code")
             status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode", 0)
-            if operation != "put_object" and code in {"404", "NoSuchKey", "NotFound"}:
+            if (
+                operation == "head_object"
+                and status == 404
+                and code in {"404", "NotFound", "NoSuchKey"}
+            ):
+                # HEAD lacks the XML error body. Confirm via a bounded GET.
+                found = self._request("get_object", key, Range="bytes=0-0")
+                found["Body"].close()
+            if operation == "get_object" and status == 404 and code == "NoSuchKey":
                 raise FileNotFoundError("Document object missing.") from None
             if operation == "put_object" and (
                 status in {409, 412, 429}
@@ -193,12 +210,12 @@ class PrivateDocumentStorage(Storage):
         result = self._request("head_object", key)
         self._match(result, source.storage_token, source.size, source.storage_sha256)
 
-    def read(self, source, institution_id):
+    def read(self, source, institution_id, *, etag=None):
         key = source.file.name
         self._validate_key(key, institution_id, source.document_id)
         if not 0 < source.size <= settings.CLARUS_DOCUMENT_FILE_MAX_SIZE:
             raise StorageIntegrityError("Document size exceeds source bounds.")
-        result = self._request("get_object", key)
+        result = self._request("get_object", key, **({"IfMatch": etag} if etag else {}))
         count = 0
         digest = sha256()
         stream = None
@@ -237,7 +254,21 @@ class PrivateDocumentStorage(Storage):
             "clarus-owner"
         ) != cleanup.token.hex or not result.get("ETag"):
             raise StorageIntegrityError("Document cleanup ownership mismatch.")
+        if not cleanup.size or not cleanup.digest:
+            raise StorageIntegrityError("Cleanup has no verified source fingerprint.")
+        self._match(result, cleanup.token, cleanup.size, cleanup.digest)
         # A version ID means an ordinary DELETE would leave the payload retained.
         if result.get("VersionId") not in (None, "null"):
             raise StorageUnavailable("Document cleanup requires an unversioned bucket.")
-        self._request("delete_object", key, IfMatch=result["ETag"])
+        source = SimpleNamespace(
+            file=SimpleNamespace(name=key),
+            document_id=cleanup.document_id,
+            size=cleanup.size,
+            storage_token=cleanup.token,
+            storage_sha256=cleanup.digest,
+        )
+        with self.read(source, cleanup.institution_id, etag=result["ETag"]):
+            pass
+        deleted = self._request("delete_object", key, IfMatch=result["ETag"])
+        if deleted.get("ResponseMetadata", {}).get("HTTPStatusCode") != 204:
+            raise StorageUnavailable("Unconfirmed document deletion.")

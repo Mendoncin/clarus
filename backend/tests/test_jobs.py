@@ -11,7 +11,7 @@ from config.jobs import RETRY_POLICY
 from django.core.exceptions import ImproperlyConfigured
 from kombu.exceptions import EncodeError
 
-from .test_deploy_runtime import RUNTIME_ENV
+from .test_deploy_runtime import RUNTIME_ENV, STORAGE_ENV
 
 
 @pytest.mark.parametrize(
@@ -198,7 +198,7 @@ def test_eager_failure_propagates():
 
 
 @pytest.mark.parametrize("broker", [None, "", "   "])
-def test_production_requires_broker(monkeypatch, broker):
+def test_production_requires_broker(monkeypatch, production_http_env, broker):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")
     if broker is None:
@@ -219,6 +219,7 @@ def test_production_requires_broker(monkeypatch, broker):
 def test_production_uses_explicit_broker(broker, tmp_path):
     environment = os.environ.copy()
     environment.update(
+        **STORAGE_ENV,
         DJANGO_SETTINGS_MODULE="config.settings.production",
         CLARUS_INSTITUTION_AI_RATE="100/hour",
         DJANGO_SECRET_KEY="test-only",

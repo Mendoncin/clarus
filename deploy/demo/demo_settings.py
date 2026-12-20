@@ -35,7 +35,7 @@ if _different:
 from config.settings.base import *  # noqa: E402, F403
 from config.settings.production_common import production_settings  # noqa: E402
 
-_configuration = production_settings()
+_configuration = production_settings(local=True)
 # Celery resolves this environment value ahead of the Django setting.
 os.environ["CELERY_BROKER_URL"] = _configuration["CELERY_BROKER_URL"]
 globals().update(_configuration)

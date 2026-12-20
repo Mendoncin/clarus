@@ -30,7 +30,29 @@ def vector():
 def migrations():
     executor = MigrationExecutor(connection)
     executor.loader.check_consistent_history(connection)
-    return not executor.migration_plan(executor.loader.graph.leaf_nodes())
+    if executor.migration_plan(executor.loader.graph.leaf_nodes()):
+        return False
+    return True
+
+
+def compatible_storage():
+    from apps.documents.models import DocumentFile, StorageCleanup
+    from apps.documents.source_storage import selected_s3
+    from django.db.models import Q
+
+    linked = DocumentFile.objects.filter(
+        Q(storage_token__isnull=False) | Q(file__startswith="d/s3/")
+    )
+    jobs = StorageCleanup.objects.all()
+    storage = selected_s3()
+    if storage is None:
+        return not linked.exists() and not jobs.exists()
+    return (
+        not linked.exclude(
+            file__startswith=f"d/s3/{storage.namespace}/", storage_token__isnull=False
+        ).exists()
+        and not jobs.exclude(namespace=storage.namespace).exists()
+    )
 
 
 def cache():
@@ -61,4 +83,8 @@ PROBES = {
 if __name__ == "__main__":
     require_runtime()
     django.setup()
-    sys.exit(0 if PROBES[sys.argv[1]]() else 2)
+    name = sys.argv[1]
+    if not PROBES[name]():
+        sys.exit(2)
+    if name == "migrations" and not compatible_storage():
+        sys.exit(3)

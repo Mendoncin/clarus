@@ -380,12 +380,17 @@ def test_deletion_rolls_back_retry_does_not_remove_foreign_object(
     assert not StorageCleanup.objects.exists()
     assert a.api.delete(url(a.documents[0])).status_code == 204
     job = StorageCleanup.objects.get()
-    with Stubber(remote._client) as stub:
-        stub.add_response(
-            "head_object",
-            {"Metadata": {"clarus-owner": job.token.hex}, "ETag": '"opaque"'},
-        )
-        stub.add_client_error("delete_object", "AccessDenied", http_status_code=403)
+    with patch.object(
+        remote._client,
+        "delete_object",
+        side_effect=s3_storage.ClientError(
+            {
+                "Error": {"Code": "AccessDenied"},
+                "ResponseMetadata": {"HTTPStatusCode": 403},
+            },
+            "DeleteObject",
+        ),
+    ):
         assert due()["retry"] == 1
     assert StorageCleanup.objects.filter(pk=job.pk).exists()
     assert due()["completed"] == 1
@@ -448,6 +453,7 @@ def test_missing_and_denied_are_distinct_and_neither_republishes(
         patch.object(tasks.process_document, "apply_async") as publish,
     ):
         stub.add_client_error("head_object", "404", http_status_code=404)
+        stub.add_client_error("get_object", "NoSuchKey", http_status_code=404)
         stub.add_client_error("head_object", "AccessDenied", http_status_code=403)
         totals = recovery.run(PROBE)
         assert (totals["missing_source"], totals["unavailable_source"]) == (1, 1)
@@ -537,7 +543,7 @@ def test_collision_does_not_replace_or_delete_existing_object(
     remote._client.put_object(Bucket=BUCKET, Key=key, Body=foreign)
     with patch("apps.documents.source_storage.uuid4", side_effect=[key_uuid, uuid4()]):
         assert send(a).status_code == 503
-    assert due()["retry"] == 1
+    assert due()["quarantined"] == 1
     with closing(remote._client.get_object(Bucket=BUCKET, Key=key)["Body"]) as blob:
         assert blob.read() == foreign
     assert not DocumentFile.objects.exists() and not no_broker.called
@@ -577,7 +583,7 @@ def test_absent_reservation_remains_observable_for_a_later_put(
         Bucket=BUCKET,
         Key=orphan.key,
         Body=PAYLOAD,
-        Metadata={"clarus-owner": orphan.token.hex},
+        Metadata={"clarus-owner": orphan.token.hex, "clarus-sha256": orphan.digest},
     )
     assert due()["deferred"] == 1
     assert due()["completed"] == 1
@@ -598,7 +604,7 @@ def test_cleanup_cannot_delete_a_live_reference(tenants, remote, no_broker):
         upload=True,
     )
     with patch.object(remote._client, "delete_object") as delete:
-        assert due()["retry"] == 1
+        assert due()["quarantined"] == 1
         assert not delete.called
 
 

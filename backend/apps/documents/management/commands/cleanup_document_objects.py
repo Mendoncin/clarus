@@ -1,5 +1,6 @@
 import json
 
+from config.readiness import migrations
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.documents.s3_storage import StorageUnavailable
@@ -19,6 +20,8 @@ class Command(BaseCommand):
             raise CommandError(
                 "Use a limit of 1–200 objects and a budget of 1–120 seconds."
             )
+        if not migrations():
+            raise CommandError("pending_migrations")
         try:
             totals = cleanup_sources(limit=limit, max_seconds=seconds)
         except StorageUnavailable as error:

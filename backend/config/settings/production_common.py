@@ -19,7 +19,7 @@ def _deployment_bool(name):
     return value in {"1", "true"}
 
 
-def production_settings():
+def production_settings(*, local=False):
     SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
     if (
         not SECRET_KEY
@@ -43,7 +43,7 @@ def production_settings():
         OPENAI_API_KEY = ""
         CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
     else:
-        STORAGES = document_storages(BASE_STORAGES, production=True)
+        STORAGES = document_storages(BASE_STORAGES, production=not local)
         if "document_objects" not in STORAGES and not os.environ.get("MEDIA_ROOT"):
             raise ImproperlyConfigured("MEDIA_ROOT is required in production.")
         MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or BASE_DIR.parent / "media"

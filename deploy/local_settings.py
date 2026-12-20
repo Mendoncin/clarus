@@ -5,17 +5,26 @@ from hashlib import sha256
 from types import SimpleNamespace
 
 import openai
+from config.settings.base import *  # noqa: F403
+from config.settings.production_common import production_settings
+from config.settings.redis_transport import production_redis_tls
 
-if os.environ.get("CLARUS_BK024_P4_TLS") == "1":
-    from config.settings.production import *  # noqa: F403
-else:
-    from config.settings.base import *  # noqa: F403
-    from config.settings.production_common import production_settings
-
-    # The historical disposable Compose service uses plaintext Redis.
-    _configuration = production_settings()
+_configuration = production_settings(local=True)
+if os.environ.get("CLARUS_BK024_P4_TLS") == "1" and CLARUS_PROCESS_ROLE != "migrate":  # noqa: F405
+    _tls = production_redis_tls(
+        _configuration["CELERY_BROKER_URL"], _configuration["CACHE_URL"]
+    )
+    _configuration["CELERY_BROKER_USE_SSL"] = _tls
+    _configuration["CACHES"]["default"]["OPTIONS"] = _tls.copy()
+    _configuration["CELERY_BROKER_TRANSPORT_OPTIONS"] = {
+        **CELERY_BROKER_TRANSPORT_OPTIONS,  # noqa: F405
+        "global_keyprefix": "clarus:broker:",
+    }
+    # Celery resolves this environment override ahead of the Django setting.
     os.environ["CELERY_BROKER_URL"] = _configuration["CELERY_BROKER_URL"]
-    globals().update(_configuration)
+elif CLARUS_PROCESS_ROLE != "migrate":  # noqa: F405
+    os.environ["CELERY_BROKER_URL"] = _configuration["CELERY_BROKER_URL"]
+globals().update(_configuration)
 
 
 class LocalOpenAI:

@@ -58,6 +58,8 @@ class Command(BaseCommand):
             return "probe_start_failed"
         if result.returncode == 0:
             return "ok"
+        if name == "migrations" and result.returncode == 3:
+            return "incompatible_document_storage"
         if result.returncode == 2:
             return FAILED_CHECK.get(name, "failed")
         return "unavailable_or_probe_failed"

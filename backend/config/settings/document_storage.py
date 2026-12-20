@@ -34,6 +34,14 @@ def _endpoint(raw, production):
             or any(char.isspace() for char in raw)
             or not re.fullmatch(r"[a-z0-9.:-]+", host)
             or port == 0
+            or "?" in raw
+            or "#" in raw
+            or any(ord(ch) < 33 or ord(ch) == 127 for ch in raw)
+            or endpoint.netloc.endswith(":")
+            or (
+                "]" in endpoint.netloc
+                and not re.fullmatch(r"\[[0-9A-Fa-f:]+\](?::[0-9]+)?", endpoint.netloc)
+            )
         ):
             raise ValueError
     except ValueError:
@@ -49,7 +57,20 @@ def _endpoint(raw, production):
     if production and (
         endpoint.scheme != "https"
         or (address is not None and not address.is_global)
-        or (address is None and len(labels) < 2)
+        or (
+            address is None
+            and (
+                len(labels) < 2
+                or len(host) > 253
+                or host.endswith(".")
+                or not re.search("[a-z]", labels[-1])
+                or re.fullmatch("0x[0-9a-f]+", labels[-1])
+                or any(
+                    not re.fullmatch("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                    for label in labels
+                )
+            )
+        )
         or labels[-1] in {"localhost", "local", "test", "invalid", "example"}
         or any(label in {"moto", "motoserver"} for label in labels)
     ):
@@ -74,7 +95,11 @@ def _endpoint(raw, production):
 def document_storages(base, *, production=False, env=None):
     env = os.environ if env is None else env
     backend = env.get("CLARUS_DOCUMENT_STORAGE", "filesystem")
+    if production and backend != "s3":
+        raise ImproperlyConfigured("CLARUS_DOCUMENT_STORAGE=s3 is required.")
     if backend == "filesystem":
+        if any(key.startswith("CLARUS_S3_") for key in env):
+            raise ImproperlyConfigured("S3 options conflict with filesystem.")
         return base
     if backend != "s3":
         raise ImproperlyConfigured("CLARUS_DOCUMENT_STORAGE must be filesystem or s3.")

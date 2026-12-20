@@ -15,7 +15,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 from rest_framework.throttling import SimpleRateThrottle
 
-from .test_deploy_runtime import RUNTIME_ENV
+from .test_deploy_runtime import RUNTIME_ENV, STORAGE_ENV
 from .test_documents_api import tenants as tenants_fixture
 
 tenants = tenants_fixture
@@ -182,6 +182,11 @@ def test_admin_disabling_password_also_revokes(admin_client, tenants):
 def startup(entrypoint, **overrides):
     env = os.environ.copy()
     env.update(
+        **(
+            STORAGE_ENV
+            if overrides.get("DJANGO_SETTINGS_MODULE") != "config.settings.development"
+            else {}
+        ),
         DJANGO_SETTINGS_MODULE="config.settings.production",
         CLARUS_INSTITUTION_AI_RATE="100/hour",
         DJANGO_SECRET_KEY="synthetic-production-configuration-only-" * 3,
@@ -230,7 +235,7 @@ def test_entrypoint_explicit_production_and_development(entrypoint):
         ),
         ({"DJANGO_SECRET_KEY": "change-me"}, "DJANGO_SECRET_KEY"),
         ({"DJANGO_DEBUG": "true"}, "DJANGO_DEBUG"),
-        ({"MEDIA_ROOT": None}, "MEDIA_ROOT"),
+        ({"CLARUS_DOCUMENT_STORAGE": "filesystem"}, "CLARUS_DOCUMENT_STORAGE"),
         ({"CACHE_URL": None}, "CACHE_URL"),
         ({"CELERY_BROKER_URL": None}, "CELERY_BROKER_URL"),
         ({"OPENAI_API_KEY": None}, "OPENAI_API_KEY"),

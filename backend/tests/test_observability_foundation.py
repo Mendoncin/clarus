@@ -18,7 +18,7 @@ from django.http import HttpResponse
 from django.test import Client, RequestFactory, override_settings
 from django.urls import path
 
-from .test_deploy_runtime import RUNTIME_ENV
+from .test_deploy_runtime import RUNTIME_ENV, STORAGE_ENV
 
 MARKER = "PRIVATE_MARKER_bk022"
 
@@ -342,6 +342,7 @@ def test_A05_exact_production_subprocess(tmp_path):
 
     environment = dict(
         os.environ,
+        **STORAGE_ENV,
         DJANGO_SETTINGS_MODULE="config.settings.production",
         DJANGO_SECRET_KEY="synthetic-bk022-production-probe-" + "x" * 40,
         DJANGO_DEBUG="false",

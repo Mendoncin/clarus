@@ -84,7 +84,8 @@ def open_source(source, institution_id):
 
 def probe_source(source, institution_id):
     if not is_remote(source):
-        return bool(source.file.name) and source.file.storage.exists(source.file.name)
+        with source.file.storage.open(source.file.name, "rb"):
+            return True
     with observe(
         "probe", institution_id=institution_id, document_id=source.document_id
     ):
@@ -93,11 +94,7 @@ def probe_source(source, institution_id):
 
 
 def _referenced(key, using):
-    return (
-        DocumentFile.objects.using(using)
-        .filter(file=key, storage_token__isnull=False)
-        .exists()
-    )
+    return DocumentFile.objects.using(using).filter(file=key).exists()
 
 
 def attach_remote(source, upload, storage, lock_document, dispatch):
@@ -111,6 +108,8 @@ def attach_remote(source, upload, storage, lock_document, dispatch):
             key=key,
             namespace=storage.namespace,
             token=source.storage_token,
+            size=source.size,
+            digest=source.storage_sha256,
             institution_id=document.institution_id,
             document_id=document.pk,
             due_at=timezone.now() + UPLOAD_GRACE,
@@ -168,6 +167,8 @@ def record_deletion(source, using):
         key=key,
         namespace=match[1],
         token=source.storage_token,
+        size=source.size,
+        digest=source.storage_sha256,
         institution_id=institution_id,
         document_id=source.document_id,
         due_at=timezone.now(),
@@ -179,7 +180,12 @@ def _cleanup(storage, key, now):
     with transaction.atomic():
         entry = (
             StorageCleanup.objects.select_for_update(skip_locked=True)
-            .filter(pk=key, namespace=storage.namespace, due_at__lte=now)
+            .filter(
+                pk=key,
+                namespace=storage.namespace,
+                quarantined_at__isnull=True,
+                due_at__lte=now,
+            )
             .first()
         )
         if entry is None:
@@ -197,6 +203,10 @@ def _cleanup(storage, key, now):
                 storage.remove(entry)
         except FileNotFoundError:
             absent = True
+        except StorageIntegrityError:
+            entry.quarantined_at = timezone.now()
+            entry.save(update_fields=["quarantined_at"])
+            return "quarantined"
         except OSError:
             entry.due_at = timezone.now() + CLEANUP_BACKOFF
             entry.save(update_fields=["due_at"])
@@ -220,13 +230,33 @@ def cleanup_sources(*, limit, max_seconds):
     now = timezone.now()
     deadline = monotonic() + max_seconds
     keys = list(
-        StorageCleanup.objects.filter(namespace=storage.namespace, due_at__lte=now)
+        StorageCleanup.objects.filter(
+            namespace=storage.namespace, quarantined_at__isnull=True, due_at__lte=now
+        )
         .order_by("due_at", "pk")
         .values_list("pk", flat=True)[:limit]
     )
-    totals = dict(completed=0, retry=0, skipped=0, deferred=0)
+    totals = dict(quarantined=0, completed=0, retry=0, skipped=0, deferred=0)
     for key in keys:
         if monotonic() >= deadline:
             break
-        totals[_cleanup(storage, key, now)] += 1
+        try:
+            result = _cleanup(storage, key, now)
+        except Exception:
+            emit(
+                "storage.failure",
+                component="documents",
+                outcome="failure",
+                level="WARNING",
+                storage_action="cleanup",
+                error_code="internal_error",
+            )
+            StorageCleanup.objects.filter(
+                pk=key,
+                namespace=storage.namespace,
+                due_at__lte=now,
+                quarantined_at__isnull=True,
+            ).update(due_at=timezone.now() + CLEANUP_BACKOFF)
+            result = "retry"
+        totals[result] += 1
     return totals

@@ -1,8 +1,12 @@
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F403
 from .document_storage import document_storages
 
+if os.getenv("CLARUS_DOCUMENT_STORAGE", "filesystem") != "filesystem":
+    raise ImproperlyConfigured("Development requires filesystem storage.")
 STORAGES = document_storages(STORAGES)  # noqa: F405
 
 SECRET_KEY = os.getenv(

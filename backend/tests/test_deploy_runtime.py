@@ -38,12 +38,19 @@ def _test_ca():
 
 
 _CA_DIRECTORY = tempfile.TemporaryDirectory()
+STORAGE_ENV = {
+    "CLARUS_DOCUMENT_STORAGE": "s3",
+    "CLARUS_S3_BUCKET": "clarus-synthetic",
+    "CLARUS_S3_REGION": "us-east-1",
+    "CLARUS_S3_ENDPOINT": "https://storage.example.org",
+    "CLARUS_S3_CREDENTIALS": "identity",
+}
 RUNTIME_ENV = {
+    **STORAGE_ENV,
     "CACHE_URL": "rediss://throttle:synthetic-cache@cache.example:1/0",
     "CELERY_BROKER_URL": "rediss://producer:synthetic-broker@broker.example:1/0",
     "CLARUS_REDIS_CA_FILE": _test_ca(),
     "OPENAI_API_KEY": "synthetic-no-network",
-    "MEDIA_ROOT": "/tmp/clarus-synthetic-media",
     "CLARUS_INSTITUTION_AI_RATE": "10/hour",
     "DJANGO_ALLOWED_HOSTS": "clarus.example",
     "CLARUS_PUBLIC_BASE_URL": "https://clarus.example",
