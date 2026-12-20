@@ -32,6 +32,7 @@ EVENTS = frozenset(
         "document.processing",
         "document.indexing",
         "document.reconciliation",
+        "document.admin_recovery",
         "provider.call",
         "rag.turn",
         "rag.retrieval",
@@ -258,6 +259,7 @@ ENUMS = {
 }
 UUID_FIELDS = {"event_id", "request_id", "correlation_id", "task_id", "call_id"}
 INT_FIELDS = {
+    "actor_id",
     "institution_id",
     "assistant_id",
     "document_id",

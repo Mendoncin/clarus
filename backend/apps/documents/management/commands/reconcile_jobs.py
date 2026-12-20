@@ -5,6 +5,7 @@ import os
 from dataclasses import fields
 
 from config.observability.events import new_id, scoped_context
+from config.readiness import migrations
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.documents.recovery import Policy, run
@@ -39,6 +40,8 @@ class Command(BaseCommand):
         except ValueError as error:
             raise CommandError(str(error)) from None
 
+        if not migrations():
+            raise CommandError("pending_migrations")
         with scoped_context(
             service="command", correlation_id=new_id(), correlation_origin="command"
         ):

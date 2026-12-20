@@ -7,11 +7,15 @@ from pgvector.django import VectorField
 from apps.assistants.models import Assistant
 
 CLEAR_RECOVERY = {
+    "source_absent_since": None,
+    "source_identity": "",
+    "source_block": "",
     "recovery_kind": "",
     "recovery_task_id": None,
     "recovery_due_at": None,
     "recovery_lease": None,
     "recovery_published": False,
+    "recovery_dispatched": False,
     "recovery_publish_failures": 0,
     "recovery_exhausted_at": None,
 }
@@ -66,6 +70,14 @@ class Document(models.Model):
         PROCESS = "process", "Process"
         INDEX = "index", "Index"
 
+    source_absent_since = models.DateTimeField(null=True, editable=False)
+    # Database defaults keep rows written by pre-0010 processes valid.
+    source_identity = models.CharField(
+        max_length=64, blank=True, default="", db_default="", editable=False
+    )
+    source_block = models.CharField(
+        max_length=32, blank=True, default="", db_default="", editable=False
+    )
     recovery_count = models.PositiveIntegerField(default=0, editable=False)
     recovery_kind = models.CharField(
         max_length=7,
@@ -79,6 +91,11 @@ class Document(models.Model):
     recovery_due_at = models.DateTimeField(null=True, editable=False)
     recovery_lease = models.UUIDField(null=True, editable=False)
     recovery_published = models.BooleanField(default=False, editable=False)
+    # A copy of the current recovery_task_id may have reached the broker. It
+    # stays set while that identity is kept, so the copy keeps its slot.
+    recovery_dispatched = models.BooleanField(
+        default=False, db_default=False, editable=False
+    )
     recovery_publish_failures = models.PositiveIntegerField(default=0, editable=False)
     recovery_exhausted_at = models.DateTimeField(null=True, editable=False)
 
@@ -194,6 +211,9 @@ class StorageCleanup(models.Model):
     document_id = models.PositiveBigIntegerField()
     due_at = models.DateTimeField()
     upload = models.BooleanField()
+    quarantined_at = models.DateTimeField(null=True, editable=False)
+    size = models.PositiveBigIntegerField(null=True)
+    digest = models.CharField(max_length=64, blank=True, default="", db_default="")
     absence_seen = models.BooleanField(default=False)
 
     class Meta:

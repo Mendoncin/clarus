@@ -160,6 +160,14 @@ class DocumentViewSet(
             raise NotFound() from None
         if identity is None:
             return self.no_file()
+        emit(
+            "document.admin_recovery",
+            component="documents",
+            outcome="success",
+            institution_id=document.institution_id,
+            document_id=document.pk,
+            actor_id=request.user.pk,
+        )
         headers = {PUBLICATION_HEADER: publication.status}
         if publication.status == "unconfirmed":
             return Response(

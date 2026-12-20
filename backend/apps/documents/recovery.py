@@ -3,6 +3,7 @@
 import time
 from dataclasses import dataclass
 from datetime import timedelta
+from hashlib import sha256
 from uuid import UUID, uuid4
 
 from config.observability.events import emit, exception_fields, scoped_context
@@ -16,7 +17,7 @@ from apps.institutions.models import Institution
 
 from .models import CLEAR_RECOVERY, Chunk, Document, DocumentFile
 from .s3_storage import StorageIntegrityError
-from .source_storage import is_remote, probe_source
+from .source_storage import probe_source
 
 
 @dataclass(frozen=True)
@@ -138,13 +139,73 @@ def _source_error(source, institution_id):
     except StorageIntegrityError:
         return "corrupted_file"
     except OSError:
-        # Preserve the historical classification of local filesystem errors.
-        return "storage_unavailable" if is_remote(source) else "file_missing"
+        return "storage_unavailable"
+    except Exception:
+        return "internal_error"
     return None
 
 
+def _identity(doc, source):
+    fields = (
+        doc.pk,
+        doc.institution_id,
+        doc.processing_generation,
+        doc.processing_attempt,
+        doc.index_revision,
+        source.pk,
+        source.file.name,
+        source.storage_token,
+        source.storage_sha256,
+        source.size,
+    )
+    return sha256(repr(fields).encode()).hexdigest()
+
+
+def _holds_slot():
+    # A blocked intent releases its slot only if no copy of its current task
+    # can still be claimed. Dispatched copies stay valid and stay counted.
+    return Q(recovery_exhausted_at=None) & (
+        Q(source_block="") | Q(recovery_dispatched=True)
+    )
+
+
+def _full(tenant, policy):
+    return (
+        Document.objects.filter(_holds_slot(), institution_id=tenant)
+        .exclude(recovery_kind="")
+        .count()
+        >= policy.institution_limit
+    )
+
+
+def _block(doc, source, error, policy, now):
+    from .processing import _claim, mark_failed
+
+    identity = _identity(doc, source)
+    first = doc.source_absent_since if identity == doc.source_identity else None
+    window = timedelta(seconds=policy.alert_seconds)
+    if error == "corrupted_file" or (
+        error == "file_missing" and first and now >= first + window
+    ):
+        claim = _claim(doc.pk, source.pk, doc.processing_generation)
+        if claim:
+            mark_failed(doc.pk, source.pk, doc.processing_generation, claim[1], error)
+        return
+    if error == "file_missing" and not first:
+        first = now
+    Document.objects.filter(pk=doc.pk).update(
+        source_block=error,
+        source_identity=identity,
+        source_absent_since=first,
+        recovery_lease=None,
+        recovery_due_at=now + window,
+    )
+
+
 def _stage(document_id, institution_id, policy):
-    snapshot = Document.objects.filter(pk=document_id).only("status").first()
+    snapshot = Document.objects.filter(
+        pk=document_id, institution_id=institution_id
+    ).first()
     if snapshot is None:
         return None
     source = _source(snapshot) if snapshot.status == Document.Status.PENDING else None
@@ -178,17 +239,14 @@ def _stage(document_id, institution_id, policy):
             current = _source(document)
             if (
                 current is None
-                or (current.pk, current.file.name, current.storage_token)
-                != (source.pk, source.file.name, source.storage_token)
+                or _identity(document, current) != _identity(snapshot, source)
                 or not _age(
                     max(current.created_at, document.updated_at), policy.pending_seconds
                 )
             ):
                 return None
             if source_error:
-                Document.objects.filter(pk=document.pk).update(
-                    recovery_due_at=now + timedelta(seconds=policy.alert_seconds)
-                )
+                _block(document, current, source_error, policy, now)
                 return document, source_error
             kind = Document.RecoveryKind.PROCESS
         elif (
@@ -202,14 +260,18 @@ def _stage(document_id, institution_id, policy):
             kind = Document.RecoveryKind.INDEX
         if kind is None:
             return None
-        if (not document.recovery_kind or document.recovery_exhausted_at) and (
-            Document.objects.filter(
-                institution_id=institution_id, recovery_exhausted_at__isnull=True
-            )
-            .exclude(recovery_kind="")
-            .count()
-            >= policy.institution_limit
-        ):
+        if (
+            not document.recovery_kind
+            or document.recovery_exhausted_at
+            or (document.source_block and not document.recovery_dispatched)
+        ) and _full(institution_id, policy):
+            if document.source_block:
+                Document.objects.filter(pk=document.pk).update(
+                    source_absent_since=None,
+                    source_identity="",
+                    source_block="capacity",
+                    recovery_due_at=now + timedelta(seconds=policy.interval_seconds),
+                )
             return None
 
         # Age cannot distinguish a lost delivery from a queued one. Publish a
@@ -221,6 +283,9 @@ def _stage(document_id, institution_id, policy):
                 | {
                     "recovery_kind": kind,
                     "recovery_task_id": task_id or uuid4(),
+                    # Copies of a kept identity remain claimable.
+                    "recovery_dispatched": bool(task_id)
+                    and document.recovery_dispatched,
                     "recovery_due_at": now,
                     "recovery_count": F("recovery_count") + 1,
                 }
@@ -296,29 +361,60 @@ def _recheck_remote_intent(intent, policy):
         document_id=intent.document_id,
         document__institution_id=intent.institution_id,
     ).first()
-    if source is None or not is_remote(source):
-        return None
+    if source is None:
+        return "stale"
+    snapshot = Document.objects.filter(
+        pk=intent.document_id, recovery_lease=intent.lease
+    ).first()
+    if snapshot is None:
+        return "stale"
     error = _source_error(source, intent.institution_id)
-    if error:
-        Document.objects.filter(
-            pk=intent.document_id,
-            processing_generation=intent.args[2],
-            recovery_lease=intent.lease,
-            recovery_task_id=intent.task_id,
-        ).update(
-            recovery_lease=None,
-            recovery_due_at=timezone.now() + timedelta(seconds=policy.alert_seconds),
+    with transaction.atomic():
+        if (
+            not Institution.objects.select_for_update(no_key=True, skip_locked=True)
+            .filter(pk=intent.institution_id, is_active=True)
+            .first()
+        ):
+            return "stale"
+        doc = (
+            Document.objects.select_for_update(skip_locked=True)
+            .filter(
+                pk=intent.document_id,
+                institution_id=intent.institution_id,
+                status=Document.Status.PENDING,
+                processing_generation=intent.args[2],
+                recovery_lease=intent.lease,
+                recovery_task_id=intent.task_id,
+                recovery_due_at__gt=timezone.now(),
+            )
+            .first()
         )
-        emit(
-            "document.reconciliation",
-            component="documents",
-            outcome="rejected",
-            level="WARNING",
-            error_code=error,
-            task_id=intent.task_id,
-            institution_id=intent.institution_id,
-            document_id=intent.document_id,
-        )
+        if not doc:
+            return "stale"
+        current = _source(doc)
+        if not current or _identity(doc, current) != _identity(snapshot, source):
+            return "stale"
+        now = timezone.now()
+        if error:
+            _block(doc, current, error, policy, now)
+            report("rejected", code=error, document=doc, task_id=intent.task_id)
+        elif doc.source_block:
+            if not doc.recovery_dispatched and _full(doc.institution_id, policy):
+                Document.objects.filter(pk=doc.pk).update(
+                    source_absent_since=None,
+                    source_identity="",
+                    source_block="capacity",
+                    recovery_lease=None,
+                    recovery_due_at=now + timedelta(seconds=policy.interval_seconds),
+                )
+                return "capacity"
+            Document.objects.filter(pk=doc.pk).update(
+                source_block="", source_identity="", source_absent_since=None
+            )
+        if not error:
+            # Recorded under the lease before broker I/O: an ambiguous or lost
+            # publication still counts as a possibly claimable copy.
+            Document.objects.filter(pk=doc.pk).update(recovery_dispatched=True)
     return error
 
 
@@ -328,6 +424,8 @@ def _publish(intent, policy):
     if transaction.get_connection().in_atomic_block:
         raise RuntimeError("Recovery publication requires a committed lease")
     error = _recheck_remote_intent(intent, policy)
+    if error == "stale":
+        return None
     if error:
         return error
     task = (
@@ -450,6 +548,8 @@ def run(policy, *, institution_id=None, dry_run=False):
     )
     fresh = candidates(active, policy, now)
     source_total = {
+        "internal_error": "internal_errors",
+        "capacity": "capacity_deferred",
         "file_missing": "missing_source",
         "storage_unavailable": "unavailable_source",
         "corrupted_file": "invalid_source",
@@ -491,29 +591,43 @@ def run(policy, *, institution_id=None, dry_run=False):
             ):
                 continue
             attempted.add(pk)
-            if stage:
-                report("started", code="recovery_candidate")
-                staged = _stage(pk, tenant, policy)
-                if staged is None:
-                    continue
-                document, error = staged
-                if error:
-                    totals[source_total[error]] += 1
-                    report("rejected", code=error, document=document)
-                    continue
-                totals["staged"] += 1
-                remaining -= 1
-                per_institution[tenant] = per_institution.get(tenant, 0) + 1
-                report("success", code="recovery_staged", document=document)
-            intent = _lease(pk, policy)
-            if intent is not None:
-                if not stage:
+            try:
+                if stage:
+                    report("started", code="recovery_candidate")
+                    staged = _stage(pk, tenant, policy)
+                    if staged is None:
+                        continue
+                    document, error = staged
+                    if error:
+                        totals[source_total[error]] += 1
+                        report("rejected", code=error, document=document)
+                        continue
+                    totals["staged"] += 1
                     remaining -= 1
                     per_institution[tenant] = per_institution.get(tenant, 0) + 1
-                published = _publish(intent, policy)
-                if isinstance(published, str):
-                    totals[source_total[published]] += 1
-                else:
-                    totals["published" if published else "publication_failed"] += 1
+                    report("success", code="recovery_staged", document=document)
+                intent = _lease(pk, policy)
+                if intent is not None:
+                    published = _publish(intent, policy)
+                    if published is None:
+                        continue
+                    if isinstance(published, str):
+                        totals[source_total[published]] += 1
+                    else:
+                        if not stage:
+                            remaining -= 1
+                            per_institution[tenant] = per_institution.get(tenant, 0) + 1
+                        totals["published" if published else "publication_failed"] += 1
+            except Exception:
+                totals["internal_errors"] += 1
+                report("failure", code="internal_error")
+                active.filter(
+                    Q(recovery_due_at=None) | Q(recovery_due_at__lte=now),
+                    pk=pk,
+                    recovery_lease=None,
+                ).update(
+                    recovery_due_at=timezone.now()
+                    + timedelta(seconds=policy.interval_seconds)
+                )
     report("success")
     return totals
