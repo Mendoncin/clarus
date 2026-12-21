@@ -34,6 +34,7 @@ A remediação D41–D48 mantém o transporte Redis padrão do Kombu. Sob OOM, o
 | Devido | `recovery_kind`, UUID da tarefa, débito e `recovery_due_at` gravados junto do estado pendente existente. |
 | Em publicação | O reconciliador assume o intento por lease, com UUID novo e prazo em `recovery_due_at`. O commit libera locks antes da rede. |
 | Falha de envio | A atualização por ID e lease libera a lease, incrementa `recovery_publish_failures` e avança a próxima tentativa com backoff. O orçamento do documento não muda. |
+| Instituição ocupada (P7) | Antes do envio de uma extração, a revalidação encontra o lock da instituição em uso ou a instituição desativada. Nada chega ao broker. A atualização por ID e lease libera só a lease e marca nova tentativa após `backoff_seconds`. Orçamento, falhas, UUID, geração e `recovery_dispatched` não mudam. O ciclo conta o caso em `lease_released`. Se o documento também estiver bloqueado, a lease expira como antes. |
 | Aceito pelo produtor | O mesmo CAS marca `recovery_published=true` e usa a janela R1 ou R2 para detectar outra perda. O worker pode ter consumido e encerrado o intento antes deste CAS. |
 | Esgotado | `recovery_exhausted_at` marca o incidente e preserva a identidade da última publicação. O evento ocorre uma vez por pendência. O contador `exhausted` continua visível em cada ciclo, e `newly_exhausted` conta as novas marcações. |
 | Reclamado ou substituído | Claim do worker ou reset explícito limpa o intento. Resultado de publicação tardio com UUID de lease anterior é descartado. |

@@ -1,6 +1,7 @@
 import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import StringIO
 from pathlib import Path
@@ -217,14 +218,14 @@ def test_slots(tenants, s3, request, no_broker):
                 for result in results:
                     assert result.result()["internal_errors"] == 0
 
-        # Contention can leave an unpublished intent waiting for its lease.
-        # Check safety now, then model expiration before the progress check.
+        # Contention can defer an unpublished intent to a later cycle. Check
+        # safety now, then make it due before the progress check. Capacity
+        # deferrals keep their own deadline.
         _assert_slot_invariants(identities, publish)
         Document.objects.filter(
             pk__in=identities,
             recovery_published=False,
-            recovery_lease__isnull=False,
-        ).update(recovery_due_at=age())
+        ).exclude(source_block="capacity").update(recovery_due_at=age())
         recovery.run(POLICY)
         _assert_slot_invariants(identities, publish)
         active = Document.objects.filter(
@@ -253,8 +254,10 @@ def test_slots(tenants, s3, request, no_broker):
 
 
 @db
-def test_slots_institution_lock_contention(tenants, no_broker):
+def test_slots_institution_lock_contention(tenants, no_broker, monkeypatch):
     a, b = tenants
+    now = timezone.now()
+    monkeypatch.setattr(timezone, "now", lambda: now)
     while len(a.documents) < 6:
         a.documents.append(
             Document.objects.create(
@@ -279,20 +282,23 @@ def test_slots_institution_lock_contention(tenants, no_broker):
                 result = pool.submit(_recovery_cycle).result(timeout=10)
                 assert result["internal_errors"] == 0
                 assert result["published"] == 1
+                assert result["lease_released"] == 5
                 _assert_slot_invariants(identities, publish)
                 assert publish.call_args.kwargs["args"][0] == b.documents[0].pk
                 assert (
                     pending.filter(
-                        recovery_published=False, recovery_lease__isnull=False
+                        recovery_published=False,
+                        recovery_lease=None,
+                        recovery_due_at=now + timedelta(seconds=POLICY.backoff_seconds),
                     ).count()
                     == 5
                 )
                 excess.refresh_from_db()
                 assert excess.recovery_count == 0 and excess.recovery_task_id is None
 
-        pending.filter(recovery_published=False, recovery_lease__isnull=False).update(
-            recovery_due_at=age()
-        )
+        # The next cycle runs before the original lease would have expired.
+        assert POLICY.interval_seconds < POLICY.lease_seconds
+        now += timedelta(seconds=POLICY.interval_seconds)
         result = recovery.run(POLICY)
         assert result["internal_errors"] == 0
         assert result["published"] == 5
@@ -301,6 +307,134 @@ def test_slots_institution_lock_contention(tenants, no_broker):
         assert publish.call_count == 6
         excess.refresh_from_db()
         assert excess.recovery_count == 0 and excess.recovery_task_id is None
+
+
+def _hold_institution(document):
+    """Lease a staged intent, then lose the institution lock during recheck."""
+    old_pending(document)
+    assert recovery._stage(document.pk, document.institution_id, POLICY)
+    intent = recovery._lease(document.pk, POLICY)
+    assert intent is not None
+    return intent
+
+
+def _recovery_state(document):
+    document.refresh_from_db()
+    return {
+        field.attname: getattr(document, field.attname)
+        for field in document._meta.concrete_fields
+    }
+
+
+def _publish_while_locked(intent, before_release=lambda: None):
+    real = recovery._release_busy
+
+    def release(*args):
+        before_release()
+        return real(*args)
+
+    def publish():
+        try:
+            return recovery._publish(intent, POLICY)
+        finally:
+            connections.close_all()
+
+    with (
+        patch.object(recovery, "_release_busy", side_effect=release) as released,
+        ThreadPoolExecutor(max_workers=1) as pool,
+        transaction.atomic(),
+    ):
+        Institution.objects.select_for_update(no_key=True).get(pk=intent.institution_id)
+        result = pool.submit(publish).result(timeout=10)
+    assert released.call_count == 1
+    return result
+
+
+@db
+@pytest.mark.parametrize("dispatched", [True, False])
+def test_busy_institution_returns_only_the_lease(tenants, no_broker, dispatched):
+    doc = tenants[0].documents[0]
+    intent = _hold_institution(doc)
+    Document.objects.filter(pk=doc.pk).update(
+        recovery_dispatched=dispatched, recovery_publish_failures=2
+    )
+    before = _recovery_state(doc)
+    started = timezone.now()
+    with patch.object(tasks.process_document, "apply_async") as publish:
+        assert _publish_while_locked(intent) == "busy"
+        assert not publish.called
+    after = _recovery_state(doc)
+    delay = timedelta(seconds=POLICY.backoff_seconds)
+    assert started + delay <= after["recovery_due_at"] <= timezone.now() + delay
+    changed = {key for key in before if before[key] != after[key]}
+    assert changed == {"recovery_lease", "recovery_due_at"}
+    assert after["recovery_lease"] is None
+
+
+@db
+def test_busy_release_ignores_a_newer_lease(tenants, no_broker):
+    doc = tenants[0].documents[0]
+    intent = _hold_institution(doc)
+    current = {}
+
+    def take_over():
+        expire(doc)
+        assert recovery._lease(doc.pk, POLICY).lease != intent.lease
+        current.update(_recovery_state(doc))
+
+    assert _publish_while_locked(intent, take_over) is None
+    assert _recovery_state(doc) == current
+
+
+@db
+def test_busy_release_ignores_a_replaced_or_claimed_intent(tenants, no_broker):
+    for doc, change in zip(
+        tenants[0].documents[:2],
+        ({"recovery_task_id": uuid4()}, {"recovery_published": True}),
+        strict=True,
+    ):
+        intent = _hold_institution(doc)
+        Document.objects.filter(pk=doc.pk).update(**change)
+        before = _recovery_state(doc)
+        assert recovery._release_busy(intent, POLICY) is None
+        assert _recovery_state(doc) == before
+
+
+@db
+def test_busy_release_does_not_wait_for_the_document(tenants, no_broker):
+    doc = tenants[0].documents[0]
+    intent = _hold_institution(doc)
+    before = _recovery_state(doc)
+
+    def release():
+        try:
+            return recovery._release_busy(intent, POLICY)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=1) as pool, transaction.atomic():
+        Document.objects.select_for_update().get(pk=doc.pk)
+        assert pool.submit(release).result(timeout=3) is None
+    assert _recovery_state(doc) == before
+
+
+@db
+def test_deactivated_institution_is_not_published(tenants, no_broker):
+    doc = tenants[0].documents[0]
+    intent = _hold_institution(doc)
+    institutions = Institution.objects.filter(pk=doc.institution_id)
+    institutions.update(is_active=False)
+    with patch.object(tasks.process_document, "apply_async") as publish:
+        assert recovery._publish(intent, POLICY) == "busy"
+        expire(doc)
+        result = recovery.run(POLICY)
+        assert (result["publication_due"], result["published"]) == (0, 0)
+        assert not publish.called
+        institutions.update(is_active=True)
+        assert recovery.run(POLICY)["published"] == 1
+    assert publish.call_args.kwargs["task_id"] == intent.task_id
+    doc.refresh_from_db()
+    assert doc.recovery_count == 1
 
 
 @db

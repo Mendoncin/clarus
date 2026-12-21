@@ -375,7 +375,7 @@ def _recheck_remote_intent(intent, policy):
             .filter(pk=intent.institution_id, is_active=True)
             .first()
         ):
-            return "stale"
+            return "busy"
         doc = (
             Document.objects.select_for_update(skip_locked=True)
             .filter(
@@ -418,6 +418,32 @@ def _recheck_remote_intent(intent, policy):
     return error
 
 
+def _release_busy(intent, policy):
+    """Return an unused lease so the next cycle can retry a busy institution.
+
+    Nothing reached the broker under this lease. Identity, budget, failures and
+    the dispatched marker stay as they are, and a newer lease is never touched.
+    """
+    with transaction.atomic():
+        doc = (
+            Document.objects.select_for_update(skip_locked=True)
+            .filter(
+                pk=intent.document_id,
+                recovery_task_id=intent.task_id,
+                recovery_lease=intent.lease,
+                recovery_published=False,
+            )
+            .first()
+        )
+        if doc is None:
+            return None
+        Document.objects.filter(pk=doc.pk).update(
+            recovery_lease=None,
+            recovery_due_at=timezone.now() + timedelta(seconds=policy.backoff_seconds),
+        )
+    return "busy"
+
+
 def _publish(intent, policy):
     from .tasks import index_document, process_document
 
@@ -426,6 +452,8 @@ def _publish(intent, policy):
     error = _recheck_remote_intent(intent, policy)
     if error == "stale":
         return None
+    if error == "busy":
+        return _release_busy(intent, policy)
     if error:
         return error
     task = (
@@ -550,6 +578,7 @@ def run(policy, *, institution_id=None, dry_run=False):
     source_total = {
         "internal_error": "internal_errors",
         "capacity": "capacity_deferred",
+        "busy": "lease_released",
         "file_missing": "missing_source",
         "storage_unavailable": "unavailable_source",
         "corrupted_file": "invalid_source",
