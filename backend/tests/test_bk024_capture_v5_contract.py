@@ -3,6 +3,7 @@ import pytest
 from . import bk024_capture_v4_contract as previous
 from . import bk024_capture_v5_contract as current
 from . import ef06_support as historical
+from . import verify_bk022_sources as verifier
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +24,14 @@ def test_v5_and_frozen_v4_verify_their_own_trees(sources):
         <= current.read_contract()["files"].keys()
     )
     assert current.guard_sources(sources)["version"] == current.VERSION
+
+
+def test_frozen_v5_verifies_its_reviewed_commit():
+    baseline = verifier.BK024_V5_BASELINE
+    assert historical.git("merge-base", "--is-ancestor", baseline, "HEAD") == b""
+    assert current.guard_sources(verifier.historical_v5_sources())["sha256"] == (
+        "e0fa69996b4d41bc2dfd1d16531acd06928b8bfac62775a8b9de8cafe372d06a"
+    )
 
 
 @pytest.mark.parametrize(
