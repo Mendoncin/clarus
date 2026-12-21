@@ -480,6 +480,18 @@ def pytest_command(
     ]
 
 
+def probe_port(port):
+    """Raise OSError when another process holds the fixed loopback port."""
+    with socket.socket() as probe:
+        if os.name == "nt":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        elif sys.platform == "linux":
+            # Like the smoke servers, ignore TIME_WAIT left by the previous one.
+            # Linux still refuses a port with an active listener.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
+
+
 def legacy_smoke(ev, kind):
     from .systemic_provider import allow_test_port
     from .systemic_support import preflight
@@ -488,10 +500,7 @@ def legacy_smoke(ev, kind):
     ports = [8098] if panel else [8000, 8081, 8082]
     for port in ports:
         allow_test_port(port)
-        with socket.socket() as probe:
-            if os.name == "nt":
-                probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-            probe.bind(("127.0.0.1", port))
+        probe_port(port)
     preflight()
     name = "smoke-" + kind
     path = ev.directory / name

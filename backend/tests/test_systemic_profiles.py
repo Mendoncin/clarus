@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, Mock, patch
 from . import systemic_support as safety
 from .systemic_ci import CI_IMAGES, validate_ci_container
 from .systemic_evidence import assertion_detected
-from .systemic_profiles import require_chrome, require_integrations
+from .systemic_profiles import probe_port, require_chrome, require_integrations
 from .systemic_provider import FakeOpenAI
 
 
@@ -133,6 +133,32 @@ class ProfilePreflightTests(unittest.TestCase):
             self.assertRaisesRegex(safety.EnvironmentRejected, "Chrome unavailable"),
         ):
             require_chrome({"CLARUS_BROWSER": "/nonexistent/owned-chrome"})
+
+    def test_port_probe_refuses_active_listeners(self):
+        for address in ("127.0.0.1", "0.0.0.0"):
+            with self.subTest(address=address), socket.socket() as listener:
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                listener.bind((address, 0))
+                listener.listen(1)
+                with self.assertRaises(OSError):
+                    probe_port(listener.getsockname()[1])
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux TIME_WAIT semantics")
+    def test_port_probe_ignores_time_wait(self):
+        with socket.socket() as listener:
+            # The smoke HTTP servers also set this option.
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            port = listener.getsockname()[1]
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+                accepted, _ = listener.accept()
+                # The server side closes first, so its port enters TIME_WAIT.
+                accepted.close()
+                self.assertEqual(client.recv(1), b"")
+        with socket.socket() as strict, self.assertRaises(OSError):
+            strict.bind(("127.0.0.1", port))
+        probe_port(port)
 
     def test_unavailable_postgres_before_callback(self):
         import psycopg

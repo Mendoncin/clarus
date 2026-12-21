@@ -190,7 +190,13 @@ async function widget(page, key, data) {
   await page.open(`${HOST_PAGE}/${key}/`);
   await until(() => page.frame(`document.getElementById('greeting')?.textContent.length > 0`), 'Widget carregado');
   assert.equal(await page.frame(`getComputedStyle(document.documentElement).getPropertyValue('--widget-primary').length > 0 && getComputedStyle(document.getElementById('launcher')).backgroundColor`), data.color);
-  await page.frame(`document.getElementById('launcher').click();true`);
+  // Chrome only lets the cross-origin iframe take focus after a real user gesture.
+  const origin = await page.run(`(() => { const box = document.querySelector('iframe').getBoundingClientRect(); return [box.x, box.y]; })()`);
+  const center = await page.frame(`(() => { const box = document.getElementById('launcher').getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await page.call('Input.dispatchMouseEvent', { type, x: origin[0] + center[0], y: origin[1] + center[1], button: 'left', clickCount: 1 });
+  }
+  await until(() => page.frame(`document.activeElement?.id === 'question'`), 'Widget aberto com foco na pergunta');
   const send = async question => {
     const before = await page.frame(`document.querySelectorAll('.message.assistant').length`);
     await page.frame(`document.getElementById('question').value=${js(question)};document.getElementById('question').dispatchEvent(new Event('input'));document.getElementById('composer').requestSubmit();true`);
