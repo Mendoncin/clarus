@@ -156,7 +156,7 @@ services:
 
 - O provider sintético compara palavras e um vocabulário pequeno. O prefixo `[Resposta sintética da demonstração, sem IA real]` identifica a saída. Paráfrases fora do vocabulário e documentos longos reduzem a qualidade. N4 registra respostas que trazem somente o título em parte do holdout.
 - A criação de assistentes acontece no Django Admin. As métricas de Analytics bloqueadas por governança continuam bloqueadas. Os limites de login e Chat continuam ativos.
-- N5 registra a saudação cortada no Widget. N6 registra a ausência de `X-Content-Type-Options` nos estáticos.
+- E1-N5, a saudação cortada no Widget, foi corrigida no P7. Uma instalação vinculada a uma versão anterior continua com o corte. N6 registra a ausência de `X-Content-Type-Options` nos estáticos.
 - O ambiente tem HTTP local e nenhum domínio público. Somente o ingress publica portas em loopback. As cargas usam a bridge interna isolada. O relay liga portas fixas, tem encaminhamento IPv4 desabilitado e transporta HTTP autenticado. A API usa `DEBUG=True` com relatórios sanitizados. Esses controles pertencem à demonstração local e não constituem prova de segurança de produção.
 - Docker rootful está fora da validação. O Valkey ainda executa com privilégios elevados. A recuperação de documentos em `PROCESSING` segue as limitações históricas do reconciliador.
 - E-mails ficam em `/tmp/clarus-demo-mail` dentro do contêiner da API e desaparecem quando ele é removido.
@@ -181,6 +181,10 @@ Uma porta ocupada antes da transição mantém o plano em `prepared`. Em
 execute o operador E2 nessa fase. Consulte o runbook para os limites e a sequência completa.
 Em uma instalação E2 legada, `status` pode gravar a captura E2 no diretório
 de releases; na demonstração principal, observe D-E4-9.
+O operador só atualiza instalações de origem E2. Depois do upgrade, a
+instalação fica na versão de destino: não há upgrade sucessivo genérico. Essa
+limitação é temporária (D-P7-05). Veja o plano em
+[P7](../../docs/bk-024-p7.md#demonstração-principal).
 Preserve o diretório de versões da instalação junto com as provas locais.
 A atualização da demonstração principal exige autorização própria após os
 ensaios descartáveis e a revisão independente.

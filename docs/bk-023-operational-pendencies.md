@@ -53,6 +53,8 @@ Uma R5 vermelha só reabre a aceitação funcional do BK-023 se a falha demonstr
 
 **Concluída quando houver** runs verdes no SHA do PR, com artefatos sanitizados preservados.
 
+**Verificação de 21/12/2026 (D-P7-04).** O PR #22 foi integrado em 07/12/2026 (`277d5f2`), com `a3bfd4b` como último commit. Os workflows têm gatilho `pull_request`, mas o resultado das execuções não foi obtido: a API pública responde 404 para o repositório e não há `gh` nem artefatos locais. A pendência continua **ABERTA**. A coordenação deve conferir as execuções no SHA `a3bfd4b` ou registrar a exceção.
+
 Uma falha relevante deve ser investigada. Se indicar defeito em fluxo coberto por T01–T11, pode reabrir a aceitação das alterações afetadas. Falhas são tratadas como falhas, sem retry, skip ou xfail para obter verde.
 
 ## OP-04 — Verificações complementares para integração ou implantação
