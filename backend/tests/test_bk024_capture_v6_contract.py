@@ -3,6 +3,7 @@ import pytest
 from . import bk024_capture_v5_contract as previous
 from . import bk024_capture_v6_contract as current
 from . import ef06_support as historical
+from . import verify_bk022_sources as verifier
 
 
 @pytest.fixture(scope="module")
@@ -33,6 +34,14 @@ def test_v6_changes_only_the_reviewed_p7_sources():
         "backend/apps/documents/recovery.py",
         "backend/apps/widget/static/widget/widget.css",
     }
+
+
+def test_frozen_v6_verifies_its_reviewed_commit():
+    baseline = verifier.BK024_V6_BASELINE
+    assert historical.git("merge-base", "--is-ancestor", baseline, "HEAD") == b""
+    assert current.guard_sources(verifier.historical_v6_sources())["sha256"] == (
+        "c9e37d5ac4696f5153dac7ea0a6501ed4158a7480c4c69f9d83af75fc37252e6"
+    )
 
 
 @pytest.mark.parametrize(

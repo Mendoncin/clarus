@@ -290,7 +290,7 @@ def test_source_verifier_distinguishes_historical_and_current(monkeypatch, capsy
     assert successor.VERSION in historical_output
     assert frozen_v4.VERSION in historical_output
     assert frozen_v5.VERSION in historical_output
-    assert candidate.VERSION not in historical_output
+    assert candidate.VERSION in historical_output
     assert "Current working tree was not verified" in historical_output
 
     monkeypatch.setattr("sys.argv", ["verify", "--current", "bk024"])
