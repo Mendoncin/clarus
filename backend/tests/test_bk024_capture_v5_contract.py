@@ -38,6 +38,11 @@ def test_v5_and_frozen_v4_verify_their_own_trees(sources):
         "backend/apps/documents/migrations/0010_source_recovery.py",
         "backend/apps/documents/management/commands/document_recovery_status.py",
         "deploy/demo/demo_settings.py",
+        "backend/apps/documents/management/commands/verify_document_objects.py",
+        "deploy/bk024-p4/reconcile_periodic.py",
+        "deploy/demo/demo_backup.py",
+        "deploy/demo/demo_release.py",
+        "deploy/demo/lifecycle.py",
     ],
 )
 def test_protected_files_reject_mutation_and_deletion(sources, path):

@@ -10,7 +10,7 @@ from . import ef06_support as historical
 VERSION = "clarus.capture-source/bk-024/5"
 KIND = previous.KIND
 BK024_V4_BASELINE = "60e19b0dea1849b5cd376bbfda73da8c1d1330a4"
-CONTRACT_SHA256 = "ab1db114c30e9fa699896cec318313ee286c19abaa56c9ace3af00343731ae73"
+CONTRACT_SHA256 = "e0fa69996b4d41bc2dfd1d16531acd06928b8bfac62775a8b9de8cafe372d06a"
 MANIFEST = previous.MANIFEST.with_name("bk024_capture_v5.json")
 ROOTS = (
     *previous.ROOTS,
