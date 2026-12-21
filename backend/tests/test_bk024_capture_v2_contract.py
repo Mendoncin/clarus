@@ -7,7 +7,8 @@ from . import bk024_capture_contract as previous
 from . import bk024_capture_v2_contract as current
 from . import bk024_capture_v3_contract as successor
 from . import bk024_capture_v4_contract as frozen_v4
-from . import bk024_capture_v5_contract as candidate
+from . import bk024_capture_v5_contract as frozen_v5
+from . import bk024_capture_v6_contract as candidate
 from . import ef06_support as historical
 from . import verify_bk022_sources
 
@@ -288,7 +289,8 @@ def test_source_verifier_distinguishes_historical_and_current(monkeypatch, capsy
     assert current.VERSION in historical_output
     assert successor.VERSION in historical_output
     assert frozen_v4.VERSION in historical_output
-    assert candidate.VERSION in historical_output
+    assert frozen_v5.VERSION in historical_output
+    assert candidate.VERSION not in historical_output
     assert "Current working tree was not verified" in historical_output
 
     monkeypatch.setattr("sys.argv", ["verify", "--current", "bk024"])
