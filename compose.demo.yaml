@@ -132,6 +132,11 @@ services:
   reconciler:
     <<: *runtime
     command: [python, /opt/clarus/reconcile_periodic.py]
+    stop_grace_period: 70s
+    environment:
+      <<: *environment
+      CLARUS_RECONCILE_INTERVAL_SECONDS: "30"
+      CLARUS_CLEANUP_INTERVAL_SECONDS: "300"
     volumes:
       - *media-mount
       - ./deploy/demo:/opt/clarus-demo:ro

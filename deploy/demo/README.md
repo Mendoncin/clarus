@@ -160,3 +160,25 @@ services:
 - O ambiente tem HTTP local e nenhum domínio público. Somente o ingress publica portas em loopback. As cargas usam a bridge interna isolada. O relay liga portas fixas, tem encaminhamento IPv4 desabilitado e transporta HTTP autenticado. A API usa `DEBUG=True` com relatórios sanitizados. Esses controles pertencem à demonstração local e não constituem prova de segurança de produção.
 - Docker rootful está fora da validação. O Valkey ainda executa com privilégios elevados. A recuperação de documentos em `PROCESSING` segue as limitações históricas do reconciliador.
 - E-mails ficam em `/tmp/clarus-demo-mail` dentro do contêiner da API e desaparecem quando ele é removido.
+
+### Operação coordenada E4
+
+Consulte o [runbook P6-E4](../../docs/bk-024-p6-e4.md). O primeiro up vincula
+uma árvore capturada da versão e o ID da imagem; up de instalação vinculada
+reutiliza esses artefatos. Uma instalação E2 sem vínculo de versão exige
+upgrade explícito (`up --upgrade`), confirmação literal e backup da origem.
+Em `prepared`, uma retomada exige o plano autenticado e igualdade dos
+cinco volumes parados com o manifesto autorizado, incluindo o broker.
+Se a origem tiver voltado a operar, o backup pode ter ficado desatualizado.
+Com a origem parada, `cancel-upgrade` exige confirmação literal
+`CANCEL-UPGRADE <projeto> <sha256 destino>` e prova de que o schema e o
+histórico de migrations continuam na origem. O cancelamento registra o
+plano e preserva o estado e o backup. Use o operador E2 aprovado no mesmo
+checkout para voltar a operar, e um novo upgrade para obter novo backup e
+autorização. Em `deploying` ou diante de estado ambíguo, o cancelamento é
+recusado. Consulte o runbook para os limites e a sequência completa.
+Em uma instalação E2 legada, `status` pode gravar a captura E2 no diretório
+de releases; na demonstração principal, observe D-E4-9.
+Preserve o diretório de versões da instalação junto com as provas locais.
+A atualização da demonstração principal exige autorização própria após os
+ensaios descartáveis e a revisão independente.

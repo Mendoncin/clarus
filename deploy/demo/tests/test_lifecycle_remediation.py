@@ -42,6 +42,7 @@ class LifecycleRemediationTests(unittest.TestCase):
             plan=self.root / "reset.json",
             reuse=self.root / "reuse.json",
             restore_plan=self.root / "restore.json",
+            identity=None,
         )
         plan = json.dumps(
             dict(
@@ -193,12 +194,21 @@ class LifecycleRemediationTests(unittest.TestCase):
             Demo.validate_database(demo)
 
     def test_only_reviewed_compose_transition_accepts_older_manifest(self):
-        current = digest(CONFIG)
+        import subprocess
+
+        legacy = self.root / "legacy-compose.yaml"
+        legacy.write_bytes(
+            subprocess.check_output(
+                ["git", "show", "be02978:compose.demo.yaml"], cwd=CONFIG.parent
+            )
+        )
+        current = digest(legacy)
         self.assertIn(current, NOCOPY_CONFIGS)
         (predecessor,) = NOCOPY_CONFIGS - {current}
-        Demo.require_config(None, predecessor)
+        demo = SimpleNamespace(config=legacy)
+        Demo.require_config(demo, predecessor)
         with self.assertRaisesRegex(Failure, "Configuração Compose alterada"):
-            Demo.require_config(None, "0" * 64)
+            Demo.require_config(demo, "0" * 64)
 
     def test_different_object_after_guard_creation_blocks_start_and_clean(self):
         name = "testvol_media"

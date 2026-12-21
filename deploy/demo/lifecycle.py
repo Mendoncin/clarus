@@ -19,6 +19,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import demo_backup
+import demo_release
 from demo_identity import (
     MISMATCH,
     STATE,
@@ -160,6 +161,13 @@ class Demo:
             "Contexto Docker incorreto. Use DOCKER_CONTEXT=rootless sem DOCKER_HOST.",
         )
         self.lock_fd = None
+        self.config = CONFIG
+        self.project_directory = ROOT
+        self.origin_config = CONFIG
+        self.release_base = base / "clarus-demo-releases" / self.project
+        self.legacy = False
+        self.upgrade_requested = getattr(args, "upgrade", False)
+        self.release = None
         self.identity = None
         self.values = {}
         self.compose_model = {}
@@ -203,6 +211,8 @@ class Demo:
         return self.run(["docker", "--context", "rootless", *args], label, **kwargs)
 
     def compose(self, *args, label=None, env_file=None, **kwargs):
+        if self.release:
+            demo_release.verify(self.release_base, self.release)
         return self.docker(
             "compose",
             "--env-file",
@@ -210,7 +220,9 @@ class Demo:
             "-p",
             self.project,
             "-f",
-            str(CONFIG),
+            str(self.config),
+            "--project-directory",
+            str(self.project_directory),
             *args,
             label=label or args[0],
             **kwargs,
@@ -256,6 +268,16 @@ class Demo:
                 "Marcador de identidade inválido para este alvo.",
             )
             self.environment["DEMO_INSTALLATION_ID"] = self.identity["installation"]
+        if self.identity and self.identity.get("release"):
+            self.select_release(self.identity["release"])
+            self.require_config(self.identity["config"])
+        elif self.identity and self.identity["phase"] == "bound":
+            self.select_legacy()
+        elif resetting and self.plan.exists():
+            local_file(self.plan)
+            plan = json.loads(self.plan.read_text())
+            if plan.get("release"):
+                self.select_release(plan["release"])
         for name in LOCAL_FILES:
             path = self.home / name
             if path.is_symlink() or path.exists():
@@ -275,6 +297,9 @@ class Demo:
                 for v in self.values.values()
             )
         )
+        self.refresh_model()
+
+    def refresh_model(self):
         self.compose_model = json.loads(
             self.compose(
                 "--profile",
@@ -337,6 +362,8 @@ class Demo:
 
     def inventory(self):
         """Collect only fixed Compose resources and reject every foreign attachment."""
+        if self.release:
+            demo_release.verify(self.release_base, self.release)
         containers = self.inspect("container", "ps", "-aq", "--no-trunc")
         volumes = self.inspect("volume", "volume", "ls", "-q")
         networks = self.inspect("network", "network", "ls", "-q", "--no-trunc")
@@ -408,6 +435,8 @@ class Demo:
         live_network_ids = {row["Id"] for row in networks}
         network_names = {f"{self.project}_{key}" for key in NETWORKS}
         protected = [self.home, *self.volume_paths.values()]
+        if self.release:
+            protected.append(self.release_base)
         for row in containers:
             if row["Id"] == self.guard_id:
                 continue
@@ -441,8 +470,9 @@ class Demo:
                 )
                 continue
             require(
-                labels.get(LABEL + "project.config_files") == str(CONFIG)
-                and labels.get(LABEL + "project.working_dir") == str(ROOT)
+                labels.get(LABEL + "project.config_files") == str(self.origin_config)
+                and labels.get(LABEL + "project.working_dir")
+                == str(self.project_directory)
                 and labels.get(LABEL + "project.environment_file")
                 == str(self.password_path)
                 and service in (*SERVICES, *ONESHOTS),
@@ -472,6 +502,15 @@ class Demo:
             )
             if self.compose_model:
                 self.check_container(row, service, name)
+            if self.release and service not in (
+                "postgres",
+                "broker",
+                "cache",
+                "grants",
+            ):
+                require(
+                    row["Image"] == self.release["image"], f"Imagem divergente: {name}."
+                )
             if service in SERVICES:
                 require(
                     service not in self.running
@@ -575,7 +614,7 @@ class Demo:
             )
 
     def image_id(self):
-        return self.docker(
+        image = self.docker(
             "image",
             "inspect",
             "--format",
@@ -583,6 +622,11 @@ class Demo:
             self.environment["DEMO_IMAGE"],
             label="Imagem local da demonstração",
         )
+        if self.release:
+            require(
+                image == self.release["image"], "Digest da imagem vinculada diverge."
+            )
+        return image
 
     def volume_markers(self):
         return {
@@ -941,26 +985,504 @@ class Demo:
         )
         self.validate_database()
         self.identity["phase"] = "bound"
-        self.identity["config"] = digest(CONFIG)
+        self.identity["config"] = digest(self.config)
         self.save_identity()
 
     def phase(self, label, *args, **kwargs):
         print(f"ETAPA {label}", flush=True)
         return self.compose(*args, label=label, timeout=220, **kwargs)
 
+    def select_release(self, release):
+        tree = demo_release.verify(self.release_base, release)
+        self.release = release
+        self.legacy = False
+        self.config = tree / "compose.demo.yaml"
+        self.origin_config = self.config
+        self.project_directory = tree
+        self.environment["DEMO_IMAGE"] = release["tag"]
+        self.environment["DEMO_VCS_REF"] = "content-" + release["content"]
+        self.image_id()
+
+    def select_legacy(self):
+        # E2 bound metadata predated release bundles. Its Compose origin
+        # remains the original checkout for inspection of existing containers.
+        release = demo_release.snapshot(
+            ROOT,
+            self.release_base,
+            disposable=self.disposable,
+            revision=demo_release.E2,
+        )
+        tree = demo_release.verify(self.release_base, release)
+        self.config = tree / "compose.demo.yaml"
+        self.origin_config = CONFIG
+        self.project_directory = ROOT
+        self.legacy = True
+        require(
+            self.identity["config"] == digest(self.config)
+            or {self.identity["config"], digest(self.config)} == NOCOPY_CONFIGS,
+            "Identidade legada fora da transição E2 autorizada.",
+        )
+        return release
+
     def build_demo_image(self):
-        self.environment["DEMO_VCS_REF"] = self.run(["git", "rev-parse", "HEAD"], "Git")
-        if not self.password_path.exists():
-            # Compose interpolates service environment even for a build. These
-            # placeholders are never written to disk or used to create containers.
-            self.environment.update(dict.fromkeys(KEYS, "build-only"))
-            try:
-                self.phase("imagem", "build", "api", env_file=Path("/dev/null"))
-            finally:
-                for key in KEYS:
-                    self.environment.pop(key, None)
-        else:
-            self.phase("imagem", "build", "api")
+        release = demo_release.snapshot(
+            ROOT, self.release_base, disposable=self.disposable
+        )
+        tree = demo_release.verify(self.release_base, release)
+        tag = "clarus:" + self.project + "-" + release["content"]
+        # Never rebuild an already bound tag. Build from the captured tree,
+        # then compare all application files actually copied to the image.
+        self.docker(
+            "build",
+            "--pull=false",
+            "--build-arg",
+            "VCS_REF=content-" + release["content"],
+            "-t",
+            tag,
+            str(tree),
+            label="Construção da versão",
+            timeout=900,
+        )
+        identifier = self.docker(
+            "image",
+            "inspect",
+            "--format",
+            "{{.Id}}",
+            tag,
+            label="Identidade da imagem construída",
+        )
+        self.verify_image_sources(identifier, tree)
+        demo_release.verify(self.release_base, release)
+        return release | {"image": identifier, "tag": tag}
+
+    def verify_image_sources(self, identifier, tree):
+        script = (
+            "import hashlib,json,pathlib; root=pathlib.Path('/app'); "
+            "files={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() "
+            "for d in ('apps','config') for p in (root/d).rglob('*') "
+            "if p.is_file() and '__pycache__' not in p.parts}; "
+            "files.update({n:hashlib.sha256((root/n).read_bytes()).hexdigest() "
+            "for n in ('manage.py','gunicorn.conf.py')}); print(json.dumps(files))"
+        )
+        actual = json.loads(
+            self.docker(
+                "run",
+                "--rm",
+                "--network",
+                "none",
+                "--read-only",
+                "--entrypoint",
+                "python",
+                identifier,
+                "-B",
+                "-c",
+                script,
+                label="Verificação do conteúdo da imagem",
+                timeout=90,
+            )
+        )
+        require(
+            actual == demo_release.image_sources(tree),
+            "Conteúdo da imagem difere da versão.",
+        )
+
+    def adopt_release(self, release):
+        self.select_release(release)
+        self.identity["release"] = release
+        self.identity["config"] = digest(self.config)
+        self.save_identity()
+        if self.password_path.exists():
+            self.refresh_model()
+
+    def inspect_upgrade_source(self, inventory):
+        allowed = None
+
+        def verify():
+            current = self.inventory()
+            self.base_matches(current)
+            require(
+                current == inventory, "Inventário mudou durante diagnóstico de origem."
+            )
+            require(
+                len(current["container"]) == len(SERVICES)
+                and all(
+                    not row["State"]["Running"] and not row["State"]["Restarting"]
+                    for service, row in self.running.items()
+                    if service != allowed
+                ),
+                "Escritores ativos durante diagnóstico de origem.",
+            )
+
+        for service in ("worker", "reconciler"):
+            require(
+                self.running[service]["State"]["ExitCode"] == 0,
+                f"Encerramento de {service} sem confirmação.",
+            )
+        try:
+            allowed = "postgres"
+            self.start_services("diagnóstico de origem PostgreSQL", verify, "postgres")
+            self.validate_database()
+            schema = self.db(
+                "SELECT name FROM django_migrations WHERE app='documents' ORDER BY name"
+            ).splitlines()
+            require(
+                schema and schema[-1].startswith("0009_"),
+                "Schema de origem não qualificado.",
+            )
+            # Compare the complete schema and migration history before allowing
+            # cancellation, including changes not recorded in django_migrations.
+            migrations = self.db(
+                "SELECT app || ':' || name FROM django_migrations ORDER BY app, name"
+            )
+            definition = self.docker(
+                "exec",
+                "-i",
+                self.running["postgres"]["Id"],
+                "sh",
+                "-c",
+                "IFS= read -r PGPASSWORD; export PGPASSWORD PGCONNECT_TIMEOUT=5; "
+                "exec pg_dump -w -h postgres -U clarus_admin -d clarus_local "
+                "--schema-only --restrict-key=ClarusUpgradeSchema",
+                input=self.values["DEMO_DB_ADMIN_PASSWORD"] + "\n",
+                label="Prova do schema de origem",
+                timeout=60,
+            )
+            schema_hash = hashlib.sha256(
+                json.dumps([migrations, definition]).encode()
+            ).hexdigest()
+        finally:
+            self.docker("stop", self.running["postgres"]["Id"], timeout=200)
+        try:
+            allowed = "broker"
+            self.start_services("diagnóstico do broker", verify, "broker")
+            broker_id = self.running["broker"]["Id"]
+            broker = {}
+            for label, command in (
+                ("queued", ["LLEN", "celery"]),
+                ("unacked", ["HLEN", "unacked"]),
+                ("unacked_index", ["ZCARD", "unacked_index"]),
+            ):
+                broker[label] = int(
+                    self.docker(
+                        "exec",
+                        broker_id,
+                        "valkey-cli",
+                        "--raw",
+                        *command,
+                        label="Contagem de mensagens persistidas",
+                    )
+                )
+        finally:
+            self.docker("stop", self.running["broker"]["Id"], timeout=200)
+        allowed = None
+        verify()
+        require(not self.active_containers, "Origem ainda ativa.")
+        print("Broker (fila padrão e entregas não confirmadas): " + json.dumps(broker))
+        return broker, schema, schema_hash
+
+    def sign_upgrade(self, plan):
+        body = {key: value for key, value in plan.items() if key != "mac"}
+        plan["mac"] = demo_backup.signature(self, body)
+
+    def verify_upgrade_plan(self, plan):
+        body = {key: value for key, value in plan.items() if key != "mac"}
+        require(
+            isinstance(plan.get("mac"), str)
+            and hmac.compare_digest(plan["mac"], demo_backup.signature(self, body)),
+            "Plano de upgrade sem autenticação ou divergente. Preserve o estado.",
+        )
+        mac, archives = demo_backup.verify_archives(
+            self, Path(plan["backup"]), proof=plan["proof"]
+        )
+        require(mac == plan["backup_mac"], "Backup autorizado do plano divergente.")
+        require(
+            plan["proof"]["installation"] == self.identity["installation"]
+            and plan["proof"]["project"] == self.project
+            and plan["proof"]["database"] == self.identity["database"]
+            and plan["proof"]["credentials"] == self.credentials(),
+            "Identidade do plano divergente.",
+        )
+        metadata = Path(plan["metadata"])
+        for name in LOCAL_FILES:
+            path = metadata / name
+            local_file(path)
+            require(
+                digest(path) == plan["metadata_hashes"][name],
+                "Metadados da origem do upgrade divergentes.",
+            )
+        return archives
+
+    def verify_prepared_upgrade(self, plan, inventory):
+        require(
+            plan["phase"] == "prepared" and self.legacy,
+            "Plano de upgrade incompatível ou migration já iniciada.",
+        )
+        archives = self.verify_upgrade_plan(plan)
+        require(
+            demo_backup.identity_proof(self) | {"source_release": plan["source"]}
+            == plan["proof"],
+            "Identidade da origem do upgrade divergente.",
+        )
+        original = json.loads((Path(plan["metadata"]) / "identity.json").read_text())
+        require(
+            original
+            == {key: value for key, value in self.identity.items() if key != "upgrade"},
+            "Identidade local da origem divergente.",
+        )
+        source_tree = demo_release.verify(self.release_base, plan["source"])
+        demo_release.verify(self.release_base, plan["target"])
+        require(
+            self.image_id() == plan["source"]["image"], "Imagem de origem divergente."
+        )
+        self.verify_image_sources(plan["source"]["image"], source_tree)
+        self.check_cluster()
+        self.journal()
+        self.verify_upgrade_inventory(plan, inventory)
+        return archives
+
+    def verify_upgrade_inventory(self, plan, inventory):
+        self.base_matches(inventory)
+        require(not self.active_containers, "Upgrade interrompido com serviços ativos.")
+        self.assert_subset(
+            {"container": inventory["container"], "network": inventory["network"]},
+            {"container": plan["containers"], "network": plan["networks"]},
+        )
+        require(
+            all(
+                row["Image"] == plan["source"]["image"]
+                for service, row in self.running.items()
+                if service not in ("postgres", "broker", "cache")
+            ),
+            "Contêineres de origem divergentes.",
+        )
+
+    def upgrade_differences(self, guard, archives, verify):
+        differences = []
+        for name, expected in sorted(archives.items()):
+            verify()
+            if demo_backup.stream(guard, name, "archive") != expected:
+                differences.append(name)
+        verify()
+        return differences
+
+    def cancel_upgrade(self, inventory):
+        require(
+            self.identity and self.identity.get("upgrade"),
+            "Nenhum plano de upgrade para cancelar.",
+        )
+        plan = self.identity["upgrade"]
+        archives = self.verify_prepared_upgrade(plan, inventory)
+        expected = f"CANCEL-UPGRADE {self.project} {plan['target']['content']}"
+        require(
+            self.disposable or sys.stdin.isatty(),
+            "Cancelamento principal exige terminal interativo.",
+        )
+        print(f"Digite {expected} para confirmar.", flush=True)
+        require(sys.stdin.readline().rstrip("\n") == expected, "Cancelamento recusado.")
+
+        def verify():
+            current = self.inventory()
+            self.verify_upgrade_inventory(plan, current)
+            require(current == inventory, "Inventário mudou durante cancelamento.")
+
+        with self.temporary_guard(inventory["volume"], writable=False) as guard:
+            guard.run(verify, "check", self.volume_markers())
+            differences = self.upgrade_differences(guard, archives, verify)
+        if differences:
+            # A stale backup may be abandoned only after independently proving
+            # that the original schema and migration history are still present.
+            require(
+                set(self.running) == set(SERVICES),
+                "Backup desatualizado e origem incompleta. Estado da migration ambíguo.",
+            )
+            _, schema, schema_hash = self.inspect_upgrade_source(inventory)
+            require(
+                schema == plan["schema"] and schema_hash == plan["schema_hash"],
+                "Schema ou histórico de migrations alterado. Cancelamento recusado.",
+            )
+        verify()
+        plan["phase"] = "cancelled"
+        self.sign_upgrade(plan)
+        self.identity["last_cancelled_upgrade"] = self.identity.pop("upgrade")
+        self.save_identity()
+        print(
+            "Upgrade cancelado; dados e backup preservados. Use o operador E2 da origem."
+        )
+
+    def upgrade(self, inventory):
+        require(
+            self.identity
+            and self.identity["phase"] == "bound"
+            and self.identity.get("seeded"),
+            "Upgrade exige instalação E2 vinculada e concluída.",
+        )
+        self.base_matches(inventory)
+        self.credentials()
+        self.journal()
+        plan = self.identity.get("upgrade")
+        if plan and plan["phase"] == "deploying":
+            # Schema may already have changed. Only the recorded destination
+            # can be resumed; the source is never selected automatically.
+            require(self.release == plan["target"], "Destino do upgrade divergente.")
+            self.verify_upgrade_plan(plan)
+            self.up(inventory)
+            return
+        if plan is None:
+            require(self.legacy, "Transição autorizada nesta etapa: E2 para E4.")
+            source = self.select_legacy()
+            source_tree = demo_release.verify(self.release_base, source)
+            source_id = self.image_id()
+            require(set(self.running) == set(SERVICES), "Origem E2 incompleta.")
+            require(
+                all(
+                    row["Image"] == source_id
+                    for name, row in self.running.items()
+                    if name not in ("postgres", "broker", "cache")
+                ),
+                "Contêineres E2 com imagens divergentes.",
+            )
+            self.verify_image_sources(source_id, source_tree)
+            source = source | {
+                "image": source_id,
+                "tag": self.environment["DEMO_IMAGE"],
+            }
+            target = self.build_demo_image()
+            target_tree = demo_release.verify(self.release_base, target)
+            for path in (
+                "backend/apps/documents/tasks.py",
+                "backend/config/celery.py",
+                "backend/config/settings/base.py",
+            ):
+                require(
+                    digest(source_tree / path) == digest(target_tree / path),
+                    "Interface de mensagens não qualificada para upgrade.",
+                )
+            approved = demo_release.snapshot(
+                ROOT,
+                self.release_base,
+                disposable=self.disposable,
+                revision="c17575858d4a9f51da1b6fb4bd3ebb050b5f0af3",
+            )
+            approved_tree = demo_release.verify(self.release_base, approved)
+            require(
+                demo_release.migration_inventory(target_tree)
+                == demo_release.migration_inventory(approved_tree),
+                "Plano de migrations difere da E3 aprovada.",
+            )
+            expected = f"UPGRADE {self.project} {target['content']}"
+            print(
+                f"Origem {source['revision']} {source_id}\nDestino {target['content']} {target['image']}"
+            )
+            require(
+                self.disposable or sys.stdin.isatty(),
+                "Upgrade principal exige terminal interativo.",
+            )
+            print(f"Digite {expected} para confirmar.", flush=True)
+            require(sys.stdin.readline().rstrip("\n") == expected, "Upgrade cancelado.")
+            # Stop admission and periodic publication before allowing the worker
+            # to finish. Never purge the persistent broker.
+            self.down(self.inventory())
+            inventory = self.inventory()
+            require(not self.active_containers, "Serviços ainda ativos.")
+            broker, schema, schema_hash = self.inspect_upgrade_source(inventory)
+
+            # The backup starts PostgreSQL briefly to validate its identity.
+            # Every other service must retain the stopped generation diagnosed above.
+            def stopped_generations():
+                return {
+                    service: (row["State"]["StartedAt"], row["State"]["FinishedAt"])
+                    for service, row in self.running.items()
+                    if service != "postgres"
+                }
+
+            generations = stopped_generations()
+            self.backup_directory = self.release_base / (
+                "backup-" + secrets.token_hex(12)
+            )
+            # The backup is outside the checkout and installation state.
+            proof = demo_backup.identity_proof(self) | {"source_release": source}
+            demo_backup.backup(self, inventory, source_release=source)
+            require(
+                self.inventory() == inventory
+                and not self.active_containers
+                and stopped_generations() == generations,
+                "Origem voltou a operar durante o backup. Novo upgrade exigido.",
+            )
+            # Keep the exact local E2 state separately from the volume archives.
+            metadata = self.backup_directory.with_name(
+                self.backup_directory.name + "-local"
+            )
+            metadata.mkdir(mode=0o700)
+            for name in LOCAL_FILES:
+                atomic_write(metadata / name, (self.home / name).read_text())
+            require(
+                self.credentials()
+                == {name: digest(metadata / name) for name in LOCAL_FILES[:2]},
+                "Cópia local de credenciais divergente.",
+            )
+            mac, _ = demo_backup.verify_archives(
+                self, self.backup_directory, proof=proof
+            )
+            plan = {
+                "phase": "prepared",
+                "source": source,
+                "target": target,
+                "backup": str(self.backup_directory),
+                "backup_mac": mac,
+                "proof": proof,
+                "containers": inventory["container"],
+                "networks": inventory["network"],
+                "broker": broker,
+                "schema": schema,
+                "schema_hash": schema_hash,
+                "metadata": str(metadata),
+                "metadata_hashes": {
+                    name: digest(metadata / name) for name in LOCAL_FILES
+                },
+            }
+            self.sign_upgrade(plan)
+            self.identity["upgrade"] = plan
+            self.save_identity()
+        archives = self.verify_prepared_upgrade(plan, inventory)
+        target = plan["target"]
+        require(
+            self.docker("image", "inspect", "--format", "{{.Id}}", target["tag"])
+            == target["image"],
+            "Imagem de destino divergente.",
+        )
+        self.verify_image_sources(
+            target["image"], demo_release.verify(self.release_base, target)
+        )
+        with self.temporary_guard(inventory["volume"], writable=False) as guard:
+
+            def verify():
+                current = self.inventory()
+                self.verify_upgrade_inventory(plan, current)
+                return current
+
+            guard.run(verify, "check", self.volume_markers())
+            differences = self.upgrade_differences(guard, archives, verify)
+            require(
+                not differences,
+                "Backup autorizado desatualizado: "
+                + ", ".join(differences)
+                + ". Cancele o plano antes de um novo upgrade.",
+            )
+            for name, proof in inventory["container"].items():
+                verify()
+                self.docker("container", "rm", proof[0], label=f"Retirada de {name}")
+            require(not verify()["container"], "Contêineres de origem ainda presentes.")
+            differences = self.upgrade_differences(guard, archives, verify)
+            require(
+                not differences,
+                "Estado mudou durante a retirada da origem. Preserve o plano.",
+            )
+            require(not verify()["container"], "Contêineres de origem ainda presentes.")
+            print("Backup autorizado corresponde aos cinco volumes, inclusive broker.")
+            plan["phase"] = "deploying"
+            self.sign_upgrade(plan)
+            self.adopt_release(plan["target"])
+        self.up(self.inventory())
 
     def provision_volumes(self):
         token = self.identity["installation"]
@@ -1032,10 +1554,9 @@ class Demo:
         elif self.reuse.exists():
             volumes, birth = self.reuse_proof(inventory)
         elif any(inventory.values()):
-            mismatch(not self.disposable and set(self.volume_paths) == set(VOLUMES))
-            self.credentials()
-            self.journal(legacy=True)
-            self.new_identity(legacy=True, volumes=inventory["volume"])
+            raise Failure(
+                "Instalação E1 sem vínculo. Conclua a adoção pelo operador E2 aprovado."
+            )
         else:
             require(
                 not any((self.home / name).exists() for name in LOCAL_FILES[:2]),
@@ -1043,7 +1564,18 @@ class Demo:
             )
             self.new_identity()
 
-        self.build_demo_image()
+        if self.legacy:
+            raise Failure(
+                "Instalação E2 sem versão vinculada. Execute up --upgrade com autorização."
+            )
+        if not self.release:
+            release = self.build_demo_image()
+            if self.identity is None:
+                # Reset with retained, empty volumes.
+                self.new_identity(volumes=volumes, birth=volume_generation(birth))
+            self.adopt_release(release)
+        else:
+            self.image_id()
         if self.identity:
             volumes = self.identity.get("volume")
             if volumes is None:
@@ -1114,6 +1646,13 @@ class Demo:
         if pending != "new":
             self.check_cluster()
         self.recover_networks(verify())
+        for service in ("ingress", "api", "reconciler", "worker"):
+            row = self.running.get(service)
+            if row and row["State"]["Running"]:
+                verify()
+                self.docker(
+                    "stop", row["Id"], label=f"Parada coordenada {service}", timeout=200
+                )
         # Compose can recreate outdated containers, but creation cannot copy
         # image contents into a named volume. All five references stay held by
         # the guard until the last verified container (including jobs) starts.
@@ -1162,19 +1701,61 @@ class Demo:
             self.validate_database()
         else:
             self.bind(verify_prepared(), legacy_journal=legacy_journal)
-        self.phase(
-            "parada para migrations", "stop", "ingress", "api", "worker", "reconciler"
-        )
+        for service in ("ingress", "api", "reconciler", "worker"):
+            self.phase("parada coordenada " + service, "stop", service)
         self.start_services("broker e cache", verify_prepared, "broker", "cache")
-        for service in ("migrate", "grants"):
-            self.phase(service, "run", "--rm", "-T", "--no-deps", service)
-        self.start_services(
-            "API, worker e reconciliador",
-            verify_prepared,
-            "api",
-            "worker",
-            "reconciler",
+        applying = not self.identity.get("seeded") or self.identity.get("upgrade")
+        if applying:
+            for service in ("migrate", "grants"):
+                self.phase(service, "run", "--rm", "-T", "--no-deps", service)
+        self.phase(
+            "migration check",
+            "run",
+            "--rm",
+            "-T",
+            "--no-deps",
+            "migrate",
+            "python",
+            "manage.py",
+            "migrate",
+            "--check",
         )
+        self.phase(
+            "grants check",
+            "run",
+            "--rm",
+            "-T",
+            "--no-deps",
+            "grants",
+            "--set=verify_only=1",
+            "--file=/opt/clarus-postgres/grants.sql",
+        )
+        self.phase(
+            "pre-readiness",
+            "run",
+            "--rm",
+            "-T",
+            "--no-deps",
+            "api",
+            "python",
+            "manage.py",
+            "readiness",
+        )
+        self.phase(
+            "reconcile dry-run",
+            "run",
+            "--rm",
+            "-T",
+            "--no-deps",
+            "api",
+            "python",
+            "manage.py",
+            "reconcile_jobs",
+            "--dry-run",
+        )
+        self.start_services("worker", verify_prepared, "worker")
+        self.start_services("reconciliador", verify_prepared, "reconciler")
+        self.start_services("API", verify_prepared, "api")
         self.phase("readiness", "exec", "-T", "api", "python", "manage.py", "readiness")
         self.phase(
             "bootstrap", "run", "--rm", "-T", "--no-deps", "bootstrap", report=True
@@ -1189,9 +1770,19 @@ class Demo:
             self.reuse.unlink()
             sync_directory(self.home)
         self.save_identity()
+        if self.identity.get("upgrade"):
+            # Verify the application on its private network before reopening admission.
+            self.phase(
+                "verify", "run", "--rm", "-T", "--no-deps", "verify", report=True
+            )
         self.start_services("ingress", verify_prepared, "host-page", "ingress")
         require(self.service_status(), "Inicialização incompleta. Consulte status.")
-        self.identity["config"] = digest(CONFIG)
+        if self.identity.get("upgrade"):
+            self.host_checks()
+            self.identity["last_upgrade"] = self.identity.pop("upgrade")
+            self.identity["last_upgrade"]["phase"] = "completed"
+            self.sign_upgrade(self.identity["last_upgrade"])
+        self.identity["config"] = digest(self.config)
         self.identity.pop("network", None)
         self.identity.pop("startup_ready", None)
         self.save_identity()
@@ -1246,6 +1837,24 @@ class Demo:
         ):
             print("Conexões Compose pendentes. Execute up para recuperar as redes.")
         healthy = self.service_status() if any_running else False
+        if self.release and self.running.get("reconciler", {}).get("State", {}).get(
+            "Running"
+        ):
+            try:
+                self.phase(
+                    "rotinas periódicas",
+                    "exec",
+                    "-T",
+                    "reconciler",
+                    "python",
+                    "/opt/clarus/reconcile_periodic.py",
+                    "--status",
+                    report=True,
+                )
+            except Failure:
+                print(
+                    "Rotinas periódicas exigem diagnóstico: consulte logs e --status."
+                )
         legacy_ready = False
         if self.identity and self.identity["phase"] == "bound":
             self.credentials()
@@ -1365,7 +1974,20 @@ class Demo:
     @staticmethod
     def stop_order(containers):
         order = {
-            service: i for i, service in enumerate((*ONESHOTS, *reversed(SERVICES)))
+            service: i
+            for i, service in enumerate(
+                (
+                    *ONESHOTS,
+                    "ingress",
+                    "host-page",
+                    "api",
+                    "reconciler",
+                    "worker",
+                    "cache",
+                    "broker",
+                    "postgres",
+                )
+            )
         }
         return sorted(containers, key=lambda name: order[containers[name][1]])
 
@@ -1446,7 +2068,7 @@ class Demo:
             )
 
     def require_config(self, expected):
-        actual = digest(CONFIG)
+        actual = digest(self.config)
         require(
             actual == expected or {actual, expected} == NOCOPY_CONFIGS,
             "Configuração Compose alterada. Revise antes de retomar.",
@@ -1512,7 +2134,8 @@ class Demo:
                 "directory": directory,
                 "root": str(ROOT),
                 "ports": list(self.ports),
-                "config": digest(CONFIG),
+                "config": digest(self.config),
+                "release": self.identity.get("release"),
                 "installation": self.identity["installation"],
                 "resources": inventory,
                 "volume_birth": volume_generation(birth),
@@ -1734,6 +2357,22 @@ class Demo:
                 "Reset incompleto. Consulte status ou execute reset para retomar os mesmos recursos.",
             )
             self.load_local(resetting=continuing)
+            if self.identity and self.identity.get("upgrade"):
+                if command == "status":
+                    plan = self.identity["upgrade"]
+                    print("Upgrade incompleto: " + plan["phase"])
+                    print("Origem " + plan["source"]["content"])
+                    print("Destino vinculado ao plano " + plan["target"]["content"])
+                    return 1
+                require(
+                    (command == "up" and self.upgrade_requested)
+                    or command == "cancel-upgrade",
+                    "Upgrade incompleto. Retome com up --upgrade ou avalie cancel-upgrade antes da migration.",
+                )
+            if command == "up" and self.legacy and not self.upgrade_requested:
+                raise Failure(
+                    "Instalação E2 sem versão vinculada; upgrade explícito exigido."
+                )
             self.clear_temporary_guard()
             require(not self.reuse.is_symlink(), "Recibo de reset inseguro.")
             require(
@@ -1792,20 +2431,37 @@ class Demo:
             if command in ("backup", "restore"):
                 getattr(demo_backup, command)(self, inventory)
                 return 0
-            getattr(self, command)(inventory)
+            if command == "up" and self.upgrade_requested:
+                self.upgrade(inventory)
+            elif command == "cancel-upgrade":
+                self.cancel_upgrade(inventory)
+            else:
+                getattr(self, command)(inventory)
             return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upgrade", action="store_true")
     parser.add_argument("--instance", metavar="ID")
     parser.add_argument("--ports", type=int, nargs=2, metavar=("API", "WIDGET"))
     parser.add_argument("--backup-directory", type=Path, metavar="DIRETÓRIO")
     parser.add_argument(
         "command",
-        choices=("up", "status", "verify", "down", "reset", "backup", "restore"),
+        choices=(
+            "up",
+            "status",
+            "verify",
+            "down",
+            "reset",
+            "backup",
+            "restore",
+            "cancel-upgrade",
+        ),
     )
     args = parser.parse_args()
+    if args.upgrade and args.command != "up":
+        parser.error("--upgrade exige up.")
     if args.instance is not None and not re.fullmatch(r"[a-z0-9]{1,24}", args.instance):
         parser.error("--instance exige de 1 a 24 caracteres alfanuméricos minúsculos.")
     if (args.command in ("backup", "restore")) != (args.backup_directory is not None):
@@ -1815,7 +2471,12 @@ def main():
     except StateMismatch:
         prefix = "REPROVADA " if args.command == "verify" else ""
         print(prefix + MISMATCH, file=sys.stderr)
-    except (Failure, GuardError, demo_backup.BackupError) as error:
+    except (
+        Failure,
+        GuardError,
+        demo_backup.BackupError,
+        demo_release.ReleaseError,
+    ) as error:
         prefix = "REPROVADA " if args.command == "verify" else ""
         print(prefix + str(error), file=sys.stderr)
     except (OSError, ValueError, KeyError, TypeError):

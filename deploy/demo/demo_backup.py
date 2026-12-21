@@ -51,6 +51,7 @@ def identity_proof(demo):
         "credentials": demo.credentials(),
         "database": identity["database"],
         "config": identity["config"],
+        **({"release": identity["release"]} if identity.get("release") else {}),
     }
 
 
@@ -122,8 +123,10 @@ def stream(guard, name, action, *, source=None, target=None, **options):
         ) from None
 
 
-def backup(demo, inventory):
+def backup(demo, inventory, *, source_release=None):
     manifest = identity_proof(demo)
+    if source_release:
+        manifest["source_release"] = source_release
     require(cold_inventory(demo) == inventory, "Inventário mudou antes do backup.")
     directory = location(demo)
     require(not directory.exists(), "O diretório do backup precisa ser novo.")
@@ -160,23 +163,17 @@ def backup(demo, inventory):
     print(f"Backup autenticado concluído em {directory}.")
 
 
-def read_manifest(demo, directory):
+def verify_archives(demo, directory, *, proof):
     path = directory / "manifest.json"
     demo.check_local_file(path)
     document = json.loads(path.read_text())
     manifest = document["manifest"]
-    proof = identity_proof(demo)
     require(
         hmac.compare_digest(signature(demo, manifest), document["mac"]),
         "Assinatura do manifesto de backup inválida.",
     )
-    demo.require_config(manifest["config"])
     require(
-        all(
-            manifest.get(key) == value
-            for key, value in proof.items()
-            if key != "config"
-        )
+        all(manifest.get(key) == value for key, value in proof.items())
         and set(manifest["archives"]) == set(demo.identity["volume"]),
         "Backup incompatível com esta instalação.",
     )
@@ -190,6 +187,17 @@ def read_manifest(demo, directory):
                 f"Integridade do arquivo de backup divergente: {archive.name}."
             ) from None
     return document["mac"], manifest["archives"]
+
+
+def read_manifest(demo, directory):
+    proof = identity_proof(demo)
+    path = directory / "manifest.json"
+    demo.check_local_file(path)
+    manifest = json.loads(path.read_text())["manifest"]
+    demo.require_config(manifest["config"])
+    return verify_archives(
+        demo, directory, proof=proof | {"config": manifest["config"]}
+    )
 
 
 def load_plan(demo):
