@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import StringIO
@@ -11,11 +12,12 @@ import pytest
 from apps.documents import processing, recovery, tasks
 from apps.documents.models import Document, DocumentFile, StorageCleanup
 from apps.documents.s3_storage import PrivateDocumentStorage, StorageUnavailable
+from apps.institutions.models import Institution
 from config import readiness
 from config.settings.document_storage import document_storages
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
-from django.db import connections
+from django.db import connections, transaction
 from django.utils import timezone
 
 from .test_bk024_p5_storage import BUCKET, PAYLOAD, due, send, storage_env
@@ -112,6 +114,52 @@ def test_protocol_matrix(monkeypatch):
             worker.join()
 
 
+def _recovery_cycle():
+    try:
+        return recovery.run(POLICY)
+    finally:
+        connections.close_all()
+
+
+def _slot_identities(documents):
+    identities = {}
+    for doc in documents:
+        doc.refresh_from_db()
+        identities[doc.pk] = (doc.recovery_task_id, doc.processing_generation)
+    return identities
+
+
+def _assert_slot_invariants(identities, publish):
+    documents = list(Document.objects.exclude(recovery_kind="").select_related("file"))
+    assert {doc.pk for doc in documents} == identities.keys()
+    occupied = Counter(
+        doc.institution_id
+        for doc in documents
+        if not doc.recovery_exhausted_at
+        and (not doc.source_block or doc.recovery_dispatched)
+    )
+    assert all(count <= POLICY.institution_limit for count in occupied.values())
+    calls = {call.kwargs["args"][0]: call.kwargs for call in publish.call_args_list}
+    assert len(calls) == publish.call_count
+    assert calls.keys() == {doc.pk for doc in documents if doc.recovery_published}
+    assert len({identity[0] for identity in identities.values()}) == len(identities)
+    for doc in documents:
+        assert doc.recovery_task_id is not None
+        assert (doc.recovery_task_id, doc.processing_generation) == identities[doc.pk]
+        assert doc.recovery_count == 1
+        assert doc.recovery_publish_failures == 0
+        assert doc.recovery_exhausted_at is None
+        assert doc.recovery_dispatched == doc.recovery_published
+        if doc.recovery_published:
+            assert calls[doc.pk]["task_id"] == str(doc.recovery_task_id)
+            assert calls[doc.pk]["args"] == (
+                doc.pk,
+                doc.file.pk,
+                doc.processing_generation,
+                str(doc.recovery_task_id),
+            )
+
+
 @db
 @pytest.mark.parametrize("s3", [True, False])
 def test_slots(tenants, s3, request, no_broker):
@@ -139,12 +187,6 @@ def test_slots(tenants, s3, request, no_broker):
             else:
                 Path(src.file.path).unlink()
 
-    def cycle(_):
-        try:
-            return recovery.run(POLICY)
-        finally:
-            connections.close_all()
-
     with patch.object(tasks.process_document, "apply_async") as publish:
         assert recovery.run(POLICY)["published"] == 2
         assert Document.objects.filter(source_block="file_missing").count() == 5
@@ -152,10 +194,10 @@ def test_slots(tenants, s3, request, no_broker):
             a.documents[5].pk,
             b.documents[0].pk,
         }
-        identities = {}
+        identities = _slot_identities([*a.documents, b.documents[0]])
+        _assert_slot_invariants(identities, publish)
         for doc in a.documents[:5]:
             expire(doc)
-            identities[doc.pk] = doc.recovery_task_id
             src = doc.file
             if s3:
                 store._client.put_object(
@@ -171,18 +213,34 @@ def test_slots(tenants, s3, request, no_broker):
                 Path(src.file.path).write_bytes(b"Hello\r\n world")
         if not s3:
             with ThreadPoolExecutor(2) as pool:
-                list(pool.map(cycle, range(2)))
+                results = [pool.submit(_recovery_cycle) for _ in range(2)]
+                for result in results:
+                    assert result.result()["internal_errors"] == 0
+
+        # Contention can leave an unpublished intent waiting for its lease.
+        # Check safety now, then model expiration before the progress check.
+        _assert_slot_invariants(identities, publish)
+        Document.objects.filter(
+            pk__in=identities,
+            recovery_published=False,
+            recovery_lease__isnull=False,
+        ).update(recovery_due_at=age())
         recovery.run(POLICY)
+        _assert_slot_invariants(identities, publish)
         active = Document.objects.filter(
             institution=a.institution, source_block="", recovery_published=True
         )
         assert active.count() == 5
         assert publish.call_count == 6
+        excess = Document.objects.filter(
+            institution=a.institution, recovery_published=False
+        ).get()
+        assert excess.source_block == "capacity"
+        assert excess.recovery_lease is None
+        assert excess.source_absent_since is None
+        assert not excess.recovery_dispatched
         for doc in active.exclude(pk=a.documents[5].pk):
             assert doc.source_absent_since is None
-            assert (
-                doc.recovery_count == 1 and identities[doc.pk] == doc.recovery_task_id
-            )
             args = (
                 doc.pk,
                 doc.file.pk,
@@ -192,6 +250,57 @@ def test_slots(tenants, s3, request, no_broker):
             assert not processing._claim(*args, task_id="stale")
             assert processing._claim(*args)
             assert not processing._claim(*args)
+
+
+@db
+def test_slots_institution_lock_contention(tenants, no_broker):
+    a, b = tenants
+    while len(a.documents) < 6:
+        a.documents.append(
+            Document.objects.create(
+                institution=a.institution, assistant=a.assistants[0], name="e3-lock"
+            )
+        )
+    for doc in [*a.documents, b.documents[0]]:
+        old_pending(doc)
+    reserved = [*a.documents[:5], b.documents[0]]
+    for doc in reserved:
+        assert recovery._stage(doc.pk, doc.institution_id, POLICY)
+    identities = _slot_identities(reserved)
+    pending = Document.objects.filter(pk__in=[doc.pk for doc in a.documents[:5]])
+    excess = a.documents[5]
+
+    with patch.object(tasks.process_document, "apply_async") as publish:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                Institution.objects.select_for_update(no_key=True).get(
+                    pk=a.institution.pk
+                )
+                result = pool.submit(_recovery_cycle).result(timeout=10)
+                assert result["internal_errors"] == 0
+                assert result["published"] == 1
+                _assert_slot_invariants(identities, publish)
+                assert publish.call_args.kwargs["args"][0] == b.documents[0].pk
+                assert (
+                    pending.filter(
+                        recovery_published=False, recovery_lease__isnull=False
+                    ).count()
+                    == 5
+                )
+                excess.refresh_from_db()
+                assert excess.recovery_count == 0 and excess.recovery_task_id is None
+
+        pending.filter(recovery_published=False, recovery_lease__isnull=False).update(
+            recovery_due_at=age()
+        )
+        result = recovery.run(POLICY)
+        assert result["internal_errors"] == 0
+        assert result["published"] == 5
+        _assert_slot_invariants(identities, publish)
+        assert pending.filter(recovery_published=True, source_block="").count() == 5
+        assert publish.call_count == 6
+        excess.refresh_from_db()
+        assert excess.recovery_count == 0 and excess.recovery_task_id is None
 
 
 @db
