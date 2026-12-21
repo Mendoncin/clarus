@@ -62,6 +62,12 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
         KnowledgeGapCoverageFailure.objects.create(
             institution=a.institution, month=recent, taxonomy_version=1
         )
+        # This scope expired before the migration instant (NOW). Its coverage
+        # failure must not move the deadline forward to that instant (E5RV-01).
+        expired = date(2026, 9, 1)
+        KnowledgeGapCoverageFailure.objects.create(
+            institution=b.institution, month=expired, taxonomy_version=1
+        )
         models = (
             Mark,
             Message,
@@ -83,6 +89,9 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             ).deadline
             == NOW
         )
+        assert KnowledgeGapRetentionScope.objects.get(
+            institution=b.institution, month=expired
+        ).deadline == datetime(2026, 10, 11, tzinfo=UTC)
         assert [
             pre_uuid_values(model.objects.order_by("pk")) for model in models
         ] == before
