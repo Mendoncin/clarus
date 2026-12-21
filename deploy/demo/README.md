@@ -175,8 +175,10 @@ Com a origem parada, `cancel-upgrade` exige confirmação literal
 histórico de migrations continuam na origem. O cancelamento registra o
 plano e preserva o estado e o backup. Use o operador E2 aprovado no mesmo
 checkout para voltar a operar, e um novo upgrade para obter novo backup e
-autorização. Em `deploying` ou diante de estado ambíguo, o cancelamento é
-recusado. Consulte o runbook para os limites e a sequência completa.
+autorização. Cancelamentos anteriores ficam em `cancelled_upgrades`.
+Uma porta ocupada antes da transição mantém o plano em `prepared`. Em
+`deploying` ou diante de estado ambíguo, o cancelamento é recusado; não
+execute o operador E2 nessa fase. Consulte o runbook para os limites e a sequência completa.
 Em uma instalação E2 legada, `status` pode gravar a captura E2 no diretório
 de releases; na demonstração principal, observe D-E4-9.
 Preserve o diretório de versões da instalação junto com as provas locais.

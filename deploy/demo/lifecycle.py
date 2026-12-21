@@ -1215,7 +1215,7 @@ class Demo:
     def verify_prepared_upgrade(self, plan, inventory):
         require(
             plan["phase"] == "prepared" and self.legacy,
-            "Plano de upgrade incompatível ou migration já iniciada.",
+            "Plano de upgrade incompatível ou migration possivelmente iniciada.",
         )
         archives = self.verify_upgrade_plan(plan)
         require(
@@ -1303,6 +1303,10 @@ class Demo:
         verify()
         plan["phase"] = "cancelled"
         self.sign_upgrade(plan)
+        # Keep earlier authenticated records, oldest first, in the same write.
+        previous = self.identity.get("last_cancelled_upgrade")
+        if previous:
+            self.identity.setdefault("cancelled_upgrades", []).append(previous)
         self.identity["last_cancelled_upgrade"] = self.identity.pop("upgrade")
         self.save_identity()
         print(
@@ -1327,6 +1331,8 @@ class Demo:
             self.verify_upgrade_plan(plan)
             self.up(inventory)
             return
+        # Fail before stopping a healthy source or comparing a prepared backup.
+        self.port_check()
         if plan is None:
             require(self.legacy, "Transição autorizada nesta etapa: E2 para E4.")
             source = self.select_legacy()
@@ -1468,6 +1474,7 @@ class Demo:
                 + ", ".join(differences)
                 + ". Cancele o plano antes de um novo upgrade.",
             )
+            self.port_check()
             for name, proof in inventory["container"].items():
                 verify()
                 self.docker("container", "rm", proof[0], label=f"Retirada de {name}")
@@ -1478,6 +1485,9 @@ class Demo:
                 "Estado mudou durante a retirada da origem. Preserve o plano.",
             )
             require(not verify()["container"], "Contêineres de origem ainda presentes.")
+            # A busy port must leave the plan prepared, where it can be resumed
+            # or cancelled. Only later failures may leave it in deploying.
+            self.port_check()
             print("Backup autorizado corresponde aos cinco volumes, inclusive broker.")
             plan["phase"] = "deploying"
             self.sign_upgrade(plan)
