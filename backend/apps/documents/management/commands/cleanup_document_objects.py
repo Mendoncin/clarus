@@ -4,13 +4,14 @@ from config.readiness import migrations
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.documents.s3_storage import StorageUnavailable
-from apps.documents.source_storage import cleanup_sources
+from apps.documents.source_storage import cleanup_sources, selected_s3
 
 
 class Command(BaseCommand):
     help = "Retry bounded cleanup of unbound or deleted private document objects."
 
     def add_arguments(self, parser):
+        parser.add_argument("--periodic", action="store_true")
         parser.add_argument("--limit", type=int, default=25)
         parser.add_argument("--max-seconds", type=int, default=45)
 
@@ -22,6 +23,9 @@ class Command(BaseCommand):
             )
         if not migrations():
             raise CommandError("pending_migrations")
+        if options["periodic"] and selected_s3() is None:
+            self.stdout.write(json.dumps({"applicable": False}))
+            return
         try:
             totals = cleanup_sources(limit=limit, max_seconds=seconds)
         except StorageUnavailable as error:

@@ -5,22 +5,37 @@ import json
 from config.readiness import migrations
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from apps.documents.models import Document, StorageCleanup
 
 
 class Command(BaseCommand):
-    help = "Read recovery counts for one institution without probing storage."
+    help = (
+        "Read recovery counts globally or for one institution without probing storage."
+    )
 
     def add_arguments(self, parser):
-        parser.add_argument("--institution-id", type=int, required=True)
+        scope = parser.add_mutually_exclusive_group(required=True)
+        scope.add_argument("--institution-id", type=int)
+        scope.add_argument("--all", action="store_true", dest="all_institutions")
+        parser.add_argument(
+            "--check", action="store_true", help="Fail if intervention is indicated."
+        )
 
-    def handle(self, *args, institution_id, **options):
-        if institution_id <= 0:
+    def handle(self, *args, institution_id, all_institutions=False, **options):
+        if institution_id is None and not all_institutions:
+            raise CommandError("Select --all or --institution-id.")
+        if institution_id is not None and (institution_id <= 0 or all_institutions):
             raise CommandError("Use a positive institution ID.")
         if not migrations():
             raise CommandError("pending_migrations")
-        counts = Document.objects.filter(institution_id=institution_id).aggregate(
+        documents = Document.objects.all()
+        cleanup = StorageCleanup.objects.all()
+        if institution_id is not None:
+            documents = documents.filter(institution_id=institution_id)
+            cleanup = cleanup.filter(institution_id=institution_id)
+        counts = documents.aggregate(
             pending=Count(
                 "pk",
                 filter=~Q(recovery_kind="")
@@ -42,7 +57,22 @@ class Command(BaseCommand):
             exhausted=Count("pk", filter=Q(recovery_exhausted_at__isnull=False)),
             publication_failures=Count("pk", filter=Q(recovery_publish_failures__gt=0)),
         )
-        counts["quarantined"] = StorageCleanup.objects.filter(
-            institution_id=institution_id, quarantined_at__isnull=False
+        counts["quarantined"] = cleanup.filter(quarantined_at__isnull=False).count()
+        counts["cleanup_due"] = cleanup.filter(
+            due_at__lte=timezone.now(), quarantined_at__isnull=True
         ).count()
         self.stdout.write(json.dumps(counts, sort_keys=True))
+        if options["check"] and any(
+            counts[key]
+            for key in (
+                "quarantined",
+                "exhausted",
+                "unavailable",
+                "internal_errors",
+                "integrity",
+                "missing",
+                "publication_failures",
+                "blocked_holding_slot",
+            )
+        ):
+            raise CommandError("intervention_required")

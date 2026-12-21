@@ -70,7 +70,10 @@ services:
     image: "${CLARUS_LOCAL_IMAGE:-clarus:bk024-p4}"
     init: true
     command: [python, /opt/clarus/reconcile_periodic.py]
+    stop_grace_period: 70s
     environment:
+      CLARUS_RECONCILE_INTERVAL_SECONDS: "30"
+      CLARUS_CLEANUP_INTERVAL_SECONDS: "300"
       <<: *tls
       CELERY_BROKER_URL: "${CLARUS_P4_PRODUCER_URL:?}"
       DJANGO_SETTINGS_MODULE: local_settings
