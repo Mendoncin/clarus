@@ -1,4 +1,4 @@
-"""Candidate BK-024 P6-E3 source inventory and immutable P5 baseline."""
+"""Candidate BK-024 P6-E4 source inventory and immutable P5 baseline."""
 
 import json
 
@@ -10,13 +10,14 @@ from . import ef06_support as historical
 VERSION = "clarus.capture-source/bk-024/5"
 KIND = previous.KIND
 BK024_V4_BASELINE = "60e19b0dea1849b5cd376bbfda73da8c1d1330a4"
-CONTRACT_SHA256 = "9090312d51393600f22e259c0ab571f820800d70c388a59e6d486d6f22576aa6"
+CONTRACT_SHA256 = "ab1db114c30e9fa699896cec318313ee286c19abaa56c9ace3af00343731ae73"
 MANIFEST = previous.MANIFEST.with_name("bk024_capture_v5.json")
 ROOTS = (
     *previous.ROOTS,
     "backend/apps/documents/management/commands/document_recovery_status.py",
     "backend/apps/documents/migrations/0010_source_recovery.py",
     "deploy/demo/demo_settings.py",
+    "backend/apps/documents/management/commands/verify_document_objects.py",
 )
 FILES = (
     *previous.FILES,
@@ -38,6 +39,22 @@ FILES = (
     "deploy/demo/host_page.py",
     "deploy/demo/demo.sh",
     "deploy/demo/calibration.json",
+    ".dockerignore",
+    "deploy/static_build.py",
+    "deploy/demo/demo_release.py",
+    "deploy/demo/browser_check.mjs",
+    "deploy/demo/documents/empresa/beneficios.txt",
+    "deploy/demo/documents/empresa/ferias.txt",
+    "deploy/demo/documents/empresa/politicas.txt",
+    "deploy/demo/documents/universidade/calendario.txt",
+    "deploy/demo/documents/universidade/matricula.txt",
+    "deploy/demo/documents/universidade/regulamento.txt",
+    "deploy/demo/documents/upload/empresa-estacionamento.txt",
+    "deploy/demo/documents/upload/universidade-biblioteca.txt",
+    "deploy/postgres/bootstrap.sh",
+    "deploy/postgres/bootstrap.sql",
+    "deploy/postgres/defaults.sql",
+    "deploy/postgres/initdb/10-clarus.sh",
 )
 
 
