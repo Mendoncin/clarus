@@ -66,12 +66,26 @@ com os bancos padrão e `clarus_local`.
 A origem é o banco `clarus_local` do projeto que contém o volume original.
 Use `clarus_local` como role de backup antes da conversão da Fase 1. Num
 volume convertido ou provisionado pelo P1, use `clarus_admin`.
-Execute os blocos no mesmo Bash, a partir da raiz do repositório. Ajuste
-`source_project` ao nome real do projeto de origem.
+Salve os dois blocos abaixo no mesmo script Bash e execute-o a partir da raiz
+do repositório, ou reúna-os num subshell `( ... )`. Assim, `set -e` e `exit 1`
+encerram somente o procedimento em caso de falha. Ajuste `source_project` ao
+nome real do projeto de origem e informe `CLARUS_RESTORE_PORT` com uma porta
+TCP livre em 127.0.0.1 (por exemplo, `CLARUS_RESTORE_PORT=18201 bash restore.sh`).
 
 ```bash
 set -euo pipefail
 umask 077
+: "${CLARUS_RESTORE_PORT:?Informe uma porta loopback livre para o destino}"
+python3 - "$CLARUS_RESTORE_PORT" <<'PORT'
+import socket
+import sys
+
+port = int(sys.argv[1])
+if not 1024 <= port <= 65535:
+    raise SystemExit("Porta de restore fora do intervalo 1024–65535")
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", port))
+PORT
 source_project=clarus-bk024-local
 source_admin=clarus_local
 backup_dir="$(mktemp -d)"
@@ -128,9 +142,13 @@ cmp "$backup_dir/source.counts" "$backup_dir/target.counts"
 target_compose run --rm migrate python manage.py migrate --check
 target_compose run --rm grants
 target_compose run --rm grants --set=verify_only=1 --file=/opt/clarus-postgres/grants.sql
-CLARUS_LOCAL_PORT=18001 target_compose up --no-build -d --wait api worker
+CLARUS_LOCAL_PORT="$CLARUS_RESTORE_PORT" target_compose up --no-build -d --wait api worker
 target_compose exec -T api python manage.py readiness
 ```
+
+Se outra aplicação ocupar a porta entre a checagem e a publicação, a subida
+falhará. Preserve o destino restaurado, selecione outra porta explicitamente
+e retome apenas a subida e as verificações finais.
 
 O `pg_restore` executa a restauração em uma transação sob `clarus_owner`,
 preserva o ownership administrativo do pgvector provisionado no destino e
