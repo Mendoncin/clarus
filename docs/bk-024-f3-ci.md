@@ -1,0 +1,203 @@
+# BK-024 Fase 3, Bloco A: CI
+
+Estado: implementado localmente em 21/12/2026, sem commit e sem execução
+hospedada. Aguarda revisão independente. O contrato `/6` não mudou.
+
+## Workflows
+
+| Workflow | Job | Push | PR | Manual ou label |
+|---|---|---|---|---|
+| `bk022-contracts.yml` | `source-contracts` | Sim | Sim | Sim |
+| `bk023-systemic.yml` | `r1` | Sim | Sim | Sim |
+| `bk023-systemic.yml` | `r2`, `r3` | — | Sim | Sim |
+| `ci-gates.yml` | `static`: Ruff, formatação, espaços no delta, política da CI | Sim | Sim | Sim |
+| `ci-gates.yml` | `migrations`, `image`, `grants` | — | Sim | Sim |
+| `qualification.yml` | lotes, `browser`, `valkey` | — | — | Sim |
+
+`backend/tests/test_ci_policy.py` verifica esta matriz, os pins, as permissões, a
+concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o teste.
+
+- **Concorrência.** Um push novo cancela só a execução anterior da mesma branch ou
+  do mesmo PR. Pushes em `main` e execuções manuais têm grupo próprio e nunca são
+  cancelados.
+  Reaplicar a label substitui a qualificação anterior daquele PR.
+- **Permissões.** `contents: read` em tudo. Nenhum workflow usa segredos, faz login
+  em registry ou publica imagem.
+- **Artefatos.** 14 dias para imagem e grants, 30 dias para os demais. Copie as
+  evidências de um marco de release antes disso.
+- **IaC e ensaio de deploy** ainda não têm gate. Eles chegam com o Bloco B. Não há
+  verificação vazia no lugar deles.
+- **Branch protection** não está configurada. Os nomes dos jobs acima são os que
+  ela deve exigir.
+
+## Dependências
+
+| Lock | Uso | Conteúdo |
+|---|---|---|
+| `requirements.lock` | Imagem | Protegido pelo `/6`, sem mudança |
+| `requirements-dev.lock` | Todos os jobs, menos Moto | Runtime mais pytest e Ruff, sem setuptools |
+| `requirements-p5-test.lock` | Moto/P5 e inventário | O anterior mais Moto, com setuptools |
+
+EF03 recusa o setuptools, que o Moto instala. Por isso há dois ambientes, e
+`tools/ci/lab.py` recusa o lote no ambiente errado. `tools/ci/venv.sh` instala
+sempre com `--require-hashes` em um ambiente novo e roda `pip check`.
+
+Para atualizar, edite o `.txt` e repita o comando registrado no cabeçalho do lock.
+O `uv` mantém as versões já fixadas. Para trazer uma nova versão, use
+`--upgrade-package`.
+
+As actions são fixadas por SHA. Para atualizar, confira o commit da tag no
+repositório oficial e troque o SHA e o comentário juntos.
+
+## Qualificação complementar
+
+Só um pedido explícito a inicia. Não há agenda, e abrir ou atualizar um PR não a
+dispara.
+
+| Pedido | Quando usar | O que roda |
+|---|---|---|
+| Label `qualificacao-completa` no PR | Antes do merge do BK-024 (D-F3A-01) | `all` |
+| **Actions → Qualification → Run workflow** | Depois que o arquivo existir na branch padrão, exigência do GitHub | A suíte escolhida |
+
+### Pela label
+
+1. Uma vez, a coordenação cria a label `qualificacao-completa` no repositório. O
+   nome é comparado por inteiro.
+2. Espere os checks obrigatórios do último commit ficarem verdes. Confirme que o PR
+   não tem conflito com a base: com conflito, o GitHub não executa workflows de PR.
+3. Aplique a label. A execução aparece em **Actions → Qualification** como
+   `Qualification: PR #N, label qualificacao-completa`.
+4. Para repetir, remova a label e aplique de novo. Remover não dispara nada.
+
+Outra label cria uma execução com todos os jobs ignorados. Ela não gasta minutos,
+não cancela a qualificação em andamento e **não é um resultado**. Quem pode aplicar
+labels pode iniciar a execução, que só tem leitura do repositório e dados sintéticos.
+
+### O que foi testado
+
+Em um PR, o GitHub testa a integração do HEAD com a base, não o HEAD sozinho. O
+job `plan` publica a referência no resumo e no artefato `tested-reference`, e cada
+job a repete no log:
+
+| Campo | Significado |
+|---|---|
+| `tested_commit`, `tested_tree` | Commit de integração usado no checkout e sua árvore |
+| `pr_head` | Último commit do PR quando a label foi aplicada |
+| `base_merged` | Commit da base que entrou na integração |
+| `base_in_event` | Base informada no evento, que pode ser mais antiga |
+
+O job falha se o checkout não for o commit do evento ou se a integração não contiver
+o HEAD do PR. No registro do marco, guarde o link da execução, `pr_head`,
+`base_merged` e `tested_commit`.
+
+### Quando requalificar
+
+O resultado vale para aquele `pr_head` e aquela `base_merged`. A label continua no PR
+depois de um push novo, mas **não** atesta o commit novo.
+
+- Requalifique se mudar código, teste, dependência, migration, imagem, configuração
+  de deploy ou workflow, no PR ou na base.
+- Um commit só de documentação pode manter o resultado, se a coordenação registrar o
+  diff entre os dois commits. Na dúvida, requalifique.
+
+### Suítes
+
+| Suíte | O que roda |
+|---|---|
+| `global` | Oito lotes disjuntos e a prova de que a união é igual ao inventário |
+| `postgres` | Testes PostgreSQL especializados, em cluster descartável identificado |
+| `moto` | Lote S3 com Moto e a prova P5 entre processos |
+| `ef03`, `f07` | O lote correspondente |
+| `browser` | R4 com o Chrome do runner |
+| `valkey` | Overlay P4: TLS, CA, hostname, certificado expirado, ACLs e smoke |
+| `all` | Todas |
+
+`tools/ci/consolidate.py` reprova teste não alcançado, repetido ou fora do
+inventário, e qualquer skip que não seja PostgreSQL especializado ou controle do
+Windows. Não há retry. O C01 original continua excluído pela OP-02.
+
+O job `valkey` não cobre pressão de memória, SIGKILL nem perda de AOF. Isso
+continua no [runbook P4](bk-024-p4-valkey-celery.md) e nos gates de pré-produção.
+
+## Execução local
+
+```bash
+bash tools/ci/venv.sh requirements-dev.lock /tmp/clarus-venv
+export PATH=/tmp/clarus-venv/bin:$PATH
+python tools/ci/lab.py migrations
+python tools/ci/lab.py lot f07 --output /tmp/clarus-lots
+python tools/ci/lab.py profile R4 --output /tmp/clarus-r4
+python tools/ci/image.py clarus:ci-local
+```
+
+As imagens fixadas precisam existir localmente, ou use `--pull`, que também recria
+as tags `pgvector/pgvector:pg18` e `redis:7.4.11`. `image.py` exige árvore limpa.
+`valkey.sh` recusa Docker rootless, que não lê as chaves privadas geradas no host.
+Não altere permissões do host para contornar isso.
+
+## Achados
+
+| ID | Achado | Encaminhamento |
+|---|---|---|
+| F3A-01 | Os testes usavam `httpx2` e `httpcore2` 2.16.0, e a imagem usa 2.18.1 | Resolvido (D-F3A-02): os locks de teste têm as versões e os hashes do runtime. Só `pydantic` e `pydantic-core` divergem, no lock do Moto, que limita a versão |
+| F3A-02 | Os workflows de `be781c7` usam actions escritas para Node 20, que o GitHub retirou dos runners em setembro de 2026. Agora elas rodam em Node 24 | Se a baseline hospedada falhar em um passo de action, a causa provável é essa, não o código |
+| F3A-03 | `workflow_dispatch` exige o arquivo na branch padrão, então não serve antes do merge | Resolvido (D-F3A-01): label `qualificacao-completa` no PR. Falta comprovar em execução hospedada |
+
+| F3A-04 | Em uma execução local da R3, o C16 (reconexão do consumidor) falhou: um documento não foi indexado, a fila ficou vazia e a tarefa nunca começou | **Aberto, causa não provada.** Ver abaixo |
+
+### F3A-04: C16 na R3
+
+O primeiro resultado da R3 nesta complementação é 42 aprovados e 1 reprovado, e não
+foi substituído. A mensagem se perdeu entre a publicação e o worker, antes de
+qualquer chamada que use `httpx2`.
+
+O Kombu retira a mensagem com `BRPOP` e só depois a registra em `unacked`. O
+[runbook P4](bk-024-p4-valkey-celery.md) já prova perda nessa janela sob falta de
+memória. Um corte de conexão nela explicaria a falha, mas as repetições não a
+reproduziram:
+
+| Ensaio | Resultado |
+|---|---|
+| C16 isolado com `MONITOR` do Redis | 12 de 12 com `httpx2` 2.16.0 e 12 de 12 com 2.18.1 |
+| Sonda mínima com Celery e Redis, sem `httpx2` | 710 cortes de conexão, nenhuma perda |
+| R3 completa, para diagnóstico | 47 de 47 com cada versão |
+
+Se o C16 falhar na CI, preserve o artefato e registre a ocorrência aqui. Não repita o
+job para obter verde.
+
+## Qualificação local
+
+Execução em 21/12/2026, sobre `be781c7` mais este bloco, em clone descartável, com
+os dois locks e Python 3.13.18. **Não substitui a execução hospedada.**
+
+| Verificação | Resultado |
+|---|---|
+| Suíte global, oito lotes | 5.544 selecionados, 5.476 aprovados, 68 skips previstos, 0 falhas |
+| PostgreSQL especializado, à parte | 65 de 65 |
+| R1, R2, R4 | 436, 209 e 122 aprovados |
+| R3 | **42 aprovados, 1 reprovado** (F3A-04) |
+| Moto e prova P5 entre processos | 85 aprovados e prova completa |
+| Arquivos de teste ligados ao `httpx2` | 940 aprovados. Os 17 skips são de PostgreSQL especializado e rodam no lote `postgres` |
+| Migrations | Banco vazio migrado, sem drift |
+| Gatilhos | 14 eventos simulados; 12 alterações inseguras reprovadas pelo teste de política |
+| Workflows | Esquema JSON do SchemaStore e `bash -n` |
+| Grants e imagem | Aprovados na primeira entrega. Não repetidos: nada que usam mudou |
+| Valkey TLS/ACL | **Não executado**: Docker local é rootless |
+
+Não executados: `actionlint` e qualquer workflow em runner hospedado.
+
+## Estimativa de minutos
+
+Estimativa a partir dos tempos locais, com 1 a 1,5 min de preparo por job e
+arredondamento por job. O runner hospedado é mais lento. Medir antes de definir
+periodicidade.
+
+| Execução | Minutos cobrados |
+|---|---|
+| Push | 5 a 8 |
+| PR, por atualização, além do push | 20 a 29 |
+| `global` | 75 a 140 |
+| `ef03` | 10 a 18 |
+| `f07`, `valkey` | 4 a 7 cada |
+| `postgres`, `moto`, `browser` | 3 a 5 cada |
+| `all`, também pela label | 90 a 160 |

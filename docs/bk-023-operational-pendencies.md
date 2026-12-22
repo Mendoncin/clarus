@@ -8,7 +8,7 @@ Estas pendências não fazem parte da aceitação funcional do BK-023 e **não e
 |---|---|---|---|---|
 | OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
 | OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
-| OP-03 | CI hospedada (G-D14-14) | D-14, adiada pela D-21 | **Integração (merge) do PR** | ABERTA |
+| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | ABERTA (as duas partes) |
 | OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
 
 ## OP-01 — Qualificação operacional D-12
@@ -47,15 +47,59 @@ Uma R5 vermelha só reabre a aceitação funcional do BK-023 se a falha demonstr
 
 ## OP-03 — CI hospedada no PR (G-D14-14)
 
-**Situação.** Nunca executada, porque nada foi publicado. O gate **não está executado nem aprovado**.
+A decisão D-F3-05 (21/12/2026) separou a pendência em duas, porque o critério
+original exigia `--current bk023`, que falha por desenho desde que o BK-024 abriu
+um contrato sucessor. As duas continuam **ABERTAS**. Resultados locais não
+encerram nenhuma delas.
 
-**Obrigação.** Antes da integração, `bk023-systemic.yml` (R1, R2 e R3 no pull request) e `bk022-contracts.yml` (com `--current bk023`) devem ser executadas no PR e aprovadas.
+### OP-03 corrente: PR do BK-024
 
-**Concluída quando houver** runs verdes no SHA do PR, com artefatos sanitizados preservados.
+**Obrigação.** Antes do merge, estes checks precisam estar verdes na execução
+hospedada do evento `pull_request`, no último commit do PR:
 
-**Verificação de 21/12/2026 (D-P7-04).** O PR #22 foi integrado em 07/12/2026 (`277d5f2`), com `a3bfd4b` como último commit. Os workflows têm gatilho `pull_request`, mas o resultado das execuções não foi obtido: a API pública responde 404 para o repositório e não há `gh` nem artefatos locais. A pendência continua **ABERTA**. A coordenação deve conferir as execuções no SHA `a3bfd4b` ou registrar a exceção.
+| Workflow | Jobs |
+|---|---|
+| `bk022-contracts.yml` | `source-contracts`: contratos históricos e `--current bk024` |
+| `bk023-systemic.yml` | `r1`, `r2`, `r3` |
+| `ci-gates.yml` | `static`, `migrations`, `image`, `grants` |
 
-Uma falha relevante deve ser investigada. Se indicar defeito em fluxo coberto por T01–T11, pode reabrir a aceitação das alterações afetadas. Falhas são tratadas como falhas, sem retry, skip ou xfail para obter verde.
+**Concluída quando houver**, para esse SHA, links das execuções, resultado de cada
+job e artefatos sanitizados preservados. Um commit novo no PR exige novas
+execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
+bloqueiam os marcos que as exigirem.
+
+A execução hospedada do HEAD `be781c7`, com os workflows antigos, é a baseline.
+Ela não cobre `ci-gates.yml` e não encerra a pendência.
+
+### OP-03 histórica: PR #22
+
+O PR #22 foi integrado em 07/12/2026 (`277d5f2`), com `a3bfd4b` como último
+commit e a OP-03 aberta. Os workflows daquele commit já tinham gatilho
+`pull_request`. O resultado das execuções nunca foi observado: a API pública
+responde 404 para o repositório, e não há `gh` nem artefatos locais. A nova busca
+de 21/12/2026, no Bloco A da Fase 3, não achou outra evidência.
+
+**Concluída quando** a coordenação conferir, na interface do GitHub, as execuções
+no SHA `a3bfd4b` e registrar o resultado, qualquer que seja, **ou** aprovar uma
+exceção por escrito, depois dessa conferência (D-F3A-03). Uma aprovação do PR do
+BK-024 não substitui esse registro.
+
+**Conferência, só de leitura:**
+
+1. No PR #22, abrir **Checks** e confirmar que o último commit é `a3bfd4b`.
+2. Em **Actions**, localizar as execuções desse commit nos eventos `push` e
+   `pull_request`: contratos, `r1`, `r2` e `r3`.
+3. Registrar link, evento, data, resultado de cada job e número da tentativa. Se
+   houve repetição, registrar também o resultado da primeira.
+4. Baixar os artefatos `bk023-*` que ainda existirem. Registrar os expirados.
+5. Se não houver execução, registrar isso como resultado e levar à coordenação. Não
+   repetir a execução antiga: ela não provaria o que ocorreu antes do merge.
+
+### Falhas
+
+Uma falha relevante deve ser investigada. Se indicar defeito em fluxo coberto por
+T01–T11, pode reabrir a aceitação das alterações afetadas. Falhas são tratadas como
+falhas, sem retry, skip ou xfail para obter verde.
 
 ## OP-04 — Verificações complementares para integração ou implantação
 
