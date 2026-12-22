@@ -1,20 +1,44 @@
-name: BK-022 historical source contracts
-on: [push, pull_request]
+name: Source contracts
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # Only a newer push to the same branch or pull request replaces a run. Pushes to
+  # main and manual runs get a group of their own and are never cancelled.
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number
+    || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref)
+    || github.run_id }}
+  cancel-in-progress: true
 jobs:
   source-contracts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: '3.13.18'
       - name: Require approved reachable BK-021 history
         run: |
           git cat-file -e b913b03e4a043fdc5865bd44da98366860f031ec^{commit}
           git merge-base --is-ancestor b913b03e4a043fdc5865bd44da98366860f031ec HEAD
-      - name: Verify historical BK-020 through BK-024/2 and the current BK-024/3 tree
+      - name: Verify every historical contract and the current tree
         env:
           PYTHONPATH: backend
-        run: python -m tests.verify_bk022_sources --current bk024
+        run: |
+          set -o pipefail
+          {
+            echo '### Source contracts'
+            echo '```'
+            python -m tests.verify_bk022_sources --historical-only
+            python -m tests.verify_bk022_sources --current bk024
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

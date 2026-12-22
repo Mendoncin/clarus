@@ -2,36 +2,51 @@ name: BK-023 critical regression profiles
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  # Only a newer push to the same branch or pull request replaces a run. Pushes to
+  # main and manual runs get a group of their own and are never cancelled.
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number
+    || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref)
+    || github.run_id }}
+  cancel-in-progress: true
 jobs:
   r1:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
-      - uses: actions/setup-node@v4
+          python-version: '3.13.18'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.14.0'
-      - name: Install the repository pins and approved transport versions
-        run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
-      - name: R1 without services (BK-024/3 history and candidate BK-024/4 contract)
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh requirements-dev.lock "$RUNNER_TEMP/venv"
+      - name: R1 without services (historical and current contracts)
         env:
           PYTHONPATH: backend
         run: python -m tests.run_systemic --profile R1 --output docs/bk-023-evidence/ci/r1
-      - uses: actions/upload-artifact@v4
+      - name: Summarize
+        if: always()
+        run: python tools/ci/summary.py R1 docs/bk-023-evidence/ci/r1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: bk023-r1
           path: docs/bk-023-evidence/ci/r1
           if-no-files-found: error
+          retention-days: 30
   r2:
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -49,13 +64,15 @@ jobs:
           --health-cmd "pg_isready -h 127.0.0.1 -U bk023 -d bk023"
           --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
-      - run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
+          python-version: '3.13.18'
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh requirements-dev.lock "$RUNNER_TEMP/venv"
       - name: Prove disposable job-service identity
         env:
           PYTHONPATH: backend
@@ -65,14 +82,18 @@ jobs:
         env:
           PYTHONPATH: backend
         run: python -m tests.run_systemic --profile R2 --manifest "$(cat "$RUNNER_TEMP/bk023-manifest-path")" --output docs/bk-023-evidence/ci/r2
-      - uses: actions/upload-artifact@v4
+      - name: Summarize
+        if: always()
+        run: python tools/ci/summary.py R2 docs/bk-023-evidence/ci/r2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: bk023-r2
           path: docs/bk-023-evidence/ci/r2
           if-no-files-found: error
+          retention-days: 30
   r3:
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -97,13 +118,15 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
-      - run: python -m pip install -r requirements-dev.txt kombu==5.6.2 redis==6.4.0
+          python-version: '3.13.18'
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh requirements-dev.lock "$RUNNER_TEMP/venv"
       - name: Prove disposable job-service identities
         env:
           PYTHONPATH: backend
@@ -114,9 +137,13 @@ jobs:
         env:
           PYTHONPATH: backend
         run: python -m tests.run_systemic --profile R3 --manifest "$(cat "$RUNNER_TEMP/bk023-manifest-path")" --output docs/bk-023-evidence/ci/r3
-      - uses: actions/upload-artifact@v4
+      - name: Summarize
+        if: always()
+        run: python tools/ci/summary.py R3 docs/bk-023-evidence/ci/r3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: bk023-r3
           path: docs/bk-023-evidence/ci/r3
           if-no-files-found: error
+          retention-days: 30
