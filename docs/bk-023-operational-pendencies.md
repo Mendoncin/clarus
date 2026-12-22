@@ -62,14 +62,16 @@ hospedada do evento `pull_request`, no último commit do PR:
 | `bk022-contracts.yml` | `source-contracts`: contratos históricos e `--current bk024` |
 | `bk023-systemic.yml` | `r1`, `r2`, `r3` |
 | `ci-gates.yml` | `static`, `migrations`, `image`, `grants` |
+| `iac.yml` | `validate` (a partir do Bloco B, pendente de qualificação hospedada) |
 
 **Concluída quando houver**, para esse SHA, links das execuções, resultado de cada
 job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida para `711679f`** (D-F3A-FINAL-01). Todos os jobs da tabela
-passaram no PR #23. Links, referência testada, resultados e limitações estão na
+**Estado: atendida para `711679f`** (D-F3A-FINAL-01). Todos os jobs então exigidos
+passaram no PR #23. O novo check de IaC exige qualificação no futuro SHA. Links,
+referência testada, resultados e limitações estão na
 [qualificação hospedada](bk-024-f3-ci.md#qualificação-hospedada).
 
 - Os bytes dos artefatos não foram verificados de forma independente. Eles só estão

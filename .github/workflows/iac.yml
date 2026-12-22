@@ -1,0 +1,47 @@
+name: IaC
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number
+    || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref)
+    || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned and verified tools
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/iac-logs"
+          bash tools/ci/iac-install.sh "$RUNNER_TEMP/iac-tools" 2>&1 | tee "$RUNNER_TEMP/iac-logs/install.log"
+      - name: Validate infrastructure with simulated providers
+        run: bash tools/ci/iac.sh "$RUNNER_TEMP/iac-tools" "$RUNNER_TEMP/iac-logs"
+      - name: Record validation logs
+        if: always()
+        run: |
+          {
+            echo '### IaC validation evidence'
+            if test -f "$RUNNER_TEMP/iac-logs/results.txt"; then
+              sed 's/^/- /' "$RUNNER_TEMP/iac-logs/results.txt"
+            fi
+            find "$RUNNER_TEMP/iac-logs" -type f -printf '- %P\n' | sort
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: iac-validation
+          path: ${{ runner.temp }}/iac-logs
+          if-no-files-found: error
+          retention-days: 30

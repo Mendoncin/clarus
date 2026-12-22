@@ -1,5 +1,7 @@
 """Static policy of the CI: pins, permissions, triggers, locks and lots."""
 
+import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -26,6 +28,7 @@ GATES = {
     ("ci-gates.yml", "migrations"): False,
     ("ci-gates.yml", "image"): False,
     ("ci-gates.yml", "grants"): False,
+    ("iac.yml", "validate"): True,
 }
 MANUAL = {"plan", "lot", "consolidate", "browser", "valkey"}
 LABEL = "qualificacao-completa"
@@ -55,6 +58,12 @@ def test_workflow_is_pinned_and_unprivileged(path):
     assert data["permissions"] == {"contents": "read"}
     assert "secrets." not in text and "pull_request_target" not in data["on"]
     assert "schedule" not in data["on"]
+    assert not re.search(r"\b(?:tofu|terraform)\s+(?:apply|destroy)\b", text)
+    assert not re.search(
+        r"(?i)\b(?:AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|AWS_PROFILE)\s*:",
+        text,
+    )
+    assert "id-token:" not in text
     assert not re.search(r"docker (login|push)|--push|\bcontinue-on-error\b", text)
     assert "run_id" in data["concurrency"]["group"]
     for job in data["jobs"].values():
@@ -396,3 +405,488 @@ def test_consolidation_refuses_repeated_tests_and_missing_lots(tmp_path):
         tmp_path, ["t.py::a"], ("f07", "moto", "ef03")
     )
     assert "repeated: t.py::a" in problems and "lot without evidence: ef03" in problems
+
+
+def test_iac_validation_is_mandatory_and_fail_closed():
+    data = load(ROOT / ".github/workflows/iac.yml")
+    job = data["jobs"]["validate"]
+    assert "if" not in job
+    install, validate, summary, artifact = job["steps"][1:]
+    assert "if" not in install and "if" not in validate
+    assert install["run"] == (
+        "set -euo pipefail\n"
+        'mkdir -p "$RUNNER_TEMP/iac-logs"\n'
+        'bash tools/ci/iac-install.sh "$RUNNER_TEMP/iac-tools" 2>&1 | tee "$RUNNER_TEMP/iac-logs/install.log"\n'
+    )
+    assert validate["run"] == (
+        'bash tools/ci/iac.sh "$RUNNER_TEMP/iac-tools" "$RUNNER_TEMP/iac-logs"'
+    )
+    assert summary["if"] == artifact["if"] == "always()"
+    assert artifact["with"]["path"] == "${{ runner.temp }}/iac-logs"
+    script = (ROOT / "tools/ci/iac.sh").read_text()
+    installer = (ROOT / "tools/ci/iac-install.sh").read_text()
+    for source in (script, installer):
+        assert "set -euo pipefail" in source
+        assert not re.search(r"\|\|\s*(?:true|:|exit 0)\b|set\s+\+e", source)
+    required = (
+        "run static python3 tools/ci/iac-policy.py",
+        "run fmt tofu fmt -check -recursive infra",
+        "for environment in production staging; do",
+        "init -backend=false -lockfile=readonly -input=false -no-color",
+        "validate -no-color",
+        "test -no-color",
+        'run "$environment-tflint" tflint',
+        "run modules-tflint tflint",
+        'run effective python3 tools/ci/iac-effective.py "$logs/effective"',
+        "run imds python3 tools/ci/iac-imds.py",
+        'run scanner python3 tools/ci/iac-scan.py "$logs/scanner" --plans "$logs/effective"',
+        'run mutations python3 tools/ci/iac-mutations.py "$logs/mutations"',
+    )
+    assert all(fragment in script for fragment in required)
+    assert "env -i" in script and "TF_CLI_CONFIG_FILE=" in script
+    assert "AWS_EC2_METADATA_DISABLED=true" in script
+    assert "AWS_CONFIG_FILE=/dev/null" in script
+    assert "AWS_SHARED_CREDENTIALS_FILE=/dev/null" in script
+    scanner = (ROOT / "tools/ci/iac-scan.py").read_text()
+    assert all(
+        flag in scanner
+        for flag in (
+            '"--skip-check-update"',
+            '"--skip-version-check"',
+            '"--disable-telemetry"',
+            '"HIGH,CRITICAL"',
+            '"--exit-code"',
+        )
+    )
+    assert "raise SystemExit(1 if problems else 0)" in scanner
+    assert 'return "$status"' in script
+    assert "sha256sum --check --strict" in installer
+    assert len(re.findall(r"^  [0-9a-f]{64}$", installer, re.MULTILINE)) == 3
+
+
+def test_iac_provider_locks_and_backend_are_isolated():
+    roots = ROOT / "infra/envs"
+    production = roots / "production"
+    staging = roots / "staging"
+    lock = (production / ".terraform.lock.hcl").read_bytes()
+    assert lock == (staging / ".terraform.lock.hcl").read_bytes()
+    assert b'version     = "6.75.0"' in lock
+    assert re.search(rb'"zh:[0-9a-f]{64}"', lock)
+    assert b'"h1:' in lock
+    for environment in (production, staging):
+        backend = (environment / "backend.tf").read_text()
+        assert (
+            f'key          = "clarus/{environment.name}/terraform.tfstate"' in backend
+        )
+        assert "use_lockfile = true" in backend
+        assert "encrypt      = true" in backend
+        assert "bucket" not in backend
+        main = (environment / "main.tf").read_text()
+        assert f'environment = "{environment.name}"' in main
+        assert "allowed_account_ids = [var.account_id]" in main
+        for path in (environment / "tests").glob("*.tftest.hcl"):
+            source = path.read_text()
+            assert source.count('mock_provider "aws"') == 1
+            assert "command = plan" in source
+            assert not re.search(r'^\s*provider\s+"|\bproviders\s*=', source, re.M)
+
+
+def test_iac_production_lifecycle_and_ingress_inventory():
+    modules = ROOT / "infra/modules"
+    storage = (modules / "storage/main.tf").read_text()
+    host = (modules / "host/main.tf").read_text()
+    for source, resource in ((storage, "aws_s3_bucket"), (host, "aws_ebs_volume")):
+        production = source.split(f'resource "{resource}" "production" {{', 1)[1]
+        production = production.split(f'resource "{resource}" "staging" {{', 1)[0]
+        assert "prevent_destroy = true" in production
+    network = (modules / "network/main.tf").read_text()
+    assert set(
+        re.findall(r'resource "aws_vpc_security_group_ingress_rule" "([^"]+)"', network)
+    ) == {"web", "postgres"}
+    all_tf = "\n".join(path.read_text() for path in modules.rglob("*.tf"))
+    assert not re.search(
+        r'resource "(?:aws_nat_gateway|aws_lb|aws_alb|aws_elb|aws_security_group_rule)"',
+        all_tf,
+    )
+    assert not re.search(
+        r'resource "aws_ssm_parameter"|resource "aws_sns_topic_subscription"', all_tf
+    )
+
+
+def iac_tool(name):
+    spec = importlib.util.spec_from_file_location(
+        name.replace("-", "_"), ROOT / f"tools/ci/{name}.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def iac_plan_of(inventory):
+    """Build the plan that the approved inventory describes, without OpenTofu."""
+    effective = iac_tool("iac-effective")
+    modules, changes = {}, []
+    for address, attributes in inventory.resources.items():
+        after = {
+            name: json.dumps(value) if name in effective.POLICIES else value
+            for name, value in attributes.items()
+        }
+        *path, kind, name = effective.block(address).split(".")
+        path = tuple(path[1::2])
+        modules.setdefault(path, {})[f"{kind}.{name}"] = {
+            "address": f"{kind}.{name}",
+            "mode": "managed",
+            "type": kind,
+            "name": name,
+            "expressions": {key: {"references": ["x"]} for key in after},
+        }
+        changes.append(
+            {
+                "address": address,
+                "mode": "managed",
+                "type": kind,
+                "change": {"actions": ["create"], "after": after, "after_unknown": {}},
+            }
+        )
+    for address in inventory.dormant:
+        *path, kind, name = address.split(".")
+        modules[tuple(path[1::2])][f"{kind}.{name}"] = {
+            "address": f"{kind}.{name}",
+            "mode": "managed",
+            "expressions": {},
+        }
+    root = {"module_calls": {}}
+    for path in sorted(modules):
+        module = root
+        for part in path:
+            module = module.setdefault("module_calls", {}).setdefault(
+                part, {"module": {}}
+            )["module"]
+        module["resources"] = list(modules[path].values())
+    host = root["module_calls"]["stack"]["module"]["module_calls"]["host"]["module"]
+    host["resources"].append(
+        {
+            "address": "data.aws_ami.selected",
+            "mode": "data",
+            "expressions": inventory.data[
+                "module.stack.module.host.data.aws_ami.selected"
+            ],
+        }
+    )
+    providers = {
+        name: {"expressions": item} for name, item in effective.PROVIDERS.items()
+    }
+    return {
+        "configuration": {"provider_config": providers, "root_module": root},
+        "resource_changes": changes,
+    }
+
+
+STORAGE = "module.stack.module.storage."
+BACKUP_ROLE = STORAGE + "aws_iam_role.backup"
+OPEN = {"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"AWS": "*"}}
+
+
+def reordered(value):
+    """The same policy, with another order, labels and scalar form."""
+    value = json.loads(value)
+    for statement in value["Statement"]:
+        statement["Sid"] = "Other"
+        for name in ("Action", "Resource"):
+            if isinstance(statement.get(name), list):
+                statement[name].reverse()
+            elif name in statement:
+                statement[name] = [statement[name]]
+    value["Statement"].reverse()
+    return json.dumps(value, indent=1)
+
+
+def test_iac_inventory_is_complete_and_separates_environments():
+    from iac_inventory import Inventory
+
+    inventories = [Inventory(name) for name in ("production", "staging")]
+    for inventory in inventories:
+        assert len(inventory.resources) == 63
+        assert iac_tool("iac-effective").check(iac_plan_of(inventory), inventory) == []
+        assert set(inventory.links) <= set(inventory.resources)
+        values = [v for link in inventory.links.values() for v in link.values()]
+        assert len(values) == len(set(values))
+    production, staging = inventories
+    assert iac_tool("iac-effective").check(iac_plan_of(staging), production)
+    other = "clarus-staging"
+    assert other not in json.dumps(production.resources)
+
+
+def test_iac_policy_comparison_ignores_only_what_has_no_meaning():
+    from iac_inventory import Inventory
+
+    effective = iac_tool("iac-effective")
+    inventory = Inventory("production")
+    plan = iac_plan_of(inventory)
+    compared = 0
+    for item in plan["resource_changes"]:
+        for name in effective.POLICIES & set(item["change"]["after"]):
+            after = item["change"]["after"]
+            after[name] = reordered(after[name])
+            compared += 1
+    assert compared == 9
+    assert effective.check(plan, inventory) == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda policy: policy["Statement"].append(OPEN),
+        lambda policy: policy["Statement"].insert(0, OPEN),
+        lambda policy: policy["Statement"].append(policy["Statement"][0]),
+        lambda policy: policy["Statement"].clear(),
+        lambda policy: policy["Statement"][0].pop("Condition"),
+        lambda policy: policy["Statement"][0].update(Effect="Deny"),
+        lambda policy: policy["Statement"][0].update(Action="sts:*"),
+        lambda policy: policy["Statement"][0].update(Principal="*"),
+        lambda policy: policy["Statement"][0].update(
+            NotPrincipal=policy["Statement"][0].pop("Principal")
+        ),
+        lambda policy: policy["Statement"][0]["Principal"].update(Service="x"),
+        lambda policy: policy["Statement"][0].update(
+            Condition={"ArnLike": policy["Statement"][0]["Condition"]["ArnEquals"]}
+        ),
+        lambda policy: policy.update(Version="2008-10-17"),
+        lambda policy: policy.update(Extra=True),
+    ],
+)
+def test_iac_every_policy_difference_is_refused(change):
+    from iac_inventory import Inventory
+
+    inventory = Inventory("staging")
+    plan = iac_plan_of(inventory)
+    item = next(i for i in plan["resource_changes"] if i["address"] == BACKUP_ROLE)
+    policy = json.loads(item["change"]["after"]["assume_role_policy"])
+    change(policy)
+    item["change"]["after"]["assume_role_policy"] = json.dumps(policy)
+    problems = iac_tool("iac-effective").check(plan, inventory)
+    assert problems == [
+        ("IDENTITY_MISMATCH", f"{BACKUP_ROLE}: assume_role_policy differs")
+    ]
+
+
+def iac_defect(plan, name):
+    """Apply one structural defect to the plan of the approved inventory."""
+    changes = plan["resource_changes"]
+    role = next(item for item in changes if item["address"] == BACKUP_ROLE)
+    change = role["change"]
+    if name == "duplicated":
+        changes.append(role)
+    elif name == "missing":
+        changes.remove(role)
+    elif name == "indexed":
+        changes.append(
+            {**role, "address": BACKUP_ROLE.replace("storage", "storage[0]")}
+        )
+    elif name == "unusual key":
+        address = BACKUP_ROLE.replace("storage", 'storage["a].b"]')
+        changes.append({**role, "address": address})
+    elif name == "unknown type":
+        address = "module.stack.aws_future_service.x"
+        changes.append({**role, "address": address, "type": "aws_future_service"})
+    elif name == "unknown mode":
+        changes.append({**role, "mode": "other"})
+    elif name == "unknown action":
+        change["actions"] = ["no-op"]
+    elif name == "unknown value":
+        change["after_unknown"] = {"assume_role_policy": True}
+    elif name == "no values":
+        change["after"] = None
+    elif name == "invalid policy":
+        change["after"]["assume_role_policy"] = "{"
+    elif name == "repeated policy key":
+        change["after"]["assume_role_policy"] = '{"Statement": [], "Statement": []}'
+    elif name == "attribute absent":
+        change["after"].pop("name")
+    elif name == "hidden block":
+        change["after"]["inline_policy"] = [{"name": "x"}]
+    elif name == "no resources":
+        plan.pop("resource_changes")
+    elif name == "no configuration":
+        plan["configuration"] = {}
+
+
+@pytest.mark.parametrize(
+    ("defect", "code"),
+    [
+        ("duplicated", "DUPLICATE_RESOURCE"),
+        ("missing", "MISSING_RESOURCE"),
+        ("indexed", "UNAPPROVED_RESOURCE"),
+        ("unusual key", "UNAPPROVED_RESOURCE"),
+        ("unknown type", "UNAPPROVED_RESOURCE"),
+        ("unknown mode", "UNKNOWN_STRUCTURE"),
+        ("unknown action", "UNKNOWN_STRUCTURE"),
+        ("unknown value", "UNKNOWN_VALUE"),
+        ("no values", "UNKNOWN_STRUCTURE"),
+        ("invalid policy", "UNKNOWN_STRUCTURE"),
+        ("repeated policy key", "UNKNOWN_STRUCTURE"),
+        ("attribute absent", "IDENTITY_MISMATCH"),
+        ("hidden block", "UNDECLARED_VALUE"),
+        ("no resources", "UNKNOWN_STRUCTURE"),
+        ("no configuration", "UNKNOWN_STRUCTURE"),
+    ],
+)
+def test_iac_structural_defects_have_a_diagnostic(defect, code):
+    from iac_inventory import Inventory
+
+    inventory = Inventory("production")
+    plan = iac_plan_of(inventory)
+    iac_defect(plan, defect)
+    problems = iac_tool("iac-effective").check(plan, inventory)
+    assert {found for found, _ in problems} == {code}
+
+
+IAC_HTTPS = (
+    "modules/network/main.tf",
+    "module.stack.module.network.aws_vpc_security_group_egress_rule.https",
+)
+IAC_SSE = (
+    "modules/storage/main.tf",
+    "module.stack.module.storage"
+    ".aws_s3_bucket_server_side_encryption_configuration.private",
+)
+
+
+def test_iac_exceptions_are_exactly_the_approved_ones():
+    """A new or wider exception needs a coordination decision and this test."""
+    scan = iac_tool("iac-scan")
+    entries, problems = scan.load_exceptions(ROOT / "infra/scanner-exceptions.json")
+    assert problems == []
+    assert {
+        (e["environment"], e["rule"], e["severity"], e["file"], e["resource"])
+        + (e["occurrences"], e["decision"])
+        for e in entries
+    } == {
+        (environment, rule, severity, *where, 1, decision)
+        for environment in ("production", "staging")
+        for rule, severity, where, decision in (
+            ("AWS-0104", "CRITICAL", IAC_HTTPS, "D-F3B-R02"),
+            ("AWS-0132", "HIGH", IAC_SSE, "D-F3B-R04"),
+        )
+    }
+    assert len(entries) == 4
+    for entry in entries:
+        declared = entry["configuration"]["declared"]
+        if entry["rule"] == "AWS-0104":
+            assert (declared["ip_protocol"], declared["cidr_ipv4"]) == (
+                "tcp",
+                "0.0.0.0/0",
+            )
+            assert declared["from_port"] == declared["to_port"] == 443
+        else:
+            assert "AES256" in str(declared["rule"])
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({}, None),
+        ({"rule": "AWS-0107"}, "UNAUTHORIZED_FINDING"),
+        ({"severity": "HIGH"}, "UNAUTHORIZED_FINDING"),
+        ({"resource": IAC_HTTPS[1] + "2"}, "UNAUTHORIZED_FINDING"),
+        ({"resource": "unknown"}, "UNAUTHORIZED_FINDING"),
+        ("repeated", "CHANGED_EXCEPTION"),
+        ("absent", "STALE_EXCEPTION"),
+        ("port", "CHANGED_EXCEPTION"),
+        ("instance", "CHANGED_EXCEPTION"),
+    ],
+)
+def test_iac_exception_never_covers_another_finding(monkeypatch, change, code):
+    scan = iac_tool("iac-scan")
+    entries, _ = scan.load_exceptions(ROOT / "infra/scanner-exceptions.json")
+    entry = next(e for e in entries if e["id"] == "EX-PROD-HTTPS-EGRESS")
+    finding = {name: entry[name] for name in scan.KEY}
+    findings = [finding]
+    declared = dict(entry["configuration"]["declared"])
+    names = list(entry["configuration"]["instances"])
+    if isinstance(change, dict):
+        finding.update(change)
+    elif change == "repeated":
+        findings.append(finding)
+    elif change == "absent":
+        findings.clear()
+    elif change == "port":
+        declared["to_port"] = 65535
+    elif change == "instance":
+        names.append(names[0] + "[1]")
+    monkeypatch.setattr(scan, "declared", lambda plan: {entry["resource"]: declared})
+    monkeypatch.setattr(scan, "instances", lambda plan, address: names)
+    accepted, problems = scan.reconcile("production", findings, [entry], None)
+    assert ({c for c, _ in problems} >= {code}) if code else not problems
+    assert bool(accepted) is (code is None)
+    # The same exception is worthless in the other environment.
+    finding["environment"] = "staging"
+    accepted, problems = scan.reconcile("staging", [finding], [entry], None)
+    assert not accepted and [c for c, _ in problems] == ["UNAUTHORIZED_FINDING"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"resource": "*"},
+        {"resource": ""},
+        {"environment": "*"},
+        {"decision": " "},
+        {"residual_risk": None},
+        {"reassessment": ""},
+        {"occurrences": 0},
+        {"occurrences": True},
+        {"configuration": {}},
+        {"configuration": {"instances": [], "declared": {}}},
+        {"note": "extra"},
+    ],
+)
+def test_iac_incomplete_exception_is_refused(tmp_path, change):
+    scan = iac_tool("iac-scan")
+    register = json.loads((ROOT / "infra/scanner-exceptions.json").read_text())
+    entry = {**register["exceptions"][0], **change}
+    path = tmp_path / "register.json"
+    path.write_text(json.dumps({"exceptions": [entry]}))
+    accepted, problems = scan.load_exceptions(path)
+    assert not accepted and [code for code, _ in problems] == ["INVALID_EXCEPTION"]
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "code"),
+    [
+        ("modules/a/main.tf", "#trivy:ignore:AWS-0104\n", "SUPPRESSION"),
+        ("modules/a/main.tf", "# tfsec:ignore:*\n", "SUPPRESSION"),
+        ("modules/a/main.tf", "# tflint-ignore: all\n", "SUPPRESSION"),
+        ("modules/a/main.tf", "# checkov:skip=CKV_1\n", "SUPPRESSION"),
+        (".trivyignore", "AWS-0104\n", "UNEXPECTED_FILE"),
+        ("trivy.yaml", "exit-code: 0\n", "UNEXPECTED_FILE"),
+        ("modules/a/main.tofu", "", "UNEXPECTED_FILE"),
+        ("modules/a/main.tf.json", "{}", "UNEXPECTED_FILE"),
+        ("modules/a/override.tf", "", "UNEXPECTED_FILE"),
+        ("modules/a/x_override.tf", "", "UNEXPECTED_FILE"),
+        ("modules/a/main.tf", "# 099720109477\n", "ACCOUNT_ID"),
+        ("modules/a/main.tf", 'provisioner "local-exec" {\n', "PROVISIONER"),
+        ("modules/a/main.tf", "{ provisioner file {\n", "PROVISIONER"),
+        ("modules/a/main.tf", '  dynamic "route" {\n', "UNVERIFIABLE_BLOCK"),
+        ("modules/a/main.tf", "  ignore_changes = all\n", "UNVERIFIABLE_BLOCK"),
+        ("modules/a/main.tf", "import {\n", "UNVERIFIABLE_BLOCK"),
+        ("modules/a/main.tf", "removed {\n", "UNVERIFIABLE_BLOCK"),
+    ],
+)
+def test_iac_scanner_cannot_be_silenced(tmp_path, name, text, code):
+    policy = iac_tool("iac-policy")
+    path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    assert (name, code) in policy.scan(tmp_path, [path])
+
+
+def test_iac_lint_configuration_and_defaults_are_pinned():
+    assert (ROOT / "infra/.tflint.hcl").read_text() == (
+        'config {\n  call_module_type = "local"\n}\n\n'
+        'plugin "terraform" {\n  enabled = true\n  preset  = "recommended"\n}\n'
+    )
+    for environment in ("production", "staging"):
+        source = (ROOT / f"infra/envs/{environment}/variables.tf").read_text()
+        block = source.split('variable "smtp_egress" {', 1)[1].split("\n}\n", 1)[0]
+        assert block.rstrip().endswith("default = null")

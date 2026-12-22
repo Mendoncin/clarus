@@ -13,6 +13,7 @@ contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 | `bk023-systemic.yml` | `r2`, `r3` | — | Sim | Sim |
 | `ci-gates.yml` | `static`: Ruff, formatação, espaços no delta, política da CI | Sim | Sim | Sim |
 | `ci-gates.yml` | `migrations`, `image`, `grants` | — | Sim | Sim |
+| `iac.yml` | `validate` (Bloco B) | Sim | Sim | Sim |
 | `qualification.yml` | lotes, `browser`, `valkey` | — | — | Sim |
 
 `backend/tests/test_ci_policy.py` verifica esta matriz, os pins, as permissões, a
@@ -26,8 +27,10 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
   em registry ou publica imagem.
 - **Artefatos.** 14 dias para imagem e grants, 30 dias para os demais. Copie as
   evidências de um marco de release antes disso.
-- **IaC e ensaio de deploy** ainda não têm gate. Eles chegam com o Bloco B. Não há
-  verificação vazia no lugar deles.
+- **IaC.** O Bloco B acrescenta o gate local descrito em [infra/README.md](../infra/README.md).
+  Decisões, critério A7 e exceções estão em [bk-024-f3-iac.md](bk-024-f3-iac.md).
+  A qualificação hospedada do novo check aguarda revisão e autorização de publicação.
+  O ensaio de deploy pertence ao Bloco C.
 - **Branch protection** não está configurada. Os nomes dos jobs acima são os que
   ela deve exigir.
 
