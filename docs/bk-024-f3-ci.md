@@ -1,7 +1,8 @@
 # BK-024 Fase 3, Bloco A: CI
 
-Estado: implementado localmente em 21/12/2026, sem commit e sem execução
-hospedada. Aguarda revisão independente. O contrato `/6` não mudou.
+Estado: **encerrado documentalmente em 22/12/2026**, com limitações registradas. A
+qualificação hospedada vale para `711679f`, não para commits posteriores. O
+contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 
 ## Workflows
 
@@ -140,10 +141,9 @@ Não altere permissões do host para contornar isso.
 | ID | Achado | Encaminhamento |
 |---|---|---|
 | F3A-01 | Os testes usavam `httpx2` e `httpcore2` 2.16.0, e a imagem usa 2.18.1 | Resolvido (D-F3A-02): os locks de teste têm as versões e os hashes do runtime. Só `pydantic` e `pydantic-core` divergem, no lock do Moto, que limita a versão |
-| F3A-02 | Os workflows de `be781c7` usam actions escritas para Node 20, que o GitHub retirou dos runners em setembro de 2026. Agora elas rodam em Node 24 | Se a baseline hospedada falhar em um passo de action, a causa provável é essa, não o código |
-| F3A-03 | `workflow_dispatch` exige o arquivo na branch padrão, então não serve antes do merge | Resolvido (D-F3A-01): label `qualificacao-completa` no PR. Falta comprovar em execução hospedada |
-
-| F3A-04 | Em uma execução local da R3, o C16 (reconexão do consumidor) falhou: um documento não foi indexado, a fila ficou vazia e a tarefa nunca começou | **Aberto, causa não provada.** Ver abaixo |
+| F3A-02 | Os workflows de `be781c7` usam actions escritas para Node 20, que o GitHub retirou dos runners em setembro de 2026. Agora elas rodam em Node 24 | Se a baseline hospedada falhar em um passo de action, a causa provável é essa, não o código. Os workflows atuais passaram em runner hospedado |
+| F3A-03 | `workflow_dispatch` exige o arquivo na branch padrão, então não serve antes do merge | Resolvido (D-F3A-01): label `qualificacao-completa` no PR, comprovada na execução hospedada de 21/12/2026 |
+| F3A-04 | Em uma execução local da R3, o C16 (reconexão do consumidor) falhou: um documento não foi indexado, a fila ficou vazia e a tarefa nunca começou | **Aberto, residual e não bloqueante (D-F3A-FINAL-04).** Causa não provada. Ver abaixo |
 
 ### F3A-04: C16 na R3
 
@@ -161,6 +161,9 @@ reproduziram:
 | C16 isolado com `MONITOR` do Redis | 12 de 12 com `httpx2` 2.16.0 e 12 de 12 com 2.18.1 |
 | Sonda mínima com Celery e Redis, sem `httpx2` | 710 cortes de conexão, nenhuma perda |
 | R3 completa, para diagnóstico | 47 de 47 com cada versão |
+
+A R3 hospedada em `711679f` passou, 47 de 47. A falha não se manifestou, o que não
+prova a causa nem a correção.
 
 Se o C16 falhar na CI, preserve o artefato e registre a ocorrência aqui. Não repita o
 job para obter verde.
@@ -184,7 +187,85 @@ os dois locks e Python 3.13.18. **Não substitui a execução hospedada.**
 | Grants e imagem | Aprovados na primeira entrega. Não repetidos: nada que usam mudou |
 | Valkey TLS/ACL | **Não executado**: Docker local é rootless |
 
-Não executados: `actionlint` e qualquer workflow em runner hospedado.
+Não executado: `actionlint`. Nesta rodada local, nenhum workflow rodou em runner
+hospedado. O resultado hospedado está na próxima seção.
+
+## Qualificação hospedada
+
+Execuções no [PR #23](https://github.com/Mendoncin/clarus/pull/23), conferidas pela
+coordenação diretamente no GitHub.
+
+| Referência | Valor |
+|---|---|
+| `pr_head` | `711679f7dd693ad8573a6f9f5ba3aea33bda4cf4` |
+| `tested_commit` | `d6f87ed947db7cb84fcc5f39d6943fabf1b5eec3` |
+| `tested_tree` | `e79de67d69498e6605a816bb6b886e333e0b1f4a` |
+| `base_merged` | `277d5f25851871bd61e9d2114970577a5dedc8d5` |
+
+A árvore testada é igual à árvore de `711679f`, conferido localmente com
+`git rev-parse`. O conteúdo integrado e o do HEAD eram o mesmo.
+
+| Execução | Resultado |
+|---|---|
+| [Contratos](https://github.com/Mendoncin/clarus/actions/runs/50949866626) | Históricos e `/6` corrente aprovados |
+| [Perfis](https://github.com/Mendoncin/clarus/actions/runs/50949866655) | R1 436 de 436, R2 209 de 209, R3 47 de 47 |
+| [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/50949866755) | `static`, `migrations`, `image` e `grants` aprovados |
+| [Qualificação complementar](https://github.com/Mendoncin/clarus/actions/runs/50952791664) | 13 jobs aprovados, 12 artefatos, primeira tentativa, 16m02s |
+
+A qualificação complementar foi pedida pela label em 21/12/2026, às 23h19 (UTC-3):
+
+| Lote | Aprovados | Skips |
+|---|---|---|
+| `general-1` | 193 | 0 |
+| `general-2` | 1.166 | 9 |
+| `general-3` | 943 | 17 |
+| `general-4` | 1.076 | 1 |
+| `general-5` | 1.767 | 39 |
+| `ef03` | 111 | 2 |
+| `f07` | 135 | 0 |
+| `moto` | 85 | 0 |
+| **Total** | **5.476** | **68** |
+
+Zero falhas, zero skips inesperados e zero testes selecionados não alcançados. Os
+totais são iguais aos da qualificação local. À parte: PostgreSQL especializado, 65
+de 65, e R4, 122 de 122.
+
+No Valkey TLS/ACL, todas as etapas passaram: `services`, `migrate`, `grants`,
+`runtime`, `smoke`, `transport`, `defaults`, `cache-concurrency`, `queue-state`,
+`expired-start`, `expired-refused`, `recovered-start` e `recovered-transport`. A
+qualificação no ambiente produtivo definitivo continua obrigatória
+(D-F3A-FINAL-03).
+
+### Limitações da conferência dos artefatos
+
+- A coordenação conferiu os resumos e os digests publicados dos 12 artefatos. O
+  download dos arquivos compactados não foi concluído. **Os bytes não foram
+  verificados de forma independente.**
+- Em 22/12/2026, o host local não tinha acesso autenticado: não há `gh`, e a API
+  anônima responde 404. Os resultados desta seção foram informados pela
+  coordenação, não reproduzidos a partir dos artefatos.
+- Pela retenção configurada, imagem e grants expiram a partir de 04/01/2027, e os
+  demais a partir de 20/01/2027. Baixe-os antes para preservar as evidências.
+- Os minutos cobrados não foram registrados. A estimativa abaixo não foi medida.
+
+## Encerramento do Bloco A
+
+Decisões da coordenação, registradas em 22/12/2026:
+
+| Decisão | Política |
+|---|---|
+| D-F3A-FINAL-01 | Aceitar a qualificação hospedada do PR #23 no estado testado |
+| D-F3A-FINAL-02 | Encerrar a OP-03 histórica por aceitação retroativa documentada, sem eliminar a violação original |
+| D-F3A-FINAL-03 | Aceitar o Valkey TLS/ACL hospedado e manter obrigatória a qualificação no ambiente produtivo definitivo |
+| D-F3A-FINAL-04 | Manter F3A-04 como finding residual não bloqueante |
+| D-F3A-FINAL-05 | Registrar as evidências, encerrar documentalmente o Bloco A e planejar o Bloco B |
+
+O encerramento abrange F3-T01 a F3-T09 e **não autoriza o merge**. A aprovação não
+se estende aos próximos commits, inclusive o que registrar este documento:
+
+- os checks obrigatórios precisam passar de novo no último commit do PR
+  ([OP-03 corrente](bk-023-operational-pendencies.md#op-03-corrente-pr-do-bk-024));
+- a qualificação complementar segue a regra de [requalificação](#quando-requalificar).
 
 ## Estimativa de minutos
 
