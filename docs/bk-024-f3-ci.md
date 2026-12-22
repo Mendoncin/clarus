@@ -29,7 +29,8 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
   evidências de um marco de release antes disso.
 - **IaC.** O Bloco B acrescenta o gate local descrito em [infra/README.md](../infra/README.md).
   Decisões, critério A7 e exceções estão em [bk-024-f3-iac.md](bk-024-f3-iac.md).
-  A qualificação hospedada do novo check aguarda revisão e autorização de publicação.
+  A publicação foi autorizada (D-F3B-FINAL-05). A qualificação hospedada do novo
+  check continua pendente até a execução ser observada.
   O ensaio de deploy pertence ao Bloco C.
 - **Branch protection** não está configurada. Os nomes dos jobs acima são os que
   ela deve exigir.
