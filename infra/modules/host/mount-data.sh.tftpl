@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+# Wait for the independently attached EBS volume, identified by its NVMe serial.
+device=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_serial}
+for attempt in $(seq 1 90); do
+  [ ! -b "$device" ] || break
+  sleep 2
+done
+test -b "$device"
+
+# Format a new, empty disk only. Refuse an unexpected existing signature.
+if ! blkid -p "$device" >/dev/null; then
+  signatures=$(wipefs --noheadings "$device")
+  test -z "$signatures"
+  mkfs.ext4 "$device"
+fi
+test "$(blkid -s TYPE -o value "$device")" = ext4
+mkdir -p /srv/clarus
+if ! mountpoint -q /srv/clarus; then
+  mount "$device" /srv/clarus
+fi
+test "$(findmnt -n -o UUID --target /srv/clarus)" = "$(blkid -s UUID -o value "$device")"
