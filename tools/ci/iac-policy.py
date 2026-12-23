@@ -6,6 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from iac_hcl import forbidden_constructs
 from iac_inventory import BOOT_FILES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,14 +30,6 @@ RULES = {
     "SUPPRESSION": re.compile(
         r"\b(?:trivy|tfsec|tflint|checkov|kics|terrascan|semgrep)\s*[-:_]?\s*(?:ignore|skip|disable)|\bnosemgrep\b",
         re.IGNORECASE,
-    ),
-    # Runs a command on the machine of the operator.
-    "PROVISIONER": re.compile(r'\bprovisioner\s+"?[\w-]+"?\s*\{'),
-    # A simulated plan does not show these, so their effect could not be compared.
-    "UNVERIFIABLE_BLOCK": re.compile(
-        r'\bdynamic\s+"?[\w-]+"?\s*\{|\bignore_changes(?:\s|/\*[\s\S]*?\*/|//[^\n]*\n|#[^\n]*\n)*='
-        r"|^\s*(?:import|moved|removed)\s*\{",
-        re.MULTILINE,
     ),
     "EMAIL": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
 }
@@ -92,6 +85,13 @@ def scan(infra, files):
                 != len(re.findall(r"^\s*command\s*=\s*plan\s*$", content, re.M))
             ):
                 problems.append((relative, "UNMOCKED_TEST"))
+        if path.suffix in {".tf", ".hcl"}:
+            try:
+                problems.extend(
+                    (relative, rule) for rule in forbidden_constructs(content)
+                )
+            except (ValueError, RecursionError):
+                problems.append((relative, "HCL_LEXICAL"))
         for rule, pattern in RULES.items():
             for match in pattern.finditer(content):
                 if rule == "ACCOUNT_ID" and (

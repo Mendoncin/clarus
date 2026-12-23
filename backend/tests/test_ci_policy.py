@@ -899,6 +899,55 @@ def test_iac_scanner_cannot_be_silenced(tmp_path, name, text, code):
     assert (name, code) in policy.scan(tmp_path, [path])
 
 
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ('dynamic "route" /* c */ { for_each = [] }', "UNVERIFIABLE_BLOCK"),
+        ('dynamic/* c */"route" { for_each = [] }', "UNVERIFIABLE_BLOCK"),
+        ('dynamic "route" /* multi\nline */ { for_each = [] }', "UNVERIFIABLE_BLOCK"),
+        ("removed /* c */ { from = module.old }", "UNVERIFIABLE_BLOCK"),
+        ("moved/**/ { from = module.old }", "UNVERIFIABLE_BLOCK"),
+        ("/* c */ import { to = aws_s3_bucket.x }", "UNVERIFIABLE_BLOCK"),
+        ('provisioner /* c */ "local-exec" { command = "true" }', "PROVISIONER"),
+        ('provisioner "local-exec" /* c */ { command = "true" }', "PROVISIONER"),
+        ("lifecycle { ignore_changes /* c */ = [route] }", "UNVERIFIABLE_BLOCK"),
+        ('locals { value = { ignore_changes = "ordinary object key" } }', None),
+        (
+            '# dynamic "route" {\n/* removed { moved { */\nlocals { value = "ignore_changes = all" }',
+            None,
+        ),
+        (
+            'locals {\n value = "before ${join(",", ["dynamic {", "removed {"])} after"\n}',
+            None,
+        ),
+        (
+            'locals {\n value = <<-EOF\n dynamic "route" {\n removed {\n ignore_changes = all\n EOF\n}',
+            None,
+        ),
+        (
+            'locals {\n value = <<EOF\n ${join(",", ["moved {", "removed {"])}\nEOF\n}\nmoved /* c */ { from = module.old }',
+            "UNVERIFIABLE_BLOCK",
+        ),
+        (
+            'locals {\n value = "$${ignore_changes = all} %%{ moved {"\n}\nremoved /* c */ { from = module.old }',
+            "UNVERIFIABLE_BLOCK",
+        ),
+        (
+            "locals {\n value = <<EOF\n moved {\n  EOF  \n}\nremoved /* c */ { from = module.old }",
+            "UNVERIFIABLE_BLOCK",
+        ),
+    ],
+)
+def test_iac_hcl_structure_ignores_template_text_but_refuses_blocks(
+    tmp_path, body, code
+):
+    policy = iac_tool("iac-policy")
+    path = tmp_path / "main.tf"
+    path.write_text(body)
+    problems = policy.scan(tmp_path, [path])
+    assert problems == ([] if code is None else [("main.tf", code)])
+
+
 def test_iac_lint_configuration_and_defaults_are_pinned():
     assert (ROOT / "infra/.tflint.hcl").read_text() == (
         'config {\n  call_module_type = "local"\n}\n\n'

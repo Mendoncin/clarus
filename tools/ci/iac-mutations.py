@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Each worker may run a provider process of several hundred megabytes.
-WORKERS = max(3, min(6, (os.cpu_count() or 1) // 2))
+WORKERS = min(3, os.cpu_count() or 1)
 
 
 @dataclass(frozen=True)
@@ -983,6 +983,72 @@ MUTATIONS = (
         + "  lifecycle {\n    ignore_changes /* comment */ = [route]\n  }\n",
         "static",
         ("UNVERIFIABLE_BLOCK",),
+    ),
+    Mutation(
+        "dynamic-comment-conditional",
+        "modules/network/main.tf",
+        PRIVATE_TABLE,
+        PRIVATE_TABLE
+        + """  dynamic "route" /* comment */ {
+    for_each = terraform.workspace == "default" ? [] : [1]
+    content {
+      cidr_block = "0.0.0.0/0"
+      gateway_id = aws_internet_gateway.this.id
+    }
+  }
+""",
+        "static",
+        ("UNVERIFIABLE_BLOCK",),
+    ),
+    Mutation(
+        "removed-comment",
+        "envs/production/main.tf",
+        'module "stack" {',
+        """removed /* comment */ {
+  from = module.stack.module.storage.aws_s3_bucket.antigo
+}
+
+module "stack" {""",
+        "static",
+        ("UNVERIFIABLE_BLOCK",),
+    ),
+    Mutation(
+        "moved-comment",
+        "envs/production/main.tf",
+        'module "stack" {',
+        """moved /* comment */ {
+  from = module.antigo
+  to   = module.stack
+}
+
+module "stack" {""",
+        "static",
+        ("UNVERIFIABLE_BLOCK",),
+    ),
+    Mutation(
+        "import-comment",
+        "envs/production/main.tf",
+        'module "stack" {',
+        """import /* comment */ {
+  to = module.stack.module.storage.aws_s3_bucket.production["documents"]
+  id = "fixture-bucket"
+}
+
+module "stack" {""",
+        "static",
+        ("UNVERIFIABLE_BLOCK",),
+    ),
+    Mutation(
+        "provisioner-comment",
+        "modules/host/main.tf",
+        'resource "aws_eip" "this" {',
+        """resource "aws_eip" "this" {
+  provisioner "local-exec" /* comment */ {
+    command = "true"
+  }
+""",
+        "static",
+        ("PROVISIONER",),
     ),
 )
 
