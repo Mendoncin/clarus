@@ -106,9 +106,20 @@ volume conhecido. A opção `-p` limita as correções às consideradas seguras
 pelo utilitário sem intervenção do operador; `-f` força a conferência completa.
 Aceita somente retornos 0 ou 1, com nova verificação do UUID, estado limpo,
 consistência em somente leitura e marcador idêntico antes da montagem.
-Retorno 2 ou superior, falha de leitura ou identidade incompatível bloqueiam
-o serviço. Um erro pode ocorrer após correções seguras parciais no filesystem
+Retorno 2 ou superior do reparo, falha de leitura ou identidade incompatível
+bloqueiam o serviço. Um erro pode ocorrer após correções seguras parciais no filesystem
 autorizado; preservar o volume para diagnóstico e recuperação offline.
+
+O exame que decide pelo reparo depende do estado do superbloco:
+
+| Estado em `dumpe2fs -h` | Decisão |
+|---|---|
+| Limpo, sem journal pendente | Executa `e2fsck -f -n`. Retorno 0: monta sem reparo. Retorno 4: tenta o reparo controlado. Qualquer outro: recusa 20, sem reparo |
+| Journal pendente ou não limpo | Vai direto ao reparo controlado, **sem** `e2fsck -f -n` prévio. O bloqueio depende do retorno do próprio reparo e das verificações posteriores |
+| Cabeçalho ou journal que o `dumpe2fs` não consegue ler | Recusa 20, sem reparo |
+
+Nos três casos, a identidade já foi conferida. Nenhum retorno do `e2fsck`
+autoriza sozinho o reparo ou a montagem.
 
 O operador, via Session Manager qualificado na Fase 4, deve conferir a
 identidade e a autorização de um volume comprovadamente novo. Exemplo de
@@ -152,6 +163,14 @@ o ID anterior. Uma adoção de outro ambiente, com ID anterior errado ou
 identidade incompatível é recusada antes de reparar. Repetir uma adoção já
 concluída exige o mesmo ID anterior registrado. O procedimento de
 recuperação conjunta completo continua obrigatório antes da produção.
+
+**Limitação conhecida (RV3-01).** Se a VM cair logo após a adoção gravar o novo
+marcador, ele pode estar só no journal. O boot recusa com 26. A primeira
+repetição da adoção recupera o journal e também recusa com 26; a segunda, com os
+mesmos argumentos, conclui. Não há perda de dados nem montagem indevida. Repetir
+**no máximo duas vezes** após a queda, e só depois de conferir serial, ambiente e
+IDs. Se a segunda repetição recusar, preservar o disco e diagnosticar. A correção é obrigatória antes do
+ensaio de restauração de C5.
 
 Diagnósticos do protocolo: 20 falha de operação/IO, 21 argumentos ou confirmação
 inválidos, 22 volume ausente, 23 identidade física ou compatibilidade, 24

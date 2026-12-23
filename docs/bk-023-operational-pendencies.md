@@ -8,7 +8,7 @@ Estas pendências não fazem parte da aceitação funcional do BK-023 e **não e
 |---|---|---|---|---|
 | OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
 | OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
-| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `711679f`**, exigível de novo a cada commit até o merge |
+| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `5a791b2`**, exigível de novo a cada commit até o merge |
 | OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
 
 ## OP-01 — Qualificação operacional D-12
@@ -62,17 +62,14 @@ hospedada do evento `pull_request`, no último commit do PR:
 | `bk022-contracts.yml` | `source-contracts`: contratos históricos e `--current bk024` |
 | `bk023-systemic.yml` | `r1`, `r2`, `r3` |
 | `ci-gates.yml` | `static`, `migrations`, `image`, `grants` |
-| `iac.yml` | `validate` (a partir do Bloco B, pendente de qualificação hospedada) |
+| `iac.yml` | `validate` (a partir do Bloco B) |
 
 **Concluída quando houver**, para esse SHA, links das execuções, resultado de cada
 job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida para `711679f`** (D-F3A-FINAL-01). Todos os jobs então exigidos
-passaram no PR #23. O novo check de IaC exige qualificação no futuro SHA. Links,
-referência testada, resultados e limitações estão na
-[qualificação hospedada](bk-024-f3-ci.md#qualificação-hospedada).
+**Estado: atendida para `5a791b2`** (D-F3C-01). Todos os jobs obrigatórios passaram no PR #23 no conteúdo correspondente, incluindo [IaC](https://github.com/Mendoncin/clarus/actions/runs/51186623189), [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51186623020), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51186623025) e [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51186623059). A qualificação complementar mais recente continua sendo a de `711679f`. Detalhes e limitações estão na [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada) e na [qualificação complementar](bk-024-f3-ci.md#qualificação-hospedada).
 
 - Os bytes dos artefatos não foram verificados de forma independente. Eles só estão
   preservados no GitHub, até o fim da retenção.

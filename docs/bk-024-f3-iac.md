@@ -1,9 +1,6 @@
 # BK-024 Fase 3, Bloco B: infraestrutura como código
 
-Estado em 22/12/2026: **aprovado tecnicamente no âmbito local, com limitações
-documentadas** (D-F3B-FINAL-01). O Bloco B **não está encerrado**: falta observar a
-execução hospedada (B6). A infraestrutura não está qualificada nem autorizada para
-produção. Nada foi provisionado. Uso e módulos: [infra/README.md](../infra/README.md).
+Estado em 22/12/2026: **encerrado para fins de desenvolvimento**, com limitações documentadas (D-F3B-FINAL-01 e D-F3C-01). A infraestrutura não está qualificada nem autorizada para produção. Nada foi provisionado. Uso e módulos: [infra/README.md](../infra/README.md).
 
 ## Histórico
 
@@ -96,8 +93,31 @@ auditada (67 arquivos):
   quem já conhecia o código. Não foi uma derivação às cegas.
 - Em sondas à parte, 9 de 46 configurações válidas e incompatíveis **foram
   aceitas**. Os findings RV2 as explicam.
-- **O limite hospedado de 45 minutos não está qualificado.** A duração local não o
-  comprova.
+- O limite hospedado de 45 minutos foi observado na execução descrita abaixo. A duração local pertence à reverificação anterior.
+
+## Qualificação hospedada
+
+Execução [51186623189](https://github.com/Mendoncin/clarus/actions/runs/51186623189), evento `pull_request`, SHA `5a791b25abfd97dbceddddbe337a1fd3d181b9c9`, primeira tentativa. `validate` aprovado em 3min32s, contra o limite de 45 minutos. Em `push`, 4min53s.
+
+| Observado pela API pública | Não examinado |
+|---|---|
+| Conclusão, duração, etapas e SHA | Log do job (HTTP 403 sem autenticação) |
+| Nome, tamanho, digest e validade do artefato `iac-validation` | Conteúdo do artefato (HTTP 401) |
+
+O sucesso implica que `iac.sh` terminou com exit 0. As contagens internas (86 mutações, 17 testes por raiz, 15 etapas), a memória e o uso do caminho `sudo` no ensaio IMDS **não foram conferidos** na execução hospedada. O artefato expira em 21/01/2027.
+
+## Escolhas ratificadas
+
+| Escolha | Ratificação | Valor implementado em `5a791b2` | Situação |
+|---|---|---|---|
+| KMS para SNS | Provisória, custo na estimativa final | Chave própria por ambiente, rotação ativa, exclusão em 30 dias | Conforme |
+| Horário do DLM | Compatível com a janela operacional | Diário, 03:00 UTC (00:00 em Brasília) | Ajuste por D-F3C-03 no Bloco C |
+| Retenção em staging | Parametrizável e compatível com ambientes efêmeros | 7 dias, fixos em `stack/main.tf` | Ajuste no Bloco C |
+| Limiares dos alarmes | Iniciais, sujeitos a carga | Ver abaixo | Conforme |
+| Monitoramento detalhado | Configurável, ativação na Fase 4 | Ligado, fixo em `host/main.tf` | Ajuste no Bloco C |
+| Multipart incompleto | Abortar após sete dias | 7 dias nos dois buckets | Conforme |
+
+**Valores não apresentados individualmente à coordenação no Bloco B**, registrados como implementados e sem ratificação individual naquele marco: rotação e prazo de exclusão da chave KMS, hora exata do DLM, retenção de 30 dias do DLM em produção, status da VM ≥ 1, crédito de CPU < 10, espaço livre no RDS < 5 GiB, CPU do RDS > 80%, conexões > 80, dois períodos de 300 s, ausência de dados tratada como `missing`.
 
 ## Gates
 
@@ -108,7 +128,7 @@ auditada (67 arquivos):
 | B3 | Mutações reprovadas e controle aprovado | Atendido localmente, 86 de 86. Ver RV2-02 |
 | B4 | Versões, hashes e lockfiles | Atendido localmente |
 | B5 | Nenhum segredo, state, conta real ou e-mail | Atendido localmente |
-| B6 | Política da CI aprovada e `iac / validate` verde em runner hospedado | **Pendente**: só a política está aprovada |
+| B6 | Política da CI aprovada e `iac / validate` verde em runner hospedado | Atendido em `5a791b2` (D-F3C-01) |
 | B7 | Contratos `/1` a `/6` íntegros | Atendido |
 | B8 | Diff restrito ao escopo e nenhum recurso cloud | Atendido quanto ao diff. A ausência de operação cloud é declarada pelos executores |
 | B9 | Revisão independente | Atendido para fins de desenvolvimento (D-F3B-FINAL-01) |
@@ -186,9 +206,8 @@ Os valores têm três origens:
 - **definidos pelo provider**, conferidos como vínculo. Os que ninguém declara não
   são comparados.
 
-O cloud-init é conferido por `HOST_BOOTSTRAP` e `HOST_PACKAGES`: chaves, arquivos,
-permissões, comandos e pacotes. O texto do script de montagem e da unidade systemd
-vem dos próprios arquivos e depende de revisão (RV2-01). O filtro IMDS tem ensaio próprio.
+No Bloco B, o cloud-init foi conferido por `HOST_BOOTSTRAP` e `HOST_PACKAGES`: chaves, arquivos,
+permissões, comandos e pacotes. O texto do script de montagem e da unidade systemd vinha dos próprios arquivos e dependia de revisão (RV2-01). Em C1, o inventário passa a fixar a identidade dos arquivos do protocolo de disco. O filtro IMDS tem ensaio próprio.
 
 ## Configuração efetiva antes do apply
 
@@ -231,12 +250,12 @@ R-08, R-11 e RV-05 continuam abaixo.
 
 ## Findings residuais
 
-**Nenhum destes está tecnicamente resolvido.** O encaminhamento dos RV2 é o da
-D-F3B-FINAL-03.
+Situação histórica no encerramento do Bloco B. O encaminhamento dos RV2 é o da
+D-F3B-FINAL-03, com a reclassificação de RV2-01 por D-F3C-01. RV2-01 e RV2-05 foram corrigidos em C1 e aceitos localmente. Ver [Aceite local de C0 e C1](#bloco-c-aceite-local-de-c0-e-c1).
 
 | ID | Finding | Encaminhamento |
 |---|---|---|
-| RV2-01 | O conteúdo do script de montagem e da unidade systemd não é conferido por nenhum gate. Formatar o disco a cada boot, por exemplo, passaria | **Correção obrigatória no Bloco C** |
+| RV2-01 | Defeito demonstrado na pré-análise: a ausência de assinatura era interpretada como disco vazio. O boot formataria ext4 com superbloco primário danificado ou dados sem assinatura, e montaria ext4 de outra instalação. A cobertura do script e da unidade também era insuficiente | **Correção obrigatória no Bloco C** (D-F3C-01) |
 | RV2-02 | Uma mutação sintaticamente inválida pode ser contada como detecção. As 86 atuais são válidas | Aperfeiçoamento futuro dos testes |
 | RV2-03 | Uma tag padrão extra no provider e outputs novos passam. Uma segunda conta permitida só é barrada pela política da CI | Limitação documentada aceita |
 | RV2-04 | O gate não impede que um valor fixo vire variável, se o valor de referência for mantido | Validação do plano efetivo antes da implantação (D-F3B-R10) |
@@ -278,19 +297,74 @@ A qualificação real em EC2 continua na Fase 4.
 
 ## Pendências
 
-- **Encerramento do Bloco B:** execução hospedada (B6) no SHA publicado e decisão da
-  coordenação. Observar o resultado de `iac / validate`, a duração contra o limite de
-  45 minutos, a memória, o download direto do provider e o caminho `sudo` do ensaio
-  IMDS.
-- **Ratificação pela coordenação:** escolhas técnicas sem decisão própria, fixadas
-  pelo inventário: chave KMS do SNS, que tem custo; horário do DLM e retenção de 7
-  dias em staging; limiares dos alarmes; monitoramento detalhado da VM; 7 dias para
-  abortar uploads multipart.
-- **Bloco C:** RV2-01.
+- **Bloco C:** RV2-01 corrigido em C1, com aceite local. RV3-01 deve ser corrigido antes do ensaio de restauração de C5. A qualificação do novo conteúdo hospedado continua exigível a cada commit.
 - **Antes do primeiro `apply`:** validar o plano da configuração autorizada (RV-05 e
-  RV2-04); corrigir RV2-05.
+  RV2-04). RV2-05 foi antecipado e corrigido em C1, com aceite local.
 - **Ao habilitar SMTP:** corrigir RV2-06.
 - **Antes da produção:** fechar R-08; decidir e qualificar Flow Logs; reavaliar SSE-KMS antes de
   dados reais; escolher e autorizar o provedor SMTP.
-- **Fase 4:** R-08; montagem do volume em EC2; filtragem por domínio; primeiro boot com apt em HTTPS; IMDS com Docker,
+- **Fase 4:** R-08; montagem, reboot e recuperação do volume em EC2, com o tempo medido em volume real; filtragem por domínio; primeiro boot com apt em HTTPS; IMDS com Docker,
   reboot e restart; IAM, DLM, KMS com SNS, RDS e S3 reais; restauração; custos.
+
+## Bloco C: aceite local de C0 e C1
+
+Decisões da coordenação em 23/12/2026, depois da revisão e da reverificação
+independentes:
+
+1. C0 e C1 aceitos localmente, com o veredito `APPROVED WITH DOCUMENTED LIMITATIONS`.
+2. RV3-01 documentado. A correção é **obrigatória antes do ensaio de restauração de C5**.
+3. Limitações de EC2, Ubuntu 24.04 e tempo de recuperação registradas abaixo.
+4. Publicação na branch do PR #23, sem merge.
+
+O aceite não qualifica nem autoriza a infraestrutura para produção. O Bloco C
+continua aberto e C2 a C8 não foram iniciados. O contrato `/6` não mudou.
+
+| Decisão | Situação |
+|---|---|
+| D-F3C-01, encerrar o Bloco B | Atendida |
+| D-F3C-02, disco inicializado por comando manual; o boot nunca formata | Atendida localmente |
+| D-F3C-03, janelas operacionais | Atendida, com valores iniciais sujeitos a confirmação |
+| D-F3C-04, `/7` restrito a `Dockerfile` e `.dockerignore`, com `ops/` fora do contrato | Vigente para C2. O `/7` não foi aberto |
+
+### Findings da revisão de C1
+
+| ID | Finding | Situação |
+|---|---|---|
+| RC1-01 | Journal pendente impedia o boot e a adoção de cópia de volume em uso | Corrigido |
+| RC1-02 | Comentários escondiam `dynamic`, `removed`, `moved`, `import` e `provisioner` da política. Mesma classe de RV2-05 | Corrigido por inspeção da estrutura HCL em `iac_hcl.py` |
+| RC1-03 | Dez de 17 defeitos injetados no protocolo de disco passavam na suíte | Corrigido: 17 de 17 detectados por asserção |
+| RC1-04 | Um processo morto durante a conferência deixa montagem somente leitura; a tentativa seguinte recusa com 24 | Documentado no README |
+| RC1-05 | Marcador com JSON inválido retorna 20, não 26 | Informativo. A recusa é segura |
+| **RV3-01** | Após queda no fim da adoção, a primeira repetição recusa com 26 e a segunda conclui | **Aberto**, baixo. Correção obrigatória antes do ensaio de restauração de C5 |
+| RV3-02 | Journal ilegível retorna 20, não 27 | Informativo. A recusa é segura |
+
+### Qualificação local
+
+| Verificação | Resultado |
+|---|---|
+| `iac.sh` | 17 de 17 etapas |
+| `tofu test` | 20 em produção e 21 em staging |
+| Mutações da IaC | 99 de 99 |
+| Protocolo de disco | 37 testes em imagem e 37 em loop |
+| Política da CI | 137 testes |
+| Configurações incompatíveis | 24 de 24 recusadas pelo gate completo |
+| Trivy | Quatro achados, todos nas exceções já autorizadas |
+| Recursos declarados | 63 por ambiente |
+
+**Correção sobre os códigos do `e2fsck`.** O relatório da remediação afirmava que
+todo retorno do exame somente leitura diferente de 0 ou 4 impede o reparo. Isso só
+vale com o superbloco limpo. Com journal pendente ou estado não limpo, o exame não
+é executado. A descrição validada está em
+[infra/README.md](../infra/README.md#primeiro-volume-e-boot-d-f3c-02-rv2-01).
+
+### Limitações
+
+- **EC2:** NVMe e EBS reais, reboot, troca da VM, cloud-init e desligamento
+  ordenado não foram exercitados. A qualificação é obrigatória na Fase 4.
+- **Ubuntu 24.04:** a versão aceita foi ensaiada com os utilitários do Debian 12.
+  O ensaio local com os do Ubuntu 24.04 cobriu só a versão anterior à recuperação
+  de journal.
+- **Tempo de recuperação:** pode haver até três exames completos do filesystem
+  dentro dos 600 segundos de `clarus-data.service`. Os ensaios usaram imagens de
+  até 64 MiB. O tempo em volume real precisa ser medido na Fase 4.
+- **CI hospedada:** a qualificação de `5a791b2` não vale para este conteúdo.

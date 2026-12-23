@@ -1,7 +1,7 @@
 # BK-024 Fase 3, Bloco A: CI
 
 Estado: **encerrado documentalmente em 22/12/2026**, com limitações registradas. A
-qualificação hospedada vale para `711679f`, não para commits posteriores. O
+qualificação complementar mais recente vale para `711679f`. Os checks obrigatórios, incluindo IaC, foram observados no SHA `5a791b2`. Uma nova publicação exige nova qualificação. O
 contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 
 ## Workflows
@@ -29,8 +29,7 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
   evidências de um marco de release antes disso.
 - **IaC.** O Bloco B acrescenta o gate local descrito em [infra/README.md](../infra/README.md).
   Decisões, critério A7 e exceções estão em [bk-024-f3-iac.md](bk-024-f3-iac.md).
-  A publicação foi autorizada (D-F3B-FINAL-05). A qualificação hospedada do novo
-  check continua pendente até a execução ser observada.
+  A publicação foi autorizada (D-F3B-FINAL-05). O check `iac / validate` foi qualificado em `5a791b2`, conforme D-F3C-01 e a [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada).
   O ensaio de deploy pertence ao Bloco C.
 - **Branch protection** não está configurada. Os nomes dos jobs acima são os que
   ela deve exigir.
@@ -245,9 +244,7 @@ qualificação no ambiente produtivo definitivo continua obrigatória
 - A coordenação conferiu os resumos e os digests publicados dos 12 artefatos. O
   download dos arquivos compactados não foi concluído. **Os bytes não foram
   verificados de forma independente.**
-- Em 22/12/2026, o host local não tinha acesso autenticado: não há `gh`, e a API
-  anônima responde 404. Os resultados desta seção foram informados pela
-  coordenação, não reproduzidos a partir dos artefatos.
+- Em 22/12/2026, o repositório tornou-se público intencionalmente por decisão da coordenação. A API pública permite observar status, durações e metadados de artefatos. Logs e download de artefatos exigem autenticação. Os resultados complementares em `711679f` foram informados pela coordenação, sem exame independente dos bytes.
 - Pela retenção configurada, imagem e grants expiram a partir de 04/01/2027, e os
   demais a partir de 20/01/2027. Baixe-os antes para preservar as evidências.
 - Os minutos cobrados não foram registrados. A estimativa abaixo não foi medida.
