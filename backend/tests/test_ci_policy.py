@@ -439,6 +439,9 @@ def test_iac_validation_is_mandatory_and_fail_closed():
         "run modules-tflint tflint",
         'run effective python3 tools/ci/iac-effective.py "$logs/effective"',
         "run imds python3 tools/ci/iac-imds.py",
+        "run disk-images python3 tools/ci/iac-data.py",
+        "run disk-loop unshare --mount --propagation private",
+        "run disk-loop sudo -n unshare --mount --propagation private",
         'run scanner python3 tools/ci/iac-scan.py "$logs/scanner" --plans "$logs/effective"',
         'run mutations python3 tools/ci/iac-mutations.py "$logs/mutations"',
     )
@@ -869,6 +872,21 @@ def test_iac_incomplete_exception_is_refused(tmp_path, change):
         ("modules/a/main.tf", "{ provisioner file {\n", "PROVISIONER"),
         ("modules/a/main.tf", '  dynamic "route" {\n', "UNVERIFIABLE_BLOCK"),
         ("modules/a/main.tf", "  ignore_changes = all\n", "UNVERIFIABLE_BLOCK"),
+        (
+            "modules/a/main.tf",
+            "  ignore_changes /* comment */ = all\n",
+            "UNVERIFIABLE_BLOCK",
+        ),
+        (
+            "modules/a/main.tf",
+            "  ignore_changes # comment\n = all\n",
+            "UNVERIFIABLE_BLOCK",
+        ),
+        (
+            "modules/a/main.tf",
+            "  ignore_changes // comment\n = all\n",
+            "UNVERIFIABLE_BLOCK",
+        ),
         ("modules/a/main.tf", "import {\n", "UNVERIFIABLE_BLOCK"),
         ("modules/a/main.tf", "removed {\n", "UNVERIFIABLE_BLOCK"),
     ],

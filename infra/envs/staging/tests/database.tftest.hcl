@@ -38,6 +38,10 @@ run "database_policy" {
     error_message = "DATABASE_PROTECTION: deletion, final snapshot and backups must match environment."
   }
   assert {
+    condition     = aws_db_instance.this.backup_window == "04:00-04:30" && aws_db_instance.this.maintenance_window == "sun:06:00-sun:07:00"
+    error_message = "DATABASE_WINDOWS: approved backup and initial maintenance windows required."
+  }
+  assert {
     condition     = toset(aws_db_instance.this.enabled_cloudwatch_logs_exports) == toset(["postgresql", "upgrade"]) && alltrue([for group in aws_cloudwatch_log_group.database : group.retention_in_days == 30])
     error_message = "DATABASE_LOGS: PostgreSQL logs and retention required."
   }

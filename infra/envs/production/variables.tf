@@ -122,7 +122,47 @@ variable "database_backup_days" {
   type    = number
   default = 7
   validation {
-    condition     = var.database_backup_days >= 7 && var.database_backup_days <= 35 && floor(var.database_backup_days) == var.database_backup_days
-    error_message = "Backup retention must be 7–35 whole days for production."
+    condition     = var.database_backup_days >= 7 && var.database_backup_days <= 35 && floor(var.database_backup_days) == var.database_backup_days && var.recovery_retention_days > var.database_backup_days
+    error_message = "Backup retention must be 7–35 whole days and shorter than document recovery retention."
+  }
+}
+
+variable "compose_package_version" {
+  type = string
+  validation {
+    condition     = can(regex("^[0-9][0-9A-Za-z.+:~_-]+$", var.compose_package_version))
+    error_message = "Supply an exact Ubuntu docker-compose-v2 package version."
+  }
+}
+
+variable "detailed_monitoring" {
+  type    = bool
+  default = true
+}
+
+variable "database_backup_hour_utc" {
+  type    = number
+  default = 4
+  validation {
+    condition     = var.database_backup_hour_utc >= 0 && var.database_backup_hour_utc <= 23 && floor(var.database_backup_hour_utc) == var.database_backup_hour_utc
+    error_message = "Supply a UTC snapshot hour distinct from backup and maintenance."
+  }
+}
+
+variable "database_maintenance_hour_utc" {
+  type    = number
+  default = 6
+  validation {
+    condition     = var.database_maintenance_hour_utc >= 0 && var.database_maintenance_hour_utc <= 22 && floor(var.database_maintenance_hour_utc) == var.database_maintenance_hour_utc
+    error_message = "Supply a UTC hour from 0 to 22."
+  }
+}
+
+variable "snapshot_hour_utc" {
+  type    = number
+  default = 5
+  validation {
+    condition     = var.snapshot_hour_utc >= 0 && var.snapshot_hour_utc <= 23 && floor(var.snapshot_hour_utc) == var.snapshot_hour_utc && var.snapshot_hour_utc != var.database_backup_hour_utc && var.snapshot_hour_utc != var.database_maintenance_hour_utc
+    error_message = "Supply a whole UTC snapshot hour distinct from backup and maintenance."
   }
 }

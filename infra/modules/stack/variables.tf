@@ -89,3 +89,52 @@ variable "database_connections_alarm" {
 variable "database_backup_days" {
   type = number
 }
+
+variable "compose_package_version" {
+  type = string
+  validation {
+    condition     = can(regex("^[0-9][0-9A-Za-z.+:~_-]+$", var.compose_package_version))
+    error_message = "Supply an exact Ubuntu docker-compose-v2 package version."
+  }
+}
+
+variable "detailed_monitoring" {
+  type    = bool
+  default = true
+}
+
+variable "database_backup_hour_utc" {
+  type    = number
+  default = 4
+  validation {
+    condition     = var.database_backup_hour_utc >= 0 && var.database_backup_hour_utc <= 23 && floor(var.database_backup_hour_utc) == var.database_backup_hour_utc
+    error_message = "Supply a UTC hour from 0 to 23."
+  }
+}
+
+variable "database_maintenance_hour_utc" {
+  type    = number
+  default = 6
+  validation {
+    condition     = var.database_maintenance_hour_utc >= 0 && var.database_maintenance_hour_utc <= 22 && floor(var.database_maintenance_hour_utc) == var.database_maintenance_hour_utc
+    error_message = "Supply a UTC hour from 0 to 22."
+  }
+}
+
+variable "snapshot_hour_utc" {
+  type    = number
+  default = 5
+  validation {
+    condition     = var.snapshot_hour_utc >= 0 && var.snapshot_hour_utc <= 23 && floor(var.snapshot_hour_utc) == var.snapshot_hour_utc && var.snapshot_hour_utc != var.database_backup_hour_utc && var.snapshot_hour_utc != var.database_maintenance_hour_utc
+    error_message = "Supply a whole UTC snapshot hour distinct from backup and maintenance."
+  }
+}
+
+variable "staging_snapshot_retention_days" {
+  type    = number
+  default = 7
+  validation {
+    condition     = var.staging_snapshot_retention_days >= 1 && var.staging_snapshot_retention_days <= 365 && floor(var.staging_snapshot_retention_days) == var.staging_snapshot_retention_days
+    error_message = "Staging snapshot retention must be 1–365 whole days."
+  }
+}

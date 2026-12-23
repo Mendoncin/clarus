@@ -50,6 +50,8 @@ resource "aws_db_instance" "this" {
   allow_major_version_upgrade = false
   apply_immediately           = false
   backup_retention_period     = var.backup_retention_days
+  backup_window               = format("%02d:00-%02d:30", var.backup_hour_utc, var.backup_hour_utc)
+  maintenance_window          = format("sun:%02d:00-sun:%02d:00", var.maintenance_hour_utc, var.maintenance_hour_utc + 1)
   deletion_protection         = local.production
   skip_final_snapshot         = !local.production
   final_snapshot_identifier   = local.production ? "${var.name}-final" : null
@@ -60,6 +62,10 @@ resource "aws_db_instance" "this" {
   depends_on                      = [aws_cloudwatch_log_group.database]
 
   lifecycle {
+    precondition {
+      condition     = var.backup_hour_utc != var.maintenance_hour_utc
+      error_message = "RDS backup and maintenance windows must not overlap."
+    }
     precondition {
       condition     = !local.production || var.backup_retention_days >= 7
       error_message = "Production requires at least seven days of automated RDS backups."

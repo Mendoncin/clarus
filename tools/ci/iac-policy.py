@@ -1,9 +1,12 @@
 """Reject local artifacts and common secret-bearing IaC constructs without logging values."""
 
 import argparse
+import hashlib
 import re
 import subprocess
 from pathlib import Path
+
+from iac_inventory import BOOT_FILES
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,7 +34,7 @@ RULES = {
     "PROVISIONER": re.compile(r'\bprovisioner\s+"?[\w-]+"?\s*\{'),
     # A simulated plan does not show these, so their effect could not be compared.
     "UNVERIFIABLE_BLOCK": re.compile(
-        r'\bdynamic\s+"?[\w-]+"?\s*\{|\bignore_changes\s*='
+        r'\bdynamic\s+"?[\w-]+"?\s*\{|\bignore_changes(?:\s|/\*[\s\S]*?\*/|//[^\n]*\n|#[^\n]*\n)*='
         r"|^\s*(?:import|moved|removed)\s*\{",
         re.MULTILINE,
     ),
@@ -65,7 +68,15 @@ def scan(infra, files):
         if ARTIFACT.search(relative):
             problems.append((relative, "LOCAL_ARTIFACT"))
             continue
-        if path.is_symlink() or not path.is_file() or not ALLOWED.search(relative):
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or not (
+                ALLOWED.search(relative)
+                or relative
+                in {"modules/host/data_volume.py", "modules/host/init_data.py"}
+            )
+        ):
             problems.append((relative, "UNEXPECTED_FILE"))
             continue
         try:
@@ -119,6 +130,14 @@ def main():
     if not files:
         parser.error("No infrastructure files found")
     problems = scan(infra, files)
+    for name, approved in BOOT_FILES.items():
+        path = infra / name
+        if (
+            not path.is_file()
+            or path.is_symlink()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != approved
+        ):
+            problems.append((name, "HOST_BOOT_CONTENT"))
     if infra == ROOT / "infra":
         listed = subprocess.check_output(
             ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],

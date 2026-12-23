@@ -93,3 +93,25 @@ variable "snapshot_retention_days" {
     error_message = "Snapshot retention must be 1–365 whole days."
   }
 }
+
+variable "compose_package_version" {
+  type = string
+  validation {
+    condition     = can(regex("^[0-9][0-9A-Za-z.+:~_-]+$", var.compose_package_version))
+    error_message = "Supply an exact Ubuntu docker-compose-v2 package version."
+  }
+}
+
+variable "detailed_monitoring" {
+  type    = bool
+  default = true
+}
+
+variable "snapshot_hour_utc" {
+  type    = number
+  default = 5
+  validation {
+    condition     = var.snapshot_hour_utc >= 0 && var.snapshot_hour_utc <= 23 && floor(var.snapshot_hour_utc) == var.snapshot_hour_utc
+    error_message = "Supply a UTC hour from 0 to 23."
+  }
+}

@@ -129,7 +129,7 @@ resource "aws_dlm_lifecycle_policy" "data" {
       create_rule {
         interval      = 24
         interval_unit = "HOURS"
-        times         = ["03:00"]
+        times         = [format("%02d:00", var.snapshot_hour_utc)]
       }
       retain_rule {
         interval      = var.snapshot_retention_days

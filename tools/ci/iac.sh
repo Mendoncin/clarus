@@ -33,7 +33,7 @@ fi
 
 clean=(
   env -i
-  "PATH=$bin:/usr/bin:/bin"
+  "PATH=$bin:/usr/sbin:/usr/bin:/sbin:/bin"
   "HOME=$work/home"
   "TF_CLI_CONFIG_FILE=$work/tofu.rc"
   "TF_PLUGIN_CACHE_DIR=$work/provider-cache"
@@ -73,5 +73,11 @@ done
 run modules-tflint tflint --chdir="$root/infra/modules" --recursive --config="$root/infra/.tflint.hcl"
 run effective python3 tools/ci/iac-effective.py "$logs/effective"
 run imds python3 tools/ci/iac-imds.py
+run disk-images python3 tools/ci/iac-data.py
+if [[ $(id -u) == 0 ]]; then
+  run disk-loop unshare --mount --propagation private python3 "$root/tools/ci/iac-data.py" --loop
+else
+  run disk-loop sudo -n unshare --mount --propagation private env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin PYTHONDONTWRITEBYTECODE=1 python3 "$root/tools/ci/iac-data.py" --loop
+fi
 run mutations python3 tools/ci/iac-mutations.py "$logs/mutations"
 run scanner python3 tools/ci/iac-scan.py "$logs/scanner" --plans "$logs/effective"

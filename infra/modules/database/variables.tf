@@ -70,3 +70,21 @@ variable "log_retention_days" {
   type    = number
   default = 30
 }
+
+variable "backup_hour_utc" {
+  type    = number
+  default = 4
+  validation {
+    condition     = var.backup_hour_utc >= 0 && var.backup_hour_utc <= 23 && floor(var.backup_hour_utc) == var.backup_hour_utc
+    error_message = "Supply a UTC hour from 0 to 23."
+  }
+}
+
+variable "maintenance_hour_utc" {
+  type    = number
+  default = 6
+  validation {
+    condition     = var.maintenance_hour_utc >= 0 && var.maintenance_hour_utc <= 22 && floor(var.maintenance_hour_utc) == var.maintenance_hour_utc
+    error_message = "Supply a UTC hour from 0 to 22."
+  }
+}

@@ -31,6 +31,7 @@ variables {
   zone_id                    = "Z000000000000000"
   ami_id                     = "ami-00000000000000000"
   docker_package_version     = "99.0.0-fixture"
+  compose_package_version    = "99.0.0-fixture"
   instance_type              = "t3a.medium"
   root_volume_gib            = 30
   data_volume_gib            = 30
@@ -124,4 +125,29 @@ run "invalid_backup_retention" {
     database_backup_days = 0
   }
   expect_failures = [var.database_backup_days]
+}
+
+run "overlapping_snapshot_window" {
+  command = plan
+  variables {
+    snapshot_hour_utc = 4
+  }
+  expect_failures = [var.snapshot_hour_utc]
+}
+
+run "incoherent_recovery_retention" {
+  command = plan
+  variables {
+    recovery_retention_days = 7
+    database_backup_days    = 7
+  }
+  expect_failures = [var.database_backup_days]
+}
+
+run "invalid_staging_snapshot_retention" {
+  command = plan
+  variables {
+    staging_snapshot_retention_days = 0
+  }
+  expect_failures = [var.staging_snapshot_retention_days]
 }

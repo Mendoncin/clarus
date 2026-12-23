@@ -151,6 +151,7 @@ def scan(source, environment, report):
             "ami_id": "ami-00000000000000000",
             "bucket_suffix": "fixture",
             "docker_package_version": "99.0.0-fixture",
+            "compose_package_version": "99.0.0-fixture",
             "domain": (
                 "clarus.example.invalid"
                 if environment == "production"

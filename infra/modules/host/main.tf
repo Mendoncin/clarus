@@ -50,9 +50,14 @@ resource "aws_ebs_volume" "staging" {
 
 locals {
   data_volume_id = local.production ? aws_ebs_volume.production[0].id : aws_ebs_volume.staging[0].id
-  mount_script = templatefile("${path.module}/mount-data.sh.tftpl", {
-    volume_serial = replace(local.data_volume_id, "-", "")
-  })
+  volume_config = {
+    environment = var.environment
+    volume_id   = local.data_volume_id
+    size_gib    = var.data_volume_gib
+  }
+  mount_script = templatefile("${path.module}/mount-data.sh.tftpl", local.volume_config)
+  init_script  = templatefile("${path.module}/init-data.sh.tftpl", local.volume_config)
+  adopt_script = templatefile("${path.module}/adopt-data.sh.tftpl", local.volume_config)
   cloud_init = "#cloud-config\n${yamlencode({
     # The security group has no egress on port 80 (D-F3B-R01).
     apt = {
@@ -60,13 +65,37 @@ locals {
       primary               = [{ arches = ["default"], uri = "https://archive.ubuntu.com/ubuntu/" }]
       security              = [{ arches = ["default"], uri = "https://security.ubuntu.com/ubuntu/" }]
     }
+    # Prevent package post-install scripts from starting Docker before data validation.
+    bootcmd        = [["cloud-init-per", "instance", "clarus-mask-docker", "systemctl", "mask", "docker.service", "docker.socket"]]
     package_update = true
-    packages       = [["docker.io", var.docker_package_version]]
+    packages       = [["docker.io", var.docker_package_version], ["docker-compose-v2", var.compose_package_version]]
     write_files = [
       {
         path        = "/usr/local/sbin/clarus-mount-data"
         permissions = "0755"
         content     = local.mount_script
+      },
+      {
+        path        = "/usr/local/sbin/clarus-data-init"
+        permissions = "0755"
+        content     = local.init_script
+      },
+      {
+        path        = "/usr/local/sbin/clarus-data-adopt"
+        permissions = "0755"
+        content     = local.adopt_script
+      },
+      {
+        path        = "/usr/local/lib/clarus/data_volume.py"
+        permissions = "0644"
+        encoding    = "gzip+base64"
+        content     = base64gzip(file("${path.module}/data_volume.py"))
+      },
+      {
+        path        = "/usr/local/lib/clarus/init_data.py"
+        permissions = "0644"
+        encoding    = "gzip+base64"
+        content     = base64gzip(file("${path.module}/init_data.py"))
       },
       {
         path        = "/usr/local/sbin/clarus-imds-filter"
@@ -81,10 +110,11 @@ locals {
       {
         path        = "/etc/systemd/system/docker.service.d/clarus.conf"
         permissions = "0644"
-        content     = "[Unit]\nRequires=clarus-data.service\nAfter=clarus-data.service\n[Service]\nExecStartPre=/usr/local/sbin/clarus-imds-filter\nExecStartPost=/usr/local/sbin/clarus-imds-filter\n"
+        content     = "[Unit]\nRequires=clarus-data.service\nAfter=clarus-data.service\n[Service]\nExecStartPre=/usr/local/sbin/clarus-mount-data\nExecStartPre=/usr/local/sbin/clarus-imds-filter\nExecStartPost=/usr/local/sbin/clarus-imds-filter\n"
       }
     ]
     runcmd = [
+      ["systemctl", "unmask", "docker.service", "docker.socket"],
       ["systemctl", "daemon-reload"],
       ["systemctl", "enable", "--now", "clarus-data.service"],
       ["systemctl", "restart", "docker.service"]
@@ -99,7 +129,7 @@ resource "aws_instance" "this" {
   vpc_security_group_ids      = [var.security_group_id]
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.this.name
-  monitoring                  = true
+  monitoring                  = var.detailed_monitoring
   user_data                   = local.cloud_init
   user_data_replace_on_change = true
 

@@ -5,8 +5,8 @@ Before=docker.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/clarus-mount-data
-RemainAfterExit=yes
-TimeoutStartSec=200
+RemainAfterExit=no
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target

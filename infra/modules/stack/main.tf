@@ -3,7 +3,7 @@ locals {
   production     = var.environment == "production"
   vpc_cidr       = local.production ? "10.40.0.0/16" : "10.41.0.0/16"
   log_retention  = 30
-  snapshot_days  = local.production ? 30 : 7
+  snapshot_days  = local.production ? 30 : var.staging_snapshot_retention_days
   acme_directory = local.production ? "https://acme-v02.api.letsencrypt.org/directory" : "https://acme-staging-v02.api.letsencrypt.org/directory"
 }
 
@@ -36,6 +36,8 @@ module "database" {
   max_allocated_storage = var.db_max_allocated_storage
   backup_retention_days = var.database_backup_days
   log_retention_days    = local.log_retention
+  backup_hour_utc       = var.database_backup_hour_utc
+  maintenance_hour_utc  = var.database_maintenance_hour_utc
 }
 
 module "host" {
@@ -54,4 +56,7 @@ module "host" {
   document_access         = module.storage.document_access
   docker_package_version  = var.docker_package_version
   snapshot_retention_days = local.snapshot_days
+  snapshot_hour_utc       = var.snapshot_hour_utc
+  detailed_monitoring     = var.detailed_monitoring
+  compose_package_version = var.compose_package_version
 }

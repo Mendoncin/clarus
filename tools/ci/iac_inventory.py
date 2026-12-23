@@ -21,6 +21,16 @@ COSMETIC = {"description"}
 POLICIES = {"policy", "assume_role_policy"}
 ANYWHERE = "0.0.0.0/0"
 
+# Host data protocol v1, individually reviewed source identities (RV2-01).
+BOOT_FILES = {
+    "modules/host/mount-data.sh.tftpl": "728e96ac4190e856a34f80f6c1f81619aacb66e5294ba0ba877539f854c0b076",
+    "modules/host/init-data.sh.tftpl": "7a01ceae2503f0386753133c0ab86ec72417638ff636305deb5ffdf06c3ebee7",
+    "modules/host/adopt-data.sh.tftpl": "79885e54879cf684a93d129fd1fab074b18c2b3c1c2ca6eb450b3984e803a2d4",
+    "modules/host/data_volume.py": "97802c72f671fad4f0415c770c667c58e486b04a86c9f98f781455776d8d5faa",
+    "modules/host/init_data.py": "7d46a83afbcc925f3f0cd8fa3aa852a50131f94000315f73807f749a4b063966",
+    "modules/host/clarus-data.service": "53e9756b86e1a7a1bc6dfe00034842e05736b1f396ed0b56c4ab39dcaca6151a",
+}
+
 
 class Delegated(str):
     """An attribute whose exact content is asserted by an OpenTofu test."""
@@ -34,6 +44,7 @@ def inputs(environment):
         "ami_id": "ami-00000000000000000",
         "bucket_suffix": "fixture",
         "docker_package_version": "99.0.0-fixture",
+        "compose_package_version": "99.0.0-fixture",
         "domain": f"{'' if production else 'staging.'}clarus.example.invalid",
         "zone_id": "Z000000000000000",
     }
@@ -346,6 +357,8 @@ class Inventory:
                 name=f"/aws/rds/instance/{self.name}/{log}",
                 retention_in_days=30,
             )
+        backup_hour = self.param("database_backup_hour_utc", 4)
+        maintenance_hour = self.param("database_maintenance_hour_utc", 6)
         attributes = dict(
             identifier=self.name,
             engine="postgres",
@@ -370,6 +383,8 @@ class Inventory:
             backup_retention_period=self.param(
                 "database_backup_days", 7 if self.production else 1
             ),
+            backup_window=f"{backup_hour:02d}:00-{backup_hour:02d}:30",
+            maintenance_window=f"sun:{maintenance_hour:02d}:00-sun:{maintenance_hour + 1:02d}:00",
             deletion_protection=self.production,
             skip_final_snapshot=not self.production,
             final_snapshot_identifier=(
@@ -407,7 +422,7 @@ class Inventory:
             vpc_security_group_ids=[self.ref("network", "aws_security_group.host")],
             associate_public_ip_address=True,
             iam_instance_profile=f"{self.name}-host",
-            monitoring=True,
+            monitoring=self.param("detailed_monitoring", True),
             user_data=Delegated("HOST_BOOTSTRAP"),
             user_data_replace_on_change=True,
             metadata_options=[
@@ -541,12 +556,18 @@ class Inventory:
                                 {
                                     "interval": 24,
                                     "interval_unit": "HOURS",
-                                    "times": ["03:00"],
+                                    "times": [
+                                        f"{self.param('snapshot_hour_utc', 5):02d}:00"
+                                    ],
                                 }
                             ],
                             "retain_rule": [
                                 {
-                                    "interval": 30 if self.production else 7,
+                                    "interval": 30
+                                    if self.production
+                                    else self.param(
+                                        "staging_snapshot_retention_days", 7
+                                    ),
                                     "interval_unit": "DAYS",
                                 }
                             ],
