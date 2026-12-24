@@ -11,6 +11,9 @@ import os
 
 from django.core.asgi import get_asgi_application
 
+from config.process_role import require_runtime
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
+require_runtime()
 
 application = get_asgi_application()

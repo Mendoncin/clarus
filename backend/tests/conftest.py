@@ -12,6 +12,16 @@ def pytest_configure():
     guard_direct_pytest(os.environ)
 
 
+@pytest.fixture
+def production_http_env(monkeypatch):
+    from .test_deploy_runtime import STORAGE_ENV
+
+    for key, value in STORAGE_ENV.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "clarus.example")
+    monkeypatch.setenv("CLARUS_PUBLIC_BASE_URL", "https://clarus.example")
+
+
 @pytest.fixture(autouse=True)
 def historical_v4_properties_only(request, monkeypatch):
     """Explicit pre-F08 algorithm regressions; NEVER the runtime contract.

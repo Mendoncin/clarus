@@ -54,7 +54,9 @@ def main():
 
     openai.OpenAI.__init__ = forbidden
     openai.AsyncOpenAI.__init__ = forbidden
-    process_document.delay = lambda *args, **kwargs: None
+    # The publication boundary reads None as unconfirmed (503). A simulated
+    # success must return a result, as Celery's delay does.
+    process_document.delay = lambda *args, **kwargs: object()
     turns.answer_question = lambda **kwargs: RAGResult(
         "insufficient_context", INSUFFICIENT_CONTEXT_ANSWER, (), None, None
     )

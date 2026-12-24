@@ -10,9 +10,11 @@ HTTP `/health/` remains independent of Redis.
 
 Install root `requirements-dev.txt` in the project virtual environment. Settings
 use the existing root `.env` convention. Base/development default
-`CELERY_BROKER_URL` to `redis://localhost:6379/0`. Production rejects missing,
-empty or whitespace-only values. Credentials and TLS belong in environment URLs,
-never source code. Production workers load normal Django settings and need all
+`CELERY_BROKER_URL` to `redis://localhost:6379/0`. Production requires a
+`rediss://` broker URL with named ACL credentials and a trusted bundle supplied
+through `CLARUS_REDIS_CA_FILE`. The broker and cache use separate endpoints and
+identities. See the [BK-024 P4 runbook](../bk-024-p4-valkey-celery.md).
+Production workers load normal Django settings and need all
 existing application configuration (including database, secret and MEDIA_ROOT)
 plus the explicit broker URL; there is no separate worker configuration system.
 
@@ -62,8 +64,12 @@ logs and swallows callback failures after commit. Neither rolls back committed
 data or guarantees publication. The first real dispatcher must choose this
 trade-off explicitly. BK-008 chooses robust post-commit publication for upload and
 manual processing dispatch. Broker publication failure logs Document/File IDs and
-can leave a committed pending Document needing admin `/process/` recovery, without
-turning the successful upload into HTTP 500. Rollback cancels publication.
+can leave a committed pending Document needing admin `/process/` recovery.
+Upload reports file creation with HTTP 201 and publication in
+`X-Clarus-Task-Publication`. When the post-commit publication fails during a
+manual processing request, the API reports HTTP 503 with
+`task_publication_unconfirmed`, and the committed Document remains recoverable.
+Rollback cancels publication.
 
 ## Retry and failure contract
 

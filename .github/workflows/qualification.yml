@@ -1,0 +1,196 @@
+name: Qualification
+run-name: >-
+  Qualification: ${{ github.event_name == 'workflow_dispatch' && inputs.suite
+  || format('PR #{0}, label {1}', github.event.pull_request.number, github.event.label.name) }}
+on:
+  # Explicit requests only (D-F3-09, D-F3A-01). No schedule until the consumption of
+  # minutes is measured. Opening or updating a pull request does not start it.
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite to run
+        type: choice
+        required: true
+        default: global
+        options: [global, postgres, moto, ef03, f07, browser, valkey, all]
+  # Before the workflow reaches main, applying "qualificacao-completa" is the request.
+  # Any other label skips every job.
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  # Applying the label again replaces the previous qualification of that pull
+  # request. Other labels and manual runs get their own group and cancel nothing.
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    (github.event.label.name == 'qualificacao-completa' && github.event.pull_request.number)
+    || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'qualificacao-completa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      suite: ${{ steps.select.outputs.suite }}
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record the tested reference
+        run: python3 tools/ci/reference.py --output "$RUNNER_TEMP/reference.json"
+      - id: select
+        env:
+          SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'all' }}
+        run: |
+          matrix=$(python3 tools/ci/lots.py --matrix "$SUITE")
+          printf 'suite=%s\nmatrix=%s\n' "$SUITE" "$matrix" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tested-reference
+          path: ${{ runner.temp }}/reference.json
+          if-no-files-found: error
+          retention-days: 30
+  lot:
+    needs: plan
+    if: ${{ !contains(fromJSON('["browser", "valkey"]'), needs.plan.outputs.suite) }}
+    name: lot (${{ matrix.lot }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.0'
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh ${{ matrix.lock }} "$RUNNER_TEMP/venv"
+      - name: Run the lot on its own PostgreSQL
+        env:
+          LOT: ${{ matrix.lot }}
+        run: python tools/ci/lab.py --pull lot "$LOT" --output "$RUNNER_TEMP/lots"
+      - name: P5 process-level proof with HTTP, Celery and MotoServer
+        if: matrix.lot == 'moto'
+        run: python tools/ci/lab.py --pull p5
+      - name: Account for every selected test
+        if: always()
+        run: python tools/ci/consolidate.py "$RUNNER_TEMP/lots"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lot-${{ matrix.lot }}
+          path: ${{ runner.temp }}/lots
+          if-no-files-found: error
+          retention-days: 30
+  consolidate:
+    # The union of the lots must equal the inventory of the whole suite.
+    if: ${{ !cancelled() && contains(fromJSON('["global", "all"]'), needs.plan.outputs.suite) }}
+    needs: [plan, lot]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh requirements-p5-test.lock "$RUNNER_TEMP/venv"
+      - name: Collect the global inventory
+        run: python tools/ci/lab.py collect --output "$RUNNER_TEMP/collect" > /dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lot-*
+          path: ${{ runner.temp }}/lots
+      - name: Prove union, disjunction and expected skips
+        run: >-
+          python tools/ci/consolidate.py "$RUNNER_TEMP/lots" --suite global
+          --inventory "$RUNNER_TEMP/collect/inventory/selected.jsonl"
+  browser:
+    needs: plan
+    if: contains(fromJSON('["browser", "all"]'), needs.plan.outputs.suite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.14.0'
+      - name: Install the hashed development lock
+        run: bash tools/ci/venv.sh requirements-dev.lock "$RUNNER_TEMP/venv"
+      - name: Require Chrome and a local resolution of localhost
+        run: |
+          google-chrome --version | tee -a "$GITHUB_STEP_SUMMARY"
+          getent ahostsv4 localhost | grep -q '^127\.0\.0\.1 '
+      - name: R4 smokes and systemic browser scenarios
+        env:
+          CLARUS_BROWSER: /usr/bin/google-chrome
+        run: python tools/ci/lab.py --pull profile R4 --output docs/bk-023-evidence/ci/r4
+      - name: Summarize
+        if: always()
+        run: python tools/ci/summary.py R4 docs/bk-023-evidence/ci/r4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bk023-r4
+          path: docs/bk-023-evidence/ci/r4
+          if-no-files-found: error
+          retention-days: 30
+  valkey:
+    # Separate from R3, which keeps its historical Redis (D-F3-08).
+    needs: plan
+    if: contains(fromJSON('["valkey", "all"]'), needs.plan.outputs.suite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Build the runtime image locally
+        run: docker build --build-arg VCS_REF="$(git rev-parse HEAD)" -t clarus:ci .
+      - name: Valkey TLS, named ACLs and end-to-end smoke
+        env:
+          CLARUS_LOCAL_IMAGE: clarus:ci
+        run: bash tools/ci/valkey.sh "$RUNNER_TEMP/valkey"
+      - name: Summarize
+        if: always()
+        run: |
+          { echo '### Valkey TLS/ACL'; echo '```'; cat "$RUNNER_TEMP/valkey/steps.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: valkey-tls-acl
+          path: ${{ runner.temp }}/valkey
+          if-no-files-found: error
+          retention-days: 30

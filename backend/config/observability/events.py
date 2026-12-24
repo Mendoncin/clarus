@@ -31,6 +31,8 @@ EVENTS = frozenset(
         "task.revoked",
         "document.processing",
         "document.indexing",
+        "document.reconciliation",
+        "document.admin_recovery",
         "provider.call",
         "rag.turn",
         "rag.retrieval",
@@ -39,6 +41,7 @@ EVENTS = frozenset(
         "telemetry.degraded",
         "logger.event",
         "storage.failure",
+        "storage.operation",
     }
 )
 COMPONENTS = frozenset(
@@ -112,6 +115,11 @@ ERROR_CODES = frozenset(
         "cache_unavailable",
         "database_unavailable",
         "publish_failed",
+        "broker_oom",
+        "recovery_overdue",
+        "recovery_exhausted",
+        "recovery_candidate",
+        "recovery_staged",
         "task_failed",
         "worker_lost",
         "storage_unavailable",
@@ -180,6 +188,7 @@ ENUMS = {
     "anomaly_code": {"invalid_score"},
     "correlation_origin": {"http", "task", "command", "propagated"},
     "operation": {"embedding", "generation"},
+    "storage_action": {"upload", "read", "probe", "cleanup"},
     "recovery": {"retry", "reprocess", "reindex", "correct_file", "none"},
     # Additive diagnostic fields; absence in historical records means unknown.
     "retry_status": {"requested", "published", "publish_failed"},
@@ -250,6 +259,7 @@ ENUMS = {
 }
 UUID_FIELDS = {"event_id", "request_id", "correlation_id", "task_id", "call_id"}
 INT_FIELDS = {
+    "actor_id",
     "institution_id",
     "assistant_id",
     "document_id",

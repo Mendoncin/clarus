@@ -7,6 +7,8 @@ import codecs
 import logging
 import re
 import unicodedata
+from contextlib import nullcontext
+from dataclasses import dataclass
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
 from zlib import error as ZlibError
@@ -18,6 +20,7 @@ from config.observability.events import (
     scoped_context,
 )
 from config.observability.operations import Stages, retry_pending
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from docx import Document as DocxDocument
@@ -48,7 +51,9 @@ from .limits import (
     check_chunks,
     check_text,
 )
-from .models import Chunk, Document, DocumentFile
+from .models import CLEAR_RECOVERY, Chunk, Document, DocumentFile
+from .s3_storage import StorageIntegrityError
+from .source_storage import is_remote, open_source
 
 logger = logging.getLogger(__name__)
 
@@ -79,17 +84,29 @@ def normalize_text(raw: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
+@dataclass
+class ProcessingPublication:
+    status: str = "deferred"
+
+
 def dispatch_after_commit(
-    document_id: int, document_file_id: int, processing_generation: int
+    document_id: int,
+    document_file_id: int,
+    processing_generation: int,
+    *,
+    publication: ProcessingPublication | None = None,
 ):
     """Publication failure leaves committed pending state recoverable via /process/."""
 
+    publication = publication if publication is not None else ProcessingPublication()
+
     def publish():
+        publication.status = "unconfirmed"
         from config.observability.jobs import publish as publish_task
 
         from .tasks import process_document
 
-        publish_task(
+        result = publish_task(
             process_document,
             document_id,
             document_file_id,
@@ -105,10 +122,16 @@ def dispatch_after_commit(
             processing_generation=processing_generation,
         )
 
+        if result is not None:
+            publication.status = "published"
+
     transaction.on_commit(publish, robust=True)
+    return publication
 
 
-def reset_for_processing(document_id: int):
+def reset_for_processing(
+    document_id: int, *, publication: ProcessingPublication | None = None
+):
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
@@ -126,13 +149,31 @@ def reset_for_processing(document_id: int):
             processing_error="",
             processed_at=None,
             processing_generation=generation,
+            processing_task_id=None,
+            index_status="",
+            index_since=None,
+            index_revision=0,
+            index_claim_token=None,
             updated_at=timezone.now(),
+            **CLEAR_RECOVERY,
         )
-        dispatch_after_commit(document.pk, attached.pk, generation)
+        dispatch_after_commit(
+            document.pk, attached.pk, generation, publication=publication
+        )
         return attached.pk, generation
 
 
-def _claim(document_id, document_file_id, processing_generation):
+def _claim(
+    document_id,
+    document_file_id,
+    processing_generation,
+    recovery_id=None,
+    *,
+    task_id=None,
+    retry_delivery=False,
+):
+    if recovery_id is not None and task_id is not None and task_id != recovery_id:
+        return None
     with transaction.atomic():
         document = (
             Document.objects.select_for_update()
@@ -142,6 +183,9 @@ def _claim(document_id, document_file_id, processing_generation):
                 "institution_id",
                 "processing_generation",
                 "processing_attempt",
+                "processing_task_id",
+                "recovery_kind",
+                "recovery_task_id",
             )
             .filter(pk=document_id)
             .first()
@@ -157,11 +201,26 @@ def _claim(document_id, document_file_id, processing_generation):
             not in (Document.Status.PENDING, Document.Status.PROCESSING)
         ):
             return None
+        if document.status == Document.Status.PENDING:
+            if recovery_id is not None and (
+                document.recovery_kind != Document.RecoveryKind.PROCESS
+                or str(document.recovery_task_id) != recovery_id
+            ):
+                return None
+        elif task_id is not None:
+            # Only a retry or broker redelivery of the running task can reclaim.
+            # Null also covers claims started before task identity was recorded.
+            if not retry_delivery or document.processing_task_id not in (None, task_id):
+                return None
+        elif recovery_id is not None:
+            return None
         attempt = document.processing_attempt + 1
         Document.objects.filter(pk=document_id).update(
             status=Document.Status.PROCESSING,
             processing_attempt=attempt,
+            processing_task_id=task_id,
             updated_at=timezone.now(),
+            **CLEAR_RECOVERY,
         )
         attached._clarus_institution_id = document.institution_id
         return attached, attempt
@@ -185,6 +244,7 @@ def mark_failed(
         document_id, document_file_id, processing_generation, processing_attempt
     ).update(
         status=Document.Status.FAILED,
+        processing_task_id=None,
         processed_text="",
         processing_error=code,
         processed_at=None,
@@ -202,10 +262,15 @@ def _finalize(
         document_id, document_file_id, processing_generation, processing_attempt
     ).update(
         status=Document.Status.READY,
+        processing_task_id=None,
         processed_text=text,
         processing_error="",
         processed_at=now,
         updated_at=now,
+        index_status=Document.IndexStatus.PENDING,
+        index_since=now,
+        index_revision=0,
+        index_claim_token=None,
     )
     if changed:
         indexing.dispatch_after_commit(document_id, processing_attempt)
@@ -214,10 +279,19 @@ def _finalize(
 
 def _read_file(attached):
     try:
-        with attached.file.open("rb") as stream:
-            return stream.read()
+        stream = open_source(attached, attached._clarus_institution_id)
+        if is_remote(attached):
+            return stream
+        with stream:
+            limit = settings.CLARUS_DOCUMENT_FILE_MAX_SIZE
+            data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise DocumentProcessingError("content_too_large")
+        return data
     except FileNotFoundError as error:
         raise DocumentProcessingError("file_missing") from error
+    except StorageIntegrityError as error:
+        raise DocumentProcessingError("corrupted_file") from error
     except OSError as error:
         raise TransientProcessingError("Storage read unavailable") from error
 
@@ -235,10 +309,12 @@ def _read_file(attached):
     jbig2dec_binary=None,
 )
 def _extract_pdf(data):
+    if isinstance(data, bytes):
+        data = BytesIO(data)
     try:
         # Unsupported encryption can fail during reader construction itself.
         try:
-            reader = PdfReader(BytesIO(data))
+            reader = PdfReader(data)
         except (DependencyError, NotImplementedError) as error:
             raise DocumentProcessingError("encrypted_file") from error
         if reader.is_encrypted:
@@ -282,8 +358,10 @@ def _extract_pdf(data):
 
 
 def _extract_docx(data):
+    if isinstance(data, bytes):
+        data = BytesIO(data)
     try:
-        with ZipFile(BytesIO(data)) as archive:
+        with ZipFile(data) as archive:
             parts = archive.infolist()
             if len(parts) > MAX_DOCX_PARTS:
                 raise DocumentProcessingError("content_too_large")
@@ -314,7 +392,7 @@ def _extract_docx(data):
                             raise DocumentProcessingError("content_too_large")
         # KeyError is the public package/ZIP loading path's missing-part error;
         # ValueError rejects a package whose main part is not a Word document.
-        document = DocxDocument(BytesIO(data))
+        document = DocxDocument(data)
     except (
         PackageNotFoundError,
         BadZipFile,
@@ -342,12 +420,14 @@ def _extract(data, content_type):
     if content_type == "application/pdf":
         return _extract_pdf(data)
     if content_type == "text/plain":
+        if isinstance(data, bytes):
+            data = BytesIO(data)
         try:
             decoder = codecs.getincrementaldecoder("utf-8-sig")()
 
             def parts():
-                for offset in range(0, len(data), 64 * 1024):
-                    yield decoder.decode(data[offset : offset + 64 * 1024])
+                while block := data.read(64 * 1024):
+                    yield decoder.decode(block)
                 yield decoder.decode(b"", final=True)
 
             return bounded_join(parts(), "")
@@ -362,7 +442,13 @@ def _extract(data, content_type):
 
 
 def process_document(
-    document_id: int, document_file_id: int, processing_generation: int
+    document_id: int,
+    document_file_id: int,
+    processing_generation: int,
+    *,
+    recovery_id=None,
+    task_id=None,
+    retry_delivery=False,
 ):
     with scoped_context(
         document_id=document_id,
@@ -377,7 +463,14 @@ def process_document(
         recovery = "none"
         try:
             with stages.stage("claim"):
-                claim = _claim(document_id, document_file_id, processing_generation)
+                claim = _claim(
+                    document_id,
+                    document_file_id,
+                    processing_generation,
+                    recovery_id=recovery_id,
+                    task_id=task_id,
+                    retry_delivery=retry_delivery,
+                )
             if claim is None:
                 result = "obsolete"
                 return
@@ -388,8 +481,9 @@ def process_document(
             )
             with stages.stage("read"):
                 data = _read_file(attached)
-            with stages.stage("extract"):
-                raw = check_text(_extract(data, attached.content_type))
+            with nullcontext(data) if isinstance(data, bytes) else data:
+                with stages.stage("extract"):
+                    raw = check_text(_extract(data, attached.content_type))
             with stages.stage("normalize"):
                 text = check_text(normalize_text(raw))
                 if not text:

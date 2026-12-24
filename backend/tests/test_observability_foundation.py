@@ -18,6 +18,8 @@ from django.http import HttpResponse
 from django.test import Client, RequestFactory, override_settings
 from django.urls import path
 
+from .test_deploy_runtime import RUNTIME_ENV, STORAGE_ENV
+
 MARKER = "PRIVATE_MARKER_bk022"
 
 
@@ -340,13 +342,17 @@ def test_A05_exact_production_subprocess(tmp_path):
 
     environment = dict(
         os.environ,
+        **STORAGE_ENV,
         DJANGO_SETTINGS_MODULE="config.settings.production",
         DJANGO_SECRET_KEY="synthetic-bk022-production-probe-" + "x" * 40,
         DJANGO_DEBUG="false",
         DJANGO_ALLOWED_HOSTS="testserver",
+        CLARUS_PUBLIC_BASE_URL="https://testserver",
+        PYTHON_DOTENV_DISABLED="1",
         OPENAI_API_KEY="fake-not-used",
-        CELERY_BROKER_URL="redis://127.0.0.1:55481/0",
-        CACHE_URL="redis://127.0.0.1:55481/1",
+        CELERY_BROKER_URL=RUNTIME_ENV["CELERY_BROKER_URL"],
+        CACHE_URL=RUNTIME_ENV["CACHE_URL"],
+        CLARUS_REDIS_CA_FILE=RUNTIME_ENV["CLARUS_REDIS_CA_FILE"],
         CLARUS_INSTITUTION_AI_RATE="10/min",
         MEDIA_ROOT=str(tmp_path),
     )

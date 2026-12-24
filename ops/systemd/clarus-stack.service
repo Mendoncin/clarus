@@ -1,0 +1,32 @@
+[Unit]
+Description=Clarus application stack
+# With Requires=, one failed relaunch of Docker would cancel this start for good.
+# Both are verified below on every attempt; Docker itself requires the volume.
+Wants=docker.service clarus-data.service
+After=clarus-data.service docker.service
+PartOf=docker.service
+# The interval exceeds six attempts that all reach their time limits.
+StartLimitIntervalSec=7200
+StartLimitBurst=6
+
+[Service]
+Type=notify
+EnvironmentFile=/etc/clarus/stack.env
+WorkingDirectory=/opt/clarus-ops
+RuntimeDirectory=clarus
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStartPre=/usr/local/sbin/clarus-mount-data
+ExecStartPre=/usr/bin/mountpoint -q /srv/clarus
+ExecStart=/opt/clarus-ops/systemd/stack run
+# Single shutdown path: requested stop, failed start and recovery.
+ExecStopPost=/opt/clarus-ops/systemd/stack stop
+Restart=on-failure
+RestartSec=30
+# 78: a deployment is pending. Only the deployment operator may continue.
+RestartPreventExitStatus=78
+TimeoutStartSec=600
+TimeoutStopSec=520
+
+[Install]
+WantedBy=multi-user.target

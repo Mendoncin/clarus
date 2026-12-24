@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+fail() {
+    echo "Clarus preparation: $1" >&2
+    exit 1
+}
+[[ $(findmnt -n -o FSTYPE -T /run/clarus) == tmpfs ]] || fail "runtime directory must be tmpfs"
+python3 -c 'import json,os; assert json.load(open("/srv/clarus/.clarus-volume-v1"))["environment"] == os.environ["CLARUS_ENV"], "environment mismatch"'
+[[ $APP_SHA256 =~ ^[a-f0-9]{64}$ ]] || fail "invalid application digest"
+image="$APP_REPOSITORY@sha256:$APP_SHA256"
+docker image inspect "$image" >/dev/null
+[[ $(docker info --format '{{.LiveRestoreEnabled}}') == false ]] || fail "Docker live-restore must be disabled"
+
+[[ -r /etc/clarus/rds-ca.pem && -r /etc/clarus/caddy-tls && -r postgres/grants.sql && -r postgres/defaults.sql ]] || fail "missing CA, ingress configuration or database policy"
+
+if ! docker network inspect clarus_aws >/dev/null 2>&1; then
+    docker network create --driver bridge -o com.docker.network.bridge.name=br-clarus-aws clarus_aws >/dev/null
+fi
+[[ $(docker network inspect -f '{{.Driver}} {{.Internal}} {{index .Options "com.docker.network.bridge.name"}}' clarus_aws) == "bridge false br-clarus-aws" ]] || fail "AWS bridge configuration mismatch"
+stage=$(mktemp -d /run/clarus/generation.XXXXXX)
+# The generation is private until all inputs and certificates have been prepared.
+trap 'rm -rf -- "$stage"' EXIT
+chown 10001:10001 "$stage"
+docker run --rm --network clarus_aws --cap-drop ALL --read-only \
+  -e CLARUS_ENV -e AWS_DEFAULT_REGION -v "$stage:/output" \
+  -v "$PWD/secrets/read.py:/read.py:ro" "$image" python /read.py
+chown 0:0 "$stage"
+python3 secrets/distribute.py "$stage"
+install -d -m 0700 -o 999 -g 999 /srv/clarus/{broker,cache}
+install -d /srv/clarus/{static,caddy}
+static=/srv/clarus/static/$APP_SHA256
+if [[ ! -d $static ]]; then
+    tmp=$(mktemp -d /srv/clarus/static/.extract.XXXXXX)
+    container=$(docker create --network none "$image")
+    trap 'docker rm "$container" >/dev/null; rm -rf -- "$tmp" "$stage"' EXIT
+    docker cp "$container:/app/staticfiles/." "$tmp"
+    chmod 755 "$tmp"
+    mv -T "$tmp" "$static"
+    docker rm "$container" >/dev/null
+    trap 'rm -rf -- "$stage"' EXIT
+fi
+# Docker creates empty directories here if a container starts outside this unit.
+if [[ -d /run/clarus/live && ! -L /run/clarus/live ]]; then
+    find /run/clarus/live -depth -type d -empty -delete
+fi
+ln -sfnT "$stage" /run/clarus/live
+trap - EXIT

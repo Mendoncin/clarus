@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+test "$#" -eq 0
+exec /usr/bin/python3 -B /usr/local/lib/clarus/data_volume.py '${environment}' '${volume_id}' '${size_gib}'

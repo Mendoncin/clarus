@@ -1,6 +1,8 @@
 """Trusted Chunk writer and institution-scoped exact semantic search."""
 
 import logging
+import os
+from uuid import uuid4
 
 from config.observability.events import (
     bind_context,
@@ -11,13 +13,14 @@ from config.observability.events import (
 from config.observability.operations import Stages, retry_pending
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from pgvector.django import CosineDistance
 
 from .chunking import chunk_text
 from .embeddings import EmbeddingError, TransientEmbeddingError, embed_texts
 from .limits import DocumentProcessingError, check_chunks, check_text
-from .models import Chunk, Document
+from .models import CLEAR_RECOVERY, Chunk, Document
 
 logger = logging.getLogger(__name__)
 
@@ -41,11 +44,61 @@ def dispatch_after_commit(document_id: int, processing_attempt: int):
     transaction.on_commit(publish, robust=True)
 
 
-def index_document(document_id: int, processing_attempt: int):
+def _claim_index(current, snapshot, revision, redelivered):
+    if not snapshot["index_status"]:
+        return current if revision in (None, 0) else None
+
+    with transaction.atomic():
+        document = current.select_for_update().first()
+        if document is None:
+            return None
+        if revision is not None and document.index_revision != revision:
+            return None
+        changes = {}
+        if document.index_status == Document.IndexStatus.RUNNING:
+            # Preserve native broker redelivery. A previous worker may still be
+            # alive, so renew the write fence and debit each extra provider run.
+            try:
+                cap = int(os.environ.get("CLARUS_RECONCILE_MAX_RECOVERIES", "3"))
+            except ValueError:
+                cap = 0
+            if (
+                revision is None
+                or not redelivered
+                or not 1 <= cap <= 86400
+                or document.recovery_count >= cap
+            ):
+                return None
+            changes["recovery_count"] = F("recovery_count") + 1
+        elif (
+            revision is not None
+            and document.index_status != Document.IndexStatus.PENDING
+        ):
+            return None
+        claim_token = uuid4()
+        current.update(
+            index_status=Document.IndexStatus.RUNNING,
+            index_revision=document.index_revision
+            if revision is not None
+            else document.index_revision + 1,
+            index_claim_token=claim_token,
+            index_since=timezone.now(),
+            **CLEAR_RECOVERY,
+            **changes,
+        )
+    return current.filter(
+        index_status=Document.IndexStatus.RUNNING, index_claim_token=claim_token
+    )
+
+
+def index_document(
+    document_id: int, processing_attempt: int, *, revision=None, redelivered=False
+):
     with scoped_context(document_id=document_id, processing_attempt=processing_attempt):
         stages = Stages()
         result, failure, code, recovery = "unknown", None, None, "none"
         chunk_count = None
+        managed = None
         try:
             with stages.stage("claim"):
                 current = Document.objects.filter(
@@ -54,7 +107,10 @@ def index_document(document_id: int, processing_attempt: int):
                     processing_attempt=processing_attempt,
                 )
                 snapshot = current.values(
-                    "processed_text", "institution_id", "processing_generation"
+                    "processed_text",
+                    "institution_id",
+                    "processing_generation",
+                    "index_status",
                 ).first()
                 if snapshot is None:
                     result = "obsolete"
@@ -63,6 +119,11 @@ def index_document(document_id: int, processing_attempt: int):
                     institution_id=snapshot["institution_id"],
                     processing_generation=snapshot["processing_generation"],
                 )
+                current = _claim_index(current, snapshot, revision, redelivered)
+                if current is None:
+                    result = "obsolete"
+                    return
+                managed = current if snapshot["index_status"] else None
             with stages.stage("index_chunk"):
                 try:
                     pieces = check_chunks(
@@ -79,6 +140,9 @@ def index_document(document_id: int, processing_attempt: int):
                                 processed_text="",
                                 processed_at=None,
                                 updated_at=timezone.now(),
+                                index_status=Document.IndexStatus.FAILED,
+                                index_since=None,
+                                index_claim_token=None,
                             )
                     raise
                 if not pieces:
@@ -110,6 +174,12 @@ def index_document(document_id: int, processing_attempt: int):
                             )
                         ]
                     )
+                    if managed is not None:
+                        managed.update(
+                            index_status=Document.IndexStatus.DONE,
+                            index_since=None,
+                            index_claim_token=None,
+                        )
             result = "success"
         except Exception as error:
             failure, result, recovery = error, "failure", "reindex"
@@ -131,6 +201,14 @@ def index_document(document_id: int, processing_attempt: int):
                 "apps.documents.tasks.index_document"
             ):
                 result, recovery = "retry", "retry"
+            if managed is not None:
+                managed.update(
+                    index_status=Document.IndexStatus.PENDING
+                    if result == "retry"
+                    else Document.IndexStatus.FAILED,
+                    index_since=timezone.now() if result == "retry" else None,
+                    index_claim_token=None,
+                )
             raise
         except BaseException as error:
             failure, result, code = error, "unknown", "interrupted"

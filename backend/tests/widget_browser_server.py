@@ -84,7 +84,7 @@ def main():
             widget_enabled=True,
             widget_allowed_origins=["http://localhost:8081"],
             widget_primary_color="#ffffff",
-            widget_greeting="Olá! <script>literal</script>",
+            widget_greeting="Olá! <script>literal</script>\nSegunda linha da saudação",
         )
         rag_calls = []
 

@@ -56,6 +56,17 @@ async function target(debug, url) {
   const data = await fetch(`${debug}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' }).then(r => r.json());
   return connect(data.webSocketDebuggerUrl);
 }
+// Compressed text stays in the DOM, so legibility is measured as visible/needed height.
+async function layout(page, height) {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 1000, height: height + 24, deviceScaleFactor: 1, mobile: false });
+  await until(() => page.child(`innerHeight===${height}`), `panel height ${height}`);
+  return page.child(`(() => {
+    const box = id => { const e = document.getElementById(id); return { visible: e.clientHeight, needed: e.scrollHeight }; };
+    const composer = document.getElementById('composer').getBoundingClientRect();
+    return { greeting: box('greeting'), error: box('error'), messages: document.querySelectorAll('.message').length,
+      composer: composer.top >= 0 && composer.bottom <= innerHeight };
+  })()`);
+}
 try {
   const initial = await stats(); assert.equal(initial.sessions, 0, 'Start with fresh smoke fixture');
   const activePort = await until(async () => { try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { return null; } }, 'browser startup');
@@ -81,12 +92,16 @@ try {
   await until(() => allowed.child('Boolean(document.getElementById("launcher")) && document.getElementById("greeting")?.textContent.length>0'), 'allowed iframe modules initialized');
   assert.equal(await allowed.evaluate('document.querySelectorAll("iframe").length'), 1, 'duplicate loaders mount once');
   assert.notEqual(await allowed.child('getComputedStyle(document.getElementById("launcher")).display'), 'none');
-  assert.equal(await allowed.child('document.getElementById("greeting").textContent'), 'Olá! <script>literal</script>');
+  assert.equal(await allowed.child('document.getElementById("greeting").textContent'), 'Olá! <script>literal</script>\nSegunda linha da saudação');
   assert.equal((await stats()).sessions, 0);
   await allowed.child('document.getElementById("launcher").click(); true');
   await until(() => allowed.evaluate('parseInt(document.querySelector("iframe").style.width) > 72'), 'open resize message');
   assert.equal((await stats()).sessions, 0, 'opening does not create a session');
   assert.equal(await allowed.evaluate('(() => {try { return document.querySelector("iframe").contentWindow.localStorage.length; } catch { return "cross-origin-blocked"; }})()'), 'cross-origin-blocked');
+  const empty = await layout(allowed, 600);
+  assert.equal(empty.messages, 0);
+  assert.ok(empty.greeting.needed > 50 && empty.greeting.visible === empty.greeting.needed, `two-line greeting without messages: ${JSON.stringify(empty)}`);
+  assert.equal(empty.composer, true);
   // Hold only the first message POST to observe its optimistic bubble in the real iframe.
   await allowed.child('window.__smokeMode="hold"; true');
   await allowed.child('document.getElementById("question").value="Pergunta pública";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
@@ -138,6 +153,14 @@ try {
     await until(() => allowed.child('!document.getElementById("send").disabled'), 'send completed');
   }
   assert.match(await allowed.child('document.getElementById("error").textContent'), /Muitas solicitações.*segundos/);
+  // A long conversation must not squeeze the greeting or the error message.
+  const full = await layout(allowed, 600);
+  assert.ok(full.messages >= 10, 'long conversation');
+  for (const id of ['greeting', 'error']) assert.ok(full[id].needed > 0 && full[id].visible === full[id].needed, `${id} legible with messages: ${JSON.stringify(full)}`);
+  assert.equal(full.composer, true);
+  const short = await layout(allowed, 360);
+  assert.equal(short.composer, true, 'composer visible in a short panel');
+  for (const id of ['greeting', 'error']) assert.ok(short[id].visible >= short[id].needed / 2, `${id} readable in a short panel: ${JSON.stringify(short)}`);
   await fetch(`${base}/__smoke__/expire/`);
   await allowed.child('document.getElementById("refresh").click();true');
   await until(() => allowed.child('document.getElementById("error").textContent.includes("sessão terminou")'), 'server expiration');
@@ -149,7 +172,7 @@ try {
   await fetch(`${base}/__smoke__/unpublish/`);
   await allowed.child('document.getElementById("question").value="Depois";document.getElementById("question").dispatchEvent(new Event("input"));document.getElementById("composer").dispatchEvent(new Event("submit",{cancelable:true}));true');
   await until(() => allowed.child('document.getElementById("error").textContent==="Assistente indisponível."'), 'unpublished safe failure');
-  console.log('PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout. RAG mocked; no OpenAI calls.');
+  console.log('PASS: actual Chromium embedding, allow/deny CSP, duplicate loader, no eager session, optimistic USER and successful reconciliation, uncertain send without retry, safe text, cross-origin storage, restoration, session isolation, 429, expiry, unpublish, aggressive CSS, 375px/320px layout, legible greeting and error. RAG mocked; no OpenAI calls.');
 } finally {
   for (const socket of sockets) socket.close();
   browser.kill();

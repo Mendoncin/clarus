@@ -14,6 +14,7 @@ from rest_framework.throttling import SimpleRateThrottle
 
 from .test_conversations import conversation as conversation_fixture
 from .test_conversations import people as people_fixture
+from .test_deploy_runtime import RUNTIME_ENV
 
 conversation = conversation_fixture
 people = people_fixture
@@ -327,16 +328,17 @@ def test_no_institution_redirect_loop(people, inactive):
     assert client.get("/api/me/").status_code == 403
 
 
-def test_production_browser_security(monkeypatch):
+def test_production_browser_security(monkeypatch, production_http_env):
     monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
     monkeypatch.delenv("CLARUS_TRUST_PROXY_SSL_HEADER", raising=False)
     import runpy
 
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")
-    monkeypatch.setenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+    monkeypatch.setenv("CELERY_BROKER_URL", RUNTIME_ENV["CELERY_BROKER_URL"])
+    monkeypatch.setenv("CLARUS_REDIS_CA_FILE", RUNTIME_ENV["CLARUS_REDIS_CA_FILE"])
     monkeypatch.setenv("OPENAI_API_KEY", "test-only")
-    monkeypatch.setenv("CACHE_URL", "redis://localhost:6379/1")
+    monkeypatch.setenv("CACHE_URL", RUNTIME_ENV["CACHE_URL"])
     config = runpy.run_module("config.settings.production")
     for name in [
         "SESSION_COOKIE_SECURE",
