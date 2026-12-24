@@ -319,12 +319,15 @@ independentes:
 O aceite não qualifica nem autoriza a infraestrutura para produção. O Bloco C
 continua aberto e C2 a C8 não foram iniciados. O contrato `/6` não mudou.
 
+Essa era a situação em 23/12/2026. C2, C3 e C4 foram aceitos localmente em
+24/12/2026: ver [bk-024-f3-operacao.md](bk-024-f3-operacao.md).
+
 | Decisão | Situação |
 |---|---|
 | D-F3C-01, encerrar o Bloco B | Atendida |
 | D-F3C-02, disco inicializado por comando manual; o boot nunca formata | Atendida localmente |
 | D-F3C-03, janelas operacionais | Atendida, com valores iniciais sujeitos a confirmação |
-| D-F3C-04, `/7` restrito a `Dockerfile` e `.dockerignore`, com `ops/` fora do contrato | Vigente para C2. O `/7` não foi aberto |
+| D-F3C-04, `/7` restrito a `Dockerfile` e `.dockerignore`, com `ops/` fora do contrato | Atendida em C2. O `/7` é candidato, não congelado |
 
 ### Findings da revisão de C1
 
@@ -367,4 +370,4 @@ vale com o superbloco limpo. Com journal pendente ou estado não limpo, o exame 
 - **Tempo de recuperação:** pode haver até três exames completos do filesystem
   dentro dos 600 segundos de `clarus-data.service`. Os ensaios usaram imagens de
   até 64 MiB. O tempo em volume real precisa ser medido na Fase 4.
-- **CI hospedada:** a qualificação de `5a791b2` não vale para este conteúdo.
+- **CI hospedada:** o conteúdo de C0 e C1 foi qualificado em `782d68b`. Commits posteriores exigem nova execução.

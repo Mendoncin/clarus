@@ -1,7 +1,7 @@
 # BK-024 Fase 3, Bloco A: CI
 
 Estado: **encerrado documentalmente em 22/12/2026**, com limitações registradas. A
-qualificação complementar mais recente vale para `711679f`. Os checks obrigatórios, incluindo IaC, foram observados no SHA `5a791b2`. Uma nova publicação exige nova qualificação. O
+qualificação complementar mais recente vale para `711679f`. Os checks obrigatórios, incluindo IaC, foram observados no SHA `782d68b`. Uma nova publicação exige nova qualificação. O
 contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 
 ## Workflows
@@ -13,6 +13,7 @@ contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 | `bk023-systemic.yml` | `r2`, `r3` | — | Sim | Sim |
 | `ci-gates.yml` | `static`: Ruff, formatação, espaços no delta, política da CI | Sim | Sim | Sim |
 | `ci-gates.yml` | `migrations`, `image`, `grants` | — | Sim | Sim |
+| `ci-gates.yml` | `ops`, `ops-host` (cinco grupos), `repro-a`, `repro-b`, `repro-compare` (Bloco C) | — | Sim | Sim |
 | `iac.yml` | `validate` (Bloco B) | Sim | Sim | Sim |
 | `qualification.yml` | lotes, `browser`, `valkey` | — | — | Sim |
 
@@ -31,6 +32,7 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
   Decisões, critério A7 e exceções estão em [bk-024-f3-iac.md](bk-024-f3-iac.md).
   A publicação foi autorizada (D-F3B-FINAL-05). O check `iac / validate` foi qualificado em `5a791b2`, conforme D-F3C-01 e a [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada).
   O ensaio de deploy pertence ao Bloco C.
+- **Operação.** Os jobs do Bloco C e as pendências estão em [bk-024-f3-operacao.md](bk-024-f3-operacao.md).
 - **Branch protection** não está configurada. Os nomes dos jobs acima são os que
   ela deve exigir.
 

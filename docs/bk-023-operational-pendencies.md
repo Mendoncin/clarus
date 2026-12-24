@@ -62,6 +62,7 @@ hospedada do evento `pull_request`, no último commit do PR:
 | `bk022-contracts.yml` | `source-contracts`: contratos históricos e `--current bk024` |
 | `bk023-systemic.yml` | `r1`, `r2`, `r3` |
 | `ci-gates.yml` | `static`, `migrations`, `image`, `grants` |
+| `ci-gates.yml` | `ops`, `ops-host` (cinco grupos), `repro-a`, `repro-b`, `repro-compare` (a partir de C2 a C4) |
 | `iac.yml` | `validate` (a partir do Bloco B) |
 
 **Concluída quando houver**, para esse SHA, links das execuções, resultado de cada
@@ -69,7 +70,9 @@ job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida para `5a791b2`** (D-F3C-01). Todos os jobs obrigatórios passaram no PR #23 no conteúdo correspondente, incluindo [IaC](https://github.com/Mendoncin/clarus/actions/runs/51186623189), [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51186623020), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51186623025) e [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51186623059). A qualificação complementar mais recente continua sendo a de `711679f`. Detalhes e limitações estão na [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada) e na [qualificação complementar](bk-024-f3-ci.md#qualificação-hospedada).
+**Estado: atendida para `782d68b`**, anterior aos jobs de C2 a C4: [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51365253840), [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51365253696), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51365253920) e [IaC](https://github.com/Mendoncin/clarus/actions/runs/51365253747). O conteúdo de [C2 a C4](bk-024-f3-operacao.md) exige nova execução.
+
+**Registro anterior, `5a791b2`** (D-F3C-01). Todos os jobs obrigatórios passaram no PR #23 no conteúdo correspondente, incluindo [IaC](https://github.com/Mendoncin/clarus/actions/runs/51186623189), [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51186623020), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51186623025) e [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51186623059). A qualificação complementar mais recente continua sendo a de `711679f`. Detalhes e limitações estão na [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada) e na [qualificação complementar](bk-024-f3-ci.md#qualificação-hospedada).
 
 - Os bytes dos artefatos não foram verificados de forma independente. Eles só estão
   preservados no GitHub, até o fim da retenção.
