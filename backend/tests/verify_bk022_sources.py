@@ -9,6 +9,7 @@ from . import bk024_capture_v3_contract as bk024_v3
 from . import bk024_capture_v4_contract as bk024_v4
 from . import bk024_capture_v5_contract as bk024_v5
 from . import bk024_capture_v6_contract as bk024_v6
+from . import bk024_capture_v7_contract as bk024_v7
 from . import ef06_support as bk020
 
 # Reviewed commit that froze BK-024/6. A successor contract takes this over.
@@ -31,7 +32,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser()
-    contracts = {"bk022": bk022, "bk023": bk023, "bk024": bk024_v6}
+    contracts = {"bk022": bk022, "bk023": bk023, "bk024": bk024_v7}
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--current", choices=contracts, default="bk022")
     selection.add_argument("--historical-only", action="store_true")

@@ -1,0 +1,20 @@
+import pytest
+
+from . import bk024_capture_v6_contract as previous
+from . import bk024_capture_v7_contract as current
+
+
+def test_candidate_inventory():
+    before, after = previous.read_contract(), current.read_contract()
+    assert before.keys() == after.keys()
+    assert {k for k in before if before[k] != after[k]} == {"version", "files"}
+    assert before["files"].keys() == after["files"].keys()
+    assert {p for p in before["files"] if before["files"][p] != after["files"][p]} == {
+        "Dockerfile",
+        ".dockerignore",
+    }
+    sources = current.working_sources()
+    current.guard_sources(sources)
+    for path in ("Dockerfile", ".dockerignore"):
+        with pytest.raises(AssertionError, match="protected blob changed"):
+            current.guard_sources(sources | {path: sources[path] + b"\n"})

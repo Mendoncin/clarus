@@ -4,6 +4,9 @@
 !deploy/
 !deploy/gunicorn.conf.py
 !deploy/static_build.py
+!deploy/bk024-p4/
+!deploy/bk024-p4/reconcile_periodic.py
+!deploy/bk024-p4/worker_supervisor.py
 !backend/
 !backend/manage.py
 !backend/apps/

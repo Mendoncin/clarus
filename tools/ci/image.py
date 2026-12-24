@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
     "/app/apps/": "backend/apps/",
     "/app/config/": "backend/config/",
+    "/opt/clarus/reconcile_periodic.py": "deploy/bk024-p4/reconcile_periodic.py",
+    "/opt/clarus/worker_supervisor.py": "deploy/bk024-p4/worker_supervisor.py",
     "/app/manage.py": "backend/manage.py",
     "/app/gunicorn.conf.py": "deploy/gunicorn.conf.py",
 }
@@ -29,6 +31,9 @@ from packaging.utils import canonicalize_name as name
 
 roots = [Path(p) for p in json.loads(sys.argv[1])]
 paths = [p for r in roots for p in ([r] if r.is_file() else r.rglob("*")) if p.is_file()]
+assert {p.name for p in Path("/opt/clarus").iterdir()} == {"worker_supervisor.py", "reconcile_periodic.py"}
+assert {p.name for p in Path("/app").iterdir()} == {"manage.py","gunicorn.conf.py","apps","config","staticfiles"}
+assert not any(p.name.startswith(".env") or p.suffix in {".key",".pem",".p12",".pfx"} for p in Path("/app").rglob("*"))
 found = {name(d.metadata["Name"]): d for d in distributions()}
 broken = []
 for key, dist in found.items():
@@ -113,6 +118,23 @@ def build(tag):
         '{{index .Config.Labels "org.opencontainers.image.revision"}}', tag,
     )  # fmt: skip
     require(label == revision, f"revision label equals the built commit {revision}")
+    labels = json.loads(
+        output("docker", "image", "inspect", "--format", "{{json .Config.Labels}}", tag)
+    )
+    require(
+        labels.get("org.opencontainers.image.source")
+        == "https://github.com/Mendoncin/clarus"
+        and labels.get("org.clarus.capture-contract")
+        == "clarus.capture-source/bk-024/7"
+        and labels.get("org.opencontainers.image.version")
+        and labels.get("org.opencontainers.image.created"),
+        "source, contract, version and creation labels present",
+    )
+    require(
+        output("docker", "image", "inspect", "--format", "{{.Config.User}}", tag)
+        == "10001:10001",
+        "runtime user and group",
+    )
     return revision
 
 

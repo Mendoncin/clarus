@@ -1,6 +1,7 @@
 FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS python
 
 FROM python AS build
+ARG SOURCE_DATE_EPOCH=0
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHON_DOTENV_DISABLED=1
@@ -15,8 +16,15 @@ COPY deploy/static_build.py /app/static_build.py
 RUN python -m django collectstatic --settings=static_build --noinput
 
 FROM python AS runtime
+ARG SOURCE_DATE_EPOCH=0
+ARG IMAGE_CREATED=1970-01-01T00:00:00Z
+ARG IMAGE_VERSION=development
 ARG VCS_REF
 LABEL org.opencontainers.image.title="Clarus" \
+      org.opencontainers.image.source="https://github.com/Mendoncin/clarus" \
+      org.opencontainers.image.version="$IMAGE_VERSION" \
+      org.opencontainers.image.created="$IMAGE_CREATED" \
+      org.clarus.capture-contract="clarus.capture-source/bk-024/7" \
       org.opencontainers.image.revision="$VCS_REF"
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -36,6 +44,7 @@ COPY --from=build /app/staticfiles/ /app/staticfiles/
 COPY backend/config/ /app/config/
 COPY backend/manage.py /app/manage.py
 COPY deploy/gunicorn.conf.py /app/gunicorn.conf.py
+COPY deploy/bk024-p4/reconcile_periodic.py deploy/bk024-p4/worker_supervisor.py /opt/clarus/
 USER 10001:10001
 EXPOSE 8000
 STOPSIGNAL SIGTERM

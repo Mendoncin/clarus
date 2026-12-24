@@ -8,7 +8,7 @@ from . import verify_bk022_sources as verifier
 
 @pytest.fixture(scope="module")
 def sources():
-    return current.working_sources()
+    return verifier.historical_v6_sources()
 
 
 def test_v6_and_frozen_v5_verify_their_own_trees(sources):
