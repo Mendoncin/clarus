@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+import json
+import sys
+from pathlib import Path
+
+plan = Path("/srv/clarus/deploy/plan.json")
+if plan.is_symlink():
+    sys.exit("Refusing symlink for deployment state")
+try:
+    with plan.open() as stream:
+        phase = json.load(stream)["phase"]
+except FileNotFoundError:
+    sys.exit(0)
+if phase != "completed":
+    sys.exit("Automatic start refused while a deployment is pending")
