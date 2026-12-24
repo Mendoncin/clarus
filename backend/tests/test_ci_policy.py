@@ -28,6 +28,11 @@ GATES = {
     ("ci-gates.yml", "migrations"): False,
     ("ci-gates.yml", "image"): False,
     ("ci-gates.yml", "grants"): False,
+    ("ci-gates.yml", "ops"): False,
+    ("ci-gates.yml", "ops-host"): False,
+    ("ci-gates.yml", "repro-a"): False,
+    ("ci-gates.yml", "repro-b"): False,
+    ("ci-gates.yml", "repro-compare"): False,
     ("iac.yml", "validate"): True,
 }
 MANUAL = {"plan", "lot", "consolidate", "browser", "valkey"}

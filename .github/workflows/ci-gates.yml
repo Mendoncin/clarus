@@ -75,6 +75,8 @@ jobs:
           set -o pipefail
           python tools/ci/image.py clarus:ci --evidence "$RUNNER_TEMP/image.json" | tee "$RUNNER_TEMP/image.log"
           { echo '### Image, not published'; echo '```'; grep '^ok ' "$RUNNER_TEMP/image.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the source capture used by the demonstration
+        run: python tools/ci/demo-image.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -111,3 +113,74 @@ jobs:
           path: ${{ runner.temp }}/grants.log
           if-no-files-found: error
           retention-days: 14
+  ops:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the runtime image locally
+        run: docker build --build-arg VCS_REF="$(git rev-parse HEAD)" -t clarus:ci .
+      - name: Production topology and limited database administrator in an isolated lab
+        run: bash tools/ci/rds-lab.sh clarus:ci
+      - name: Check simulated SSM scope and separate owner channel
+        run: python3 tools/ci/ops-parameters.py clarus:ci
+      - name: Verify the ingress, data and AWS routes against the metadata filter
+        run: python3 tools/ci/ops-imds.py
+      - name: Exercise the unit decisions with fixtures in the system manager
+        run: sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/stack-units.py --hosted
+  ops-host:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [entries, services, dependencies, daemon, shutdown]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the runtime image locally
+        run: docker build --build-arg VCS_REF="$(git rev-parse HEAD)" -t clarus:ci .
+      - name: Run the shipped entry points and unit on this disposable host
+        env:
+          GROUP: ${{ matrix.group }}
+        run: sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/ops-host.py clarus:ci "$GROUP"
+  repro-a:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        run: bash tools/ci/repro-image.sh
+  repro-b:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        run: bash tools/ci/repro-image.sh
+  repro-compare:
+    if: github.event_name != 'push'
+    needs: [repro-a, repro-b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Compare independent OCI manifests
+        env:
+          FIRST: ${{ needs.repro-a.outputs.digest }}
+          SECOND: ${{ needs.repro-b.outputs.digest }}
+        run: '[[ "$FIRST" =~ ^sha256:[0-9a-f]{64}$ && "$FIRST" == "$SECOND" ]]'
