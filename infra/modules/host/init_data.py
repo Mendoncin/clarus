@@ -95,6 +95,7 @@ def adopt(volume, previous):
     require(not volume.mounted(), 24, "stop Docker and unmount before adoption")
     filesystem_uuid = volume.probe()
     require(filesystem_uuid is not None, 25, "snapshot filesystem missing")
+    adopted = volume.identity(filesystem_uuid, previous=previous)
     try:
         marker = volume.read_marker(filesystem_uuid)
     except Refusal as error:
@@ -103,20 +104,21 @@ def adopt(volume, previous):
         marker = volume.read_marker(filesystem_uuid, previous)
     else:
         require(
-            marker["previous_volume_id"] == previous,
+            marker == adopted,
             26,
             "snapshot already has another identity",
         )
         volume.recover(filesystem_uuid, marker)
+        print("Clarus data: adoption already verified")
         return
-    volume.recover(filesystem_uuid, marker)
+    if volume.recover(filesystem_uuid, marker, adopted=adopted) == adopted:
+        print("Clarus data: interrupted adoption recovered and verified")
+        return
     run("mount", "-t", "ext4", volume.device, str(volume.target))
     try:
         require(volume.mounted(), 24, "adoption mount did not become active")
         volume.verify_marker(filesystem_uuid, previous)
-        atomic_json(
-            volume.target / MARKER, volume.identity(filesystem_uuid, previous=previous)
-        )
+        atomic_json(volume.target / MARKER, adopted)
     finally:
         run("umount", str(volume.target))
 

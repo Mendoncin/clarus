@@ -380,6 +380,44 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(self.volume.probe(), filesystem_uuid)
         self.assertEqual(self.commands.count("mkfs.ext4"), 1)
 
+    def test_adoption_marker_committed_by_journal_replay(self):
+        manual.initialize(self.volume)
+        filesystem_uuid = self.volume.probe()
+        payload = self.payload()
+        self.switch_identity(OTHER)
+        self.pending_journal()
+        adopted = self.root / "adopted"
+        adopted.write_text(
+            json.dumps(self.volume.identity(filesystem_uuid, previous=VOLUME))
+        )
+        original = self.run_command
+
+        def replay(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if args[0] == "e2fsck" and "-p" in args:
+                REAL_RUN("debugfs", "-w", "-R", f"rm /{disk.MARKER}", self.device)
+                REAL_RUN(
+                    "debugfs",
+                    "-w",
+                    "-R",
+                    f"write {adopted} /{disk.MARKER}",
+                    self.device,
+                )
+            return result
+
+        self.refused(self.volume.mount, 26)
+        with patch.object(disk, "run", replay):
+            manual.adopt(self.volume, VOLUME)
+        manual.adopt(self.volume, VOLUME)
+        self.volume.mount()
+        self.assertEqual(
+            self.volume.verify_marker(filesystem_uuid), json.loads(adopted.read_text())
+        )
+        self.assert_payload(payload)
+        self.unmount()
+        self.assertEqual(self.volume.probe(), filesystem_uuid)
+        self.assertEqual(self.commands.count("mkfs.ext4"), 1)
+
     def test_partial_format_requires_recovery(self):
         self.fail_command = "mkfs.ext4"
         with self.assertRaises(disk.Refusal):

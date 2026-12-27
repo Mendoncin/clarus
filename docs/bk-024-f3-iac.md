@@ -297,7 +297,7 @@ A qualificação real em EC2 continua na Fase 4.
 
 ## Pendências
 
-- **Bloco C:** RV2-01 corrigido em C1, com aceite local. RV3-01 deve ser corrigido antes do ensaio de restauração de C5. A qualificação do novo conteúdo hospedado continua exigível a cada commit.
+- **Bloco C:** RV2-01 corrigido em C1, com aceite local. A entrega C5 corrige RV3-01 antes da restauração local. A qualificação do novo conteúdo hospedado continua exigível a cada commit.
 - **Antes do primeiro `apply`:** validar o plano da configuração autorizada (RV-05 e
   RV2-04). RV2-05 foi antecipado e corrigido em C1, com aceite local.
 - **Ao habilitar SMTP:** corrigir RV2-06.
@@ -322,6 +322,10 @@ continua aberto e C2 a C8 não foram iniciados. O contrato `/6` não mudou.
 Essa era a situação em 23/12/2026. C2, C3 e C4 foram aceitos localmente em
 24/12/2026: ver [bk-024-f3-operacao.md](bk-024-f3-operacao.md).
 
+Na consolidação de C5 e C6, D-F3C-R11 autorizou a correção de RV3-01 e
+D-F3C-R12 autorizou a atualização dos dois hashes correspondentes de G3.
+Os resultados históricos de C1 abaixo se referem à árvore aceita em 23/12.
+
 | Decisão | Situação |
 |---|---|
 | D-F3C-01, encerrar o Bloco B | Atendida |
@@ -338,7 +342,7 @@ Essa era a situação em 23/12/2026. C2, C3 e C4 foram aceitos localmente em
 | RC1-03 | Dez de 17 defeitos injetados no protocolo de disco passavam na suíte | Corrigido: 17 de 17 detectados por asserção |
 | RC1-04 | Um processo morto durante a conferência deixa montagem somente leitura; a tentativa seguinte recusa com 24 | Documentado no README |
 | RC1-05 | Marcador com JSON inválido retorna 20, não 26 | Informativo. A recusa é segura |
-| **RV3-01** | Após queda no fim da adoção, a primeira repetição recusa com 26 e a segunda conclui | **Aberto**, baixo. Correção obrigatória antes do ensaio de restauração de C5 |
+| **RV3-01** | Após queda no fim da adoção, a primeira repetição recusa com 26 e a segunda conclui | Corrigido em C5. A primeira repetição aceita apenas a transição de identidade autorizada |
 | RV3-02 | Journal ilegível retorna 20, não 27 | Informativo. A recusa é segura |
 
 ### Qualificação local

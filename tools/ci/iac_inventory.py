@@ -26,8 +26,8 @@ BOOT_FILES = {
     "modules/host/mount-data.sh.tftpl": "728e96ac4190e856a34f80f6c1f81619aacb66e5294ba0ba877539f854c0b076",
     "modules/host/init-data.sh.tftpl": "7a01ceae2503f0386753133c0ab86ec72417638ff636305deb5ffdf06c3ebee7",
     "modules/host/adopt-data.sh.tftpl": "79885e54879cf684a93d129fd1fab074b18c2b3c1c2ca6eb450b3984e803a2d4",
-    "modules/host/data_volume.py": "97802c72f671fad4f0415c770c667c58e486b04a86c9f98f781455776d8d5faa",
-    "modules/host/init_data.py": "7d46a83afbcc925f3f0cd8fa3aa852a50131f94000315f73807f749a4b063966",
+    "modules/host/data_volume.py": "027f8b6fb8349adb769eb5fe328b1e1150a4044ea3ef40987522872b807661ce",
+    "modules/host/init_data.py": "e3fd173daae5ff926f8b7f78ae938de578951bd5d1ce8972c0156a332d3c8cea",
     "modules/host/clarus-data.service": "53e9756b86e1a7a1bc6dfe00034842e05736b1f396ed0b56c4ab39dcaca6151a",
 }
 

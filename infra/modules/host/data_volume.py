@@ -231,13 +231,13 @@ class Volume:
             run("umount", str(self.target))
         return marker
 
-    def recover(self, filesystem_uuid, marker):
+    def recover(self, filesystem_uuid, marker, *, adopted=None):
         """Preen only an unmounted ext4 whose marker was verified read-only."""
         require(not self.mounted(), 24, "recovery requires an unmounted volume")
         require(self.probe() == filesystem_uuid, 26, "filesystem UUID changed")
         try:
             self.clean()
-            return
+            return marker
         except Refusal as error:
             if error.code != 27:
                 raise
@@ -263,8 +263,14 @@ class Volume:
             "filesystem UUID changed during recovery",
         )
         self.clean()
+        try:
+            recovered = self.read_marker(filesystem_uuid, marker["volume_id"])
+        except Refusal as error:
+            if error.code != 26 or adopted is None:
+                raise
+            recovered = self.read_marker(filesystem_uuid, adopted["volume_id"])
         require(
-            self.read_marker(filesystem_uuid, marker["volume_id"]) == marker,
+            recovered == marker or recovered == adopted,
             26,
             "volume identity changed during recovery",
         )
@@ -272,6 +278,7 @@ class Volume:
             f"Clarus data: ext4 recovery verified (e2fsck {result.returncode})",
             flush=True,
         )
+        return recovered
 
     def checked_mount(self, filesystem_uuid, volume_id=None):
         marker = self.read_marker(filesystem_uuid, volume_id)

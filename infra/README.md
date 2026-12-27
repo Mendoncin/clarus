@@ -164,13 +164,13 @@ identidade incompatível é recusada antes de reparar. Repetir uma adoção já
 concluída exige o mesmo ID anterior registrado. O procedimento de
 recuperação conjunta completo continua obrigatório antes da produção.
 
-**Limitação conhecida (RV3-01).** Se a VM cair logo após a adoção gravar o novo
-marcador, ele pode estar só no journal. O boot recusa com 26. A primeira
-repetição da adoção recupera o journal e também recusa com 26; a segunda, com os
-mesmos argumentos, conclui. Não há perda de dados nem montagem indevida. Repetir
-**no máximo duas vezes** após a queda, e só depois de conferir serial, ambiente e
-IDs. Se a segunda repetição recusar, preservar o disco e diagnosticar. A correção é obrigatória antes do
-ensaio de restauração de C5.
+**Retomada de adoção (RV3-01).** Uma queda pode deixar o novo marcador no
+journal. O boot recusa enquanto a identidade nova não estiver comprovada.
+Na primeira repetição autorizada de `adopt`, o exame é somente leitura
+até provar a identidade anterior ou a final. Após replay, somente o marcador
+original intacto ou a identidade final exata, incluindo o ID anterior,
+podem ser aceitos. O diagnóstico distingue a conclusão recuperada de uma
+adoção já verificada. Em caso de recusa, preserve o disco e investigue.
 
 Diagnósticos do protocolo: 20 falha de operação/IO, 21 argumentos ou confirmação
 inválidos, 22 volume ausente, 23 identidade física ou compatibilidade, 24
