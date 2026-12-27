@@ -33,8 +33,8 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
   do mesmo PR. Pushes em `main` e execuções manuais têm grupo próprio e nunca são
   cancelados.
   Reaplicar a label substitui a qualificação anterior daquele PR.
-- **Permissões.** `contents: read` em tudo. Nenhum workflow usa segredos, faz login
-  em registry ou publica imagem.
+- **Permissões.** A CI lê o conteúdo do repositório. O workflow manual de
+  autorização produtiva tem `permissions: {}` e termina em recusa explícita.
 - **Artefatos.** 14 dias para imagem e grants, 30 dias para os demais. Copie as
   evidências de um marco de release antes disso.
 - **IaC.** O Bloco B acrescenta o gate local descrito em [infra/README.md](../infra/README.md).
@@ -125,7 +125,16 @@ depois de um push novo, mas **não** atesta o commit novo.
 | `ef03`, `f07` | O lote correspondente |
 | `browser` | R4 com o Chrome do runner |
 | `valkey` | Overlay P4: TLS, CA, hostname, certificado expirado, ACLs e smoke |
+| `deploy` | C7: artefato OCI único, regressões de interrupção e cenários A, B e C em hosts descartáveis |
 | `all` | Todas |
+
+Antes de o workflow chegar a `main`, a label `qualificacao-deploy` no PR
+seleciona somente `deploy` (D-F3C-R39). Após autorização de publicação e
+acionamento, aplique ou reaplique a label no SHA da revisão incremental e
+registre o link, `pr_head`, `tested_commit` e `tested_tree`. Confira o
+artefato OCI, os grupos de interrupção e os resultados dos três cenários.
+A label `qualificacao-completa` continua selecionando `all` para o SHA
+final de C8.
 
 `tools/ci/consolidate.py` reprova teste não alcançado, repetido ou fora do
 inventário, e qualquer skip que não seja PostgreSQL especializado ou controle do

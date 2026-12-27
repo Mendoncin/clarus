@@ -8,7 +8,7 @@ Estas pendências não fazem parte da aceitação funcional do BK-023 e **não e
 |---|---|---|---|---|
 | OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
 | OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
-| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `5a791b2`**, exigível de novo a cada commit até o merge |
+| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `fe2580a`**, exigível de novo a cada commit até o merge |
 | OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
 
 ## OP-01 — Qualificação operacional D-12
@@ -70,7 +70,22 @@ job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida para `782d68b`**, anterior aos jobs de C2 a C4: [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51365253840), [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51365253696), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51365253920) e [IaC](https://github.com/Mendoncin/clarus/actions/runs/51365253747). Para C2 a C4, os jobs passaram em `5778922`, conforme a [publicação de C2 a C4](bk-024-f3-operacao.md#publicação-de-c2-a-c4). O conteúdo de C5 e C6 exige nova execução.
+**Estado: atendida em `fe2580adc5a1c9f1a49e14e0baa6c42536314a32`** por
+D-F3C-R31, incluindo os sete grupos de `ops-host`. O aceite usa os resultados
+e metadados da CI hospedada no PR #23, com ressalva sobre os bytes dos artefatos.
+[Contratos](https://github.com/Mendoncin/clarus/actions/runs/52053619802),
+[Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52053619845),
+[Perfis](https://github.com/Mendoncin/clarus/actions/runs/52053619808) e
+[IaC](https://github.com/Mendoncin/clarus/actions/runs/52053619906).
+O conteúdo de C7 exige nova execução no SHA publicado.
+
+**Publicações anteriores.** Os checks passaram em `782d68b` e, para C2 a C4,
+em `5778922`. Registros de `782d68b` em
+[Contratos](https://github.com/Mendoncin/clarus/actions/runs/51365253840),
+[Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51365253696),
+[Perfis](https://github.com/Mendoncin/clarus/actions/runs/51365253920) e
+[IaC](https://github.com/Mendoncin/clarus/actions/runs/51365253747).
+[Publicação de C2 a C4](bk-024-f3-operacao.md#publicação-de-c2-a-c4).
 
 **Registro anterior, `5a791b2`** (D-F3C-01). Todos os jobs obrigatórios passaram no PR #23 no conteúdo correspondente, incluindo [IaC](https://github.com/Mendoncin/clarus/actions/runs/51186623189), [Contratos](https://github.com/Mendoncin/clarus/actions/runs/51186623020), [Perfis](https://github.com/Mendoncin/clarus/actions/runs/51186623025) e [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/51186623059). A qualificação complementar mais recente continua sendo a de `711679f`. Detalhes e limitações estão na [qualificação hospedada da IaC](bk-024-f3-iac.md#qualificação-hospedada) e na [qualificação complementar](bk-024-f3-ci.md#qualificação-hospedada).
 

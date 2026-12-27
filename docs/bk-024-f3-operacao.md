@@ -1,12 +1,17 @@
-# BK-024 Fase 3, Bloco C: imagem, stack e operação (C2 a C6)
+# BK-024 Fase 3, Bloco C — imagem, stack, operação e ensaio de deploy
 
 C2 a C4 seguem com o aceite `APPROVED WITH DOCUMENTED LIMITATIONS`.
 A qualificação hospedada da publicação passou no SHA
 `5778922f9ba5069175a3060f4eb217494341d8c9`, com a mesma árvore do merge
 de teste do PR #23. O Bloco C continua aberto e a publicação não autorizou
-merge ou produção. C5 e C6 têm aceite local
-`APPROVED WITH DOCUMENTED LIMITATIONS`, e sua qualificação hospedada é exigida
-no SHA publicado (D-F3C-R30). C7 e C8 não foram iniciados.
+merge ou produção. C5 e C6 têm aceite `APPROVED WITH DOCUMENTED LIMITATIONS`.
+A qualificação hospedada passou no SHA
+`fe2580adc5a1c9f1a49e14e0baa6c42536314a32`, incluindo os sete grupos de
+`ops-host`. Foram conferidos o status, os passos e os metadados pela API.
+O aceite preserva a ressalva sobre os bytes dos artefatos, que ficaram fora da
+verificação (D-F3C-R31). A [OP-03](bk-023-operational-pendencies.md#op-03-corrente-pr-do-bk-024)
+registra as execuções. C7 tem aceite local `APPROVED WITH DOCUMENTED LIMITATIONS`
+(D-F3C-R40). A qualificação hospedada de C7 ainda não foi observada.
 
 Uso, segredos e procedimentos: [ops/README.md](../ops/README.md). Infraestrutura
 e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
@@ -16,8 +21,9 @@ e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 | C2 | Imagem autocontida e contrato candidato `/7` | Aceito localmente e qualificado no SHA publicado. P2-N01 encerrado no escopo abaixo |
 | C3 | Compose, Caddy e Valkey | Aceito localmente e qualificado no SHA publicado |
 | C4 | Segredos, bootstrap do banco, systemd e recuperação | Aceito localmente e qualificado no SHA publicado, inclusive G10 |
-| C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito localmente. RV6-11 e RV6-12 seguem para C8 |
-| C6 | Release, manifesto e operador de deploy | Aceito localmente após a reverificação independente. RV7-01 e RV7-02 seguem para C7 |
+| C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito e qualificado em `fe2580a`. RV6-11 e RV6-12 seguem para C8 |
+| C6 | Release, manifesto e operador de deploy | Aceito após a reverificação independente e qualificado em `fe2580a` |
+| C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceito localmente. Qualificação hospedada pendente. RV9-01 e RV9-02 seguem para C8 |
 
 ## Contrato candidato `/7`
 
@@ -63,6 +69,19 @@ candidato até C8.
 | D-F3C-R28 | Corrigir RV7-01 e RV7-02 no início de C7, antes do ensaio integrado |
 | D-F3C-R29 | Corrigir RV7-03 e criar os cinco commits lógicos recomendados na revisão |
 | D-F3C-R30 | Autorizar push normal para a branch existente e exigir CI hospedada verde no novo SHA |
+| D-F3C-R31 | Aceitar a qualificação hospedada de C5 e C6 em `fe2580a`, com ressalva sobre os bytes dos artefatos hospedados |
+| D-F3C-R32 | Autorizar C7 e tratar RV7-01 e RV7-02 antes do ensaio integrado |
+| D-F3C-R33 | Entregar o workflow de produção desarmado, sem credenciais ou destino real |
+| D-F3C-R34 | Reservar a consolidação, o congelamento e a qualificação complementar final ao C8 |
+| D-F3C-R35 | Remediar o impasse de `handoff` degradado encontrado em RV8-01 |
+| D-F3C-R36 | Ampliar a cobertura de RV8-02 a RV8-04 |
+| D-F3C-R37 | Reservar o GitHub Environment `production` à Fase 4 (RV8-05) e aceitar a ressalva de RV8-06 |
+| D-F3C-R38 | Submeter o delta a reverificação independente incremental |
+| D-F3C-R39 | Exigir a qualificação hospedada específica de `deploy` antes de iniciar C8, após autorização de publicação e acionamento |
+| D-F3C-R40 | Aceitar C7 com limitações documentadas |
+| D-F3C-R41 | Transferir RV9-01 e RV9-02 para C8. RV9-01: verificar a disponibilidade da credencial owner antes de interromper os serviços, sem expor seu conteúdo. RV9-02: documentar e qualificar um procedimento autorizado de reparação de grants, sem correção automática |
+| D-F3C-R42 | Aceitar RV9-03 como informativo e RV9-04 como sanado pela reverificação da árvore final |
+| D-F3C-R43 | Autorizar os três commits lógicos recomendados e o push normal para a branch do PR #23 |
 
 ### Encerramento da revisão
 
@@ -103,7 +122,15 @@ abertos em RC2-07.
 | RC2-08 | Falha transitória no boot deixava a stack parada | Coberto pelas novas tentativas da unidade |
 | RV6-09 | `compose-version` recusava o Compose do pacote do Ubuntu por causa do `~` na versão | Sufixo de build aceito; versões abaixo do mínimo e pré-releases continuam recusadas. Qualificado com `2.40.3+ds1-0ubuntu1~24.04.1` real |
 | RV6-10 | A perda do terminal no smoke deixava o ingress aberto em `deploying` | SIGHUP e SIGTERM fecham o ingress, e a repetição desses sinais depois do primeiro não interrompe o fechamento. Regressão no grupo `operator`. SIGKILL ou queda do host continuam exigindo retomada. Ctrl-C repetido é tratado em RV7-01 |
+| RV7-01 | Um segundo Ctrl-C durante o fechamento podia deixar o ingress aberto em `deploying` | C7 protege o fechamento e registra a prova ou o estado indeterminado em `ingress_stop`. Regressão no grupo `interruptions` |
+| RV7-02 | Uma interrupção após `completed` podia deixar a stack sem supervisor | C7 persiste `handoff` e só confirma o deploy após a adoção pelo systemd |
 | RV7-03 | Os registros não traziam as decisões recentes e citavam cinco grupos de `ops-host` | Documentos atualizados por D-F3C-R29 |
+| RV8-01 | Um plano em `handoff` não tinha saída quando os contêineres paravam | `recover-handoff`, com autorização explícita e a mesma release. Aceito com as limitações de RV9-01 e RV9-02 |
+| RV8-02 | Três proteções de C7 não tinham teste que detectasse sua remoção | Cada remoção isolada é detectada pela asserção correspondente |
+| RV8-03 | O ensaio não verificava o isolamento entre instituições | Dados distintos, resposta dependente do RAG e recusas cruzadas em A, B e C |
+| RV8-04 | O ensaio não reiniciava o Docker durante o deploy | Reinício real durante o smoke no grupo `interruptions` |
+| RV8-06 | A evidência original de A e C reunia tentativas e retomadas | Ressalva aceita em D-F3C-R37. Os três cenários passaram desde zero nas duas revisões |
+| RV9-04 | Parte dos logs da remediação veio de uma versão intermediária de `deployment-host.py` | Sanado pela reverificação da árvore final (D-F3C-R42) |
 | RC3-01 | `ops-lab.py` dependia do Compose 5 e falharia com a versão do runner | Declaração de `env_file` conferida no arquivo de produção. Ensaio completo aprovado com Compose 2.38.2 e 5.8.1 |
 
 ### Abertos
@@ -117,9 +144,11 @@ Os itens desta tabela continuam abertos.
 | RC2-07 | Se os digests OCI divergirem, os jobs mostram a camada, não o arquivo. A imagem do BuildKit não está fixada | Continua aberto após o encerramento limitado de P2-N01 |
 | RV6-11 | Uma mudança na origem durante a cópia de documentos descarta a geração, sem nova tentativa até a execução diária seguinte | **C8**, antes de ativar o timer de backup (D-F3C-R23 e R25) |
 | RV6-12 | O estado local da cópia guarda um inventário privado por execução e não tem poda | **C8**, antes de ativar o timer de backup (D-F3C-R24 e R25) |
-| RV7-01 | Um segundo Ctrl-C durante o smoke interrompe o fechamento do ingress, que fica aberto com o plano em `deploying` | **Início de C7**, antes do ensaio integrado (D-F3C-R28). Até lá, vale a [limitação](#limitações-operacionais-aceitas) |
-| RV7-02 | Um sinal entre a gravação de `completed` e o pedido de partida da unidade deixa a stack no ar sem supervisor. `resume` responde que não há operação pendente | **Início de C7**, antes do ensaio integrado (D-F3C-R28). Até lá, vale a [limitação](#limitações-operacionais-aceitas) |
 | RC3-03 | A conferência textual de `env_file` em `ops-lab.py` aceitaria um segundo documento YAML ou um bloco homônimo antes de `services`. Nenhum dos dois existe hoje | **C8** |
+| RV8-05 | O workflow de produção não usa o GitHub Environment `production` | **Fase 4** (D-F3C-R37) |
+| RV9-01 | `recover-handoff` só lê a credencial owner depois de parar a stack. Sem ela, os serviços restantes caem antes da recusa | **C8** (D-F3C-R41) |
+| RV9-02 | Com grants divergentes em `handoff`, `recover-handoff` e `maintenance.py grants` recusam, e nenhum comando fornecido repara os privilégios | **C8** (D-F3C-R41) |
+| RV9-03 | `ingress_stop` permanece `UNKNOWN` no plano concluído | Aceito como informativo (D-F3C-R42). Não altera as decisões do operador |
 
 ## Limitações operacionais aceitas
 
@@ -133,13 +162,13 @@ Os itens desta tabela continuam abertos.
 - **`systemctl stop` pode devolver 0** com parada incompleta ou desconhecida.
 - **Contenção com a API fora do ar.** Se outra operação já detém a trava quando a
   API cai, a recuperação é adiada e o ingress pode continuar ativo.
-- **Ctrl-C repetido no smoke (RV7-01).** Pressione uma vez e aguarde o término do
-  operador. Se o ingress ficar aberto em `deploying`, use `resume`, que começa
-  por uma nova parada comprovada.
-- **Interrupção no fim do deploy (RV7-02).** Se o operador informar interrupção e
-  o plano estiver em `completed`, confira `systemctl is-active clarus-stack`. Com
-  a unidade inativa, use `systemctl start clarus-stack`: ela assume os contêineres
-  se as identidades e a saúde conferirem.
+- Em C7, consulte `ingress_stop` depois de uma interrupção e use `resume` com
+  o mesmo destino. Em `handoff`, a retomada confirma a adoção dos mesmos seis
+  contêineres, conforme o [procedimento do operador](../ops/deploy/README.md).
+- **`handoff` sem supervisor.** Com o daemon sem resposta ou SIGKILL no smoke, o
+  ingress pode continuar atendendo até uma intervenção autorizada.
+- **`recover-handoff` não troca de release.** Se ela não passar no smoke, o plano
+  fica em `handoff`. Não há rollback nem restauração automáticos.
 - Após `systemctl stop docker`, iniciar só o Docker não traz a stack de volta.
 - Se `maintenance.py` for morto à força, a trava é liberada com o contêiner
   possivelmente ativo. A inspeção é manual.
@@ -176,25 +205,59 @@ reais em hosts locais descartáveis, os 379 testes de contratos e de política d
 CI e os gates G9, G10, G11, G13, G15 e G16. G1 a G8 foram mantidos por
 identidade das entradas. O esgotamento das seis partidas foi aceito como
 evidência herdada. SSM, S3, snapshot do RDS, EBS, canal de evidências e driver
-de log foram simulados. O resultado é local: a execução hospedada no SHA
-publicado é conferida à parte.
+de log foram simulados. O aceite hospedado de R31 se aplica à publicação de
+C5 e C6.
 
 ## Pendências
 
 ### C7
 
-A aprovação independente exigida por D-F3C-R18 foi obtida. O início depende da
-qualificação hospedada de C5 e C6 e de autorização própria.
+R32 autorizou as duas remediações e o ensaio N-1 → N nos cenários A, B e C.
+O workflow `Qualification` seleciona `deploy` manualmente e inclui os
+cenários em `all`, também acionado pela label `qualificacao-completa`
+(D-F3C-10). A execução complementar que vale para encerramento fica no SHA
+final de C8. R33 mantém o workflow produtivo restrito à validação manual
+em `main`, seguida de recusa explícita. A Fase 4 tem autorização própria.
 
-1. Corrigir RV7-01 e RV7-02 (D-F3C-R28).
-2. Ensaio integrado N-1 → N, incluindo os cenários A, B e C da pré-análise.
-3. Workflow de produção, sob autorização própria.
+A revisão independente deu `CHANGES REQUIRED` para C7.1 e para o
+consolidado, e `APPROVED WITH DOCUMENTED LIMITATIONS` para C7.2 e C7.3.
+Em RV8-06, a evidência original de A e C reúne tentativas e retomadas
+nos mesmos hosts. O revisor executou A, B e C continuamente desde zero
+em hosts separados e registrou os três resultados positivos.
+
+R35 autoriza `recover-handoff` para restabelecer a mesma release instalada
+quando os contêineres anteriores já não permitem adoção. A partida normal
+da unidade conserva sua política de recuperação e seus limites. R37 mantém
+o GitHub Environment `production` reservado à Fase 4. O gate hospedado de
+R39 usa a label `qualificacao-deploy` no PR, conforme a
+[política da CI](bk-024-f3-ci.md#suítes).
+
+A reverificação independente de 27/12/2026 deu `APPROVED WITH DOCUMENTED
+LIMITATIONS` a C7, ratificado por D-F3C-R40. Ela reproduziu, em hosts systemd
+locais e descartáveis:
+
+- a recuperação após queda da API, reinício do Docker e reinício do host, com
+  cortes durante a própria recuperação;
+- os três mutantes de RV8-02 e o reinício do Docker durante o smoke;
+- A, B e C desde zero, com isolamento institucional;
+- os 392 testes de contratos e de política da CI.
+
+G11, parte de G9 e seis grupos de host de G10 foram mantidos por identidade das
+entradas. O reinício do host é de laboratório e não qualifica EC2. A suíte
+`deploy` hospedada não inclui esse caso.
+
+Antes de iniciar C8 faltam a publicação com os checks do PR verdes e a suíte
+`deploy` hospedada de R39, com autorização própria.
 
 ### C8
 
 - Corrigir RV6-11 e RV6-12 em pacote complementar de C5, antes de ativar o timer
   de backup (D-F3C-R23 a R25).
-- Corrigir RC3-03 e decidir o congelamento do `/7`.
+- Tratar RV9-01 e RV9-02 conforme D-F3C-R41.
+- Corrigir RC3-03.
+- Atualizar a documentação dos sete grupos de `ops-host`.
+- Decidir o congelamento do `/7`.
+- Executar a qualificação complementar no SHA final.
 
 ### CI hospedada, antes do merge
 
@@ -206,4 +269,5 @@ qualificação hospedada de C5 e C6 e de autorização própria.
 
 EBS, SSM, KMS, IAM, IMDS, RDS e CloudWatch reais (inclui R-08); DNS e ACME;
 registry; capacidade em 4 GiB; latência do AOF em EBS; indisponibilidade durante a
-recuperação e tempos de parada sob carga; RV-05 e RV2-04 antes do primeiro `apply`.
+recuperação e tempos de parada sob carga; RV-05 e RV2-04 antes do primeiro `apply`; GitHub
+Environment `production` (RV8-05).
