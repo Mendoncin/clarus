@@ -13,9 +13,18 @@ contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 | `bk023-systemic.yml` | `r2`, `r3` | — | Sim | Sim |
 | `ci-gates.yml` | `static`: Ruff, formatação, espaços no delta, política da CI | Sim | Sim | Sim |
 | `ci-gates.yml` | `migrations`, `image`, `grants` | — | Sim | Sim |
-| `ci-gates.yml` | `ops`, `ops-host` (cinco grupos), `repro-a`, `repro-b`, `repro-compare` (Bloco C) | — | Sim | Sim |
+| `ci-gates.yml` | `ops`, `ops-host` (sete grupos), `repro-a`, `repro-b`, `repro-compare` (Bloco C) | — | Sim | Sim |
 | `iac.yml` | `validate` (Bloco B) | Sim | Sim | Sim |
 | `qualification.yml` | lotes, `browser`, `valkey` | — | — | Sim |
+
+Em C5 e C6, `ops` passa a exercitar a máquina de estados, as falhas de
+backup, o manifesto e a restauração coordenada em PostgreSQL e Moto.
+`repro-a` importa a imagem OCI que construiu e verifica o bundle com o
+inventário efetivo de migrations dessa imagem. `repro-compare` compara
+os digests dos builds independentes. Os grupos `operator` e
+`contention` de `ops-host` executam o operador real e a disputa longa da
+trava em hosts descartáveis. Esses acréscimos precisam de execução
+hospedada no SHA da entrega.
 
 `backend/tests/test_ci_policy.py` verifica esta matriz, os pins, as permissões, a
 concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o teste.

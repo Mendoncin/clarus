@@ -1,10 +1,10 @@
-# Operação do Clarus (C2–C4)
+# Operação do Clarus (C2–C6)
 
 A configuração deste diretório pressupõe o host e o protocolo de volume aprovados em C1. A instalação e a ativação no host definitivo dependem da Fase 4. A imagem da aplicação é a candidata do contrato BK-024/7.
 
 ## Arquivos e configuração
 
-Instale as fontes de `ops/` em `/opt/clarus-ops/`, sob propriedade do root. Instale também `deploy/postgres/grants.sql` e `deploy/postgres/defaults.sql` no subdiretório `postgres/`, preservando seus hashes do contrato. Instale `systemd/clarus-stack.service` no diretório de unidades do systemd, com os três executáveis de `systemd/` (`stack`, `prepare` e `check-phase`) no mesmo caminho. A unidade é habilitada pelo operador após a preparação inicial do ambiente. O mecanismo de instalação e promoção de versões completas pertence às etapas posteriores.
+Instale as fontes de `ops/` em `/opt/clarus-ops/`, sob propriedade do root. Instale também `deploy/postgres/grants.sql` e `deploy/postgres/defaults.sql` no subdiretório `postgres/`, preservando seus hashes do contrato. Instale `systemd/clarus-stack.service` no diretório de unidades do systemd, com `stack`, `prepare`, `check-phase` e `compose-version` sob `/opt/clarus-ops/systemd/`. A unidade é habilitada pelo operador após a preparação inicial do ambiente. O bundle e a promoção coordenada são descritos no [operador de deploy](deploy/README.md). O host exige Docker Compose 2.30.0 ou posterior para `env_file.format: raw`; `prepare` e o operador conferem a versão, e aceitam também o pacote `docker-compose-v2` do Ubuntu a partir desse mínimo.
 
 O arquivo `/etc/clarus/stack.env` é um EnvironmentFile do systemd e contém somente configuração de implantação. Deve ser de propriedade do root, com modo 0600. Campos obrigatórios:
 
@@ -54,7 +54,7 @@ O bootstrap verifica a sessão TLS, cria os roles de owner e app se ausentes, re
 
 ## Inicialização e parada
 
-A unidade depende de `clarus-data.service` e `docker.service`, nessa ordem (drop-in de C1). Revalida o volume com o comando de montagem de C1 e mountpoint. O estado futuro de deploy é lido de `/srv/clarus/deploy/plan.json`. A ausência do plano permite a primeira instalação já preparada; um plano existente só permite início automático quando seu campo phase é completed. JSON inválido, symlink ou outra fase recusam a inicialização. A máquina de estados completa será entregue no pacote próprio.
+A unidade depende de `clarus-data.service` e `docker.service`, nessa ordem (drop-in de C1). Revalida o volume com o comando de montagem de C1 e mountpoint. O estado do deploy é lido de `/srv/clarus/deploy/plan.json`. A ausência do plano permite a primeira instalação já preparada; um plano existente só permite início automático quando seu campo phase é completed. JSON inválido, symlink ou outra fase recusam a inicialização. Uma execução concluída referencia a release ativa por hash. O supervisor verifica os arquivos dessa instalação antes de usá-los.
 
 A preparação valida configuração, rede AWS, imagens, CA, segredos e estáticos. A unidade recusa Docker com live-restore habilitado. Inicializa broker e cache, exige healthcheck, roda readiness com a identidade de API, sobe worker, reconciliador, API e, por último, Caddy. As operações deste pacote não contêm comandos de formatação ou adoção de volumes.
 
@@ -66,7 +66,7 @@ A preparação valida configuração, rede AWS, imagens, CA, segredos e estátic
 | `systemd/stack run` | Processo principal da unidade. Parte a stack, observa os seis contêineres a cada 5 s e termina com o motivo quando algum deixa de executar. Não tenta de novo |
 | systemd | Única política de recuperação. Fecha a stack, espera 30 s e repete a partida completa, com volume, fase, segredos, dependências e readiness |
 | Supervisor do worker | Continua recuperando o processo Celery dentro do próprio contêiner |
-| Operador e futuro C6 | Migrations, grants, retomada de deploy e nova partida depois do limite de tentativas |
+| Operador de deploy | Migrations, grants, retomada de deploy e nova partida depois do limite de tentativas |
 
 | Situação | Resultado |
 |---|---|
@@ -74,11 +74,11 @@ A preparação valida configuração, rede AWS, imagens, CA, segredos e estátic
 | Contêiner `unhealthy`, mas em execução | Só diagnóstico no journal e em `systemctl status`. Reiniciar não corrige uma dependência e fecharia o ingress |
 | Falha de volume, segredos, dependência ou readiness | Limpeza e nova tentativa |
 | `phase` diferente de `completed` | Saída 78: tudo permanece fechado, sem novas tentativas |
-| Trava em uso | A recuperação é adiada enquanto a operação durar. Uma partida espera até 240 s |
+| Trava em uso | Cada partida aguarda até 240 s. O systemd repete uma falha por contenção dentro do limite de seis partidas em duas horas. A tentativa recusada preserva a operação concorrente. Com a trava ocupada sem interrupção, as seis partidas terminam em cerca de 27 minutos e vale o procedimento de **Limite** |
 | `systemctl stop` | Parada ordenada, sem reinício |
 | Reinício ou queda do daemon | A unidade é reiniciada com o Docker. Se o Docker não voltar, valem as mesmas tentativas |
 
-**Limite.** São seis partidas em duas horas, somando falhas, reinícios do Docker e partidas manuais. Depois disso a unidade fica em `failed`, com a stack fechada. Corrija a causa e execute `systemctl reset-failed clarus-stack` seguido de `systemctl start clarus-stack`. O motivo de cada tentativa está em `journalctl -u clarus-stack`.
+**Limite.** São seis partidas em duas horas, somando falhas, reinícios do Docker e partidas manuais. Depois disso a unidade fica em `failed`, com a stack fechada. O retorno depende da [recuperação manual](#recuperação-manual-após-o-limite). O motivo de cada tentativa está em `journalctl -u clarus-stack`.
 
 ### Parada
 
@@ -92,11 +92,66 @@ A ordem é Caddy, API (150 s), reconciliador (70 s), worker (165 s), cache e bro
 
 Nos dois últimos casos a unidade termina em `failed`. `systemctl stop` pode devolver 0 mesmo assim, portanto confira `systemctl is-failed clarus-stack`. A partida seguinte refaz a parada e só continua com confirmação. São removidos os contêineres dos seis serviços; redes, dados persistentes e contêineres de manutenção não são tocados.
 
+### Recuperação manual após o limite
+
+A D-F3C-R22 aceita que a recuperação automática termine depois de seis
+partidas em duas horas. Liberar a trava ou corrigir a causa não religa a
+stack. O operador autorizado do host segue esta ordem, como root:
+
+1. **Confirme o limite.** `systemctl is-failed clarus-stack` responde `failed`
+   e `journalctl -u clarus-stack` mostra `Start request repeated too quickly`.
+   O campo `Result` do systemd conserva a última falha, por exemplo
+   `exit-code`, e não identifica o limite sozinho.
+2. **Encontre a causa** nas mensagens `Clarus stack:` do journal e em
+   `ops/diagnose`. A mensagem `another operation holds the lock` indica
+   contenção.
+3. **Trate a trava.** `lslocks -o PID,COMMAND,PATH` mostra quem mantém
+   `/run/clarus-operation.lock`. Identifique a operação e espere seu término, ou encerre-a pelo
+   procedimento dela. Nunca apague o arquivo: outra partida criaria um arquivo
+   novo e as duas operações rodariam juntas. Confirme a liberação com
+   `flock -n /run/clarus-operation.lock true`, que deve sair com 0.
+4. **Confirme a fase.** `/opt/clarus-ops/systemd/check-phase` deve sair com 0.
+   Se houver deploy pendente, pare aqui e use `resume` ou `cancel` no
+   [operador de deploy](deploy/README.md).
+5. **Confirme a parada.** `/opt/clarus-ops/systemd/stack stop` deve sair com 0.
+   Com 3, 4 ou 78, não prossiga: a parada está incompleta, é desconhecida ou
+   a trava voltou a ser ocupada.
+6. **Religue.** Execute `systemctl reset-failed clarus-stack` e depois
+   `systemctl start clarus-stack`. O `reset-failed` zera a contagem e autoriza
+   outras seis partidas, portanto use-o uma vez, com a causa corrigida.
+7. **Verifique** com `systemctl is-active clarus-stack` e `ops/diagnose`, e
+   registre a causa, o horário e quem autorizou.
+
+Não aumente `StartLimitBurst`, não reduza `StartLimitIntervalSec` e não inicie
+contêineres pelo Docker para contornar o limite.
+
 ### Premissas do daemon e contrato com C6
 
 O daemon deve operar com `live-restore` desabilitado, sob a unidade `docker.service` da distribuição (`Restart=always`, `KillMode=process`) e com o drop-in de C1. Enquanto um daemon caído não volta, os contêineres e as regras de rede existentes podem continuar ativos: nenhum supervisor consegue fechá-los sem ele.
 
-O operador de deploy deve parar a unidade com `systemctl stop` antes de alterar a stack, manter a trava durante a operação e gravar a fase no plano. `stack start` e `stack stop` são os passos reutilizáveis; eles não consultam a fase nem adquirem a trava. A supervisão volta com `systemctl start`, depois de `completed` e da liberação da trava.
+O operador de deploy mantém a trava durante a janela e fecha o runtime
+antes de solicitar a parada da unidade. O `ExecStopPost` de uma invocação
+autorizada mantém a parada pendente enquanto outra operação possui a trava
+e o runtime está presente. A limpeza respeita o orçamento normal depois de
+obter a trava. A unidade pode confirmar uma stack já removida mediante
+consulta bem-sucedida ao Docker. O operador confirma a parada
+separadamente, inclusive se o systemd tiver devolvido sucesso. Depois das verificações e da
+conclusão, solicita ao systemd que assuma os contêineres verificados.
+
+## Backup, rotinas e diagnóstico
+
+Instale a [cópia diária](backup/README.md) no executor independente e
+use a política de [timers e governança](timers/README.md).
+Execute `ops/diagnose` no host com `CLARUS_ENV` e `PUBLIC_HOST` da
+instalação. O comando devolve estados e contagens redigidos em JSON,
+incluindo componentes saudáveis, degradados, indisponíveis ou
+indeterminados. A sonda de readiness do diagnóstico só lê vínculos e
+estado das dependências e envia PING para broker/cache. A sonda completa
+de deploy também testa a escrita controlada de cache. O resumo do último
+backup vem de exportação autenticada do verificador para
+`/var/lib/clarus-backup-evidence/last-completed.json`; ausência, expiração ou
+ambiente divergente aparecem no diagnóstico. Não envie o inventário
+privado ao host para preencher esse resumo.
 
 ## Qualificação
 

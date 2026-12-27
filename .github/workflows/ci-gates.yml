@@ -131,6 +131,15 @@ jobs:
         run: python3 tools/ci/ops-imds.py
       - name: Exercise the unit decisions with fixtures in the system manager
         run: sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/stack-units.py --hosted
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Install the hashed storage-test lock
+        run: bash tools/ci/venv.sh requirements-p5-test.lock "$RUNNER_TEMP/recovery-venv"
+      - name: Exercise backup, release validation and deploy failure boundaries
+        run: python tools/ci/c5c6.py
+      - name: Restore PostgreSQL and the associated document generation
+        run: bash tools/ci/c5-restore.sh
   ops-host:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
@@ -138,7 +147,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [entries, services, dependencies, daemon, shutdown]
+        group: [entries, services, dependencies, daemon, shutdown, operator, contention]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,7 +157,9 @@ jobs:
       - name: Run the shipped entry points and unit on this disposable host
         env:
           GROUP: ${{ matrix.group }}
-        run: sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/ops-host.py clarus:ci "$GROUP"
+        run: |
+          case "$GROUP" in operator|contention) script=deployment-host.py ;; *) script=ops-host.py ;; esac
+          sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 -B "tools/ci/$script" clarus:ci "$GROUP"
   repro-a:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
@@ -161,6 +172,10 @@ jobs:
           persist-credentials: false
       - id: build
         run: bash tools/ci/repro-image.sh
+      - name: Build and verify the unpublished bundle from the OCI image
+        env:
+          IMAGE: ${{ steps.build.outputs.digest }}
+        run: bash tools/ci/repro-bundle.sh "$IMAGE"
   repro-b:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
