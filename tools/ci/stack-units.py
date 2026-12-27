@@ -5,6 +5,7 @@ points. This one needs neither Docker nor root and uses its own unit names.
 """
 
 import argparse
+import fcntl
 import json
 import os
 import subprocess
@@ -116,8 +117,9 @@ def qualify(tmp, system):
         ),
     )
     guard = script(tmp / "guard", f"#!/bin/sh\ntest -e {tmp}/validated\n")
+    (tmp / "systemd").mkdir()
     script(
-        tmp / "prepare",
+        tmp / "systemd/prepare",
         f"#!/bin/sh\necho prepare >> {tmp}/events\ntest ! -e {tmp}/prepare-failure\n",
     )
     script(tmp / "docker", DOCKER.format(tmp=str(tmp)))
@@ -132,9 +134,14 @@ def qualify(tmp, system):
             {
                 "/run/clarus/live": f"{tmp}/live",
                 "/run/clarus-operation.lock": f"{tmp}/lock",
+                "/srv/clarus/deploy/plan.json": str(plan),
+                "/usr/local/sbin/clarus-mount-data": guard,
+                '["/usr/bin/mountpoint", "-q", "/srv/clarus"]': f"[{guard!r}]",
+                "/opt/clarus-ops/compose.yaml": str(tmp / "compose.yaml"),
                 "STOP_BUDGET = 480": "STOP_BUDGET = 6",
                 "PROBE_TIMEOUT = 5": "PROBE_TIMEOUT = 1",
                 "WATCH_INTERVAL = 5": "WATCH_INTERVAL = 0.5",
+                "LOCK_WAIT = 240": "LOCK_WAIT = 2",
             },
         ),
     )
@@ -143,8 +150,6 @@ def qualify(tmp, system):
         {
             "clarus-data.service": volume,
             "docker.service": daemon,
-            "/usr/local/sbin/clarus-mount-data": guard,
-            "/usr/bin/mountpoint -q /srv/clarus": guard,
             "/opt/clarus-ops/systemd/stack": f"{tmp}/stack",
             "/opt/clarus-ops": str(tmp),
             "/etc/clarus/stack.env": f"{tmp}/env",
@@ -178,10 +183,38 @@ def qualify(tmp, system):
         assert show("ExecMainStatus") == "78" and show("NRestarts") == "0"
         plan.write_text(json.dumps({"phase": "completed"}))
 
+        # A refused invocation reaches ExecStopPost while the deployment
+        # holds the same lock. Neither its containers nor runtime are ours.
+        runtime_generation = runtime / prefix / "authorized-generation"
+        plan.write_text(json.dumps({"phase": "deploying"}))
+        with (tmp / "lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            for service in (
+                "api",
+                "worker",
+                "reconciler",
+                "broker",
+                "cache",
+                "ingress",
+            ):
+                (tmp / "running" / service).touch()
+            runtime_generation.touch()
+            start_failure()
+            assert not events() and len(list((tmp / "running").iterdir())) == 6
+            assert runtime_generation.is_file() and show("ExecMainStatus") == "1"
+        start_failure()
+        assert not events() and len(list((tmp / "running").iterdir())) == 6
+        assert runtime_generation.is_file() and show("ExecMainStatus") == "78"
+        plan.write_text(json.dumps({"phase": "completed"}))
+        for item in (tmp / "running").iterdir():
+            item.unlink()
+        runtime_generation.unlink()
+
         (tmp / "prepare-failure").touch()
         start_failure()
         until(lambda: show("ActiveState") == "failed", "bounded attempts")
-        assert events(clear=True) == ["prepare"] * 3
+        attempts = events(clear=True)
+        assert attempts == ["prepare"] * 3, attempts
         (tmp / "prepare-failure").unlink()
         time.sleep(2)
         assert not events() and show("ActiveState") == "failed"
@@ -237,6 +270,7 @@ def qualify(tmp, system):
     finally:
         for key in fixtures:
             control("stop", key, check=False)
+            control("clean", "--what=runtime", key, check=False)
             control("reset-failed", key, check=False)
             (units / key).unlink()
         control("daemon-reload")

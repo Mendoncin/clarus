@@ -65,16 +65,18 @@ with tempfile.TemporaryDirectory() as directory:
             command = args[0]
             assert command[-1] == service or action == "verify_only"
             assert password not in command
-            assert command[:7] == [
+            assert command[:10] == [
                 "docker",
                 "compose",
                 "-f",
                 "/opt/clarus-ops/compose.yaml",
                 "run",
+                "--pull",
+                "never",
                 "--rm",
                 "--no-deps",
+                "-T",
             ]
-            assert command[7] == "-T"
             assert (runtime / f"{service}.env").is_file()
             assert len(list(runtime.iterdir())) == 1
             assert (runtime / f"{service}.env").stat().st_mode & 0o777 == 0o600

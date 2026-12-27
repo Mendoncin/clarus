@@ -12,8 +12,8 @@ CONFIG = Path(__file__).with_name("valkey.conf")
 CONNECT = "ping client|setinfo client|setname"
 PUBLISH = f"{CONNECT} lpush sadd smembers llen multi exec discard"
 CONSUME = (
-    "brpop rpop rpush srem watch unwatch hset hget hdel "
-    "zadd zrem zrevrangebyscore set get del exists pexpire evalsha script|load "
+    "brpop rpop rpush srem watch unwatch hset hget hdel hlen "
+    "zadd zrem zcard zrevrangebyscore set get del exists pexpire evalsha script|load "
     "subscribe unsubscribe psubscribe punsubscribe publish"
 )
 CACHE = f"{CONNECT} get set mget mset exists incrby expire del multi exec discard"

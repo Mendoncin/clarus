@@ -7,16 +7,21 @@ whole coordinated start. Migrations, grants and deployment steps are not here.
 """
 
 import fcntl
+import json
 import os
+import re
+import runpy
 import socket
 import subprocess
 import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from shutil import rmtree
 
 HERE = Path(__file__).resolve().parent
 COMPOSE = ["docker", "compose", "-f", "/opt/clarus-ops/compose.yaml"]
+PLAN = Path("/srv/clarus/deploy/plan.json")
 PROJECT = "clarus"
 LIVE = Path("/run/clarus/live")
 # Held by any operation that must not overlap a start or a recovery.
@@ -155,6 +160,41 @@ def stop():
     return STOPPED
 
 
+def compose(*args):
+    subprocess.run([*COMPOSE, *args], check=True, stdin=subprocess.DEVNULL)
+
+
+def compose_command():
+    return list(COMPOSE)
+
+
+def release_environment():
+    """Select the installed release only after the automatic-start guard."""
+    if not PLAN.exists():
+        return {}
+    state = json.loads(PLAN.read_bytes())
+    active = state.get("active")
+    if active is None:
+        return {}
+    release = active["manifest_sha256"]
+    digest = active["image"]
+    if not re.fullmatch(r"[0-9a-f]{64}", release) or not re.fullmatch(
+        r"sha256:[0-9a-f]{64}", digest
+    ):
+        raise RuntimeError("invalid active release reference")
+    root = PLAN.parent / "releases" / release / "ops"
+    artifact = runpy.run_path(str(HERE.parent / "deploy/artifact.py"))
+    artifact["verify_files"](active["files"], root.parent)
+    os.environ["APP_SHA256"] = digest[7:]
+    COMPOSE[-1] = str(root / "compose.yaml")
+    return state
+
+
+def prepare():
+    root = Path(COMPOSE[-1]).parent
+    subprocess.run([root / "systemd/prepare"], cwd=root, check=True)
+
+
 def start():
     for service in ("api", "worker", "reconciler"):
         if not (LIVE / f"{service}.env").stat().st_size:
@@ -162,9 +202,6 @@ def start():
     # An earlier stop may have ended without evidence. Never start over it.
     if stop() != STOPPED:
         raise RuntimeError("previous containers are not confirmed as stopped")
-
-    def compose(*args):
-        subprocess.run([*COMPOSE, *args], check=True, stdin=subprocess.DEVNULL)
 
     compose("up", "-d", "--wait", "broker", "cache")
     compose("run", "--rm", "--no-deps", "-T", "api", "python", "manage.py", "readiness")
@@ -264,21 +301,91 @@ def watch():
         describe("recovery deferred, another operation holds the lock, " + reason)
 
 
+def invocation_file():
+    return LIVE.parent / "stack-invocation"
+
+
+def clear_generations():
+    if LIVE.is_symlink():
+        LIVE.unlink()
+    for path in LIVE.parent.glob("generation.*"):
+        if path.is_dir() and not path.is_symlink():
+            rmtree(path)
+
+
+def unit_stop():
+    invocation = os.environ.get("INVOCATION_ID")
+    path = invocation_file()
+    if not invocation or not path.is_file() or path.read_text() != invocation:
+        return STOPPED
+    waiting = False
+    while True:
+        with operation() as owned:
+            if owned:
+                if path.read_text() != invocation:
+                    return STOPPED
+                path.unlink()
+                result = stop()
+                if result == STOPPED:
+                    clear_generations()
+                return result
+        # A deploy holding the lock can close and remove the runtime first.
+        # Acknowledge only an empty Docker project, including one-offs and
+        # stopped containers. Do not touch that invocation's generation.
+        try:
+            if not any(containers(service, "-a") for service in STOP_ORDER):
+                return STOPPED
+        except Unavailable:
+            pass
+        if not waiting:
+            report("unit shutdown waiting for the operation lock")
+            waiting = True
+        # Keep systemd's stop job pending until ownership can be proved.
+        # Once acquired, the normal Docker shutdown budget still applies.
+        notify(
+            "EXTEND_TIMEOUT_USEC=520000000\nSTATUS=Waiting for the operation lock to stop"
+        )
+        time.sleep(2)
+
+
+def handed_off(state):
+    expected = state.get("handoff")
+    if not isinstance(expected, dict) or set(expected) != set(STOP_ORDER):
+        return False
+    if not all(containers(service) == [expected[service]] for service in STOP_ORDER):
+        return False
+    down, unhealthy = observe()
+    return not down and not unhealthy
+
+
 def run():
     with operation(wait=LOCK_WAIT) as owned:
         if not owned:
             report("start refused, another operation holds the lock")
             return FAILED
-        if subprocess.run([HERE / "check-phase"]).returncode:
-            return REFUSED
         try:
+            subprocess.run(["/usr/local/sbin/clarus-mount-data"], check=True)
+            subprocess.run(["/usr/bin/mountpoint", "-q", "/srv/clarus"], check=True)
+            if subprocess.run([HERE / "check-phase"]).returncode:
+                return REFUSED
+            invocation = os.environ.get("INVOCATION_ID")
+            if invocation:
+                invocation_file().write_text(invocation)
             require_daemon()
-            subprocess.run([HERE / "prepare"], check=True)
-            start()
+            state = release_environment()
+            if not handed_off(state):
+                prepare()
+                start()
         except Unavailable:
             report("start failed: the Docker daemon does not answer")
             return FAILED
-        except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            KeyError,
+            subprocess.CalledProcessError,
+        ) as error:
             report(f"start failed: {error}")
             return FAILED
         notify("READY=1")
@@ -287,9 +394,20 @@ def run():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in {"run", "start", "stop"}:
-        sys.exit("usage: stack run|start|stop")
-    if sys.argv[1] == "start":
-        start()
-    else:
-        sys.exit({"run": run, "stop": stop}[sys.argv[1]]())
+    if sys.argv[1:] == ["run"]:
+        sys.exit(run())
+    if sys.argv[1:] == ["unit-stop"]:
+        sys.exit(unit_stop())
+    if sys.argv[1:] == ["stop"]:
+        with operation() as owned:
+            if not owned:
+                sys.exit(REFUSED)
+            sys.exit(stop())
+    if sys.argv[1:] == ["start"]:
+        with operation() as owned:
+            if not owned or subprocess.run([HERE / "check-phase"]).returncode:
+                sys.exit(REFUSED)
+            release_environment()
+            start()
+            sys.exit(0)
+    sys.exit("usage: stack run|start|stop|unit-stop")

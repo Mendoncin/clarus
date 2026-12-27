@@ -234,11 +234,20 @@ def main(tmp, net, image):
     path.write_text(json.dumps(model))
     cmd = ["docker", "compose", "-f", str(path)]
     stack = tmp / "stack"
+    phase = tmp / "check-phase"
+    phase.write_text(
+        (ROOT / "ops/systemd/check-phase")
+        .read_text()
+        .replace("/srv/clarus/deploy/plan.json", str(tmp / "absent-plan.json"))
+    )
+    phase.chmod(0o700)
     stack.write_text(
         (ROOT / "ops/systemd/stack")
         .read_text()
         .replace("/opt/clarus-ops/compose.yaml", str(path))
         .replace("/run/clarus/live", str(stage))
+        .replace("/run/clarus-operation.lock", str(tmp / "operation.lock"))
+        .replace("/srv/clarus/deploy/plan.json", str(tmp / "absent-plan.json"))
         .replace('PROJECT = "clarus"', f'PROJECT = "{net}"')
     )
     run(

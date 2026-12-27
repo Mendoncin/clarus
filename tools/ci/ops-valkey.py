@@ -65,11 +65,17 @@ else:
     with rejected(redis.exceptions.NoPermissionError):
         cache.set("clarus:broker:foreign", "lab")
     if broker.connection_pool.connection_kwargs["username"] == "worker":
+        assert broker.hlen("clarus:broker:unacked") >= 0
+        assert broker.zcard("clarus:broker:unacked_index") >= 0
         with broker.lock("clarus:broker:lab-lock", timeout=10, blocking_timeout=2):
             assert broker.exists("clarus:broker:lab-lock")
         assert not broker.exists("clarus:broker:lab-lock")
         print("Worker TLS, ACL and lock verified")
     else:
+        with rejected(redis.exceptions.NoPermissionError):
+            broker.hlen("clarus:broker:unacked")
+        with rejected(redis.exceptions.NoPermissionError):
+            broker.zcard("clarus:broker:unacked_index")
         with rejected(redis.exceptions.NoPermissionError):
             broker.get("clarus:broker:lab")
         assert broker.lpush("clarus:broker:lab", "lab") == 1

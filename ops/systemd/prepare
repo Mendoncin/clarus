@@ -1,10 +1,12 @@
 #!/bin/bash
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 umask 077
 fail() {
     echo "Clarus preparation: $1" >&2
     exit 1
 }
+./systemd/compose-version
 [[ $(findmnt -n -o FSTYPE -T /run/clarus) == tmpfs ]] || fail "runtime directory must be tmpfs"
 python3 -c 'import json,os; assert json.load(open("/srv/clarus/.clarus-volume-v1"))["environment"] == os.environ["CLARUS_ENV"], "environment mismatch"'
 [[ $APP_SHA256 =~ ^[a-f0-9]{64}$ ]] || fail "invalid application digest"
