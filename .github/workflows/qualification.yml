@@ -12,9 +12,8 @@ on:
         type: choice
         required: true
         default: global
-        options: [global, postgres, moto, ef03, f07, browser, valkey, all]
-  # Before the workflow reaches main, applying "qualificacao-completa" is the request.
-  # Any other label skips every job.
+        options: [global, postgres, moto, ef03, f07, browser, valkey, deploy, all]
+  # Explicit PR requests before the workflow reaches main.
   pull_request:
     types: [labeled]
 permissions:
@@ -29,7 +28,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'qualificacao-completa'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(fromJSON('["qualificacao-completa", "qualificacao-deploy"]'), github.event.label.name)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -44,7 +45,9 @@ jobs:
         run: python3 tools/ci/reference.py --output "$RUNNER_TEMP/reference.json"
       - id: select
         env:
-          SUITE: ${{ github.event_name == 'workflow_dispatch' && inputs.suite || 'all' }}
+          SUITE: >-
+            ${{ github.event_name == 'workflow_dispatch' && inputs.suite
+            || github.event.label.name == 'qualificacao-deploy' && 'deploy' || 'all' }}
         run: |
           matrix=$(python3 tools/ci/lots.py --matrix "$SUITE")
           printf 'suite=%s\nmatrix=%s\n' "$SUITE" "$matrix" | tee -a "$GITHUB_OUTPUT"
@@ -56,7 +59,7 @@ jobs:
           retention-days: 30
   lot:
     needs: plan
-    if: ${{ !contains(fromJSON('["browser", "valkey"]'), needs.plan.outputs.suite) }}
+    if: ${{ !contains(fromJSON('["browser", "valkey", "deploy"]'), needs.plan.outputs.suite) }}
     name: lot (${{ matrix.lot }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -93,6 +96,100 @@ jobs:
         with:
           name: lot-${{ matrix.lot }}
           path: ${{ runner.temp }}/lots
+          if-no-files-found: error
+          retention-days: 30
+  deploy-artifact:
+    needs: plan
+    if: contains(fromJSON('["deploy", "all"]'), needs.plan.outputs.suite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - name: Build and verify the unpublished candidate once
+        run: |
+          sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" bash tools/ci/deploy.sh artifacts "$RUNNER_TEMP/deploy-oci"
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/deploy-oci"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unpublished-deploy-oci
+          path: ${{ runner.temp }}/deploy-oci
+          if-no-files-found: error
+          retention-days: 14
+  deploy-interruptions:
+    needs: plan
+    if: contains(fromJSON('["deploy", "all"]'), needs.plan.outputs.suite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [interruptions, recover-api, recover-docker, guard-ingress]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - name: Qualify ingress cleanup and systemd handoff
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -o pipefail
+          docker build --build-arg VCS_REF="$(git rev-parse HEAD)" -t clarus:ci .
+          sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/deployment-host.py clarus:ci "$GROUP" |
+            tee "$RUNNER_TEMP/deploy-interruptions.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: deploy-interruptions-${{ matrix.group }}
+          path: ${{ runner.temp }}/deploy-interruptions.log
+          if-no-files-found: error
+          retention-days: 30
+  deploy:
+    needs: [plan, deploy-artifact, deploy-interruptions]
+    if: contains(fromJSON('["deploy", "all"]'), needs.plan.outputs.suite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [A, B, C]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify the tested reference
+        run: python3 tools/ci/reference.py
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unpublished-deploy-oci
+          path: ${{ runner.temp }}/deploy-oci
+      - name: Rehearse with the verified OCI candidate
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/deploy-scenario"
+          sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" CLARUS_C7_IMPORT="$RUNNER_TEMP/deploy-oci" \
+            bash tools/ci/deploy.sh "$SCENARIO" "$RUNNER_TEMP/deploy-scenario" 2>&1 |
+            tee "$RUNNER_TEMP/deploy-scenario/rehearsal.log"
+      - name: Make the evidence readable to the artifact collector
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/deploy-scenario"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: deploy-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/deploy-scenario
+            !${{ runner.temp }}/deploy-scenario/*.oci.tar
           if-no-files-found: error
           retention-days: 30
   consolidate:

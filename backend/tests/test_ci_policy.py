@@ -35,8 +35,11 @@ GATES = {
     ("ci-gates.yml", "repro-compare"): False,
     ("iac.yml", "validate"): True,
 }
-MANUAL = {"plan", "lot", "consolidate", "browser", "valkey"}
+DEPLOY_QUALIFICATION = {"deploy-artifact", "deploy-interruptions", "deploy"}
+MANUAL = {"plan", "lot", "consolidate", "browser", "valkey"} | DEPLOY_QUALIFICATION
+PRODUCTION = "deploy-production.yml"
 LABEL = "qualificacao-completa"
+DEPLOY_LABEL = "qualificacao-deploy"
 # The tests run the versions and hashes of the image. The only exception is Moto,
 # whose dependencies cap pydantic below the runtime version.
 RUNTIME_DRIFT = set()
@@ -60,7 +63,9 @@ def test_workflow_is_pinned_and_unprivileged(path):
         assert re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action)
     for image in re.findall(r"^\s+image:\s*(\S+)$", text, re.MULTILINE):
         assert re.search(r"@sha256:[0-9a-f]{64}$", image)
-    assert data["permissions"] == {"contents": "read"}
+    assert data["permissions"] == (
+        {} if path.name == PRODUCTION else {"contents": "read"}
+    )
     assert "secrets." not in text and "pull_request_target" not in data["on"]
     assert "schedule" not in data["on"]
     assert not re.search(r"\b(?:tofu|terraform)\s+(?:apply|destroy)\b", text)
@@ -100,6 +105,9 @@ def test_triggers_follow_the_approved_matrix():
     found = {}
     for path in WORKFLOWS:
         data = load(path)
+        if path.name == PRODUCTION:
+            assert set(data["on"]) == {"workflow_dispatch"}
+            continue
         if path.name == "qualification.yml":
             assert set(data["on"]) == {"workflow_dispatch", "pull_request"}
             assert data["on"]["pull_request"] == {"types": ["labeled"]}
@@ -116,6 +124,84 @@ def test_triggers_follow_the_approved_matrix():
             assert condition in {None, "github.event_name != 'push'"}
             found[path.name, name] = condition is None
     assert found == GATES
+
+
+def test_production_workflow_is_disarmed():
+    data = load(ROOT / ".github/workflows" / PRODUCTION)
+    assert set(data) == {"name", "on", "permissions", "concurrency", "jobs"}
+    inputs = data["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {
+        "release_commit",
+        "image_digest",
+        "manifest_sha256",
+        "confirmation",
+    }
+    for field in inputs.values():
+        assert set(field) == {"description", "type", "required"}
+        assert field["type"] == "string" and field["required"] is True
+    assert set(data["jobs"]) == {"refuse"}
+    job = data["jobs"]["refuse"]
+    assert set(job) == {"if", "runs-on", "timeout-minutes", "steps"}
+    assert (
+        job["if"]
+        == "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
+    )
+    (step,) = job["steps"]
+    assert set(step) == {"name", "shell", "env", "run"}
+    assert step["shell"] == "bash"
+    assert step["env"] == {
+        field.upper(): "${{ inputs." + field + " }}" for field in inputs
+    }
+    # Keep the authorization job restricted to shell tests and a terminal refusal.
+    assert (
+        step["run"]
+        == """\
+if [[ $GITHUB_REF != refs/heads/main || ! $RELEASE_COMMIT =~ ^[a-f0-9]{40}$ ||
+      $RELEASE_COMMIT != "$GITHUB_SHA" || ! $IMAGE_DIGEST =~ ^sha256:[a-f0-9]{64}$ ||
+      ! $MANIFEST_SHA256 =~ ^[a-f0-9]{64}$ ]]; then
+  echo 'Refused: invalid release identity or branch.' >&2
+  exit 1
+fi
+if [[ $CONFIRMATION != "DEPLOY PRODUCTION $RELEASE_COMMIT $IMAGE_DIGEST $MANIFEST_SHA256" ]]; then
+  echo 'Refused: literal production authorization required.' >&2
+  exit 1
+fi
+echo 'Refused: production deploy has no configured destination. Phase 4 authorization required.' >&2
+exit 1
+"""
+    )
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({}, "no configured destination"),
+        ({"CONFIRMATION": "deploy production"}, "literal production authorization"),
+        ({"GITHUB_REF": "refs/tags/main"}, "invalid release identity or branch"),
+        ({"GITHUB_SHA": "b" * 40}, "invalid release identity or branch"),
+        ({"IMAGE_DIGEST": "latest"}, "invalid release identity or branch"),
+        ({"MANIFEST_SHA256": "x" * 64}, "invalid release identity or branch"),
+    ],
+)
+def test_production_authorization_always_refuses(changes, message):
+    commit, digest, manifest = "a" * 40, "sha256:" + "b" * 64, "c" * 64
+    (step,) = steps(load(ROOT / ".github/workflows" / PRODUCTION))
+    result = subprocess.run(
+        ["bash", "-euo", "pipefail", "-c", step["run"]],
+        env={
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": commit,
+            "RELEASE_COMMIT": commit,
+            "IMAGE_DIGEST": digest,
+            "MANIFEST_SHA256": manifest,
+            "CONFIRMATION": f"DEPLOY PRODUCTION {commit} {digest} {manifest}",
+        }
+        | changes,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1 and message in result.stderr and not result.stdout
 
 
 def evaluate(expression, context):
@@ -188,6 +274,14 @@ ALL_LOTS = {"plan", "lot", "consolidate"}
     "event, jobs",
     [
         ({"event": "pull_request", "action": "labeled", "label": LABEL}, MANUAL),
+        (
+            {"event": "pull_request", "action": "labeled", "label": DEPLOY_LABEL},
+            {"plan"} | DEPLOY_QUALIFICATION,
+        ),
+        (
+            {"event": "pull_request", "action": "unlabeled", "label": DEPLOY_LABEL},
+            set(),
+        ),
         ({"event": "pull_request", "action": "labeled", "label": "bug"}, set()),
         ({"event": "pull_request", "action": "labeled", "label": LABEL + "-2"}, set()),
         ({"event": "pull_request", "action": "unlabeled", "label": LABEL}, set()),
@@ -201,6 +295,10 @@ ALL_LOTS = {"plan", "lot", "consolidate"}
         ({"event": "workflow_dispatch", "suite": "ef03"}, {"plan", "lot"}),
         ({"event": "workflow_dispatch", "suite": "browser"}, {"plan", "browser"}),
         ({"event": "workflow_dispatch", "suite": "valkey"}, {"plan", "valkey"}),
+        (
+            {"event": "workflow_dispatch", "suite": "deploy"},
+            {"plan"} | DEPLOY_QUALIFICATION,
+        ),
     ],
 )
 def test_only_an_explicit_request_starts_the_qualification(event, jobs):
@@ -213,6 +311,7 @@ def test_an_unrelated_label_cannot_cancel_a_qualification():
 
     wanted = group(event="pull_request", action="labeled", label=LABEL)
     assert wanted == "w-pull_request-23"
+    assert group(event="pull_request", action="labeled", label=DEPLOY_LABEL) != wanted
     assert group(event="pull_request", action="labeled", label="bug").endswith("-777")
     assert group(event="workflow_dispatch", suite="all") == "w-workflow_dispatch-777"
 
@@ -235,6 +334,25 @@ def test_every_qualification_job_identifies_its_reference():
             "persist-credentials": False,
         }
         assert "tools/ci/reference.py" in job["steps"][1]["run"]
+
+
+def test_deploy_qualification_requires_the_shared_candidate_and_interruption_gates():
+    jobs = load(ROOT / ".github/workflows/qualification.yml")["jobs"]
+    deploy = jobs["deploy"]
+    assert set(deploy["needs"]) == {"plan", "deploy-artifact", "deploy-interruptions"}
+    assert deploy["strategy"]["matrix"] == {"scenario": ["A", "B", "C"]}
+    download = deploy["steps"][2]
+    upload = jobs["deploy-artifact"]["steps"][-1]
+    assert (
+        download["with"]["name"] == upload["with"]["name"] == "unpublished-deploy-oci"
+    )
+    assert "CLARUS_C7_IMPORT=" in deploy["steps"][3]["run"]
+    assert "tools/ci/deploy.sh artifacts" in jobs["deploy-artifact"]["steps"][2]["run"]
+    interruptions = jobs["deploy-interruptions"]
+    assert interruptions["strategy"]["matrix"] == {
+        "group": ["interruptions", "recover-api", "recover-docker", "guard-ingress"]
+    }
+    assert 'deployment-host.py clarus:ci "$GROUP"' in interruptions["steps"][2]["run"]
 
 
 @pytest.fixture

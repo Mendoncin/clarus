@@ -178,7 +178,7 @@ def wait_database():
     until(lambda: sh(*probe, check=False).returncode == 0, 60, "database")
 
 
-def setup(image):
+def setup(image, *, extend_image=True):
     for folder in (LAB, LAB / "aws", Path("/etc/clarus"), Path("/srv/clarus")):
         folder.mkdir(parents=True, exist_ok=True)
     # Local digests, without a registry or a push, need the containerd store.
@@ -223,6 +223,7 @@ def setup(image):
        "-addext", f"subjectAltName=DNS:db,DNS:{SSM}",
        "-out", LAB / "aws/ca.pem", "-keyout", LAB / "aws/server.key")
     # fmt: on
+    (LAB / "aws/ca.pem").chmod(0o644)
     (LAB / "aws/seed.py").write_text(SEED)
     if sh("docker", "image", "inspect", "clarus-moto:lab", check=False).returncode:
         shutil.rmtree(LAB / "moto", ignore_errors=True)
@@ -236,8 +237,10 @@ def setup(image):
         f"FROM {image}\nCOPY ca.pem /lab-ca.pem\nENV AWS_ACCESS_KEY_ID=synthetic AWS_SECRET_ACCESS_KEY=synthetic "
         f"AWS_EC2_METADATA_DISABLED=true AWS_CA_BUNDLE=/lab-ca.pem AWS_ENDPOINT_URL_SSM=https://{SSM}\n"
     )
-    sh("docker", "build", "-t", "clarus-lab/app", context)
-    digest = out("docker", "image", "inspect", "-f", "{{.Id}}", "clarus-lab/app")
+    if extend_image:
+        sh("docker", "build", "-t", "clarus-lab/app", context)
+        image = "clarus-lab/app"
+    digest = out("docker", "image", "inspect", "-f", "{{.Id}}", image)
     Path("/etc/clarus/stack.env").write_text(
         "CLARUS_ENV=staging\nAPP_REPOSITORY=clarus-lab/app\n"
         f"APP_SHA256={digest.removeprefix('sha256:')}\nAWS_DEFAULT_REGION=sa-east-1\nDB_HOST=db\n"

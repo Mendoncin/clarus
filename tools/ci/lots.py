@@ -47,6 +47,7 @@ SUITES = {
     # Jobs of their own, without lots.
     "browser": (),
     "valkey": (),
+    "deploy": (),
 }
 
 
