@@ -25,6 +25,26 @@ show, ids, port_open = (HOST[name] for name in ("show", "ids", "port_open"))
 UNIT, LAB, OPS, PLAN = (HOST[name] for name in ("UNIT", "LAB", "OPS", "PLAN"))
 RELEASE = LAB / "release"
 CREATED = "2026-12-26T00:00:00Z"
+INTERRUPT_HANDOFF = """\
+import os, runpy, signal, subprocess, sys
+script, method, hook = sys.argv[1:4]
+sys.argv = [script, *sys.argv[4:]]
+sys.path.insert(0, os.path.dirname(script))
+def interrupt(frame, event, arg):
+    if (
+        (event == "call" and frame.f_code.co_name == method and frame.f_code.co_filename.endswith("/deploy/host.py"))
+        or (event == "return" and frame.f_code.co_name == "write"
+            and frame.f_code.co_filename.endswith("/deploy/deployment.py")
+            and method == "phase:" + frame.f_locals["plan"]["phase"])
+    ):
+        sys.setprofile(None)
+        if hook:
+            subprocess.run([hook], check=True)
+        else:
+            os.kill(os.getpid(), signal.SIGHUP)
+sys.setprofile(interrupt)
+runpy.run_path(script, run_name="__main__")
+"""
 
 # The simulated authority keeps the original, operation-scoped mock RDS/S3
 # evidence on disk and independently reads it again when asked to revalidate.
@@ -77,9 +97,12 @@ elif action == "revalidate-backup":
         "verified_at": now.isoformat(), "expires_at": (now + timedelta(minutes=10)).isoformat(),
     }
 elif action == "smoke":
-    if setting("smoke") == "interrupt":
+    mode = setting("smoke")
+    if mode in ("interrupt", "refuse-after-probe"):
         (root / "in-smoke").touch()
-        time.sleep(60)
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline and not (root / "refuse-smoke").exists():
+            time.sleep(0.02)
     with socket.create_connection(("127.0.0.1", 443), 3):
         result = {"passed": setting("smoke") == "pass"}
 else:
@@ -174,20 +197,38 @@ def operator(
     on_prompt=None,
     hangup=None,
     release=RELEASE,
+    interruptions=(),
+    handoff_cut=None,
+    checkpoint_hook=None,
+    owner_authorized=True,
+    on_smoke=None,
 ):
+    entry = str(OPS / "deploy/deployment.py")
     args = [
         "/usr/bin/python3",
-        str(OPS / "deploy/deployment.py"),
+        entry,
         action,
         str(release),
         "--manifest-sha256",
         fingerprint,
     ]
+    if handoff_cut:
+        args[1:2] = [
+            "-c",
+            INTERRUPT_HANDOFF,
+            entry,
+            handoff_cut,
+            str(checkpoint_hook or ""),
+        ]
     if operation is not None:
         args += ["--operation", f"{operation:032x}"]
     environment = HOST["lab_env"]()
     secret = HOST["lab_secrets"]()["owner"]
-    owner = json.dumps({"environment": "staging", "owner": secret}).encode()
+    owner = (
+        json.dumps({"environment": "staging", "owner": secret}).encode()
+        if owner_authorized
+        else b""
+    )
     if mode == "no-tty":
         process = subprocess.run(
             args,
@@ -210,9 +251,16 @@ def operator(
         os.close(reader)
         transcript = b""
         prompted = 0
+        remaining = list(interruptions)
         try:
             deadline = time.monotonic() + 450
             while True:
+                if on_smoke and (LAB / "in-smoke").exists():
+                    on_smoke()
+                    on_smoke = None
+                if remaining and remaining[0]():
+                    remaining.pop(0)
+                    os.write(terminal, b"\x03")
                 if hangup and hangup():
                     # Losing the session closes the terminal for real. A shell
                     # may forward a second SIGHUP while the cleanup runs.
@@ -222,7 +270,7 @@ def operator(
                     os.killpg(pid, signal.SIGHUP)
                     break
                 assert time.monotonic() < deadline, "operator timed out"
-                if not select.select([terminal], [], [], 0.2)[0]:
+                if not select.select([terminal], [], [], 0.01 if remaining else 0.2)[0]:
                     continue
                 try:
                     chunk = os.read(terminal, 8192)
@@ -252,6 +300,7 @@ def operator(
                     os.write(terminal, response)
                 prompted = len(prompts)
             code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+            assert not remaining, "an interruption checkpoint was never reached"
         finally:
             if terminal is not None:
                 os.close(terminal)
@@ -279,7 +328,372 @@ def schema_rows():
     return value.splitlines()
 
 
-def supervised(fingerprint, *, duration=0):
+def closing_ingress():
+    for process in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            arguments = process.read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if arguments[-3:] == [b"stop", b"ingress", b""]:
+            return True
+    return False
+
+
+def qualify_ingress_interruptions(fingerprint):
+    # Both terminal interrupts go to the foreground process group. A stopped
+    # Caddy process keeps the real Compose shutdown observable until its grace
+    # period expires; the Docker daemon, containers and commands are unmodified.
+    smoke = LAB / "in-smoke"
+    refusal = LAB / "refuse-smoke"
+    for mode, operation in (("interrupt", 101), ("fail", 102)):
+        smoke.unlink(missing_ok=True)
+        refusal.unlink(missing_ok=True)
+        setting("smoke", mode)
+
+        def stall_caddy():
+            identifier = ids()["ingress"]
+            pid = int(out("docker", "inspect", "-f", "{{.State.Pid}}", identifier))
+            os.kill(pid, signal.SIGSTOP)
+
+        def interrupt_smoke():
+            if smoke.exists():
+                stall_caddy()
+                return True
+            return False
+
+        def interrupt_refused_cleanup():
+            if smoke.exists() and not refusal.exists():
+                stall_caddy()
+                refusal.touch()
+            return closing_ingress()
+
+        if mode == "fail":
+            setting("smoke", "refuse-after-probe")
+
+        signals = (
+            (interrupt_smoke, closing_ingress)
+            if mode == "interrupt"
+            else (interrupt_refused_cleanup,)
+        )
+        assert operator("deploy", fingerprint, operation, interruptions=signals)[0] == (
+            130 if mode == "interrupt" else 1
+        )
+        plan = state("deploying")
+        assert plan["ingress_stop"] == "stopped"
+        assert "ingress" not in ids() and not port_open()
+        setting("smoke", "pass")
+        assert operator("resume", fingerprint)[0] == 0
+        supervised(fingerprint)
+        say(f"real terminal interruption during ingress shutdown ({mode}): closed")
+
+
+def qualify_handoff_interruptions(fingerprint):
+    setting("smoke", "pass")
+    for method, operation in (("supervise", 103), ("wait_supervision", 104)):
+        assert operator("deploy", fingerprint, operation, handoff_cut=method)[0] == 130
+        pending = state("handoff")
+        assert pending["target"] == pending["active"] and pending["handoff"]
+        before = ids()
+        applied = schema_rows()
+        assert operator("cancel", fingerprint, owner_authorized=False)[0] == 1
+        assert operator("deploy", fingerprint, 105, owner_authorized=False)[0] == 1
+        assert operator("resume", fingerprint, owner_authorized=False)[0] == 0
+        after = state("completed")
+        assert ids() == before and schema_rows() == applied
+        assert after["backup"] == pending["backup"]
+        assert after["operation"] == pending["operation"]
+        assert after["handoff"] == pending["handoff"]
+        assert show("InvocationID") == after["supervision"]
+        supervised(fingerprint)
+        sealed = PLAN.read_bytes()
+        assert operator("resume", fingerprint, owner_authorized=False)[0] == 0
+        assert PLAN.read_bytes() == sealed and ids() == before
+        say(
+            f"handoff resumed after {method} with identical six containers and no owner channel"
+        )
+
+
+QUEUE_CHECK = """
+import json, os, redis, sys
+connection = redis.Redis.from_url(
+    os.environ["CELERY_BROKER_URL"], ssl_ca_certs="/run/clarus/valkey-ca.pem",
+    ssl_cert_reqs="required", ssl_check_hostname=True, socket_timeout=3,
+)
+key = "clarus:broker:rv8-held"
+payload = '{"task":"synthetic-held","id":"rv8-queue-proof"}'
+if sys.argv[1] == "seed":
+    assert connection.lpush(key, payload) == 1
+else:
+    assert connection.llen(key) == 1
+    delivery = connection.rpop(key)
+    assert delivery == payload.encode()
+    assert connection.rpush(key, delivery) == 1
+print(json.dumps({"count": connection.llen(key), "payload": payload}))
+"""
+LINKS_SEED = """
+from apps.accounts.models import User
+from apps.assistants.models import Assistant
+from apps.conversations.models import Conversation, Message
+from apps.institutions.models import Institution
+institution = Institution.objects.create(slug="rv8-handoff", name="RV8 synthetic")
+user = User.objects.create_user("rv8@example.invalid", institution=institution, role="member")
+assistant = Assistant.objects.create(institution=institution, name="RV8 assistant")
+conversation = Conversation.objects.create(institution=institution, user=user, assistant=assistant)
+Message.objects.create(conversation=conversation, role="user", content="Synthetic handoff witness")
+"""
+
+
+def schema_ledger():
+    return HOST["sql"](
+        "SELECT json_agg(d ORDER BY id) FROM django_migrations d", "clarus_local"
+    )
+
+
+def linked_rows():
+    return HOST["sql"](
+        """SELECT json_build_array(i.id, a.id, u.id, c.id, c.public_id, m.id, m.content)
+           FROM institutions_institution i
+           JOIN assistants_assistant a ON a.institution_id=i.id
+           JOIN accounts_user u ON u.institution_id=i.id
+           JOIN conversations_conversation c ON c.institution_id=i.id AND c.assistant_id=a.id AND c.user_id=u.id
+           JOIN conversations_message m ON m.conversation_id=c.id
+           WHERE i.slug='rv8-handoff'""",
+        "clarus_local",
+    )
+
+
+def queue_witness(mode):
+    return json.loads(
+        out("docker", "exec", ids()["worker"], "python", "-c", QUEUE_CHECK, mode)
+    )
+
+
+def pending_handoff(fingerprint):
+    setting("smoke", "pass")
+    assert operator("deploy", fingerprint, 8101, handoff_cut="supervise")[0] == 130
+    saved = state("handoff")
+    assert len(ids()) == 6 and port_open() and show("ActiveState") != "active"
+    return saved
+
+
+def assert_phase_guard():
+    before = ids()
+    sealed = PLAN.read_bytes()
+    gate = sh(OPS / "systemd/check-phase", check=False)
+    assert gate.returncode == 1 and "Automatic start refused" in gate.stdout, (
+        "RV8-02 ordinary check-phase allowed a sealed handoff",
+        gate.returncode,
+        gate.stdout,
+    )
+    result = sh(OPS / "systemd/stack", "start", env=HOST["lab_env"](), check=False)
+    assert result.returncode == 78, "RV8-02 ordinary start admitted a pending handoff"
+    assert ids() == before and PLAN.read_bytes() == sealed
+    say("RV8-02 ordinary start refused a pending handoff")
+
+
+def assert_adoption_guard():
+    until(lambda: "api" not in ids(), 20, "Docker observes the killed API")
+    before = ids()
+    sealed = PLAN.read_bytes()
+    assert "api" not in before and before
+    result = sh("systemctl", "start", UNIT, check=False)
+    if result.returncode == 0 and show("ActiveState") == "active":
+        assert ids().keys() == set(HOST["SERVICES"]) and ids()["api"]
+        say("RV8-02 unit actually started six services without the adoption record")
+    assert result.returncode and show("ExecMainStatus") == "78", (
+        "RV8-02 systemd started a pending handoff without adoption"
+    )
+    assert (
+        show("ActiveState") != "active"
+        and ids() == before
+        and PLAN.read_bytes() == sealed
+    )
+    say("RV8-02 systemd refused to rebuild a pending handoff without authorization")
+
+
+def qualify_unverified_ingress(fingerprint):
+    setting("smoke", "interrupt")
+    setting("in-smoke")
+    setting("refuse-smoke")
+    daemon = int(show("MainPID", "docker.service"))
+
+    def interrupt():
+        if (LAB / "in-smoke").exists():
+            assert port_open() and "ingress" in ids()
+            os.kill(daemon, signal.SIGSTOP)
+            return True
+        return False
+
+    try:
+        code, transcript = operator(
+            "deploy", fingerprint, 8102, interruptions=(interrupt,)
+        )
+        assert state("deploying")["ingress_stop"] == "UNKNOWN"
+        assert (
+            code == 1
+            and "ingress shutdown UNKNOWN; inspect before resuming" in transcript
+        ), "RV8-02 unproved ingress closure was not refused"
+    finally:
+        os.kill(daemon, signal.SIGCONT)
+    say("RV8-02 ingress closure UNKNOWN was refused with explicit operator guidance")
+
+
+def recover_and_check(fingerprint, before):
+    assert operator("recover-handoff", fingerprint, handoff_cut="migrate")[0] == 0
+    current = state("completed")
+    for key in (
+        "identity",
+        "target",
+        "active",
+        "backup",
+        "operation",
+        "origin_schema",
+        "queue",
+    ):
+        assert current[key] == before["plan"][key], key
+    assert current["handoff"] != before["plan"]["handoff"]
+    assert current["supervision"] == show("InvocationID") and port_open()
+    assert schema_ledger() == before["schema"]
+    assert linked_rows() == before["links"]
+    assert queue_witness("read") == before["queue"]
+    supervised(fingerprint)
+    sealed, running = PLAN.read_bytes(), ids()
+    assert operator("recover-handoff", fingerprint, owner_authorized=False)[0] == 0
+    assert PLAN.read_bytes() == sealed and ids() == running
+    say(
+        "RV8-01 same release and backup, exact ledger and linked rows, AOF payload intact; repeat is read-only"
+    )
+
+
+def recovery_fixture(fingerprint):
+    plan = pending_handoff(fingerprint)
+    sh(
+        "docker",
+        "exec",
+        ids()["api"],
+        "python",
+        "manage.py",
+        "shell",
+        "-v",
+        "0",
+        "-c",
+        LINKS_SEED,
+    )
+    links = linked_rows()
+    assert json.loads(links)[-1] == "Synthetic handoff witness"
+    return {
+        "plan": plan,
+        "schema": schema_ledger(),
+        "links": links,
+        "queue": queue_witness("seed"),
+    }
+
+
+def recovery_refusals(fingerprint):
+    env = Path("/etc/clarus/stack.env")
+    original = env.read_bytes()
+    sealed = PLAN.read_bytes()
+    with HOST["holding_lock"]():
+        code, transcript = operator("recover-handoff", fingerprint)
+        assert code == 1 and "another operation holds the lock" in transcript
+        assert PLAN.read_bytes() == sealed
+    try:
+        env.write_bytes(
+            original.replace(b"PUBLIC_HOST=clarus.test", b"PUBLIC_HOST=other.test")
+        )
+        code, transcript = operator("recover-handoff", fingerprint)
+        assert code == 1 and "configuration or target changed" in transcript
+        assert PLAN.read_bytes() == sealed
+    finally:
+        env.write_bytes(original)
+    daemon = int(show("MainPID", "docker.service"))
+    try:
+        code, transcript = operator(
+            "recover-handoff",
+            fingerprint,
+            on_prompt=lambda _: os.kill(daemon, signal.SIGSTOP),
+        )
+        assert code == 1 and "services or ingress stop: UNKNOWN" in transcript
+        assert state("handoff")["stop"] == "UNKNOWN"
+    finally:
+        os.kill(daemon, signal.SIGCONT)
+    sql = HOST["sql"]
+    row = "app='rv8_synthetic' and name='0001_unknown'"
+    sql(
+        "INSERT INTO django_migrations(app,name,applied) VALUES ('rv8_synthetic','0001_unknown',now())",
+        "clarus_local",
+    )
+    try:
+        code, transcript = operator("recover-handoff", fingerprint)
+        assert code == 1 and "migration graph diverges" in transcript
+        assert state("handoff")["stop"] == "stopped" and not ids() and not port_open()
+    finally:
+        sql("DELETE FROM django_migrations WHERE " + row, "clarus_local")
+
+
+def qualify_recovery(fingerprint, mode):
+    before = recovery_fixture(fingerprint)
+    if mode == "prepare-boot":
+        (LAB / "recovery-fixture.json").write_bytes(artifact.json_bytes(before))
+        sh("systemctl", "enable", UNIT)
+        return
+    if mode == "recover-api":
+        assert_phase_guard()
+        HOST["kill"]("api")
+        assert_adoption_guard()
+        recovery_refusals(fingerprint)
+    else:
+        sh("systemctl", "restart", "docker.service")
+        HOST["wait_database"]()
+        assert not ids() and not port_open() and show("ActiveState") != "active"
+    recover_and_check(fingerprint, before)
+
+
+def finish_boot_recovery():
+    before = json.loads((LAB / "recovery-fixture.json").read_bytes())
+    # A disposable host reboot shares the physical kernel but loses /run.
+    assert not HOST["RUN"].joinpath("live").exists()
+    assert not ids() and not port_open()
+    HOST["wait_database"]()
+    until(lambda: show("ExecMainStatus") == "78", 60, "handoff refusal on boot")
+    assert show("ActiveState") != "active" and state("handoff") == before["plan"]
+    recover_and_check(before["plan"]["target"]["manifest_sha256"], before)
+
+
+def qualify_docker_restart_in_smoke(fingerprint):
+    setting("smoke", "refuse-after-probe")
+    setting("in-smoke")
+    setting("refuse-smoke")
+    before = {}
+
+    def restart_docker():
+        before.update(state("deploying"))
+        assert before["step"] == "ingress" and len(ids()) == 6 and port_open()
+        assert show("ActiveState") != "active"
+        sh("systemctl", "restart", "docker.service")
+        HOST["wait_database"]()
+        assert not ids() and not port_open()
+        setting("refuse-smoke", "yes")
+
+    assert operator("deploy", fingerprint, 8103, on_smoke=restart_docker)[0] == 1
+    failed = state("deploying")
+    assert failed["ingress_stop"] == "stopped" and not port_open()
+    assert show("ActiveState") != "active" and not ids()
+    assert (
+        before
+        and failed["target"] == before["target"]
+        and failed["backup"] == before["backup"]
+    )
+    setting("smoke", "pass")
+    assert operator("resume", fingerprint)[0] == 0
+    assert state("completed")["target"] == before["target"]
+    supervised(fingerprint)
+    say(
+        "RV8-04 real Docker restart during smoke; ingress proved closed and the original release was resumed"
+    )
+
+
+def supervised(fingerprint, *, duration=0, release=RELEASE):
     current = state("completed")
     assert current["active"]["manifest_sha256"] == fingerprint
     before = current["handoff"]
@@ -301,7 +715,7 @@ def supervised(fingerprint, *, duration=0):
         if time.monotonic() >= deadline:
             break
         time.sleep(2)
-    manifest, files = artifact.read_release(RELEASE, fingerprint)
+    manifest, files = artifact.read_release(release, fingerprint)
     assert manifest["image"] == current["target"]["image"]
     artifact.verify_extracted(files, PLAN.parent / "releases" / fingerprint)
     say(
@@ -513,11 +927,40 @@ def main():
         os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
         or Path("/.dockerenv").exists()
     )
-    if os.getuid() or not isolated or out("docker", "ps", "-q"):
+    if os.getuid() or not isolated:
         raise SystemExit("requires root on an idle disposable host")
     image = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "all"
-    if mode == "contention":
+    if mode == "finish-boot":
+        finish_boot_recovery()
+        return
+    if out("docker", "ps", "-q"):
+        raise SystemExit("requires root on an idle disposable host")
+    if mode in {"interruptions", "handoff-interruptions", "ingress-interruptions"}:
+        fingerprint, *_ = setup(image)
+        if mode != "handoff-interruptions":
+            qualify_ingress_interruptions(fingerprint)
+        if mode != "ingress-interruptions":
+            qualify_handoff_interruptions(fingerprint)
+        if mode == "interruptions":
+            qualify_docker_restart_in_smoke(fingerprint)
+    elif mode in {"recover-api", "recover-docker", "prepare-boot"}:
+        fingerprint, *_ = setup(image)
+        qualify_recovery(fingerprint, mode)
+    elif mode in {"guard-phase", "guard-unit", "guard-ingress", "smoke-restart"}:
+        fingerprint, *_ = setup(image)
+        if mode == "guard-ingress":
+            qualify_unverified_ingress(fingerprint)
+        elif mode == "smoke-restart":
+            qualify_docker_restart_in_smoke(fingerprint)
+        else:
+            pending_handoff(fingerprint)
+            if mode == "guard-unit":
+                HOST["kill"]("api")
+                assert_adoption_guard()
+            else:
+                assert_phase_guard()
+    elif mode == "contention":
         HOST["setup"](image)
         HOST["prepare_database"]()
         HOST["start"]()

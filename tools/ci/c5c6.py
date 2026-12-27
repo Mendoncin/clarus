@@ -5,6 +5,7 @@ import io
 import json
 import os
 import runpy
+import signal
 import stat
 import subprocess
 import sys
@@ -491,10 +492,14 @@ class SimulatedHost:
 
     def close_ingress(self):
         self.mark("close_ingress")
+        return "stopped"
 
     def handoff(self):
         self.mark("handoff")
         return {"ingress": "simulated"}
+
+    def supervision(self):
+        return "simulated-systemd"
 
 
 class Deploy(unittest.TestCase):
@@ -522,9 +527,20 @@ class Deploy(unittest.TestCase):
             self.assertIn(TARGET, literal.split())
             return self.accept
 
-        return deployment.Operator(
+        operator = deployment.Operator(
             self.host, self.store, self.reference, self.manifest, confirm
-        ).execute(action, OPERATION if action == "deploy" else None)
+        )
+        saved_handlers = {
+            signum: signal.getsignal(signum) for signum in deployment.INTERRUPTS
+        }
+        try:
+            result = operator.execute(action, OPERATION if action == "deploy" else None)
+            if result == "handoff":
+                operator.complete_handoff(self.store.read()["operation"])
+            return result
+        finally:
+            for signum, handler in saved_handlers.items():
+                signal.signal(signum, handler)
 
     def prepare_interrupt(self):
         self.host.fail_backup_at = 2
@@ -562,6 +578,7 @@ class Deploy(unittest.TestCase):
                 "verify_internal",
                 "start_ingress",
                 "smoke",
+                "handoff",
                 "handoff",
             ],
         )
@@ -1026,6 +1043,8 @@ class HostChecks(unittest.TestCase):
                 patch.object(Path, "lstat", trusted_evidence_path),
                 patch("host.run", side_effect=process),
                 patch.object(Host, "identity", return_value=identity),
+                patch.object(Host, "handoff", side_effect=lambda: dict(running)),
+                patch.object(Host, "supervision", return_value="simulated-systemd"),
                 patch.dict(host.MAINTENANCE, {"run_maintenance": maintenance}),
                 patch.dict(STACK, stack_functions),
                 patch.dict(
@@ -1048,7 +1067,8 @@ class HostChecks(unittest.TestCase):
                 operator = deployment.Operator(
                     adapter, store, REFERENCE, bundle.manifest, lambda _: True
                 )
-                self.assertTrue(operator.execute("deploy", OPERATION))
+                self.assertEqual(operator.execute("deploy", OPERATION), "handoff")
+                operator.complete_handoff(OPERATION)
                 self.assertEqual(store.read()["phase"], "completed")
                 self.assertEqual(events.count("ordered-stop"), 2)
                 self.assertLess(events.index("migrate"), events.index("verify_only"))

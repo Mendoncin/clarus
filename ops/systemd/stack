@@ -366,14 +366,20 @@ def run():
         try:
             subprocess.run(["/usr/local/sbin/clarus-mount-data"], check=True)
             subprocess.run(["/usr/bin/mountpoint", "-q", "/srv/clarus"], check=True)
-            if subprocess.run([HERE / "check-phase"]).returncode:
+            if subprocess.run([HERE / "check-phase", "--handoff"]).returncode:
+                return REFUSED
+            require_daemon()
+            state = release_environment()
+            adopting = handed_off(state)
+            if state.get("phase") == "handoff" and not adopting:
+                report(
+                    "pending handoff refused: original services are not healthy and intact"
+                )
                 return REFUSED
             invocation = os.environ.get("INVOCATION_ID")
             if invocation:
                 invocation_file().write_text(invocation)
-            require_daemon()
-            state = release_environment()
-            if not handed_off(state):
+            if not adopting:
                 prepare()
                 start()
         except Unavailable:

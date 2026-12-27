@@ -22,7 +22,13 @@ from artifact import (  # noqa: E402
     sync_directory,
 )
 
-PENDING = {"stopping", "prepared", "deploying"}
+PENDING = {"stopping", "prepared", "deploying", "handoff"}
+INTERRUPTS = (signal.SIGINT, signal.SIGHUP, signal.SIGTERM)
+
+
+def ignore_interrupts():
+    for signum in INTERRUPTS:
+        signal.signal(signum, signal.SIG_IGN)
 
 
 def timestamp():
@@ -214,15 +220,38 @@ class Operator:
         previous = self.store.read()
         plan = previous
         pending = plan and plan["phase"] in PENDING
+        # C6 could persist completion before asking systemd to start.
+        completed_handoff = (
+            action in {"resume", "recover-handoff"}
+            and plan
+            and plan["phase"] == "completed"
+            and plan.get("outcome") == "deployed"
+        )
         if action == "deploy":
             require(not pending, "pending plan requires resume or cancel")
         else:
-            require(pending, "no pending operation")
+            require(pending or completed_handoff, "no pending operation")
             require(
                 plan["identity"] == identity and plan["target"] == self.target,
                 "environment, volume, configuration or target changed",
             )
         self.host.verify()
+        if action == "recover-handoff":
+            return self.recover_handoff(plan, identity)
+        if action == "resume" and (plan["phase"] == "handoff" or completed_handoff):
+            self.authorize("RESUME", identity)
+            self.verify_handoff(plan)
+            if "supervision" in plan:
+                require(
+                    plan["supervision"] == self.host.supervision(),
+                    "the recorded systemd invocation is no longer active",
+                )
+                return False
+            if completed_handoff:
+                plan["phase"] = "handoff"
+                self.store.write(plan)
+            return "handoff"
+
         if action == "cancel":
             require(
                 plan["phase"] in {"stopping", "prepared"},
@@ -354,39 +383,116 @@ class Operator:
         self.host.migrate_check()
         plan["step"] = "readiness"
         self.store.write(plan)
+        return self.start_target(plan)
+
+    def start_target(self, plan):
         self.host.health_before_start()
         plan.update(step="runtime", runtime_started=True)
         self.store.write(plan)
         self.host.start_internal()
         self.host.verify_internal()
-        plan["step"] = "ingress"
+        plan.update(step="ingress", ingress_stop="UNKNOWN")
         self.store.write(plan)
+        ready = None
         try:
             self.host.start_ingress()
             self.host.smoke(plan)
-            handoff = self.host.handoff()
+            identifiers = self.host.handoff()
+            ready = {
+                **plan,
+                "phase": "handoff",
+                "active": self.target,
+                "handoff": identifiers,
+            }
+            self.store.write(ready)
+        except (Exception, KeyboardInterrupt):
+            ignore_interrupts()
+            try:
+                persisted = self.store.read()
+            except (OSError, ValueError):
+                persisted = None
+            if ready is not None and persisted == ready:
+                raise
+            plan["ingress_stop"] = self.host.close_ingress()
+            self.store.write(plan)
+            require(
+                plan["ingress_stop"] == "stopped",
+                "ingress shutdown "
+                + plan["ingress_stop"]
+                + "; inspect before resuming",
+            )
+            raise
+        return "handoff"
+
+    def recover_handoff(self, plan, identity):
+        require(
+            plan.get("active") == self.target,
+            "active release differs from the authorized target",
+        )
+        if plan["phase"] == "completed" and "handoff_recovered_at" in plan:
+            self.authorize("RECOVER-HANDOFF", identity)
+            self.verify_handoff(plan)
+            require(
+                plan["supervision"] == self.host.supervision(), "supervision changed"
+            )
+            return False
+        require(
+            plan["phase"] == "handoff", "handoff recovery requires a pending handoff"
+        )
+        self.host.verify_installed()
+        self.host.preflight(plan)
+        self.authorize("RECOVER-HANDOFF", identity)
+        # Withdraw the adoption record before changing any container. An
+        # interrupted recovery can only continue under explicit authorization.
+        plan.update(handoff={}, step="handoff-recovery", ingress_stop="UNKNOWN")
+        self.store.write(plan)
+        self.stop(plan)
+        current = self.host.schema()
+        schema_matches(current, plan["origin_schema"], self.migrations)
+        require(not current["pending"], "handoff recovery refuses pending migrations")
+        self.host.verify_grants()
+        plan["handoff_recovered_at"] = timestamp()
+        return self.start_target(plan)
+
+    def verify_handoff(self, plan):
+        require(
+            plan["active"] == self.target and plan["handoff"] == self.host.handoff(),
+            "active release or service identities changed during handoff",
+        )
+
+    def complete_handoff(self, operation):
+        plan = self.store.read()
+        require(
+            plan
+            and plan["phase"] in {"handoff", "completed"}
+            and plan["operation"] == operation
+            and plan["identity"] == self.host.identity()
+            and plan["target"] == self.target,
+            "handoff plan or destination changed",
+        )
+        invocation = self.host.supervision()
+        self.verify_handoff(plan)
+        require(
+            invocation == self.host.supervision(), "supervisor changed during handoff"
+        )
+        if plan["phase"] == "handoff":
             plan.update(
                 phase="completed",
-                active=self.target,
                 outcome="deployed",
-                handoff=handoff,
                 completed_at=timestamp(),
+                supervision=invocation,
             )
             self.store.write(plan)
-        except (Exception, KeyboardInterrupt):
-            # An ordinary failure closes the ingress. SIGKILL can still leave
-            # a live target; a resume starts by proving another ordered stop.
-            self.host.close_ingress()
-            raise
-        return True
 
 
 def main():
     # Imported here so the state machine has no implicit host dependencies.
-    from host import Host, HostError, host_lock
+    from host import STACK, Host, HostError, host_lock
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("deploy", "resume", "cancel"))
+    parser.add_argument(
+        "action", choices=("deploy", "resume", "cancel", "recover-handoff")
+    )
     parser.add_argument("release", type=Path)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument(
@@ -396,13 +502,10 @@ def main():
     os.umask(0o077)
 
     def interrupt(_signum, _frame):
-        # A lost session can deliver SIGHUP twice. The second one must not
-        # interrupt the cleanup that closes the ingress.
-        for name in (signal.SIGHUP, signal.SIGTERM):
-            signal.signal(name, signal.SIG_IGN)
+        ignore_interrupts()
         raise KeyboardInterrupt
 
-    for signum in (signal.SIGHUP, signal.SIGTERM):
+    for signum in INTERRUPTS:
         signal.signal(signum, interrupt)
 
     try:
@@ -420,10 +523,20 @@ def main():
                 )
                 start_unit = deploy.execute(args.action, args.operation)
                 if start_unit:
-                    # Queue the start under the lock, with execution after release.
                     host.supervise()
-            finally:
+                if start_unit == "handoff":
+                    operation = deploy.store.read()["operation"]
+            except BaseException:
                 host.close()
+                raise
+        try:
+            if start_unit == "handoff":
+                # The unit needs the same lock before it can acknowledge adoption.
+                host.wait_supervision()
+                with host_lock(wait=15):
+                    deploy.complete_handoff(operation)
+        finally:
+            host.close()
     except (Refused, HostError) as error:
         parser.exit(1, f"Deploy refused: {error}\n")
     except KeyboardInterrupt:
@@ -437,6 +550,7 @@ def main():
         TypeError,
         EOFError,
         subprocess.SubprocessError,
+        STACK["Unavailable"],
     ):
         parser.exit(
             1, "Deploy refused or interrupted. Check the protected plan and probes.\n"

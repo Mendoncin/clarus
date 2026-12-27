@@ -113,10 +113,14 @@ outro plano de backup autorizado. O operador só aceita cancelamento antes de
 reinicia a origem qualificada pelo supervisor quando havia uma instalação.
 
 Depois de `deploying`, o caminho implementado é a retomada explícita da
-mesma release. Um erro de migration ou grants conserva o plano. Uma falha
-do smoke, SIGHUP ou SIGTERM após a abertura acionam a parada do ingress.
-Uma queda abrupta depois de abrir o
-ingress pode deixar o destino atendendo até a próxima parada confirmada.
+mesma release. Um erro de migration ou grants conserva o plano. Falha
+do smoke, Ctrl-C, SIGHUP e SIGTERM durante a abertura ou o smoke acionam
+a parada do ingress sob a trava. O Compose fecha o Caddy fora do grupo
+do terminal. O operador confere os contêineres, os bindings do Docker e
+as portas locais. O campo `ingress_stop` registra `stopped`,
+`incomplete` ou `UNKNOWN`. Em caso de SIGKILL, perda do host ou perda
+definitiva do daemon, a prova depende de nova inspeção quando houver
+acesso. Com `deploying`, `resume` começa por outra parada comprovada.
 A retomada verifica o progresso permitido das migrations, a evidência
 original e a compatibilidade das alterações já aplicadas. Sem migrations
 novas, o plano conserva a indicação de que escritores podem ter iniciado
@@ -124,6 +128,37 @@ em tentativas anteriores. O plano mantém
 a referência exigida para recuperação. Retorno à imagem anterior no mesmo
 schema exige autorização e qualificação próprias. Restore do banco exige
 procedimento separado, ponto identificado e perda potencial declarada.
+
+Após o smoke, `handoff` registra o bundle ativo e os seis contêineres.
+O systemd adota os contêineres íntegros e saudáveis sob a mesma trava.
+O operador grava `completed` após conferir, sob a trava, o bundle, os
+digests, as identidades dos contêineres, a saúde e a invocação ativa da
+unidade. Se houver interrupção, use `resume` com o mesmo manifesto e a
+confirmação literal. O comando de retomada em `handoff` dispensa a
+credencial do owner. A adoção exige os contêineres originais e o
+destino autorizado. Um plano
+legado de C6 em `completed` sem invocação registrada também aceita essa
+retomada quando os seis contêineres registrados continuam íntegros.
+
+Se a stack em `handoff` perdeu contêineres, execute `recover-handoff`
+com o mesmo diretório de release e `--manifest-sha256`. Forneça o canal
+privado do owner para a leitura do schema e a verificação de grants, e
+digite `RECOVER-HANDOFF <ambiente> <digest da imagem>` no terminal.
+O operador valida a instalação, retira o registro de adoção antigo e
+comprova a parada. Com ledger compatível e grants válidos, ele prepara
+uma geração de runtime e volta a usar os volumes existentes. A abertura
+do ingress depende da readiness e da saúde interna. O smoke externo
+precede o novo registro de adoção e a confirmação pelo systemd.
+
+Durante a reconstrução, a unidade recusa partida autônoma. Se houver
+novo corte antes do smoke, repita `recover-handoff`. Com os novos
+contêineres já registrados e íntegros, `resume` pode concluir a adoção.
+Uma repetição de `recover-handoff` após `completed` confere a invocação
+e as identidades sem gravar outro plano. Em caso de parada `UNKNOWN`,
+schema ou grants incompatíveis, bundle ausente ou corrompido, ou destino
+divergente, preserve o plano e inspecione antes de voltar a autorizar a
+recuperação. Migrations, restauração e troca de release continuam a
+exigir procedimentos separados.
 
 Pela D-F3C-R16, quando a prova original expira em `deploying`, retome com
 `resume` para a mesma release. Depois de comprovar novamente a parada e o

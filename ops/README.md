@@ -54,7 +54,7 @@ O bootstrap verifica a sessão TLS, cria os roles de owner e app se ausentes, re
 
 ## Inicialização e parada
 
-A unidade depende de `clarus-data.service` e `docker.service`, nessa ordem (drop-in de C1). Revalida o volume com o comando de montagem de C1 e mountpoint. O estado do deploy é lido de `/srv/clarus/deploy/plan.json`. A ausência do plano permite a primeira instalação já preparada; um plano existente só permite início automático quando seu campo phase é completed. JSON inválido, symlink ou outra fase recusam a inicialização. Uma execução concluída referencia a release ativa por hash. O supervisor verifica os arquivos dessa instalação antes de usá-los.
+A unidade depende de `clarus-data.service` e `docker.service`, nessa ordem (drop-in de C1). Revalida o volume com o comando de montagem de C1 e mountpoint. O estado vem de `/srv/clarus/deploy/plan.json`. A ausência de plano permite a partida inicial já preparada. Com um plano existente, `completed` habilita a partida normal e `handoff` permite à unidade somente adotar os seis contêineres do deploy, se estiverem íntegros e saudáveis. JSON inválido, symlink e demais fases recusam a partida. O supervisor verifica os arquivos da release ativa antes de usá-los.
 
 A preparação valida configuração, rede AWS, imagens, CA, segredos e estáticos. A unidade recusa Docker com live-restore habilitado. Inicializa broker e cache, exige healthcheck, roda readiness com a identidade de API, sobe worker, reconciliador, API e, por último, Caddy. As operações deste pacote não contêm comandos de formatação ou adoção de volumes.
 
@@ -73,7 +73,8 @@ A preparação valida configuração, rede AWS, imagens, CA, segredos e estátic
 | Contêiner encerrado ou ausente em duas observações | Parada ordenada, começando por Caddy, e nova partida completa |
 | Contêiner `unhealthy`, mas em execução | Só diagnóstico no journal e em `systemctl status`. Reiniciar não corrige uma dependência e fecharia o ingress |
 | Falha de volume, segredos, dependência ou readiness | Limpeza e nova tentativa |
-| `phase` diferente de `completed` | Saída 78: tudo permanece fechado, sem novas tentativas |
+| `stopping`, `prepared` ou `deploying` | Saída 78. A unidade deixa o estado sob controle do operador |
+| `handoff` com contêineres ausentes, diferentes ou degradados | Saída 78. O operador pode autorizar `recover-handoff` para a release instalada após conferir as condições do [runbook](deploy/README.md#interrupção-e-cancelamento) |
 | Trava em uso | Cada partida aguarda até 240 s. O systemd repete uma falha por contenção dentro do limite de seis partidas em duas horas. A tentativa recusada preserva a operação concorrente. Com a trava ocupada sem interrupção, as seis partidas terminam em cerca de 27 minutos e vale o procedimento de **Limite** |
 | `systemctl stop` | Parada ordenada, sem reinício |
 | Reinício ou queda do daemon | A unidade é reiniciada com o Docker. Se o Docker não voltar, valem as mesmas tentativas |

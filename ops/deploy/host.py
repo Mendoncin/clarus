@@ -6,6 +6,7 @@ import runpy
 import stat
 import subprocess
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -66,13 +67,13 @@ def insist(value, message):
 
 
 @contextmanager
-def host_lock():
-    with STACK["operation"]() as owned:
+def host_lock(wait=0):
+    with STACK["operation"](wait=wait) as owned:
         insist(owned, "another operation holds the lock")
         yield
 
 
-def run(*args, env=None, cwd=None, timeout=60, data=None, check=True):
+def run(*args, env=None, cwd=None, timeout=60, data=None, check=True, detached=False):
     result = subprocess.run(
         [str(arg) for arg in args],
         env=env,
@@ -81,6 +82,7 @@ def run(*args, env=None, cwd=None, timeout=60, data=None, check=True):
         stdin=subprocess.DEVNULL if data is None else None,
         capture_output=True,
         timeout=timeout,
+        start_new_session=detached,
     )
     if check:
         insist(result.returncode == 0, "failed host command: " + Path(args[0]).name)
@@ -181,6 +183,9 @@ class Host:
             extract(self.files, self.release)
             self.root = self.release / "ops"
             self.close()
+
+    def verify_installed(self):
+        verify_extracted(self.files, self.release)
 
     def evidence(self, check, plan, **extra):
         status = ATTESTOR.lstat()
@@ -310,7 +315,7 @@ class Host:
             return "incomplete"
         return self.stop_proof()
 
-    def compose(self, *args, timeout=180):
+    def compose(self, *args, timeout=180, **options):
         return run(
             "docker",
             "compose",
@@ -319,6 +324,7 @@ class Host:
             *args,
             env=self.env,
             timeout=timeout,
+            **options,
         )
 
     def prepare(self):
@@ -449,18 +455,105 @@ class Host:
         )
 
     def close_ingress(self):
-        self.compose("stop", "ingress")
+        try:
+            # A terminal signal can reach the Compose child as well as Python.
+            self.compose("stop", "ingress", detached=True, check=False)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        try:
+            return (
+                "stopped"
+                if not STACK["containers"]("ingress") and self.ingress_closed()
+                else "incomplete"
+            )
+        except (
+            OSError,
+            KeyError,
+            TypeError,
+            subprocess.SubprocessError,
+            ValueError,
+            STACK["Unavailable"],
+        ):
+            return "UNKNOWN"
 
     def handoff(self):
+        STACK["require_daemon"]()
+        verify_extracted(self.files, self.release)
+        compose_file = self.release / "ops/compose.yaml"
         services = {}
         for name in SERVICES:
             identifiers = STACK["containers"](name)
             insist(len(identifiers) == 1, "handoff could not identify each service")
             services[name] = identifiers[0]
-        down, unhealthy = STACK["observe"]()
-        insist(not down and not unhealthy, "runtime degraded during handoff")
+        rows = load_json(run("docker", "inspect", *services.values()).stdout)
+        insist(len(rows) == len(services), "incomplete service inspection")
+        images = {}
+        for (name, identifier), row in zip(services.items(), rows, strict=True):
+            config, state = row["Config"], row["State"]
+            labels, image = config["Labels"], config["Image"]
+            insist(
+                row["Id"].startswith(identifier)
+                and labels["com.docker.compose.service"] == name
+                and labels["com.docker.compose.project.config_files"]
+                == str(compose_file)
+                and (
+                    image == self.image
+                    if name in {"api", "worker", "reconciler"}
+                    else image in self.manifest["third_party"]
+                ),
+                "service does not belong to the verified release",
+            )
+            if image not in images:
+                images[image] = (
+                    run("docker", "image", "inspect", "-f", "{{.Id}}", image)
+                    .stdout.decode()
+                    .strip()
+                )
+            insist(row["Image"] == images[image], "service image identity changed")
+            insist(
+                state["Running"]
+                and state.get("Health", {}).get("Status", "healthy") == "healthy",
+                "runtime degraded during handoff",
+            )
         return services
 
     def supervise(self):
         run("systemctl", "reset-failed", UNIT, check=False)
         run("systemctl", "start", "--no-block", UNIT)
+
+    def wait_supervision(self):
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            state = run(
+                "systemctl", "show", "-p", "ActiveState", "--value", UNIT, timeout=5
+            ).stdout.strip()
+            if state == b"active":
+                return
+            insist(state != b"failed", "systemd refused the pending handoff")
+            time.sleep(0.5)
+        raise HostError("systemd did not confirm supervision")
+
+    def supervision(self):
+        result = (
+            run(
+                "systemctl",
+                "show",
+                "-p",
+                "ActiveState,SubState,MainPID,InvocationID",
+                UNIT,
+                timeout=5,
+            )
+            .stdout.decode()
+            .splitlines()
+        )
+        values = dict(line.split("=", 1) for line in result)
+        invocation = values["InvocationID"]
+        insist(
+            values["ActiveState"] == "active"
+            and values["SubState"] == "running"
+            and int(values["MainPID"]) > 0
+            and re.fullmatch("[0-9a-f]{32}", invocation)
+            and STACK["invocation_file"]().read_text() == invocation,
+            "systemd supervision is unverified",
+        )
+        return invocation
