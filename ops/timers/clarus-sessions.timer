@@ -1,0 +1,9 @@
+[Unit]
+Description=Clarus authorized expired-session cleanup
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

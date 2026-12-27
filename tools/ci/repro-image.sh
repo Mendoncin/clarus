@@ -5,6 +5,7 @@ docker buildx version
 docker buildx create --driver docker-container --use
 docker buildx inspect --bootstrap
 docker buildx build --no-cache --platform linux/amd64 --provenance=false --sbom=false \
+  --tag localhost/clarus-release:development \
   --build-arg "VCS_REF=$(git rev-parse HEAD)" --build-arg "SOURCE_DATE_EPOCH=$epoch" \
   --build-arg "IMAGE_CREATED=$(date -u -d "@$epoch" +%FT%TZ)" \
   --output "type=oci,dest=$RUNNER_TEMP/image.tar,rewrite-timestamp=true" .
