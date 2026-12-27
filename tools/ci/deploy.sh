@@ -42,7 +42,13 @@ data.setdefault("features", {})["containerd-snapshotter"] = True
 config.parent.mkdir(exist_ok=True)
 config.write_text(json.dumps(data))
 PY
-    systemctl restart docker.service
+    # This start must not count towards the limit of 3 in 60 s.
+    systemctl reset-failed docker.service
+    if ! systemctl restart docker.service; then
+        systemctl show -p Result,ActiveState,SubState,ExecMainStatus,NRestarts docker.service >&2 || true
+        journalctl -u docker.service -o short-iso --no-pager -n 40 >&2 || true
+        exit 1
+    fi
 fi
 
 repository=localhost/clarus-c7

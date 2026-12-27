@@ -64,6 +64,21 @@ def say(message):
     print(f"{time.strftime('%H:%M:%S')} {message}", flush=True)
 
 
+def restart_docker():
+    """Restart for the laboratory setup, outside the limit of 3 starts in 60 s."""
+    sh("systemctl", "reset-failed", "docker.service")
+    result = sh("systemctl", "restart", "docker.service", check=False)
+    if result.returncode:
+        # fmt: off
+        state = out("systemctl", "show", "-p", "Result,ActiveState,SubState,ExecMainStatus,NRestarts",
+                    "docker.service", check=False)
+        log = out("journalctl", "-u", "docker.service", "-o", "short-iso", "--no-pager", "-n", "40", check=False)
+        # fmt: on
+        raise AssertionError(
+            f"docker.service did not restart:\n{result.stdout}\n{state}\n{log}"
+        )
+
+
 # --- fixtures -----------------------------------------------------------------
 
 
@@ -189,7 +204,7 @@ def setup(image, *, extend_image=True):
         current.setdefault("features", {})["containerd-snapshotter"] = True
         config.parent.mkdir(exist_ok=True)
         config.write_text(json.dumps(current))
-        sh("systemctl", "restart", "docker.service")
+        restart_docker()
         sh("docker", "load", "-i", LAB / "image.tar")
         (LAB / "image.tar").unlink()
     if sh("mountpoint", "-q", "/srv/clarus", check=False).returncode:
@@ -216,7 +231,7 @@ def setup(image, *, extend_image=True):
     (units / "docker.service.d/clarus.conf").write_text(json.loads(dropin[1]))
     shutil.copy(OPS / "systemd" / UNIT, units)
     sh("systemctl", "daemon-reload")
-    sh("systemctl", "restart", "docker.service")
+    restart_docker()
 
     # fmt: off
     sh("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=lab",
