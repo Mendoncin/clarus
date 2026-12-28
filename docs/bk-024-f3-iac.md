@@ -2,6 +2,9 @@
 
 Estado em 22/12/2026: **encerrado para fins de desenvolvimento**, com limitações documentadas (D-F3B-FINAL-01 e D-F3C-01). A infraestrutura não está qualificada nem autorizada para produção. Nada foi provisionado. Uso e módulos: [infra/README.md](../infra/README.md).
 
+Em 28/12/2026, o gate `validate` passou em `2d1c0db`. As pendências e exceções abaixo
+continuam em vigor. Ver o [encerramento da Fase 3](bk-024-f3-encerramento.md).
+
 ## Histórico
 
 1. A implementação de T10 a T12 terminou como `PARTIAL`. O Trivy reprovou o
@@ -374,4 +377,4 @@ vale com o superbloco limpo. Com journal pendente ou estado não limpo, o exame 
 - **Tempo de recuperação:** pode haver até três exames completos do filesystem
   dentro dos 600 segundos de `clarus-data.service`. Os ensaios usaram imagens de
   até 64 MiB. O tempo em volume real precisa ser medido na Fase 4.
-- **CI hospedada:** o conteúdo de C0 e C1 foi qualificado em `782d68b`. Commits posteriores exigem nova execução.
+- **CI hospedada:** o conteúdo de C0 e C1 foi qualificado em `782d68b`. A execução mais recente é a de `2d1c0db`. Commits posteriores exigem nova execução.

@@ -3,7 +3,7 @@
 C2 a C4 seguem com o aceite `APPROVED WITH DOCUMENTED LIMITATIONS`.
 A qualificação hospedada da publicação passou no SHA
 `5778922f9ba5069175a3060f4eb217494341d8c9`, com a mesma árvore do merge
-de teste do PR #23. O Bloco C continua aberto e a publicação não autorizou
+de teste do PR #23. A publicação não autorizou
 merge ou produção. C5 e C6 têm aceite `APPROVED WITH DOCUMENTED LIMITATIONS`.
 A qualificação hospedada passou no SHA
 `fe2580adc5a1c9f1a49e14e0baa6c42536314a32`, incluindo os sete grupos de
@@ -13,8 +13,10 @@ verificação (D-F3C-R31). A [OP-03](bk-023-operational-pendencies.md#op-03-corr
 registra as execuções. A coordenação ratificou C7 como
 `APPROVED WITH DOCUMENTED LIMITATIONS` após a
 [qualificação hospedada](#qualificação-hospedada-de-c7) no PR #23.
-C8 tem aceite `APPROVED WITH DOCUMENTED LIMITATIONS` (D-F3C-R47). A qualificação
-hospedada no SHA final continua pendente. Ver o [relatório C8](bk-024-f3-c8.md).
+C8 tem aceite `APPROVED WITH DOCUMENTED LIMITATIONS` (D-F3C-R47). A
+[qualificação hospedada](https://github.com/Mendoncin/clarus/actions/runs/52352071507)
+passou em `2d1c0db1d62fba441c84d684562be17b23f414f9`, com 21 de 21 jobs. Ver o
+[relatório C8](bk-024-f3-c8.md) e o [encerramento da Fase 3](bk-024-f3-encerramento.md).
 
 Uso, segredos e procedimentos: [ops/README.md](../ops/README.md). Infraestrutura
 e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
@@ -29,7 +31,7 @@ e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 | C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito e qualificado em `fe2580a`. RV6-11 e RV6-12 seguem para C8 |
 | C6 | Release, manifesto e operador de deploy | Aceito após a reverificação independente e qualificado em `fe2580a` |
 | C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceite ratificado com limitações. Run hospedado `52200067577` aprovado em 9/9 jobs |
-| C8 | Backup, recuperação em `handoff`, controles do laboratório e consolidação | Aceite ratificado com limitações após revisão independente. Checks do PR e os 21 jobs complementares pendentes no SHA final |
+| C8 | Backup, recuperação em `handoff`, controles do laboratório e consolidação | Aceite ratificado com limitações após revisão independente. Checks do PR e os 21 jobs complementares aprovados em `2d1c0db` |
 
 ## Contrato `/7`
 
@@ -98,6 +100,8 @@ rebase quebraria as baselines.
 | D-F3C-R47 | Aceitar C8 com limitações documentadas. O encerramento da Fase 3 depende dos 21 jobs complementares e do aceite final |
 | D-F3C-R48 | Registrar F-01, F-02 e F-04 como pendências obrigatórias antes da ativação ou do uso real dos respectivos mecanismos, sem remediação nesta etapa |
 | D-F3C-R49 | Criar os cinco commits lógicos, congelar o `/7` no quinto com referência ao quarto (F-03) e publicar por push fast-forward no PR #23 |
+| D-F3C-R50 | Consolidar o encerramento documental da Fase 3 em um único commit só de documentação, sem merge. A qualificação `52352071507` atesta somente `2d1c0db` |
+| D-F3C-R51 | Manter a Fase 4 adiada até autorização específica, associada à perspectiva de adoção comercial, e transferir a ela as qualificações em AWS real |
 
 ### Encerramento da revisão
 

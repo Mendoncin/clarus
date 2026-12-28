@@ -8,7 +8,7 @@ Estas pendências não fazem parte da aceitação funcional do BK-023 e **não e
 |---|---|---|---|---|
 | OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
 | OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
-| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `3213c40`**, exigível de novo a cada commit até o merge |
+| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `2d1c0db`**, exigível de novo a cada commit até o merge |
 | OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
 
 ## OP-01 — Qualificação operacional D-12
@@ -70,11 +70,23 @@ job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida em `3213c4054fc07bd3d4b93344e7e99126d15f6a76`** na
+**Estado: atendida em `2d1c0db1d62fba441c84d684562be17b23f414f9`**, com os 20 jobs
+obrigatórios aprovados na primeira tentativa, no evento `pull_request` do PR #23.
+[Contratos](https://github.com/Mendoncin/clarus/actions/runs/52348479730) ·
+[Perfis](https://github.com/Mendoncin/clarus/actions/runs/52348479711) ·
+[Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52348479708) ·
+[IaC](https://github.com/Mendoncin/clarus/actions/runs/52348479806).
+A [qualificação complementar](https://github.com/Mendoncin/clarus/actions/runs/52352071507)
+passou no mesmo SHA, com 21 de 21 jobs. Foram conferidos status, passos e metadados.
+Os bytes dos artefatos não foram examinados e só estão preservados no GitHub. Os
+digests e as datas de expiração estão no
+[encerramento da Fase 3](bk-024-f3-encerramento.md#artefatos-hospedados).
+O resultado não se estende a commits posteriores: a obrigação continua até o merge.
+
+**Registro anterior, `3213c4054fc07bd3d4b93344e7e99126d15f6a76`.** Atendida na
 qualificação de C7, incluindo os sete grupos de `ops-host`, no evento
 `pull_request` do PR #23. Metadados dos jobs e artefatos foram conferidos.
-A inspeção individual dos bytes dos artefatos segue pendente. C8 exige esses
-checks no SHA final que vier a ser publicado.
+A inspeção individual dos bytes dos artefatos segue pendente.
 [Contratos](https://github.com/Mendoncin/clarus/actions/runs/52198161915) ·
 [Perfis](https://github.com/Mendoncin/clarus/actions/runs/52198161789) ·
 [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52198161852) ·
@@ -145,7 +157,7 @@ Nenhuma destas verificações é condição do encerramento funcional. Cada uma 
 
 | Item | Ligação com o registro de encerramento | Verificação |
 |---|---|---|
-| R3/R4 no SHA final e em Linux | L-01 e L-07 | R3 já é coberta pela OP-03. R4 (smokes, S-10 e S-11) não é check obrigatório: roda na qualificação complementar, que passou em `711679f`, ou localmente com Chrome no SHA final, se exigida |
+| R3/R4 no SHA final e em Linux | L-01 e L-07 | R3 já é coberta pela OP-03. R4 (smokes, S-10 e S-11) não é check obrigatório: roda na qualificação complementar, que passou em `711679f` e `2d1c0db`, ou localmente com Chrome no SHA final, se exigida |
 | Testes especializados após o `d910b85` | L-06 | Os 65 PostgreSQL especializados e HC na candidata final; já incluídos na OP-02 |
 | Latência EF02 sob carga | L-09 | Já incluída na OP-02 (tempos e alertas acima de 24 s) |
 | Provider real | L-05 | Validação com OpenAI real, fora do BK-023, por decisão de produto |

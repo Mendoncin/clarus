@@ -1,8 +1,10 @@
 # BK-024 Fase 3, Bloco A: CI
 
 Estado: **encerrado documentalmente em 22/12/2026**, com limitações registradas. A
-qualificação complementar mais recente vale para `711679f`. Os checks obrigatórios, incluindo IaC, foram observados no SHA `782d68b`. Uma nova publicação exige nova qualificação. O
-contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
+qualificação complementar mais recente e os checks obrigatórios, incluindo IaC, valem
+para `2d1c0db`, com o contrato `/7` congelado. Uma nova publicação segue a regra de
+[requalificação](#quando-requalificar). Ver [Encerramento](#encerramento-do-bloco-a) e
+o [encerramento da Fase 3](bk-024-f3-encerramento.md).
 
 ## Workflows
 
