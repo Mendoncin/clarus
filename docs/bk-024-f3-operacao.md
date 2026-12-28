@@ -23,7 +23,7 @@ e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 |---|---|---|
 | C0 | Condições de entrada, inventário, evidências e gates | Aceite local ratificado com limitações |
 | C1 | Montagem, bootstrap de host, IMDS e IaC operacional | Aceite local ratificado com limitações. Qualificação em EC2 na Fase 4 |
-| C2 | Imagem autocontida e contrato candidato `/7` | Aceito localmente e qualificado no SHA publicado. P2-N01 encerrado no escopo abaixo |
+| C2 | Imagem autocontida e contrato `/7` | Aceito localmente e qualificado no SHA publicado. P2-N01 encerrado no escopo abaixo |
 | C3 | Compose, Caddy e Valkey | Aceito localmente e qualificado no SHA publicado |
 | C4 | Segredos, bootstrap do banco, systemd e recuperação | Aceito localmente e qualificado no SHA publicado, inclusive G10 |
 | C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito e qualificado em `fe2580a`. RV6-11 e RV6-12 seguem para C8 |
@@ -31,14 +31,17 @@ e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 | C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceite ratificado com limitações. Run hospedado `52200067577` aprovado em 9/9 jobs |
 | C8 | Backup, recuperação em `handoff`, controles do laboratório e consolidação | Aceite ratificado com limitações após revisão independente. Checks do PR e os 21 jobs complementares pendentes no SHA final |
 
-## Contrato candidato `/7`
+## Contrato `/7`
 
 `clarus.capture-source/bk-024/7`, manifesto
 `565adb78a2d5da8eabacecae8d47373c210b3f468a9306101fff33b1f2744eab`, com 256
 arquivos. Em relação ao `/6`, mudam só `Dockerfile` e `.dockerignore`
-(D-F3C-04). `/1` a `/6` estão preservados. A revisão
-independente considerou o `/7` apto e a coordenação autorizou o congelamento, em
-commit próprio (D-F3C-R49).
+(D-F3C-04). `/1` a `/6` estão preservados. O `/7`
+está congelado (D-F3C-R49) em
+`BK024_V7_BASELINE = 0bffa13fad2cad029740c52ec6429694cb1b68f0`, definido em
+`backend/tests/verify_bk022_sources.py`. Mudar um arquivo protegido exige um
+contrato sucessor. A integração do PR exige **merge commit**, porque squash ou
+rebase quebraria as baselines.
 
 ## Decisões
 

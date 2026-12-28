@@ -331,7 +331,7 @@ Os resultados históricos de C1 abaixo se referem à árvore aceita em 23/12.
 | D-F3C-01, encerrar o Bloco B | Atendida |
 | D-F3C-02, disco inicializado por comando manual; o boot nunca formata | Atendida localmente |
 | D-F3C-03, janelas operacionais | Atendida, com valores iniciais sujeitos a confirmação |
-| D-F3C-04, `/7` restrito a `Dockerfile` e `.dockerignore`, com `ops/` fora do contrato | Atendida em C2. O `/7` é candidato, não congelado |
+| D-F3C-04, `/7` restrito a `Dockerfile` e `.dockerignore`, com `ops/` fora do contrato | Atendida em C2. O `/7` está congelado desde o encerramento local de C8 |
 
 ### Findings da revisão de C1
 

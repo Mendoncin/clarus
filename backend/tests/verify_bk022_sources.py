@@ -12,8 +12,9 @@ from . import bk024_capture_v6_contract as bk024_v6
 from . import bk024_capture_v7_contract as bk024_v7
 from . import ef06_support as bk020
 
-# Reviewed commit that froze BK-024/6. A successor contract takes this over.
+# Reviewed commits that froze BK-024/6 and /7.
 BK024_V6_BASELINE = "4f5a9e7e5641a7a8295b510fc6e6b584121f46e9"
+BK024_V7_BASELINE = "0bffa13fad2cad029740c52ec6429694cb1b68f0"
 
 
 def historical_v6_sources():
@@ -24,6 +25,18 @@ def historical_v6_sources():
     frozen = bk020.git("show", f"{BK024_V6_BASELINE}:{manifest}")
     assert bk020.sha(frozen.replace(b"\r\n", b"\n")) == bk024_v6.CONTRACT_SHA256, (
         "BK-024/6 frozen manifest changed"
+    )
+    return sources
+
+
+def historical_v7_sources():
+    sources = bk020.git_sources(BK024_V7_BASELINE)
+    for path in bk024_v7.FILES:
+        sources[path] = bk020.git("show", f"{BK024_V7_BASELINE}:{path}")
+    manifest = bk024_v7.MANIFEST.relative_to(bk020.ROOT).as_posix()
+    frozen = bk020.git("show", f"{BK024_V7_BASELINE}:{manifest}")
+    assert bk020.sha(frozen.replace(b"\r\n", b"\n")) == bk024_v7.CONTRACT_SHA256, (
+        "BK-024/7 frozen manifest changed"
     )
     return sources
 
@@ -50,6 +63,7 @@ def main():
     bk024_v4_baseline = bk024_v4.guard_sources(bk024_v5.historical_v4_sources())
     bk024_v5_baseline = bk024_v5.guard_sources(bk024_v6.historical_v5_sources())
     bk024_v6_baseline = bk024_v6.guard_sources(historical_v6_sources())
+    bk024_v7_baseline = bk024_v7.guard_sources(historical_v7_sources())
     if args.historical_only:
         print(baseline)
         print(bk024_baseline)
@@ -58,6 +72,7 @@ def main():
         print(bk024_v4_baseline)
         print(bk024_v5_baseline)
         print(bk024_v6_baseline)
+        print(bk024_v7_baseline)
         print("Current working tree was not verified (--historical-only).")
         return
     print(contracts[args.current].guard_sources(bk024_v6.working_sources()))
