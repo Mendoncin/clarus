@@ -213,22 +213,33 @@ deployment. Log retention remains a future operational policy; no new platform e
    limits and timeouts, keep the app port private and prevent direct bypass. Apply
    upload limits at the proxy (the Django upload check follows body receipt).
    Restrict `/admin/` by network as an additional protection.
-4. `CLARUS_NUM_PROXIES=0` ignores X-Forwarded-For. Behind proxies, set the exact
-   trusted hop count; the ingress must replace/strip client-supplied forwarding
-   headers. Too few hops merges legitimate users; too many can trust spoofed IPs.
-   This value counts topology; it does not enforce a trusted-source-IP allowlist.
+4. Use `CLARUS_NUM_PROXIES=0` and `CLARUS_TRUST_PROXY_SSL_HEADER=false` for
+   direct ingress. With a trusted proxy chain, set the exact positive hop count
+   and `CLARUS_TRUST_PROXY_SSL_HEADER=true`. An incorrect count can merge
+   legitimate users or accept spoofed addresses. The hop count describes the
+   topology. Enforce trusted peers and prevent direct application access at the
+   network boundary.
 5. Production supports explicit DJANGO_SECURE_SSL_REDIRECT (boolean),
    DJANGO_SECURE_HSTS_SECONDS (non-negative seconds),
    DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS and DJANGO_SECURE_HSTS_PRELOAD (booleans).
    Defaults remain false/0 pending infrastructure verification. Enable HSTS only
    after HTTPS works for the intended host/subdomains; preload needs a separate
    operational decision. These variables do not create certificates or proxy rules.
-6. If and only if a protected ingress replaces X-Forwarded-Proto, set
-   CLARUS_TRUST_PROXY_SSL_HEADER=true to trust `HTTP_X_FORWARDED_PROTO=https`.
-   This is separate from CLARUS_NUM_PROXIES. Configure
-   DJANGO_CSRF_TRUSTED_ORIGINS as comma-separated exact scheme+host origins when
-   needed. Session/CSRF cookies remain Secure/SameSite=Lax in production, sessions
-   HttpOnly. Verify HTTPS CSRF forms through the real ingress and avoid redirect loops.
+6. A protected ingress must strip client forwarding headers and supply its own
+   protocol and client-address headers. Django can then trust
+   `HTTP_X_FORWARDED_PROTO=https`. Forwarded host and port stay disabled. Set
+   `DJANGO_ALLOWED_HOSTS` to exact hosts and `CLARUS_PUBLIC_BASE_URL` to the
+   public HTTPS origin. An empty `DJANGO_CSRF_TRUSTED_ORIGINS` is sufficient
+   if the browser origin matches the scheme, Host and port Django sees.
+   TLS terminated by the process supplies the HTTPS scheme directly.
+   For TLS terminated upstream, a protected proxy must overwrite
+   `X-Forwarded-Proto` and Django's proxy trust must be enabled. Gunicorn
+   on plain HTTP with forwarding disabled exposes an HTTP scheme.
+   Check the scheme at ingress before relying on same-origin CSRF.
+   When configured explicitly, the list accepts only the public HTTPS origin.
+   Session and CSRF cookies use Secure/SameSite=Lax. Session cookies also use
+   HttpOnly. Verify HTTPS CSRF forms and redirects through the real ingress.
+   [BK-024 P3 configuration and verification](bk-024-p3-http-contracts.md)
 7. Apply migrations, collectstatic, verify broker/cache connectivity and worker
    execution using **synthetic** health probes. `/health/` is a static liveness
    response, not a DB/cache/broker/AI readiness check. Provision process readiness,

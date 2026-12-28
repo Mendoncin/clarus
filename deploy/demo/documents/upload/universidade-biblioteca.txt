@@ -1,0 +1,7 @@
+Biblioteca central - Universidade Aurora (instituição fictícia)
+
+O empréstimo da biblioteca é de até cinco livros por 14 dias, com duas renovações.
+
+A multa por atraso na devolução é de 2 reais por dia e por livro.
+
+A biblioteca abre aos sábados das 9h às 13h.

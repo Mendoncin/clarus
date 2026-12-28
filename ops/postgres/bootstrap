@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+[[ -n ${PGHOSTADDR:?} && -n ${PGHOST:?} && -r ${PGSSLROOTCERT:?} && -r ${PGPASSFILE:?} ]]
+for name in CLARUS_OWNER_SCRAM CLARUS_APP_SCRAM; do
+  [[ ${!name} =~ ^SCRAM-SHA-256\$[1-9][0-9]*:[A-Za-z0-9+/]+=*\$[A-Za-z0-9+/]+=*:[A-Za-z0-9+/]+=*$ ]] || exit 2
+done
+export PGSSLMODE=verify-full
+exec psql -X -q -w -U clarus_admin -d clarus_local -f "$(dirname "$0")/bootstrap.sql"

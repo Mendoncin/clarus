@@ -6,7 +6,7 @@ import json
 import pytest
 from apps.documents.evaluation import reevaluation as r
 
-from . import bk023_capture_contract as current
+from . import bk024_capture_v7_contract as current
 from . import ef06_support as h
 
 
@@ -27,13 +27,7 @@ def test_registered_source_invariance(historical_sources):
 
 
 def test_current_capture_inventory_still_matches():
-    sources = {
-        p.relative_to(h.ROOT).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
-        for p in (h.ROOT / "backend").rglob("*.py")
-    }
-    # D-14: the current hardening has its own explicit static contract. The
-    # registered-source test above still verifies all original BK-020 pins.
-    assert current.guard_sources(sources) == {
+    assert current.guard_sources(current.working_sources()) == {
         "version": current.VERSION,
         "sha256": current.CONTRACT_SHA256,
         "kind": "static-source-inventory",

@@ -9,6 +9,8 @@ import pytest
 from apps.documents import embeddings
 from django.core.exceptions import ImproperlyConfigured
 
+from .test_deploy_runtime import RUNTIME_ENV
+
 
 def response(count, dimensions=1536):
     return SimpleNamespace(
@@ -149,12 +151,13 @@ def test_invalid_json_response(provider):
 
 
 @pytest.mark.parametrize("key", [None, "", "   ", "  fake-key  "])
-def test_production_key(monkeypatch, key):
+def test_production_key(monkeypatch, production_http_env, key):
     monkeypatch.setenv("CLARUS_INSTITUTION_AI_RATE", "100/hour")
-    monkeypatch.setenv("CACHE_URL", "redis://localhost:6379/1")
+    monkeypatch.setenv("CACHE_URL", RUNTIME_ENV["CACHE_URL"])
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")
-    monkeypatch.setenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+    monkeypatch.setenv("CELERY_BROKER_URL", RUNTIME_ENV["CELERY_BROKER_URL"])
+    monkeypatch.setenv("CLARUS_REDIS_CA_FILE", RUNTIME_ENV["CLARUS_REDIS_CA_FILE"])
     if key is None:
         monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     else:

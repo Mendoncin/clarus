@@ -17,11 +17,14 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from config.process_role import process_role
 from config.rates import positive_rate
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-load_dotenv(BASE_DIR.parent / ".env")
+if process_role() != "migrate":
+    load_dotenv(BASE_DIR.parent / ".env")
+CLARUS_PROCESS_ROLE = process_role()
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 CLARUS_EMBEDDING_MODEL = "text-embedding-3-small"
@@ -211,6 +214,7 @@ REST_FRAMEWORK = {
 }
 
 MIDDLEWARE = [
+    "config.middleware.LivenessMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

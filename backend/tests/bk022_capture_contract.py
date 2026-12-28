@@ -39,8 +39,8 @@ ROOTS = (
 )
 
 
-def closure(sources):
-    pending, seen = set(ROOTS), set()
+def closure(sources, *, roots=ROOTS):
+    pending, seen = set(roots), set()
     while pending:
         path = pending.pop()
         assert path in sources, "missing BK-022 source: " + path

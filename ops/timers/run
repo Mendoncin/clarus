@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+"""Run one authorized management routine against the active runtime."""
+
+import os
+import runpy
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STACK = runpy.run_path(str(ROOT / "systemd/stack"))
+JOBS = {
+    "analytics-cleanup": ("analytics_monthly", "--cleanup-only"),
+    "prepare-retention": (
+        "prepare_thematic_retention",
+        "--all-institutions",
+        "--next-cohort",
+    ),
+    "sessions": ("clearsessions",),
+}
+
+
+def run(job, day):
+    if job == "prepare-retention":
+        next_month = (day.replace(day=28) + timedelta(days=4)).replace(day=1)
+        if (next_month - day).days not in {10, 5, 2}:
+            return "outside-scheduled-window"
+    with STACK["operation"]() as owned:
+        if not owned:
+            return "deferred"
+        subprocess.run(["mountpoint", "-q", "/srv/clarus"], check=True)
+        subprocess.run([ROOT / "systemd/check-phase"], check=True)
+        STACK["release_environment"]()
+        command = [
+            *STACK["compose_command"](),
+            "exec",
+            "-T",
+            "api",
+            "timeout",
+            "510",
+            "python",
+            "manage.py",
+            *JOBS[job],
+        ]
+        flags = dict(
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=540,
+            check=True,
+        )
+        subprocess.run(command, **flags)
+        if job == "prepare-retention":
+            subprocess.run([*command, "--verify"], **flags)
+    return "completed"
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in JOBS:
+        raise SystemExit("unknown operational routine")
+    os.umask(0o077)
+    try:
+        result = run(sys.argv[1], datetime.now(timezone.utc).date())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        raise SystemExit("Clarus periodic routine failed") from None
+    print("Clarus routine " + result)
+    return 75 if result == "deferred" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

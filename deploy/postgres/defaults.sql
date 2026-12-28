@@ -1,0 +1,18 @@
+-- Global and per-schema ACLs are additive. Remove grants at both levels.
+-- Domain objects start private until the owner applies the reviewed inventory.
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner
+    REVOKE SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+    ON TABLES FROM PUBLIC, clarus_app CASCADE;
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner IN SCHEMA public
+    REVOKE SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+    ON TABLES FROM PUBLIC, clarus_app CASCADE;
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner
+    REVOKE USAGE, SELECT, UPDATE ON SEQUENCES FROM PUBLIC, clarus_app CASCADE;
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner IN SCHEMA public
+    REVOKE USAGE, SELECT, UPDATE ON SEQUENCES FROM PUBLIC, clarus_app CASCADE;
+
+-- New owner routines are private. This leaves pgvector and system routines alone.
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner
+    REVOKE EXECUTE ON ROUTINES FROM PUBLIC, clarus_app CASCADE;
+ALTER DEFAULT PRIVILEGES FOR ROLE clarus_owner IN SCHEMA public
+    REVOKE EXECUTE ON ROUTINES FROM PUBLIC, clarus_app CASCADE;

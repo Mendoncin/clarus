@@ -11,6 +11,8 @@ from config.jobs import RETRY_POLICY
 from django.core.exceptions import ImproperlyConfigured
 from kombu.exceptions import EncodeError
 
+from .test_deploy_runtime import RUNTIME_ENV, STORAGE_ENV
+
 
 @pytest.mark.parametrize(
     "broker_variable",
@@ -196,7 +198,7 @@ def test_eager_failure_propagates():
 
 
 @pytest.mark.parametrize("broker", [None, "", "   "])
-def test_production_requires_broker(monkeypatch, broker):
+def test_production_requires_broker(monkeypatch, production_http_env, broker):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "test-only")
     monkeypatch.setenv("MEDIA_ROOT", "/private/media")
     if broker is None:
@@ -208,18 +210,26 @@ def test_production_requires_broker(monkeypatch, broker):
 
 
 @pytest.mark.parametrize(
-    "broker", ["redis://broker.example:6379/4", "  redis://broker.example:6379/4  "]
+    "broker",
+    [
+        "rediss://publisher:synthetic-only@broker.example:6379/4",
+        "  rediss://publisher:synthetic-only@broker.example:6379/4  ",
+    ],
 )
 def test_production_uses_explicit_broker(broker, tmp_path):
     environment = os.environ.copy()
     environment.update(
+        **STORAGE_ENV,
         DJANGO_SETTINGS_MODULE="config.settings.production",
         CLARUS_INSTITUTION_AI_RATE="100/hour",
         DJANGO_SECRET_KEY="test-only",
         MEDIA_ROOT=str(tmp_path),
         CELERY_BROKER_URL=broker,
         OPENAI_API_KEY="test-only",
-        CACHE_URL="redis://localhost:6379/1",
+        CACHE_URL=RUNTIME_ENV["CACHE_URL"],
+        CLARUS_REDIS_CA_FILE=RUNTIME_ENV["CLARUS_REDIS_CA_FILE"],
+        DJANGO_ALLOWED_HOSTS="clarus.example",
+        CLARUS_PUBLIC_BASE_URL="https://clarus.example",
         # Keep local .env values from reintroducing read/write overrides.
         PYTHON_DOTENV_DISABLED="1",
         DB_NAME="configuration_only",
@@ -241,7 +251,7 @@ django.setup()
 from django.conf import settings
 from config import celery_app
 
-expected = 'redis://broker.example:6379/4'
+expected = 'rediss://publisher:synthetic-only@broker.example:6379/4'
 assert settings.SETTINGS_MODULE == 'config.settings.production'
 assert settings.CELERY_BROKER_URL == expected
 assert os.environ['CELERY_BROKER_URL'] == expected

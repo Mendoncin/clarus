@@ -1,0 +1,381 @@
+#!/usr/bin/python3
+"""Read-only operational diagnostics with bounded and redacted output."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "deploy"))
+from deployment import PENDING, Store  # noqa: E402
+from host import QUEUE, SERVICES, STACK, UNIT, VOLUME  # noqa: E402
+
+UNKNOWN = "unknown"
+UNAVAILABLE = "unavailable"
+DEGRADED = "degraded"
+HEALTHY = "healthy"
+RECOVERY = (
+    "pending",
+    "blocked_holding_slot",
+    "waiting_for_slot",
+    "unavailable",
+    "internal_errors",
+    "confirming_absence",
+    "missing",
+    "integrity",
+    "exhausted",
+    "publication_failures",
+    "quarantined",
+    "cleanup_due",
+)
+TIMERS = ("analytics-cleanup", "prepare-retention", "sessions", "document-backup")
+READINESS = """
+import os
+import django
+import redis
+django.setup()
+from config.readiness import compatible_storage, migrations, postgresql, vector
+assert postgresql() and vector() and migrations() and compatible_storage()
+for name in ("CELERY_BROKER_URL", "CACHE_URL"):
+    client = redis.Redis.from_url(os.environ[name], ssl_ca_certs="/run/clarus/valkey-ca.pem",
+        ssl_cert_reqs="required", ssl_check_hostname=True, socket_connect_timeout=2,
+        socket_timeout=2)
+    assert client.ping()
+"""
+
+
+def call(*args, data=None, timeout=12):
+    try:
+        return subprocess.run(
+            [str(arg) for arg in args],
+            capture_output=True,
+            input=data,
+            stdin=subprocess.DEVNULL if data is None else None,
+            timeout=timeout,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def safe_counts(result, keys):
+    try:
+        value = json.loads(result.stdout)
+        clean = {k: value[k] for k in keys}
+        if all(type(i) is int and i >= 0 for i in clean.values()):
+            return clean
+    except (AttributeError, TypeError, ValueError, KeyError):
+        pass
+    return None
+
+
+def probe_volume():
+    result = call("mountpoint", "-q", VOLUME)
+    if result is None:
+        return UNKNOWN
+    if result.returncode:
+        return UNAVAILABLE if result.returncode == 32 else UNKNOWN
+    try:
+        marker = VOLUME / ".clarus-volume-v1"
+        if marker.is_symlink():
+            return DEGRADED
+        value = json.loads(marker.read_bytes())
+        actual = call("findmnt", "-n", "-o", "FSTYPE,UUID", "-M", VOLUME)
+        if actual is None or actual.returncode:
+            return UNKNOWN
+        expected = f"ext4 {value['uuid']}"
+        matches = " ".join(actual.stdout.decode().split()) == expected
+        return (
+            HEALTHY
+            if matches and value["environment"] == os.environ["CLARUS_ENV"]
+            else DEGRADED
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        return UNKNOWN
+
+
+def probe_services():
+    try:
+        down, unhealthy = STACK["observe"]()
+        return {
+            name: UNAVAILABLE
+            if name in down
+            else DEGRADED
+            if name in unhealthy
+            else HEALTHY
+            for name in SERVICES
+        }
+    except (OSError, ValueError, STACK["Unavailable"]):
+        return dict.fromkeys(SERVICES, UNKNOWN)
+
+
+def executor(service, *args):
+    try:
+        ids = STACK["containers"](service)
+        if len(ids) != 1 or not re.fullmatch(r"[a-f0-9]{12,64}", ids[0]):
+            return None
+        return call("docker", "exec", ids[0], "python", *args)
+    except (OSError, STACK["Unavailable"]):
+        return None
+
+
+def reconciler():
+    answer = executor("reconciler", "/opt/clarus/reconcile_periodic.py", "--status")
+    if answer is None:
+        return {"status": UNKNOWN}
+    try:
+        value = json.loads(answer.stdout)
+        result = {"status": DEGRADED if answer.returncode else HEALTHY}
+        for name in ("reconciler", "cleanup"):
+            details = value[name]
+            timestamp = details.get("last_success")
+            result[name] = {
+                "last_success_epoch": timestamp
+                if type(timestamp) in (float, int) and 0 < timestamp < 5e9
+                else None,
+                "delayed": details["delayed"] is True,
+                "failing": details["failing"] is True,
+            }
+        return result
+    except (ValueError, KeyError, TypeError):
+        return {"status": UNKNOWN}
+
+
+def timer(name):
+    prefix = "clarus-" + name
+    state = call(
+        "systemctl", "show", "--value", "-p", "UnitFileState", prefix + ".timer"
+    )
+    result = call("systemctl", "show", "--value", "-p", "Result", prefix + ".service")
+    last = call(
+        "systemctl", "show", "--value", "-p", "LastTriggerUSec", prefix + ".timer"
+    )
+
+    def supported(value, allowed):
+        if value is not None and not value.returncode:
+            status = value.stdout.decode(errors="replace").strip()
+            if status in allowed:
+                return status
+        return UNKNOWN
+
+    triggered = None
+    if last is not None and not last.returncode:
+        text = last.stdout.decode(errors="replace").strip()
+        if re.fullmatch(
+            r"[A-Z][a-z]{2} \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [A-Za-z0-9+-]{1,8}", text
+        ):
+            triggered = text
+
+    return {
+        "schedule": supported(
+            state, {"enabled", "disabled", "masked", "static", "enabled-runtime"}
+        ),
+        "last_trigger": triggered,
+        "service_result": supported(
+            result, {"success", "exit-code", "signal", "timeout", "resources"}
+        ),
+    }
+
+
+def backup(now, path=Path("/var/lib/clarus-backup-evidence/last-completed.json")):
+    try:
+        if path.is_symlink():
+            return {"status": UNKNOWN}
+        record = json.loads(path.read_bytes())
+        completed = datetime.fromisoformat(record["completed_at"])
+        if (
+            record["environment"] != os.environ["CLARUS_ENV"]
+            or not re.fullmatch(r"[a-f0-9]{32}", record["generation"])
+            or not re.fullmatch(r"[a-f0-9]{64}", record["inventory_sha256"])
+            or type(record["object_count"]) is not int
+            or record["object_count"] < 0
+            or completed > now
+        ):
+            return {"status": UNKNOWN}
+        return {
+            "status": DEGRADED if now - completed > timedelta(days=1) else HEALTHY,
+            "completed_at": completed.isoformat(),
+            "generation": record["generation"],
+            "objects": record["object_count"],
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"status": UNKNOWN}
+
+
+def certificate(now, *args, data=None):
+    result = call("openssl", "x509", "-noout", "-enddate", *args, data=data)
+    try:
+        if result is None or result.returncode:
+            return {"status": UNKNOWN}
+        expiry = datetime.strptime(
+            result.stdout.decode().strip(), "notAfter=%b %d %H:%M:%S %Y GMT"
+        ).replace(tzinfo=timezone.utc)
+        return {
+            "status": UNAVAILABLE
+            if expiry <= now
+            else DEGRADED
+            if expiry - now < timedelta(days=30)
+            else HEALTHY,
+            "expires_at": expiry.isoformat(),
+        }
+    except ValueError:
+        return {"status": UNKNOWN}
+
+
+def certificates(now, ingress):
+    files = {
+        "rds_ca": "/etc/clarus/rds-ca.pem",
+        "valkey_ca": "/run/clarus/live/ca.pem",
+        "broker": "/run/clarus/live/broker/server.pem",
+        "cache": "/run/clarus/live/cache/server.pem",
+    }
+    result = {name: certificate(now, "-in", path) for name, path in files.items()}
+    host = os.environ.get("PUBLIC_HOST", "")
+    leaf = None
+    if ingress in {HEALTHY, DEGRADED} and re.fullmatch(r"[A-Za-z0-9.-]+", host):
+        # Local TLS handshake; no HTTP request or certificate/key dump.
+        response = call(
+            "openssl", "s_client", "-connect", "127.0.0.1:443", "-servername", host
+        )
+        if response is not None and response.returncode == 0:
+            leaf = response.stdout
+    result["ingress"] = certificate(now, data=leaf) if leaf else {"status": UNKNOWN}
+    return result
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    services = probe_services()
+    volume = probe_volume()
+    unit = call("systemctl", "show", "-p", "ActiveState", "--value", UNIT)
+    unit_state = (
+        unit.stdout.decode().strip() if unit and not unit.returncode else UNKNOWN
+    )
+    if unit_state not in {
+        "active",
+        "inactive",
+        "failed",
+        "activating",
+        "deactivating",
+        "reloading",
+    }:
+        unit_state = UNKNOWN
+    supervision = (
+        HEALTHY
+        if unit_state == "active"
+        else UNKNOWN
+        if unit_state == UNKNOWN
+        else DEGRADED
+        if any(s in {HEALTHY, DEGRADED} for s in services.values())
+        else UNAVAILABLE
+    )
+    try:
+        plan = Store(VOLUME / "deploy/plan.json").read()
+        deploy = (
+            {"phase": plan["phase"], "stop": plan.get("stop", UNKNOWN)}
+            if plan
+            else {"phase": "absent"}
+        )
+        if deploy.get("stop") not in {
+            None,
+            "stopped",
+            "incomplete",
+            "UNKNOWN",
+            UNKNOWN,
+        }:
+            deploy["stop"] = UNKNOWN
+        if plan and plan.get("step") in {
+            "migration",
+            "grants",
+            "readiness",
+            "runtime",
+            "ingress",
+        }:
+            deploy["step"] = plan["step"]
+    except (OSError, ValueError, TypeError, KeyError):
+        deploy = {"phase": UNKNOWN}
+    runtime = services["api"] in (HEALTHY, DEGRADED)
+    answer = executor("api", "-c", READINESS) if runtime else None
+    readiness = (HEALTHY if answer.returncode == 0 else DEGRADED) if answer else UNKNOWN
+    answer = (
+        executor("api", "manage.py", "document_recovery_status", "--all", "--check")
+        if runtime
+        else None
+    )
+    counts = safe_counts(answer, RECOVERY)
+    recovery = (
+        {"status": DEGRADED if answer.returncode else HEALTHY, "counts": counts}
+        if counts is not None
+        else {"status": UNKNOWN}
+    )
+    queue = safe_counts(
+        executor("worker", "-c", QUEUE)
+        if services["worker"] in (HEALTHY, DEGRADED)
+        else None,
+        ("queued", "unacked", "unacked_index"),
+    )
+    reconciled = (
+        reconciler()
+        if services["reconciler"] in (HEALTHY, DEGRADED)
+        else {"status": services["reconciler"]}
+    )
+    certs = certificates(now, services["ingress"])
+    last_backup = backup(now)
+    periodic = {name: timer(name) for name in TIMERS}
+    states = [
+        volume,
+        supervision,
+        readiness,
+        *services.values(),
+        recovery["status"],
+        reconciled["status"],
+        last_backup["status"],
+        *[value["status"] for value in certs.values()],
+        HEALTHY if queue is not None else UNKNOWN,
+    ]
+    if (
+        any(
+            entry["schedule"] in {"enabled", "enabled-runtime"}
+            and entry["service_result"]
+            in {"exit-code", "signal", "timeout", "resources"}
+            for entry in periodic.values()
+        )
+        or deploy["phase"] in PENDING
+    ):
+        states.append(DEGRADED)
+    if UNAVAILABLE in states:
+        status = UNAVAILABLE
+    elif DEGRADED in states:
+        status = DEGRADED
+    elif UNKNOWN in states or deploy["phase"] == UNKNOWN:
+        status = UNKNOWN
+    else:
+        status = HEALTHY
+    print(
+        json.dumps(
+            {
+                "status": status,
+                "volume": volume,
+                "supervision": {"state": unit_state, "status": supervision},
+                "containers": services,
+                "readiness": readiness,
+                "queue": queue if queue is not None else {"status": UNKNOWN},
+                "recovery": recovery,
+                "reconciler": reconciled,
+                "deploy": deploy,
+                "periodic": periodic,
+                "last_completed_backup": last_backup,
+                "certificates": certs,
+            },
+            sort_keys=True,
+        )
+    )
+    return {HEALTHY: 0, DEGRADED: 1, UNAVAILABLE: 2, UNKNOWN: 3}[status]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

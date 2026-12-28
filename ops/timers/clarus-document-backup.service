@@ -1,0 +1,19 @@
+[Unit]
+Description=Clarus document backup on the authorized copy executor
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=clarus-backup
+Group=clarus-backup
+EnvironmentFile=/etc/clarus/document-backup.env
+Environment=AWS_EC2_METADATA_DISABLED=true
+StateDirectory=clarus-document-backup
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ExecStart=/opt/clarus-backup/venv/bin/python /opt/clarus-backup/documents.py --state /var/lib/clarus-document-backup --retries 3 --retain-30-days
+TimeoutStartSec=4h

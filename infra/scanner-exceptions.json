@@ -1,0 +1,134 @@
+{
+  "exceptions": [
+    {
+      "id": "EX-PROD-HTTPS-EGRESS",
+      "environment": "production",
+      "rule": "AWS-0104",
+      "severity": "CRITICAL",
+      "file": "modules/network/main.tf",
+      "resource": "module.stack.module.network.aws_vpc_security_group_egress_rule.https",
+      "occurrences": 1,
+      "configuration": {
+        "instances": [
+          "module.stack.module.network.aws_vpc_security_group_egress_rule.https"
+        ],
+        "declared": {
+          "cidr_ipv4": "0.0.0.0/0",
+          "from_port": 443,
+          "ip_protocol": "tcp",
+          "security_group_id": {
+            "references": [
+              "aws_security_group.host.id",
+              "aws_security_group.host"
+            ]
+          },
+          "to_port": 443
+        }
+      },
+      "decision": "D-F3B-R02",
+      "justification": "A API de IA, o ACME, as APIs da AWS e o registry exigem HTTPS de saída. Um security group não filtra por domínio, e esses destinos não têm faixa de endereços aprovada.",
+      "residual_risk": "Um processo comprometido na VM pode enviar dados a qualquer destino em TCP 443. Sem Flow Logs, esse tráfego não deixa registro de rede.",
+      "reassessment": "Antes da produção: decidir e qualificar Flow Logs. Fase 4: reavaliar a filtragem por domínio. Imediata se a regra mudar."
+    },
+    {
+      "id": "EX-PROD-SSE-S3",
+      "environment": "production",
+      "rule": "AWS-0132",
+      "severity": "HIGH",
+      "file": "modules/storage/main.tf",
+      "resource": "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private",
+      "occurrences": 1,
+      "configuration": {
+        "instances": [
+          "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private[\"documents\"]",
+          "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private[\"recovery\"]"
+        ],
+        "declared": {
+          "bucket": {
+            "references": [
+              "each.value"
+            ]
+          },
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "AES256"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "decision": "D-F3B-R04",
+      "justification": "SSE-S3 cifra os objetos em repouso e é a criptografia prevista na arquitetura. Acesso público bloqueado, TLS obrigatório e IAM restrito continuam em vigor.",
+      "residual_risk": "Não há permissão de decifragem separada, registro de uso da chave nem revogação por chave própria. Uma permissão S3 indevida basta para ler o conteúdo.",
+      "reassessment": "Antes da primeira implantação com dados institucionais reais, conforme requisitos contratuais e regulatórios. Imediata se a configuração mudar."
+    },
+    {
+      "id": "EX-STG-HTTPS-EGRESS",
+      "environment": "staging",
+      "rule": "AWS-0104",
+      "severity": "CRITICAL",
+      "file": "modules/network/main.tf",
+      "resource": "module.stack.module.network.aws_vpc_security_group_egress_rule.https",
+      "occurrences": 1,
+      "configuration": {
+        "instances": [
+          "module.stack.module.network.aws_vpc_security_group_egress_rule.https"
+        ],
+        "declared": {
+          "cidr_ipv4": "0.0.0.0/0",
+          "from_port": 443,
+          "ip_protocol": "tcp",
+          "security_group_id": {
+            "references": [
+              "aws_security_group.host.id",
+              "aws_security_group.host"
+            ]
+          },
+          "to_port": 443
+        }
+      },
+      "decision": "D-F3B-R02",
+      "justification": "A API de IA, o ACME, as APIs da AWS e o registry exigem HTTPS de saída. Um security group não filtra por domínio, e esses destinos não têm faixa de endereços aprovada.",
+      "residual_risk": "Um processo comprometido na VM pode enviar dados a qualquer destino em TCP 443. Sem Flow Logs, esse tráfego não deixa registro de rede.",
+      "reassessment": "Antes da produção: decidir e qualificar Flow Logs. Fase 4: reavaliar a filtragem por domínio. Imediata se a regra mudar."
+    },
+    {
+      "id": "EX-STG-SSE-S3",
+      "environment": "staging",
+      "rule": "AWS-0132",
+      "severity": "HIGH",
+      "file": "modules/storage/main.tf",
+      "resource": "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private",
+      "occurrences": 1,
+      "configuration": {
+        "instances": [
+          "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private[\"documents\"]",
+          "module.stack.module.storage.aws_s3_bucket_server_side_encryption_configuration.private[\"recovery\"]"
+        ],
+        "declared": {
+          "bucket": {
+            "references": [
+              "each.value"
+            ]
+          },
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "sse_algorithm": "AES256"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "decision": "D-F3B-R04",
+      "justification": "SSE-S3 cifra os objetos em repouso e é a criptografia prevista na arquitetura. Acesso público bloqueado, TLS obrigatório e IAM restrito continuam em vigor.",
+      "residual_risk": "Não há permissão de decifragem separada, registro de uso da chave nem revogação por chave própria. Uma permissão S3 indevida basta para ler o conteúdo.",
+      "reassessment": "Antes da primeira implantação com dados institucionais reais, conforme requisitos contratuais e regulatórios. Imediata se a configuração mudar."
+    }
+  ]
+}

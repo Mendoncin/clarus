@@ -1,0 +1,11 @@
+[Unit]
+Description=Clarus authorized expired-session cleanup
+After=clarus-stack.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/clarus/stack.env
+UMask=0077
+NoNewPrivileges=true
+ExecStart=/opt/clarus-ops/timers/run sessions
+TimeoutStartSec=19min

@@ -190,6 +190,7 @@ def test_broker_failure_preserves_upload(tenants, caplog):
         response = upload(a.api, document, "hello.txt", b"Hello", "text/plain")
     delay.assert_called_once()
     assert response.status_code == 201
+    assert response["X-Clarus-Task-Publication"] == "unconfirmed"
     attached = DocumentFile.objects.get(document=document)
     document.refresh_from_db()
     assert document.status == "pending" and attached.file.storage.exists(
@@ -438,4 +439,28 @@ def test_old_storage_failure_and_retry_cannot_preempt_reset(tenants, settings, r
             "new content",
         )
         == 1
+    )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_process_reports_unconfirmed_publication_after_commit(tenants):
+    a, _ = tenants
+    document = a.documents[0]
+    attached = attach(document)
+    old_generation = document.processing_generation
+    with patch.object(
+        tasks.process_document,
+        "delay",
+        side_effect=RuntimeError("private broker error"),
+    ) as delay:
+        response = a.api.post(url(document))
+    assert response.status_code == 503
+    assert response["X-Clarus-Task-Publication"] == "unconfirmed"
+    assert response.json()["code"] == "task_publication_unconfirmed"
+    assert "private broker error" not in str(response.content)
+    document.refresh_from_db()
+    assert document.status == "pending"
+    assert document.processing_generation == old_generation + 1
+    delay.assert_called_once_with(
+        document.pk, attached.pk, document.processing_generation
     )

@@ -1,0 +1,277 @@
+# Local demonstration with fictional data and a synthetic provider.
+# Start it with deploy/demo/demo.sh, which supplies the generated credentials.
+name: clarus-demo
+
+x-image: &image "${DEMO_IMAGE:-clarus:demo}"
+x-media-mount: &media-mount
+  type: volume
+  source: media
+  target: /var/lib/clarus/media
+  volume: {nocopy: true}
+x-state-mount: &state-mount
+  type: volume
+  source: state
+  target: /state
+  volume: {nocopy: true}
+x-valkey: &valkey
+  image: docker.io/valkey/valkey:8.1.13@sha256:714a930c76d0122f7233ef9a8a86341156e08db5cbeecb3ba8ca745d4e41d7cf
+  command: [sh, -c, 'exec valkey-server --requirepass "$$REDISCLI_AUTH" --appendonly yes --maxmemory 64mb --maxmemory-policy noeviction']
+  healthcheck:
+    test: [CMD-SHELL, valkey-cli ping | grep -qx PONG]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+x-environment: &environment
+  CLARUS_DEMO: synthetic-local-only
+  DEMO_INSTALLATION_ID: "${DEMO_INSTALLATION_ID:-}"
+  DEMO_API_PORT: "${DEMO_API_PORT:-18080}"
+  DEMO_HOST_PAGE_PORT: "${DEMO_HOST_PAGE_PORT:-18081}"
+  PYTHONPATH: /app:/opt/clarus-demo
+  DJANGO_SETTINGS_MODULE: demo_settings
+  DJANGO_SECRET_KEY: "${DEMO_SECRET_KEY:?Use deploy/demo/demo.sh}"
+  DJANGO_ALLOWED_HOSTS: localhost
+  CLARUS_PUBLIC_BASE_URL: https://localhost
+  CLARUS_DOCUMENT_STORAGE: filesystem
+  CLARUS_INSTITUTION_AI_RATE: 300/hour
+  OPENAI_API_KEY: clarus-demo-synthetic-only
+  MEDIA_ROOT: /var/lib/clarus/media
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: clarus_local
+  DB_USER: clarus_app
+  DB_PASSWORD: "${DEMO_APP_PASSWORD:?}"
+  CELERY_BROKER_URL: "redis://:${DEMO_BROKER_PASSWORD:?}@broker:6379/0"
+  CACHE_URL: "redis://:${DEMO_CACHE_PASSWORD:?}@cache:6379/0"
+
+x-runtime: &runtime
+  image: *image
+  pull_policy: never
+  init: true
+  environment: *environment
+  volumes:
+    - *media-mount
+    - ./deploy/demo:/opt/clarus-demo:ro
+  depends_on: &services
+    postgres: {condition: service_healthy}
+    broker: {condition: service_healthy}
+    cache: {condition: service_healthy}
+
+services:
+  postgres:
+    image: &postgres-image pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+    environment:
+      POSTGRES_DB: clarus_local
+      POSTGRES_USER: clarus_admin
+      POSTGRES_PASSWORD: "${DEMO_DB_ADMIN_PASSWORD:?}"
+      CLARUS_OWNER_PASSWORD: "${DEMO_OWNER_PASSWORD:?}"
+      CLARUS_APP_PASSWORD: "${DEMO_APP_PASSWORD:?}"
+    volumes:
+      - type: volume
+        source: postgres
+        target: /var/lib/postgresql
+        volume: {nocopy: true}
+      - ./deploy/postgres:/opt/clarus-postgres:ro
+      - ./deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, clarus_admin, -d, clarus_local]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  broker:
+    <<: *valkey
+    environment:
+      REDISCLI_AUTH: "${DEMO_BROKER_PASSWORD:?}"
+    volumes:
+      - type: volume
+        source: broker
+        target: /data
+        volume: {nocopy: true}
+
+  cache:
+    <<: *valkey
+    environment:
+      REDISCLI_AUTH: "${DEMO_CACHE_PASSWORD:?}"
+    volumes:
+      - type: volume
+        source: cache
+        target: /data
+        volume: {nocopy: true}
+
+  api:
+    <<: *runtime
+    build:
+      context: .
+      args:
+        VCS_REF: "${DEMO_VCS_REF:-}"
+    command: [gunicorn, --config, /app/gunicorn.conf.py, "demo_wsgi:application"]
+    environment:
+      <<: *environment
+      CLARUS_DEMO_HTTP: "1"
+    stop_grace_period: 165s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/', timeout=2).close()
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    <<: *runtime
+    command: [python, /opt/clarus/worker_supervisor.py, celery, -A, config, worker, --loglevel=INFO, --concurrency=2]
+    volumes:
+      - *media-mount
+      - ./deploy/demo:/opt/clarus-demo:ro
+      - ./deploy/bk024-p4/worker_supervisor.py:/opt/clarus/worker_supervisor.py:ro
+    stop_grace_period: 165s
+
+  reconciler:
+    <<: *runtime
+    command: [python, /opt/clarus/reconcile_periodic.py]
+    stop_grace_period: 70s
+    environment:
+      <<: *environment
+      CLARUS_RECONCILE_INTERVAL_SECONDS: "30"
+      CLARUS_CLEANUP_INTERVAL_SECONDS: "300"
+    volumes:
+      - *media-mount
+      - ./deploy/demo:/opt/clarus-demo:ro
+      - ./deploy/bk024-p4/reconcile_periodic.py:/opt/clarus/reconcile_periodic.py:ro
+    healthcheck:
+      test: [CMD, python, /opt/clarus/reconcile_periodic.py, --health]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  host-page:
+    image: *image
+    pull_policy: never
+    init: true
+    command: [python, /opt/clarus-demo/host_page.py]
+    volumes:
+      - ./deploy/demo/host_page.py:/opt/clarus-demo/host_page.py:ro
+      - ./deploy/demo/demo_origins.py:/opt/clarus-demo/demo_origins.py:ro
+      - <<: *state-mount
+        read_only: true
+    environment:
+      DEMO_API_PORT: "${DEMO_API_PORT:-18080}"
+
+  ingress:
+    image: *image
+    pull_policy: never
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    command: [python, /opt/demo_ingress.py]
+    volumes:
+      - ./deploy/demo/ingress.py:/opt/demo_ingress.py:ro
+    ports:
+      - "127.0.0.1:${DEMO_API_PORT:-18080}:8080"
+      - "127.0.0.1:${DEMO_HOST_PAGE_PORT:-18081}:8081"
+    networks:
+      browser:
+        interface_name: eth0
+        gw_priority: 1
+      default:
+        interface_name: eth1
+    depends_on:
+      api: {condition: service_healthy}
+      host-page: {condition: service_started}
+    healthcheck:
+      test: [CMD, python, /opt/demo_ingress.py, --health]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    image: *image
+    pull_policy: never
+    profiles: [ops]
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: clarus_local
+      DB_USER: clarus_owner
+      DB_PASSWORD: "${DEMO_OWNER_PASSWORD:?}"
+      DJANGO_SECRET_KEY: "${DEMO_SECRET_KEY:?}"
+      CLARUS_PROCESS_ROLE: migrate
+    command: [python, manage.py, migrate, --noinput]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  grants:
+    image: *postgres-image
+    profiles: [ops]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: clarus_local
+      PGUSER: clarus_owner
+      PGPASSWORD: "${DEMO_OWNER_PASSWORD:?}"
+      PGCONNECT_TIMEOUT: "5"
+    volumes:
+      - ./deploy/postgres:/opt/clarus-postgres:ro
+    entrypoint: [psql, -X, --quiet, --no-password]
+    command: [--file=/opt/clarus-postgres/grants.sql]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  # A new volume is owned by root. Only this step may change that, and only there.
+  state-owner:
+    image: *image
+    pull_policy: never
+    profiles: [ops]
+    user: "0:0"
+    network_mode: none
+    command: [chown, "10001:10001", /state]
+    volumes: [*state-mount]
+
+  bootstrap:
+    <<: *runtime
+    profiles: [ops]
+    command: [python, /opt/clarus-demo/bootstrap.py]
+    environment:
+      <<: *environment
+      DEMO_OPERATOR_PASSWORD: "${DEMO_OPERATOR_PASSWORD:?}"
+      DEMO_UNIVERSIDADE_ADMIN_PASSWORD: "${DEMO_UNIVERSIDADE_ADMIN_PASSWORD:?}"
+      DEMO_UNIVERSIDADE_MEMBER_PASSWORD: "${DEMO_UNIVERSIDADE_MEMBER_PASSWORD:?}"
+      DEMO_EMPRESA_ADMIN_PASSWORD: "${DEMO_EMPRESA_ADMIN_PASSWORD:?}"
+      DEMO_EMPRESA_MEMBER_PASSWORD: "${DEMO_EMPRESA_MEMBER_PASSWORD:?}"
+    volumes:
+      - *media-mount
+      - ./deploy/demo:/opt/clarus-demo:ro
+      - *state-mount
+
+  verify:
+    <<: *runtime
+    profiles: [ops]
+    command: [python, /opt/clarus-demo/verify.py]
+    volumes:
+      - ./deploy/demo:/opt/clarus-demo:ro
+      - <<: *state-mount
+        read_only: true
+
+volumes:
+  postgres:
+  broker:
+  cache:
+  media:
+  state:
+
+networks:
+  default:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  # Only the fixed ingress relay joins the network used to publish ports.
+  browser:
+    enable_ipv6: false

@@ -1,0 +1,9 @@
+[Unit]
+Description=Clarus daily document backup
+
+[Timer]
+OnCalendar=*-*-* 05:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

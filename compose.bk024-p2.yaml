@@ -1,0 +1,19 @@
+# Use with compose.yaml in a new, disposable project.
+name: clarus-bk024-p2
+
+x-reference: &reference
+  image: "${CLARUS_P2_POSTGRES_IMAGE:?Build and select the BK-024 P2 reference image}"
+  platform: linux/amd64
+  pull_policy: never
+
+services:
+  postgres:
+    <<: *reference
+    command: [postgres, -c, "cluster_name=${COMPOSE_PROJECT_NAME}"]
+  grants:
+    <<: *reference
+  redis:
+    tmpfs: [/data]
+  api:
+    ports: !reset []
+    networks: !override [default]

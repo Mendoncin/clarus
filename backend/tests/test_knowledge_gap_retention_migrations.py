@@ -23,11 +23,15 @@ from .test_knowledge_gap_retention import MONTH, publication
 institution_env = institution_fixture
 pytestmark = pytest.mark.django_db(transaction=True)
 BEFORE = [("conversations", "0006_knowledge_gap_policy_v2_epoch")]
+# Before the unpublished deadline of the November scope (2026-12-11), so only the
+# recorded coverage failure can expire that scope at the migration instant.
+NOW = datetime(2026, 11, 20, 12, tzinfo=UTC)
 
 
 def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
-    institution_env, settings
+    institution_env, settings, monkeypatch
 ):
+    monkeypatch.setattr(timezone, "now", lambda: NOW)
     a, b = institution_env
     conv = conversation(a)
     message(conv, "user")
@@ -58,6 +62,12 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
         KnowledgeGapCoverageFailure.objects.create(
             institution=a.institution, month=recent, taxonomy_version=1
         )
+        # This scope expired before the migration instant (NOW). Its coverage
+        # failure must not move the deadline forward to that instant (E5RV-01).
+        expired = date(2026, 9, 1)
+        KnowledgeGapCoverageFailure.objects.create(
+            institution=b.institution, month=expired, taxonomy_version=1
+        )
         models = (
             Mark,
             Message,
@@ -65,7 +75,6 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             KnowledgeGapCoverageFailure,
         )
         before = [pre_uuid_values(model.objects.order_by("pk")) for model in models]
-        start = timezone.now()
         executor = MigrationExecutor(connection)
         executor.migrate(latest)
         assert KnowledgeGapRetentionScope.objects.get(
@@ -75,16 +84,20 @@ def test_backfill_existing_versions_and_failure_then_guard_populated_reverse(
             institution=b.institution, month=MONTH
         ).deadline == datetime(2026, 11, 11, tzinfo=UTC)
         assert (
-            start
-            <= KnowledgeGapRetentionScope.objects.get(
+            KnowledgeGapRetentionScope.objects.get(
                 institution=a.institution, month=recent
             ).deadline
-            <= timezone.now()
+            == NOW
         )
+        assert KnowledgeGapRetentionScope.objects.get(
+            institution=b.institution, month=expired
+        ).deadline == datetime(2026, 10, 11, tzinfo=UTC)
         assert [
             pre_uuid_values(model.objects.order_by("pk")) for model in models
         ] == before
         deadlines = list(KnowledgeGapRetentionScope.objects.order_by("pk").values())
+        # Neither longer limits nor a later run may extend established deadlines.
+        monkeypatch.setattr(timezone, "now", lambda: NOW + timedelta(days=60))
         settings.CLARUS_KNOWLEDGE_RETENTION_DAYS = 30
         settings.CLARUS_KNOWLEDGE_UNPUBLISHED_RETENTION_DAYS = 45
         module = import_module(

@@ -191,3 +191,15 @@ out/
 # BK-023: original operational logs retained locally, excluded from future commits.
 /docs/bk-023-evidence/local-only/
 /docs/bk-023-runtime-path.txt
+
+# OpenTofu: local inputs, backend metadata, state and plans.
+.terraform/
+*.tfstate*
+*.tfplan
+*.tofuplan
+*.plan
+*.tfvars
+*.tfvars.json
+*.tfbackend
+crash.log
+crash.*.log

@@ -1,0 +1,11 @@
+[Unit]
+Description=Clarus authorized Analytics cleanup
+After=clarus-stack.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/clarus/stack.env
+UMask=0077
+NoNewPrivileges=true
+ExecStart=/opt/clarus-ops/timers/run analytics-cleanup
+TimeoutStartSec=19min

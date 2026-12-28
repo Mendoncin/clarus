@@ -1,0 +1,11 @@
+[Unit]
+Description=Clarus authorized monthly retention preparation
+After=clarus-stack.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/clarus/stack.env
+UMask=0077
+NoNewPrivileges=true
+ExecStart=/opt/clarus-ops/timers/run prepare-retention
+TimeoutStartSec=19min

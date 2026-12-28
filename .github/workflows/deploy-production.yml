@@ -1,0 +1,50 @@
+name: Production deploy authorization
+on:
+  workflow_dispatch:
+    inputs:
+      release_commit:
+        description: Full commit SHA of the promoted release on main
+        required: true
+        type: string
+      image_digest:
+        description: OCI manifest digest of the promoted image
+        required: true
+        type: string
+      manifest_sha256:
+        description: SHA-256 of the promoted release manifest
+        required: true
+        type: string
+      confirmation:
+        description: DEPLOY PRODUCTION <commit> <image digest> <manifest SHA-256>
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: production-authorization-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  refuse:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Validate the authorization and refuse execution
+        shell: bash
+        env:
+          RELEASE_COMMIT: ${{ inputs.release_commit }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [[ $GITHUB_REF != refs/heads/main || ! $RELEASE_COMMIT =~ ^[a-f0-9]{40}$ ||
+                $RELEASE_COMMIT != "$GITHUB_SHA" || ! $IMAGE_DIGEST =~ ^sha256:[a-f0-9]{64}$ ||
+                ! $MANIFEST_SHA256 =~ ^[a-f0-9]{64}$ ]]; then
+            echo 'Refused: invalid release identity or branch.' >&2
+            exit 1
+          fi
+          if [[ $CONFIRMATION != "DEPLOY PRODUCTION $RELEASE_COMMIT $IMAGE_DIGEST $MANIFEST_SHA256" ]]; then
+            echo 'Refused: literal production authorization required.' >&2
+            exit 1
+          fi
+          echo 'Refused: production deploy has no configured destination. Phase 4 authorization required.' >&2
+          exit 1

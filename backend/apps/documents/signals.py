@@ -6,6 +6,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
 from .models import DocumentFile
+from .source_storage import is_remote, record_deletion
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,9 @@ def delete_blob(storage, name, *, document_id, document_file_id=None):
 
 @receiver(post_delete, sender=DocumentFile)
 def schedule_blob_cleanup(sender, instance, using, **kwargs):
+    if is_remote(instance):
+        record_deletion(instance, using)
+        return
     storage, name = instance.file.storage, instance.file.name
     document_id, document_file_id = instance.document_id, instance.pk
     if name:
