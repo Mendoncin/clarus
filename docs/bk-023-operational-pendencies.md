@@ -77,7 +77,10 @@ e metadados da CI hospedada no PR #23, com ressalva sobre os bytes dos artefatos
 [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52053619845),
 [Perfis](https://github.com/Mendoncin/clarus/actions/runs/52053619808) e
 [IaC](https://github.com/Mendoncin/clarus/actions/runs/52053619906).
-O conteúdo de C7 exige nova execução no SHA publicado.
+O conteúdo de C7 exige nova execução no SHA publicado. Em `0edde47`, os
+[Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52180717440)
+falharam em dois grupos de `ops-host`. O diagnóstico e a remediação estão em
+[Rede do laboratório](bk-024-f3-operacao.md#rede-do-laboratório).
 
 **Publicações anteriores.** Os checks passaram em `782d68b` e, para C2 a C4,
 em `5778922`. Registros de `782d68b` em

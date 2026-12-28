@@ -11,7 +11,9 @@ A qualificação hospedada passou no SHA
 O aceite preserva a ressalva sobre os bytes dos artefatos, que ficaram fora da
 verificação (D-F3C-R31). A [OP-03](bk-023-operational-pendencies.md#op-03-corrente-pr-do-bk-024)
 registra as execuções. C7 tem aceite local `APPROVED WITH DOCUMENTED LIMITATIONS`
-(D-F3C-R40). A qualificação hospedada de C7 ainda não foi observada.
+(D-F3C-R40), estendido à [rede do laboratório](#rede-do-laboratório) por
+D-F3C-R44. A qualificação hospedada de C7 falhou em `8dc9309` e os merge gates
+falharam em `0edde47`. C7 continua não qualificado no escopo hospedado.
 
 Uso, segredos e procedimentos: [ops/README.md](../ops/README.md). Infraestrutura
 e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
@@ -23,7 +25,7 @@ e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 | C4 | Segredos, bootstrap do banco, systemd e recuperação | Aceito localmente e qualificado no SHA publicado, inclusive G10 |
 | C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito e qualificado em `fe2580a`. RV6-11 e RV6-12 seguem para C8 |
 | C6 | Release, manifesto e operador de deploy | Aceito após a reverificação independente e qualificado em `fe2580a` |
-| C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceito localmente. Qualificação hospedada pendente. RV9-01 e RV9-02 seguem para C8 |
+| C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceito localmente. Qualificação hospedada pendente. RV9-01, RV9-02 e RL-01 seguem para C8 |
 
 ## Contrato candidato `/7`
 
@@ -82,6 +84,9 @@ candidato até C8.
 | D-F3C-R41 | Transferir RV9-01 e RV9-02 para C8. RV9-01: verificar a disponibilidade da credencial owner antes de interromper os serviços, sem expor seu conteúdo. RV9-02: documentar e qualificar um procedimento autorizado de reparação de grants, sem correção automática |
 | D-F3C-R42 | Aceitar RV9-03 como informativo e RV9-04 como sanado pela reverificação da árvore final |
 | D-F3C-R43 | Autorizar os três commits lógicos recomendados e o push normal para a branch do PR #23 |
+| D-F3C-R44 | Consolidar o aceite independente da remediação de rede do laboratório de C7, no escopo local, e registrar RL-01 a RL-05 |
+| D-F3C-R45 | Encaminhar RL-01, cobertura do filtro IMDS, para C8 |
+| D-F3C-R46 | Autorizar os commits e o push fast-forward no PR #23, preservando os cinco arquivos auditados. Falha hospedada é diagnosticada, sem retry automático. `qualificacao-deploy` só é reaplicada com todos os checks verdes no novo SHA |
 
 ### Encerramento da revisão
 
@@ -149,6 +154,11 @@ Os itens desta tabela continuam abertos.
 | RV9-01 | `recover-handoff` só lê a credencial owner depois de parar a stack. Sem ela, os serviços restantes caem antes da recusa | **C8** (D-F3C-R41) |
 | RV9-02 | Com grants divergentes em `handoff`, `recover-handoff` e `maintenance.py grants` recusam, e nenhum comando fornecido repara os privilégios | **C8** (D-F3C-R41) |
 | RV9-03 | `ingress_stop` permanece `UNKNOWN` no plano concluído | Aceito como informativo (D-F3C-R42). Não altera as decisões do operador |
+| RL-01 | Nenhuma asserção do laboratório confere que o filtro IMDS está na rede do Docker. O mutante que o aplica na rede do host sobrevive ao grupo `entries`. O código entregue está correto | Baixa. **C8** (D-F3C-R45) |
+| RL-02 | A imagem N dos ensaios locais de A, B e C foi construída de `fe2580a`, não de `0edde47`, e o relatório da remediação não informa isso | Baixa, evidência. Registrado, não bloqueante. Impacto local nulo: o operador exercitado é o de `0edde47` e, no backend, só muda um teste |
+| RL-03 | Os logs originais da remediação não registram o hash de `lab-network.sh` | Baixa, evidência. Registrado, não bloqueante. Os logs da revisão registram o hash |
+| RL-04 | A afirmação de que o controle negativo falha com a mesma pilha da CI não pôde ser verificada, porque o log hospedado não foi localizado nos pacotes consultados | Informativa. Registrado, não bloqueante |
+| RL-05 | Se o `ExecStart` do Docker tiver mais de uma linha, `lab-network.sh` termina com erro e sem mensagem | Informativa. Registrado, não bloqueante |
 
 ## Limitações operacionais aceitas
 
@@ -246,6 +256,40 @@ G11, parte de G9 e seis grupos de host de G10 foram mantidos por identidade das
 entradas. O reinício do host é de laboratório e não qualifica EC2. A suíte
 `deploy` hospedada não inclui esse caso.
 
+#### Rede do laboratório
+
+A [suíte `deploy`](https://github.com/Mendoncin/clarus/actions/runs/52136620343)
+em `8dc9309` falhou no cenário C, pelo limite de partidas do Docker, tratado em
+`0edde47`. Nesse SHA, os
+[merge gates](https://github.com/Mendoncin/clarus/actions/runs/52180717440)
+falharam em `ops-host (dependencies)` e `ops-host (contention)`. O diagnóstico
+aponta um processo do runner que já ocupa `127.0.0.2:443` e impede o ingress de
+usar a porta. Esse processo ainda não foi identificado no runner.
+
+A remediação põe o Docker e o laboratório em uma rede própria, sem mudar
+produto, operador, compose, contratos ou workflows. A revisão independente
+aprovou-a no escopo local, sem achado bloqueante. Os arquivos aceitos em
+`tools/ci/` são:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `lab-network.sh` | `5d53f33d00fcb4c15e137a06577af1326cd6af0807caee9c5dfa2495c5e5b0b5` |
+| `ops-host.py` | `cd9dde664b19082aa4ad4b847fd95b8d939d9f06d49ca9208d99a693f1c0eca7` |
+| `deployment-host.py` | `5cc06fd6933c02a8bec5043d077d55dca7c27cc787b2750a92b5c664ee1484f6` |
+| `deploy-lab.py` | `d06cfcd381b88ad987102790c099f45f4272cf98c1508387973479221570a956` |
+| `deploy.sh` | `716a8c3e761cea45dc36e4ce7b55a1c1d788485a08c1bd091868447f92a80ea1` |
+
+O revisor comprovou a prova de fechamento do ingress, o filtro IMDS com pacotes
+reais, a preservação do ocupante da porta e a recuperação após dois reinícios do
+host. Ele não repetiu A, B e C completos nem todos os grupos. Três dos mutantes
+usaram blocos de asserções copiados do harness, não o cenário C completo.
+
+Só a execução hospedada resolve a saída de rede com o `outbound-proxy`, o Docker
+28.0.4 (29.1.3 nos ensaios), a identidade do ocupante e o envio de artefatos com
+o DNS do host alterado. A faixa `10.213.0.0/30` é fixa, e um conflito idêntico
+não foi testado. A unidade `clarus-stack` fica na rede do host. Reavalie isso se
+ela passar a verificar portas.
+
 Antes de iniciar C8 faltam a publicação com os checks do PR verdes e a suíte
 `deploy` hospedada de R39, com autorização própria.
 
@@ -254,6 +298,8 @@ Antes de iniciar C8 faltam a publicação com os checks do PR verdes e a suíte
 - Corrigir RV6-11 e RV6-12 em pacote complementar de C5, antes de ativar o timer
   de backup (D-F3C-R23 a R25).
 - Tratar RV9-01 e RV9-02 conforme D-F3C-R41.
+- Corrigir RL-01: conferir no laboratório que o filtro IMDS atua na rede do Docker
+  e que o mutante aplicado na rede do host é detectado (D-F3C-R45).
 - Corrigir RC3-03.
 - Atualizar a documentação dos sete grupos de `ops-host`.
 - Decidir o congelamento do `/7`.
