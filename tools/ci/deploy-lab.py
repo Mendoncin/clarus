@@ -1021,4 +1021,8 @@ if __name__ == "__main__":
                 traceback.print_exc(file=errors)
             raise
     else:
-        qualify(sys.argv[1], sys.argv[2], Path(sys.argv[3]))
+        try:
+            qualify(sys.argv[1], sys.argv[2], Path(sys.argv[3]))
+        except Exception:
+            print(H["evidence"](), file=sys.stderr)
+            raise

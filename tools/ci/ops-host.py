@@ -29,6 +29,7 @@ PG = "pgvector/pgvector:pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce
 SERVICES = ("ingress", "api", "reconciler", "worker", "cache", "broker")
 NAMES = ("django", "openai", "app", "producer", "worker", "throttle")
 SSM = "aws.clarus.internal"
+NETWORK = Path("/run/netns/clarus-lab")
 
 
 def sh(*cmd, check=True, timeout=600, **kw):
@@ -77,6 +78,22 @@ def restart_docker():
         raise AssertionError(
             f"docker.service did not restart:\n{result.stdout}\n{state}\n{log}"
         )
+
+
+def isolate():
+    """Run this same command again in the laboratory's private network."""
+    if NETWORK.exists() and os.path.samefile("/proc/self/ns/net", NETWORK):
+        return
+    script = str(ROOT / "tools/ci/lab-network.sh")
+    os.execv("/bin/bash", ["bash", script, sys.executable, "-B", *sys.argv])
+
+
+def listeners():
+    return out("ss", "-H", "-ltnp", "sport = :80 or sport = :443", check=False)
+
+
+def evidence():
+    return f"{journal()}\nlisteners on 80/443: {listeners() or 'none'}"
 
 
 # --- fixtures -----------------------------------------------------------------
@@ -194,6 +211,8 @@ def wait_database():
 
 
 def setup(image, *, extend_image=True):
+    if occupied := listeners():
+        raise SystemExit(f"ports 80/443 are already in use:\n{occupied}")
     for folder in (LAB, LAB / "aws", Path("/etc/clarus"), Path("/srv/clarus")):
         folder.mkdir(parents=True, exist_ok=True)
     # Local digests, without a registry or a push, need the containerd store.
@@ -218,8 +237,14 @@ def setup(image, *, extend_image=True):
     shutil.copy(
         ROOT / "infra/modules/host/imds-filter.sh", "/usr/local/sbin/clarus-imds-filter"
     )
+    # The approved filter, applied in the network where this Docker runs.
+    imds = Path("/usr/local/sbin/clarus-imds-filter")
+    shell, body = imds.read_text().split("\n", 1)
+    imds.write_text(
+        f"#!/usr/bin/env -S nsenter --net={NETWORK} {shell.removeprefix('#!')}\n{body}"
+    )
     mount.chmod(0o755)
-    Path("/usr/local/sbin/clarus-imds-filter").chmod(0o755)
+    imds.chmod(0o755)
     units = Path("/etc/systemd/system")
     shutil.copy(ROOT / "infra/modules/host/clarus-data.service", units)
     # The Docker drop-in is the approved one, read from its only source.
@@ -545,7 +570,10 @@ def journal():
 
 def start(check=True):
     sh("systemctl", "reset-failed", UNIT, check=False)
-    return sh("systemctl", "start", UNIT, check=check)
+    result = sh("systemctl", "start", UNIT, check=False)
+    if check and result.returncode:
+        raise AssertionError(f"{UNIT} did not start:\n{result.stdout}\n{evidence()}")
+    return result
 
 
 def ids():
@@ -1011,7 +1039,7 @@ def scenarios(group):
             )
         say("no synthetic secret in the system journal")
     except BaseException:
-        print(journal(), file=sys.stderr)
+        print(evidence(), file=sys.stderr)
         raise
 
 
@@ -1022,6 +1050,7 @@ def main():
     )
     if not disposable or os.getuid() or sh("docker", "ps", "-q").stdout.strip():
         raise SystemExit("requires root on an idle disposable host")
+    isolate()
     image, group = sys.argv[1:]
     os.umask(0o022)
     setup(image)

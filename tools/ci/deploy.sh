@@ -8,6 +8,9 @@ cd "$(dirname "$0")/../.."
 scenario=${1:?expected A, B, C, artifacts, or history}
 output=${2:?expected evidence directory}
 [[ $output = /* ]]
+if [[ $scenario == [ABC] && ! /proc/self/ns/net -ef /run/netns/clarus-lab ]]; then
+    exec bash tools/ci/lab-network.sh bash "$PWD/tools/ci/deploy.sh" "$scenario" "$output"
+fi
 mkdir -p "$output"
 git config --global --add safe.directory "$PWD"
 commit=$(git rev-parse HEAD)

@@ -929,6 +929,7 @@ def main():
     )
     if os.getuid() or not isolated:
         raise SystemExit("requires root on an idle disposable host")
+    HOST["isolate"]()
     image = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "all"
     if mode == "finish-boot":
@@ -977,4 +978,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        print(HOST["evidence"](), file=sys.stderr)
+        raise
