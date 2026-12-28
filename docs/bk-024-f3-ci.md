@@ -15,7 +15,7 @@ contrato `/6` não mudou. Ver [Encerramento](#encerramento-do-bloco-a).
 | `ci-gates.yml` | `migrations`, `image`, `grants` | — | Sim | Sim |
 | `ci-gates.yml` | `ops`, `ops-host` (sete grupos), `repro-a`, `repro-b`, `repro-compare` (Bloco C) | — | Sim | Sim |
 | `iac.yml` | `validate` (Bloco B) | Sim | Sim | Sim |
-| `qualification.yml` | lotes, `browser`, `valkey` | — | — | Sim |
+| `qualification.yml` | lotes, `consolidate`, `browser`, `valkey`, artefato de deploy, interrupções e A/B/C | — | — | Sim |
 
 Em C5 e C6, `ops` passa a exercitar a máquina de estados, as falhas de
 backup, o manifesto e a restauração coordenada em PostgreSQL e Moto.
@@ -25,6 +25,18 @@ os digests dos builds independentes. Os grupos `operator` e
 `contention` de `ops-host` executam o operador real e a disputa longa da
 trava em hosts descartáveis. Esses acréscimos precisam de execução
 hospedada no SHA da entrega.
+
+### Inventário de `ops-host`
+
+| Grupo | Executor | Cobertura |
+|---|---|---|
+| `entries` | `ops-host.py` | `prepare`, SSM ausente ou inalcançável, distribuição, entradas e jobs de manutenção, mutações e prova com pacotes do filtro IMDS na rede do Docker |
+| `services` | `ops-host.py` | Política distribuída, queda de reconciler ou ingress, serviço degradado, parada intencional e deploy pendente |
+| `dependencies` | `ops-host.py` | Serviços de dados, worker, falha em partida parcial e readiness negativa |
+| `daemon` | `ops-host.py` | Reinício planejado, queda do Docker, falha na retomada e perda abrupta do host simulada |
+| `shutdown` | `ops-host.py` | Operação administrativa, daemon sem resposta ou perdido durante a parada e orçamento global de parada |
+| `operator` | `deployment-host.py` | Operador de deploy, retomada e revalidação de evidência, desligamento de ingress e autorização |
+| `contention` | `deployment-host.py` | Disputa prolongada da trava compartilhada pelo operador e pelo systemd |
 
 `backend/tests/test_ci_policy.py` verifica esta matriz, os pins, as permissões, a
 concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o teste.
@@ -56,6 +68,8 @@ concorrência, os locks e a divisão em lotes. Mudar um deles exige mudar o test
 EF03 recusa o setuptools, que o Moto instala. Por isso há dois ambientes, e
 `tools/ci/lab.py` recusa o lote no ambiente errado. `tools/ci/venv.sh` instala
 sempre com `--require-hashes` em um ambiente novo e roda `pip check`.
+Para executar `rds-lab.sh` localmente, use o ambiente do lock P5 no `PATH`.
+O job `ops` já prepara esse ambiente antes da leitura da fonte YAML.
 
 Para atualizar, edite o `.txt` e repita o comando registrado no cabeçalho do lock.
 O `uv` mantém as versões já fixadas. Para trazer uma nova versão, use

@@ -8,7 +8,7 @@ Estas pendências não fazem parte da aceitação funcional do BK-023 e **não e
 |---|---|---|---|---|
 | OP-01 | Qualificação operacional D-12 do laboratório Linux | D-12; piloto D-12 bloqueado | OP-02 | ABERTA |
 | OP-02 | R5 formal | D-14 ("R5 verde"), transferida pela D-20 | Qualificação operacional e regressão global formal | ABERTA |
-| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `fe2580a`**, exigível de novo a cada commit até o merge |
+| OP-03 | CI hospedada (G-D14-14): PR do BK-024 e histórico do PR #22 | D-14, adiada pela D-21; critério atualizado pela D-F3-05 | **Integração (merge) do PR** | Histórica: **ENCERRADA** por aceitação retroativa. Corrente: **ATENDIDA em `3213c40`**, exigível de novo a cada commit até o merge |
 | OP-04 | Verificações complementares para integração ou implantação | Limitações L-05 a L-15 do registro de encerramento | Somente a decisão de implantação que as invocar | ABERTA |
 
 ## OP-01 — Qualificação operacional D-12
@@ -49,8 +49,8 @@ Uma R5 vermelha só reabre a aceitação funcional do BK-023 se a falha demonstr
 
 A decisão D-F3-05 (21/12/2026) separou a pendência em duas, porque o critério
 original exigia `--current bk023`, que falha por desenho desde que o BK-024 abriu
-um contrato sucessor. Resultados locais não encerram nenhuma delas. O estado de
-cada uma, em 22/12/2026, está abaixo.
+um contrato sucessor. Resultados locais não encerram nenhuma delas. O registro
+mantém a situação do PR corrente e a decisão histórica.
 
 ### OP-03 corrente: PR do BK-024
 
@@ -70,14 +70,24 @@ job e artefatos sanitizados preservados. Um commit novo no PR exige novas
 execuções. As qualificações manuais seguem a [CI do BK-024](bk-024-f3-ci.md) e só
 bloqueiam os marcos que as exigirem.
 
-**Estado: atendida em `fe2580adc5a1c9f1a49e14e0baa6c42536314a32`** por
+**Estado: atendida em `3213c4054fc07bd3d4b93344e7e99126d15f6a76`** na
+qualificação de C7, incluindo os sete grupos de `ops-host`, no evento
+`pull_request` do PR #23. Metadados dos jobs e artefatos foram conferidos.
+A inspeção individual dos bytes dos artefatos segue pendente. C8 exige esses
+checks no SHA final que vier a ser publicado.
+[Contratos](https://github.com/Mendoncin/clarus/actions/runs/52198161915) ·
+[Perfis](https://github.com/Mendoncin/clarus/actions/runs/52198161789) ·
+[Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52198161852) ·
+[IaC](https://github.com/Mendoncin/clarus/actions/runs/52198161836)
+
+**Registro anterior, `fe2580adc5a1c9f1a49e14e0baa6c42536314a32`.** Atendida por
 D-F3C-R31, incluindo os sete grupos de `ops-host`. O aceite usa os resultados
 e metadados da CI hospedada no PR #23, com ressalva sobre os bytes dos artefatos.
 [Contratos](https://github.com/Mendoncin/clarus/actions/runs/52053619802),
 [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52053619845),
 [Perfis](https://github.com/Mendoncin/clarus/actions/runs/52053619808) e
 [IaC](https://github.com/Mendoncin/clarus/actions/runs/52053619906).
-O conteúdo de C7 exige nova execução no SHA publicado. Em `0edde47`, os
+Em `0edde47`, os
 [Merge gates](https://github.com/Mendoncin/clarus/actions/runs/52180717440)
 falharam em dois grupos de `ops-host`. O diagnóstico e a remediação estão em
 [Rede do laboratório](bk-024-f3-operacao.md#rede-do-laboratório).

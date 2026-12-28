@@ -10,30 +10,35 @@ A qualificação hospedada passou no SHA
 `ops-host`. Foram conferidos o status, os passos e os metadados pela API.
 O aceite preserva a ressalva sobre os bytes dos artefatos, que ficaram fora da
 verificação (D-F3C-R31). A [OP-03](bk-023-operational-pendencies.md#op-03-corrente-pr-do-bk-024)
-registra as execuções. C7 tem aceite local `APPROVED WITH DOCUMENTED LIMITATIONS`
-(D-F3C-R40), estendido à [rede do laboratório](#rede-do-laboratório) por
-D-F3C-R44. A qualificação hospedada de C7 falhou em `8dc9309` e os merge gates
-falharam em `0edde47`. C7 continua não qualificado no escopo hospedado.
+registra as execuções. A coordenação ratificou C7 como
+`APPROVED WITH DOCUMENTED LIMITATIONS` após a
+[qualificação hospedada](#qualificação-hospedada-de-c7) no PR #23.
+C8 tem aceite `APPROVED WITH DOCUMENTED LIMITATIONS` (D-F3C-R47). A qualificação
+hospedada no SHA final continua pendente. Ver o [relatório C8](bk-024-f3-c8.md).
 
 Uso, segredos e procedimentos: [ops/README.md](../ops/README.md). Infraestrutura
 e C1: [bk-024-f3-iac.md](bk-024-f3-iac.md).
 
 | Pacote | Entrega | Situação |
 |---|---|---|
+| C0 | Condições de entrada, inventário, evidências e gates | Aceite local ratificado com limitações |
+| C1 | Montagem, bootstrap de host, IMDS e IaC operacional | Aceite local ratificado com limitações. Qualificação em EC2 na Fase 4 |
 | C2 | Imagem autocontida e contrato candidato `/7` | Aceito localmente e qualificado no SHA publicado. P2-N01 encerrado no escopo abaixo |
 | C3 | Compose, Caddy e Valkey | Aceito localmente e qualificado no SHA publicado |
 | C4 | Segredos, bootstrap do banco, systemd e recuperação | Aceito localmente e qualificado no SHA publicado, inclusive G10 |
 | C5 | Cópia e restauração, rotinas, diagnóstico e RV3-01 | Aceito e qualificado em `fe2580a`. RV6-11 e RV6-12 seguem para C8 |
 | C6 | Release, manifesto e operador de deploy | Aceito após a reverificação independente e qualificado em `fe2580a` |
-| C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceito localmente. Qualificação hospedada pendente. RV9-01, RV9-02 e RL-01 seguem para C8 |
+| C7 | Transferência ao systemd, recuperação em `handoff`, ensaio N-1 → N e workflow de produção desarmado | Aceite ratificado com limitações. Run hospedado `52200067577` aprovado em 9/9 jobs |
+| C8 | Backup, recuperação em `handoff`, controles do laboratório e consolidação | Aceite ratificado com limitações após revisão independente. Checks do PR e os 21 jobs complementares pendentes no SHA final |
 
 ## Contrato candidato `/7`
 
 `clarus.capture-source/bk-024/7`, manifesto
 `565adb78a2d5da8eabacecae8d47373c210b3f468a9306101fff33b1f2744eab`, com 256
 arquivos. Em relação ao `/6`, mudam só `Dockerfile` e `.dockerignore`
-(D-F3C-04). `/1` a `/6` estão preservados. O `/7` **não está congelado**: segue
-candidato até C8.
+(D-F3C-04). `/1` a `/6` estão preservados. A revisão
+independente considerou o `/7` apto e a coordenação autorizou o congelamento, em
+commit próprio (D-F3C-R49).
 
 ## Decisões
 
@@ -87,6 +92,9 @@ candidato até C8.
 | D-F3C-R44 | Consolidar o aceite independente da remediação de rede do laboratório de C7, no escopo local, e registrar RL-01 a RL-05 |
 | D-F3C-R45 | Encaminhar RL-01, cobertura do filtro IMDS, para C8 |
 | D-F3C-R46 | Autorizar os commits e o push fast-forward no PR #23, preservando os cinco arquivos auditados. Falha hospedada é diagnosticada, sem retry automático. `qualificacao-deploy` só é reaplicada com todos os checks verdes no novo SHA |
+| D-F3C-R47 | Aceitar C8 com limitações documentadas. O encerramento da Fase 3 depende dos 21 jobs complementares e do aceite final |
+| D-F3C-R48 | Registrar F-01, F-02 e F-04 como pendências obrigatórias antes da ativação ou do uso real dos respectivos mecanismos, sem remediação nesta etapa |
+| D-F3C-R49 | Criar os cinco commits lógicos, congelar o `/7` no quinto com referência ao quarto (F-03) e publicar por push fast-forward no PR #23 |
 
 ### Encerramento da revisão
 
@@ -138,23 +146,33 @@ abertos em RC2-07.
 | RV9-04 | Parte dos logs da remediação veio de uma versão intermediária de `deployment-host.py` | Sanado pela reverificação da árvore final (D-F3C-R42) |
 | RC3-01 | `ops-lab.py` dependia do Compose 5 e falharia com a versão do runner | Declaração de `env_file` conferida no arquivo de produção. Ensaio completo aprovado com Compose 2.38.2 e 5.8.1 |
 
-### Abertos
+### Resolvidos em C8
 
-Os itens desta tabela continuam abertos.
+Remediações confirmadas pela [revisão independente](bk-024-f3-c8.md#revisão-independente).
+
+| ID | Remediação |
+|---|---|
+| RV6-11 | Até três novas tentativas de cópia para alterações concorrentes, sob a mesma trava e com gerações independentes |
+| RV6-12 | Poda de inventários locais elegíveis aos 30 dias, com reserva da última geração e das evidências necessárias |
+| RV9-01 | Prova de sessão owner por TLS antes da interrupção dos serviços |
+| RV9-02 | Ação separada de reparação de grants, com autorização, parada comprovada e a mesma release |
+| RC3-03 | Leitura de um único documento YAML com verificação dentro de `services` e rejeição de chaves duplicadas |
+| RL-01 | Sonda de pacotes em `entries`, com metadados sintéticos nas rotas da rede do laboratório |
+
+### Abertos e limitações registradas
+
+Os itens desta tabela mantêm os encaminhamentos registrados.
 
 | ID | Finding | Encaminhamento |
 |---|---|---|
 | RC2-05 | Modo de entrega do `awslogs` não definido. O padrão do Docker é bloqueante | Exige decisão; qualificar na Fase 4 |
 | RC2-06 | O bootstrap termina com sucesso mesmo quando só avisa que não revogou `CONNECT` nos bancos de manutenção | Decidir antes do RDS real |
 | RC2-07 | Se os digests OCI divergirem, os jobs mostram a camada, não o arquivo. A imagem do BuildKit não está fixada | Continua aberto após o encerramento limitado de P2-N01 |
-| RV6-11 | Uma mudança na origem durante a cópia de documentos descarta a geração, sem nova tentativa até a execução diária seguinte | **C8**, antes de ativar o timer de backup (D-F3C-R23 e R25) |
-| RV6-12 | O estado local da cópia guarda um inventário privado por execução e não tem poda | **C8**, antes de ativar o timer de backup (D-F3C-R24 e R25) |
-| RC3-03 | A conferência textual de `env_file` em `ops-lab.py` aceitaria um segundo documento YAML ou um bloco homônimo antes de `services`. Nenhum dos dois existe hoje | **C8** |
+| F-01 | A última geração só é reconhecida por `last-completed.json`. Sem ele, ou com ele atrasado, a poda remove o inventário local da geração concluída mais recente após 30 dias. A cópia remota não é afetada | Baixa. **Obrigatório antes de ativar o timer de backup** (D-F3C-R48) |
+| F-02 | Um erro de sistema na poda, como `EPERM`, interrompe a execução antes da cópia e se repete nas seguintes | Baixa. **Obrigatório antes de ativar o timer de backup** (D-F3C-R48) |
+| F-04 | Os testes não detectam nove mutações: retenção de 1 dia, identidade ignorada, symlink de arquivo, três pré-condições isoladas do reparo, resultado da sonda owner, `extends` e `include` | Baixa, cobertura. **Obrigatório** antes de ativar o timer (retenção), antes do uso real de `recover-handoff` e `repair-handoff-grants` (owner e reparo) e antes de adotar `extends` ou `include` no Compose (D-F3C-R48) |
 | RV8-05 | O workflow de produção não usa o GitHub Environment `production` | **Fase 4** (D-F3C-R37) |
-| RV9-01 | `recover-handoff` só lê a credencial owner depois de parar a stack. Sem ela, os serviços restantes caem antes da recusa | **C8** (D-F3C-R41) |
-| RV9-02 | Com grants divergentes em `handoff`, `recover-handoff` e `maintenance.py grants` recusam, e nenhum comando fornecido repara os privilégios | **C8** (D-F3C-R41) |
 | RV9-03 | `ingress_stop` permanece `UNKNOWN` no plano concluído | Aceito como informativo (D-F3C-R42). Não altera as decisões do operador |
-| RL-01 | Nenhuma asserção do laboratório confere que o filtro IMDS está na rede do Docker. O mutante que o aplica na rede do host sobrevive ao grupo `entries`. O código entregue está correto | Baixa. **C8** (D-F3C-R45) |
 | RL-02 | A imagem N dos ensaios locais de A, B e C foi construída de `fe2580a`, não de `0edde47`, e o relatório da remediação não informa isso | Baixa, evidência. Registrado, não bloqueante. Impacto local nulo: o operador exercitado é o de `0edde47` e, no backend, só muda um teste |
 | RL-03 | Os logs originais da remediação não registram o hash de `lab-network.sh` | Baixa, evidência. Registrado, não bloqueante. Os logs da revisão registram o hash |
 | RL-04 | A afirmação de que o controle negativo falha com a mesma pilha da CI não pôde ser verificada, porque o log hospedado não foi localizado nos pacotes consultados | Informativa. Registrado, não bloqueante |
@@ -284,26 +302,32 @@ reais, a preservação do ocupante da porta e a recuperação após dois reiníc
 host. Ele não repetiu A, B e C completos nem todos os grupos. Três dos mutantes
 usaram blocos de asserções copiados do harness, não o cenário C completo.
 
-Só a execução hospedada resolve a saída de rede com o `outbound-proxy`, o Docker
-28.0.4 (29.1.3 nos ensaios), a identidade do ocupante e o envio de artefatos com
-o DNS do host alterado. A faixa `10.213.0.0/30` é fixa, e um conflito idêntico
-não foi testado. A unidade `clarus-stack` fica na rede do host. Reavalie isso se
-ela passar a verificar portas.
+Os merge gates de `3213c40` passaram nos sete grupos de host, inclusive
+`dependencies` e `contention`. Na qualificação `deploy`, A, B e C e os quatro
+grupos de interrupção passaram, com artefatos registrados. Esse resultado
+comprova a execução hospedada da remediação. A identidade do ocupante e os
+detalhes do proxy e DNS do runner continuam sem verificação específica. A
+faixa `10.213.0.0/30` é fixa, e um conflito idêntico segue sem ensaio. A unidade
+`clarus-stack` fica na rede do host. Reavalie isso se ela passar a verificar portas.
 
-Antes de iniciar C8 faltam a publicação com os checks do PR verdes e a suíte
-`deploy` hospedada de R39, com autorização própria.
+#### Qualificação hospedada de C7
+
+PR #23 em `feat/bk-024-deploy-infrastructure`, HEAD
+`3213c4054fc07bd3d4b93344e7e99126d15f6a76`. A tentativa 1 do run
+`52200067577` passou em 21min22s, com 9/9 jobs previstos aprovados e nove
+artefatos disponíveis. A referência testada foi
+`2a1dae0e1ebae19c6e58f4aa7947134954a425f8`, com árvore
+`e3fd61fad667a17152990e24632034e09d87e98c`, idêntica à árvore do HEAD.
+A conferência abrangeu status, referência e metadados dos artefatos.
+Os bytes dos artefatos seguem fora do escopo conferido.
+[Run de qualificação](https://github.com/Mendoncin/clarus/actions/runs/52200067577)
 
 ### C8
 
-- Corrigir RV6-11 e RV6-12 em pacote complementar de C5, antes de ativar o timer
-  de backup (D-F3C-R23 a R25).
-- Tratar RV9-01 e RV9-02 conforme D-F3C-R41.
-- Corrigir RL-01: conferir no laboratório que o filtro IMDS atua na rede do Docker
-  e que o mutante aplicado na rede do host é detectado (D-F3C-R45).
-- Corrigir RC3-03.
-- Atualizar a documentação dos sete grupos de `ops-host`.
-- Decidir o congelamento do `/7`.
-- Executar a qualificação complementar no SHA final.
+O [relatório de implementação](bk-024-f3-c8.md) registra o delta, os ensaios, a
+matriz de qualificação final, a revisão independente, o congelamento do `/7` e o
+checklist de encerramento. O timer de backup só pode ser ativado depois de
+resolvidos F-01, F-02 e a parte de retenção de F-04.
 
 ### CI hospedada, antes do merge
 
