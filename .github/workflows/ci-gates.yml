@@ -123,6 +123,11 @@ jobs:
           persist-credentials: false
       - name: Build the runtime image locally
         run: docker build --build-arg VCS_REF="$(git rev-parse HEAD)" -t clarus:ci .
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - name: Install the hashed storage-test lock
+        run: bash tools/ci/venv.sh requirements-p5-test.lock "$RUNNER_TEMP/recovery-venv"
       - name: Production topology and limited database administrator in an isolated lab
         run: bash tools/ci/rds-lab.sh clarus:ci
       - name: Check simulated SSM scope and separate owner channel
@@ -131,11 +136,6 @@ jobs:
         run: python3 tools/ci/ops-imds.py
       - name: Exercise the unit decisions with fixtures in the system manager
         run: sudo env RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" python3 tools/ci/stack-units.py --hosted
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.13.18'
-      - name: Install the hashed storage-test lock
-        run: bash tools/ci/venv.sh requirements-p5-test.lock "$RUNNER_TEMP/recovery-venv"
       - name: Exercise backup, release validation and deploy failure boundaries
         run: python tools/ci/c5c6.py
       - name: Restore PostgreSQL and the associated document generation

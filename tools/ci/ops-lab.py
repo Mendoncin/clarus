@@ -2,10 +2,11 @@
 
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ops/secrets"))
@@ -107,14 +108,49 @@ def check_logs(cmd, stage):
     )
 
 
-def env_file(service, source, target):
+class ComposeLoader(yaml.SafeLoader):
+    def construct_document(self, node):
+        # Check the source graph before YAML merges insert inherited keys.
+        pending, visited = [node], set()
+        while pending:
+            item = pending.pop()
+            if item in visited:
+                continue
+            visited.add(item)
+            if isinstance(item, yaml.MappingNode):
+                keys = set()
+                for key, value in item.value:
+                    if not isinstance(key, yaml.ScalarNode) or key.value in keys:
+                        raise ValueError("invalid or duplicate key in Compose mapping")
+                    keys.add(key.value)
+                    pending.append(value)
+            if isinstance(item, yaml.SequenceNode):
+                pending.extend(item.value)
+        return super().construct_document(node)
+
+
+def compose_source(text):
+    model = yaml.load(text, Loader=ComposeLoader)
+    if not isinstance(model, dict) or "include" in model:
+        raise ValueError("expected a single self-contained Compose document")
+    if not isinstance(model.get("services"), dict):
+        raise ValueError("expected a Compose services mapping")
+    return model["services"]
+
+
+def env_file(services, service, source, target):
     # Compose 2.38 omits env_file from the model rendered with --no-env-resolution.
     # Tie the replacement to the production declaration instead of masking its drift.
-    text = (ROOT / "ops/compose.yaml").read_text()
-    block = re.search(rf"^  {service}:\n((?:    .*\n)+)", text, re.M).group(1)
-    declared = f"    env_file: [{{path: {source}, format: raw, required: false}}]"
-    assert declared in block.splitlines(), f"{service}: unexpected env_file"
-    return [{"path": str(target), "format": "raw", "required": False}]
+    definition = services.get(service)
+    expected = {"path": source, "format": "raw", "required": False}
+    if (
+        not isinstance(definition, dict)
+        or "extends" in definition
+        or definition.get("env_file") != [expected]
+        or definition["env_file"][0]["required"] is not False
+    ):
+        raise ValueError(f"{service}: unexpected env_file")
+    return [{**expected, "path": str(target)}]
 
 
 def main(tmp, net, image):
@@ -131,6 +167,7 @@ def main(tmp, net, image):
         CLARUS_INSTITUTION_AI_RATE="100/hour",
         DB_HOST="db",
     )
+    declared = compose_source((ROOT / "ops/compose.yaml").read_text())
     stage = tmp / "runtime"
     prepare_inputs(stage, image)
     model = json.loads(
@@ -179,7 +216,7 @@ def main(tmp, net, image):
         if k in {"api", "worker", "reconciler"}:
             svc["image"] = image
             svc["env_file"] = env_file(
-                k, f"/run/clarus/live/{k}.env", stage / f"{k}.env"
+                declared, k, f"/run/clarus/live/{k}.env", stage / f"{k}.env"
             )
             svc["environment"] = {"AWS_EC2_METADATA_DISABLED": "true"}
             svc["volumes"].append(
@@ -192,6 +229,7 @@ def main(tmp, net, image):
             )
         if k in {"migrate", "grants"}:
             svc["env_file"] = env_file(
+                declared,
                 k,
                 f"/run/clarus-maintenance/{k}.env",
                 tmp / "maintenance" / f"{k}.env",

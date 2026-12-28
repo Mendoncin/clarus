@@ -21,6 +21,7 @@ from unittest.mock import patch
 import boto3
 from botocore.exceptions import ClientError
 from moto import mock_aws
+from yaml import YAMLError
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "ops/deploy"), str(ROOT / "ops/backup")]
@@ -305,6 +306,42 @@ class Backup(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "checksum"),
         ):
             self.copy()
+
+
+class ComposeSource(unittest.TestCase):
+    def test_only_the_single_actual_service_declaration_controls_env_file(self):
+        source = (ROOT / "ops/compose.yaml").read_text()
+        lab = runpy.run_path(str(ROOT / "tools/ci/ops-lab.py"))
+        declaration = "    env_file: [{path: /run/clarus/live/api.env, format: raw, required: false}]"
+
+        def check(text):
+            return lab["env_file"](
+                lab["compose_source"](text),
+                "api",
+                "/run/clarus/live/api.env",
+                "/lab/api.env",
+            )
+
+        self.assertEqual(
+            check(source),
+            [{"path": "/lab/api.env", "format": "raw", "required": False}],
+        )
+        self.assertEqual(source.count(declaration), 1)
+        drift = source.replace(declaration, declaration.replace(", format: raw", ""))
+        shadow = f"x-shadow:\n  api:\n{declaration}\n"
+        for mutant in (
+            drift,
+            shadow + drift,
+            drift + "\n---\nservices:\n  api:\n" + declaration + "\n",
+            source + "\n---\n{}\n",
+            source.replace(declaration, declaration + "\n" + declaration),
+            source + "\nservices: {}\n",
+        ):
+            with (
+                self.subTest(mutant=mutant[:100]),
+                self.assertRaises((ValueError, YAMLError)),
+            ):
+                check(mutant)
 
 
 class Bundle(unittest.TestCase):

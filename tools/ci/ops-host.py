@@ -9,6 +9,7 @@ takes over Docker, ports 80/443 and /srv/clarus, so it refuses any other host.
 import json
 import os
 import re
+import runpy
 import secrets
 import shutil
 import signal
@@ -210,6 +211,16 @@ def wait_database():
     until(lambda: sh(*probe, check=False).returncode == 0, 60, "database")
 
 
+def install_imds_filter(path):
+    shell, body = (
+        (ROOT / "infra/modules/host/imds-filter.sh").read_text().split("\n", 1)
+    )
+    path.write_text(
+        f"#!/usr/bin/env -S nsenter --net={NETWORK} {shell.removeprefix('#!')}\n{body}"
+    )
+    path.chmod(0o755)
+
+
 def setup(image, *, extend_image=True):
     if occupied := listeners():
         raise SystemExit(f"ports 80/443 are already in use:\n{occupied}")
@@ -234,17 +245,9 @@ def setup(image, *, extend_image=True):
         f"#!/bin/sh\necho mount >> {LAB}/mounts\n"
         f"test ! -e {LAB}/refuse-volume && mountpoint -q /srv/clarus\n"
     )
-    shutil.copy(
-        ROOT / "infra/modules/host/imds-filter.sh", "/usr/local/sbin/clarus-imds-filter"
-    )
     # The approved filter, applied in the network where this Docker runs.
-    imds = Path("/usr/local/sbin/clarus-imds-filter")
-    shell, body = imds.read_text().split("\n", 1)
-    imds.write_text(
-        f"#!/usr/bin/env -S nsenter --net={NETWORK} {shell.removeprefix('#!')}\n{body}"
-    )
+    install_imds_filter(Path("/usr/local/sbin/clarus-imds-filter"))
     mount.chmod(0o755)
-    imds.chmod(0o755)
     units = Path("/etc/systemd/system")
     shutil.copy(ROOT / "infra/modules/host/clarus-data.service", units)
     # The Docker drop-in is the approved one, read from its only source.
@@ -514,7 +517,85 @@ def check_missing_parameter():
         start_ssm(values)
 
 
-def entries():
+def check_imds_network(image):
+    assert os.path.samefile("/proc/self/ns/net", NETWORK), "wrong laboratory network"
+    fixture = runpy.run_path(str(ROOT / "tools/ci/iac-imds.py"))
+    metadata, neighbour = fixture["METADATA"], fixture["NEIGHBOUR"]
+    namespace = "clarus-imds-probe"
+    interface = "clarus-imds"
+    sh("ip", "netns", "add", namespace)
+    server = None
+    try:
+        sh(
+            "ip",
+            "link",
+            "add",
+            interface,
+            "type",
+            "veth",
+            "peer",
+            "name",
+            "eth0",
+            "netns",
+            namespace,
+        )
+        sh("ip", "addr", "add", "169.254.169.249/29", "dev", interface)
+        sh("ip", "link", "set", interface, "up")
+        for address in (metadata, neighbour):
+            sh("ip", "route", "add", address + "/32", "dev", interface)
+            sh("ip", "-n", namespace, "addr", "add", address + "/29", "dev", "eth0")
+        sh("ip", "-n", namespace, "link", "set", "eth0", "up")
+        sh("ip", "-n", namespace, "route", "add", "default", "via", "169.254.169.249")
+        server = subprocess.Popen(
+            ["ip", "netns", "exec", namespace, sys.executable, "-c", fixture["SERVER"]]
+        )
+
+        def reaches(network, address):
+            result = sh(
+                "docker",
+                "run",
+                "--rm",
+                "--pull",
+                "never",
+                "--network",
+                network,
+                "--entrypoint",
+                "python",
+                image,
+                "-c",
+                fixture["CLIENT"],
+                address,
+                check=False,
+                timeout=20,
+            )
+            assert result.returncode in {0, 3}, "metadata probe could not run"
+            return result.returncode == 0
+
+        until(
+            lambda: reaches("clarus_aws", metadata),
+            10,
+            "synthetic metadata on AWS bridge",
+        )
+        assert reaches("clarus_aws", neighbour), "AWS bridge neighbour is blocked"
+        assert reaches("bridge", neighbour), (
+            "default bridge lacks a working control route"
+        )
+        assert not reaches("bridge", metadata), (
+            "laboratory Docker bridge can reach IMDS"
+        )
+        say(
+            "synthetic IMDS allowed only on the AWS bridge; neighbour reachable on both"
+        )
+    finally:
+        try:
+            if server is not None:
+                server.terminate()
+                server.wait(timeout=5)
+        finally:
+            sh("ip", "netns", "del", namespace)
+
+
+def entries(image):
     # No simulated services yet: the network is created and SSM is unreachable.
     clean_runtime()
     refused(prepare(), "Could not connect to the endpoint")
@@ -522,6 +603,7 @@ def entries():
     assert out("docker", "network", "inspect", "-f", '{{index .Options "com.docker.network.bridge.name"}}', "clarus_aws") == "br-clarus-aws"
     # fmt: on
     say("prepare refused an unreachable SSM and created the approved bridge")
+    check_imds_network(image)
     values = lab_secrets()
     owner = values.pop("owner")
     start_ssm(values)
@@ -1055,7 +1137,7 @@ def main():
     os.umask(0o022)
     setup(image)
     say("host prepared")
-    entries() if group == "entries" else scenarios(group)
+    entries(image) if group == "entries" else scenarios(group)
 
 
 if __name__ == "__main__":
