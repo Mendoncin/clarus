@@ -238,6 +238,9 @@ class Operator:
         self.host.verify()
         if action == "recover-handoff":
             return self.recover_handoff(plan, identity)
+        if action == "repair-handoff-grants":
+            self.repair_handoff_grants(plan, identity)
+            return False
         if action == "resume" and (plan["phase"] == "handoff" or completed_handoff):
             self.authorize("RESUME", identity)
             self.verify_handoff(plan)
@@ -442,17 +445,41 @@ class Operator:
         self.host.verify_installed()
         self.host.preflight(plan)
         self.authorize("RECOVER-HANDOFF", identity)
+        self.host.verify_owner()
         # Withdraw the adoption record before changing any container. An
         # interrupted recovery can only continue under explicit authorization.
         plan.update(handoff={}, step="handoff-recovery", ingress_stop="UNKNOWN")
         self.store.write(plan)
         self.stop(plan)
-        current = self.host.schema()
-        schema_matches(current, plan["origin_schema"], self.migrations)
-        require(not current["pending"], "handoff recovery refuses pending migrations")
+        self.verify_handoff_schema(plan)
         self.host.verify_grants()
         plan["handoff_recovered_at"] = timestamp()
         return self.start_target(plan)
+
+    def verify_handoff_schema(self, plan):
+        current = self.host.schema()
+        schema_matches(current, plan["origin_schema"], self.migrations)
+        require(not current["pending"], "handoff requires migrations already applied")
+
+    def repair_handoff_grants(self, plan, identity):
+        require(
+            plan["phase"] == "handoff"
+            and plan.get("active") == self.target
+            and plan["step"] == "handoff-recovery"
+            and plan["handoff"] == {}
+            and plan["stop"] == "stopped",
+            "grant repair requires the stopped recovery of the same release",
+        )
+        self.host.verify_installed()
+        self.host.preflight(plan)
+        self.authorize("REPAIR-HANDOFF-GRANTS", identity)
+        require(
+            self.host.stop_proof() == "stopped",
+            "grant repair requires current proof of services and ingress stopped",
+        )
+        self.verify_handoff_schema(plan)
+        self.host.grants()
+        self.host.verify_grants()
 
     def verify_handoff(self, plan):
         require(
@@ -491,7 +518,14 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=("deploy", "resume", "cancel", "recover-handoff")
+        "action",
+        choices=(
+            "deploy",
+            "resume",
+            "cancel",
+            "recover-handoff",
+            "repair-handoff-grants",
+        ),
     )
     parser.add_argument("release", type=Path)
     parser.add_argument("--manifest-sha256", required=True)

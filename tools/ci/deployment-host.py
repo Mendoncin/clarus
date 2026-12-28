@@ -201,6 +201,7 @@ def operator(
     handoff_cut=None,
     checkpoint_hook=None,
     owner_authorized=True,
+    owner_payload=None,
     on_smoke=None,
 ):
     entry = str(OPS / "deploy/deployment.py")
@@ -229,6 +230,8 @@ def operator(
         if owner_authorized
         else b""
     )
+    if owner_payload is not None:
+        owner = owner_payload
     if mode == "no-tty":
         process = subprocess.run(
             args,
@@ -607,16 +610,21 @@ def recovery_refusals(fingerprint):
     finally:
         env.write_bytes(original)
     daemon = int(show("MainPID", "docker.service"))
+    freeze = LAB / "freeze-docker-before-stop"
+    freeze.write_text(f"#!/bin/sh\nkill -STOP {daemon}\n")
+    freeze.chmod(0o700)
     try:
         code, transcript = operator(
             "recover-handoff",
             fingerprint,
-            on_prompt=lambda _: os.kill(daemon, signal.SIGSTOP),
+            handoff_cut="stop",
+            checkpoint_hook=freeze,
         )
         assert code == 1 and "services or ingress stop: UNKNOWN" in transcript
         assert state("handoff")["stop"] == "UNKNOWN"
     finally:
         os.kill(daemon, signal.SIGCONT)
+        freeze.unlink()
     sql = HOST["sql"]
     row = "app='rv8_synthetic' and name='0001_unknown'"
     sql(
@@ -631,6 +639,67 @@ def recovery_refusals(fingerprint):
         sql("DELETE FROM django_migrations WHERE " + row, "clarus_local")
 
 
+def qualify_owner_refusals(fingerprint):
+    sealed, running = PLAN.read_bytes(), ids()
+    for payload in (
+        b"",
+        b'{"environment":"production","owner":"synthetic"}',
+        b'{"environment":"staging","owner":"invalid-synthetic-credential"}',
+    ):
+        code, _ = operator("recover-handoff", fingerprint, owner_payload=payload)
+        assert code == 1 and PLAN.read_bytes() == sealed and ids() == running
+        assert port_open() and not Path("/run/clarus-maintenance").exists()
+    code, transcript = operator("repair-handoff-grants", fingerprint)
+    assert code == 1 and "stopped recovery" in transcript
+    assert PLAN.read_bytes() == sealed and ids() == running and port_open()
+    say("RV9-01 unavailable owner leaves all six containers, ports and plan intact")
+
+
+def qualify_handoff_grant_repair(fingerprint, before):
+    sql = HOST["sql"]
+    sql("GRANT DELETE ON conversations_message TO clarus_app", "clarus_local")
+    code, transcript = operator("recover-handoff", fingerprint)
+    assert code == 1 and "owner operation failed" in transcript
+    stopped = state("handoff")
+    assert stopped["step"] == "handoff-recovery" and stopped["stop"] == "stopped"
+    assert stopped["handoff"] == {} and not ids() and not port_open()
+    sealed = PLAN.read_bytes()
+    with HOST["holding_lock"]():
+        code, transcript = operator("repair-handoff-grants", fingerprint)
+        assert code == 1 and "another operation holds the lock" in transcript
+    code, transcript = operator("repair-handoff-grants", fingerprint, mode="wrong")
+    assert code == 1 and "confirmation refused" in transcript
+    assert (
+        sql(
+            "SELECT has_table_privilege('clarus_app','conversations_message','DELETE')",
+            "clarus_local",
+        )
+        == "t"
+    )
+    sql("ALTER ROLE clarus_app CREATEDB")
+    try:
+        code, transcript = operator("repair-handoff-grants", fingerprint)
+        assert code == 1 and "owner operation failed" in transcript
+        assert (
+            sql("SELECT rolcreatedb FROM pg_roles WHERE rolname = 'clarus_app'") == "t"
+        )
+    finally:
+        sql("ALTER ROLE clarus_app NOCREATEDB")
+    assert operator("repair-handoff-grants", fingerprint)[0] == 0
+    assert PLAN.read_bytes() == sealed and not ids() and not port_open()
+    assert (
+        sql(
+            "SELECT has_table_privilege('clarus_app','conversations_message','DELETE')",
+            "clarus_local",
+        )
+        == "f"
+    )
+    assert schema_ledger() == before["schema"] and linked_rows() == before["links"]
+    say(
+        "RV9-02 explicit owner ACL repair preserved the stopped plan and persisted data"
+    )
+
+
 def qualify_recovery(fingerprint, mode):
     before = recovery_fixture(fingerprint)
     if mode == "prepare-boot":
@@ -638,10 +707,12 @@ def qualify_recovery(fingerprint, mode):
         sh("systemctl", "enable", UNIT)
         return
     if mode == "recover-api":
+        qualify_owner_refusals(fingerprint)
         assert_phase_guard()
         HOST["kill"]("api")
         assert_adoption_guard()
         recovery_refusals(fingerprint)
+        qualify_handoff_grant_repair(fingerprint, before)
     else:
         sh("systemctl", "restart", "docker.service")
         HOST["wait_database"]()

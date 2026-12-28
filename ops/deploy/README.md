@@ -144,7 +144,11 @@ Se a stack em `handoff` perdeu contêineres, execute `recover-handoff`
 com o mesmo diretório de release e `--manifest-sha256`. Forneça o canal
 privado do owner para a leitura do schema e a verificação de grants, e
 digite `RECOVER-HANDOFF <ambiente> <digest da imagem>` no terminal.
-O operador valida a instalação, retira o registro de adoção antigo e
+O operador valida a instalação e confirma a credencial com uma consulta
+somente de leitura no PostgreSQL, pelo mesmo canal privado e com TLS
+`verify-full`. Credencial ausente, incompatível com o ambiente ou rejeitada
+pelo banco encerra a operação antes de alterar o plano ou parar os serviços.
+Com a sessão confirmada, o operador retira o registro de adoção antigo e
 comprova a parada. Com ledger compatível e grants válidos, ele prepara
 uma geração de runtime e volta a usar os volumes existentes. A abertura
 do ingress depende da readiness e da saúde interna. O smoke externo
@@ -159,6 +163,28 @@ schema ou grants incompatíveis, bundle ausente ou corrompido, ou destino
 divergente, preserve o plano e inspecione antes de voltar a autorizar a
 recuperação. Migrations, restauração e troca de release continuam a
 exigir procedimentos separados.
+
+#### Reparar grants durante uma recuperação parada
+
+1. Se `recover-handoff` recusou após comprovar a parada, confira no plano
+   protegido a fase `handoff`, o passo `handoff-recovery`, a prova `stopped`
+   e o registro de adoção vazio. Confirme no diagnóstico protegido que há
+   divergência de ACL coberta pela política de grants da release instalada.
+2. Com autorização do responsável pelo ambiente, invoque o mesmo operador
+   com `repair-handoff-grants`, o diretório da mesma release e o mesmo
+   `--manifest-sha256`. Use o canal privado do owner e confirme no terminal
+   `REPAIR-HANDOFF-GRANTS <ambiente> <digest da imagem>`. O comando confere
+   release, ambiente, volume e configuração, mantém a trava operacional e
+   revalida a parada da stack, do ingress e dos jobs de manutenção.
+3. Com o ledger compatível e sem migrations pendentes, a ação executa a
+   política de grants instalada como owner e a confere em modo de verificação.
+   O plano permanece em `handoff`, com os serviços parados. Divergências de
+   atributos, memberships ou ownership que a política recusa exigem decisão
+   separada. Preserve o plano e as evidências nesse caso.
+4. Solicite nova confirmação para `recover-handoff` da mesma release. Confira
+   a adoção, a invocação do systemd, a saúde e os dados vinculados à operação.
+   Se houver corte antes da retomada, confirme novamente o estado e a ACL.
+   A ação de reparo pode ser repetida sob a mesma autorização explícita.
 
 Pela D-F3C-R16, quando a prova original expira em `deploying`, retome com
 `resume` para a mesma release. Depois de comprovar novamente a parada e o

@@ -392,6 +392,18 @@ class Host:
             )
         )
 
+    def verify_owner(self):
+        result = self.owner(
+            [
+                "grants",
+                "-Atq",
+                "-c",
+                "SELECT session_user = 'clarus_owner' AND current_user = 'clarus_owner' "
+                "AND current_database() = 'clarus_local'",
+            ]
+        )
+        insist(result.strip() == "t", "owner session is unavailable")
+
     def migrate(self):
         self.owner("migrate")
 

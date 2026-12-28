@@ -522,6 +522,16 @@ class SimulatedHost:
     def verify(self):
         self.mark("verify")
 
+    def verify_installed(self):
+        self.mark("verify_installed")
+
+    def verify_owner(self):
+        self.mark("verify_owner")
+
+    def stop_proof(self):
+        self.mark("stop_proof")
+        return "stopped"
+
     def install(self):
         self.mark("install")
 
@@ -671,6 +681,77 @@ class Deploy(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             self.execute()
         self.assertEqual(self.store.read()["phase"], "prepared")
+
+    def pending_handoff(self):
+        self.host.fault = "handoff"
+        with self.assertRaises(deployment.Refused):
+            self.execute()
+        plan = self.store.read()
+        plan.update(
+            phase="handoff", active=plan["target"], handoff={"ingress": "original"}
+        )
+        self.store.write(plan)
+        self.host.events.clear()
+        self.host.fault = None
+        return plan
+
+    def test_owner_refusal_does_not_stop_or_modify_pending_handoff(self):
+        pending = self.pending_handoff()
+        self.host.fault = "verify_owner"
+        with self.assertRaisesRegex(deployment.Refused, "verify_owner failed"):
+            self.execute("recover-handoff")
+        self.assertEqual(self.store.read(), pending)
+        self.assertNotIn("stop", self.host.events)
+
+    def test_handoff_grant_repair_requires_separate_authorization_and_live_stop_proof(
+        self,
+    ):
+        self.pending_handoff()
+        with self.assertRaisesRegex(deployment.Refused, "stopped recovery"):
+            self.execute("repair-handoff-grants")
+        self.host.fault = "verify_grants"
+        with self.assertRaisesRegex(deployment.Refused, "verify_grants failed"):
+            self.execute("recover-handoff")
+        stopped = self.store.read()
+        self.assertEqual(stopped["stop"], "stopped")
+        self.assertEqual(stopped["handoff"], {})
+        self.host.fault = None
+        self.accept = False
+        with self.assertRaisesRegex(deployment.Refused, "confirmation refused"):
+            self.execute("repair-handoff-grants")
+        self.accept = True
+        for proof in ("incomplete", "UNKNOWN"):
+            with (
+                patch.object(self.host, "stop_proof", return_value=proof),
+                self.assertRaisesRegex(deployment.Refused, "current proof"),
+            ):
+                self.execute("repair-handoff-grants")
+        with (
+            patch.object(self.host, "schema", return_value=stopped["origin_schema"]),
+            self.assertRaisesRegex(deployment.Refused, "already applied"),
+        ):
+            self.execute("repair-handoff-grants")
+        self.host.events.clear()
+        self.assertFalse(self.execute("repair-handoff-grants"))
+        self.assertEqual(self.store.read(), stopped)
+        self.assertEqual(
+            self.host.events,
+            [
+                "verify",
+                "verify_installed",
+                "preflight",
+                "REPAIR-HANDOFF-GRANTS",
+                "stop_proof",
+                "schema",
+                "grants",
+                "verify_grants",
+            ],
+        )
+        self.host.events.clear()
+        self.assertEqual(self.execute("recover-handoff"), "handoff")
+        self.assertNotIn("migrate", self.host.events)
+        self.assertNotIn("grants", self.host.events)
+        self.assertEqual(self.store.read()["phase"], "completed")
 
     def test_first_install_and_order(self):
         self.assertTrue(self.execute())
