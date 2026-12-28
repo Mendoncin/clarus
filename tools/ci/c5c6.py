@@ -94,8 +94,10 @@ class Backup(unittest.TestCase):
         )
         return self.client.put_object(**args)
 
-    def copy(self):
-        return documents.copy(self.adapter, ENV, SOURCE, RECOVERY, self.state)
+    def copy(self, **options):
+        return documents.copy(
+            self.adapter, ENV, SOURCE, RECOVERY, self.state, **options
+        )
 
     def inspect_copy(self, value):
         return restore.generation(self.client, ENV, RECOVERY, value["generation"])
@@ -149,7 +151,7 @@ class Backup(unittest.TestCase):
 
         with (
             patch.object(self, "get_object", side_effect=missing),
-            self.assertRaises(ClientError),
+            self.assertRaises(documents.SourceChanged),
         ):
             self.copy()
         self.seed(KEY, b"incompatible", "a" * 64)
@@ -159,6 +161,128 @@ class Backup(unittest.TestCase):
         self.assertEqual(
             json.loads((self.state / "last-completed.json").read_bytes()), original
         )
+
+    def test_unit_retries_concurrent_upload_and_delete_without_reusing_generations(
+        self,
+    ):
+        previous = self.copy()
+        previous_objects = self.inspect_copy(previous)
+        new = KEY + "-new"
+        get = self.get_object
+        calls = 0
+
+        def concurrent(**request):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                self.seed(new)
+            if calls == 2:
+                self.client.delete_object(Bucket=SOURCE, Key=KEY)
+            return get(**request)
+
+        unit = (ROOT / "ops/timers/clarus-document-backup.service").read_text()
+        self.assertIn("--retries 3 --retain-30-days", unit)
+        with (
+            patch.object(self, "get_object", side_effect=concurrent),
+            patch.object(documents.time, "sleep") as wait,
+        ):
+            latest = self.copy(retries=3)
+        self.assertEqual([call.args for call in wait.call_args_list], [(30,), (60,)])
+        self.assertEqual(set(self.inspect_copy(latest)[2]), {new})
+        self.assertEqual(self.inspect_copy(previous), previous_objects)
+        failed = {p.name for p in self.state.iterdir() if p.is_dir()} - {
+            latest["generation"],
+            previous["generation"],
+        }
+        self.assertEqual(len(failed), 2)
+        for name in failed:
+            self.assertFalse((self.state / name / "completed.json").exists())
+            with self.assertRaises(ClientError):
+                restore.generation(self.client, ENV, RECOVERY, name)
+
+    def test_retry_exhaustion_and_integrity_failure_preserve_last_completed(self):
+        previous = self.copy()
+        get = self.get_object
+
+        def delete(**request):
+            self.client.delete_object(Bucket=SOURCE, Key=KEY)
+            try:
+                return get(**request)
+            finally:
+                self.seed(KEY)
+
+        def pause(_):
+            # The lock covers all attempts, including the delay and retention.
+            with self.assertRaises(BlockingIOError):
+                self.copy(retention=True)
+
+        with (
+            patch.object(self, "get_object", side_effect=delete) as deleted,
+            patch.object(documents.time, "sleep", side_effect=pause) as wait,
+            self.assertRaises(documents.SourceChanged),
+        ):
+            self.copy(retries=3)
+        self.assertEqual(deleted.call_count, 4)
+        self.assertEqual(
+            [call.args for call in wait.call_args_list], [(30,), (60,), (120,)]
+        )
+        self.assertEqual(len(list(self.state.glob("*/started.json"))), 5)
+        self.assertEqual(len(list(self.state.glob("*/completed.json"))), 1)
+        self.seed(KEY, b"damaged", "a" * 64)
+        with (
+            patch.object(documents.time, "sleep") as wait,
+            self.assertRaisesRegex(ValueError, "digest mismatch"),
+        ):
+            self.copy(retries=3)
+        wait.assert_not_called()
+        denial = ClientError({"Error": {"Code": "AccessDenied"}}, "GetObject")
+        with (
+            patch.object(self, "get_object", side_effect=denial) as refused,
+            patch.object(documents.time, "sleep") as wait,
+            self.assertRaises(ClientError),
+        ):
+            self.copy(retries=3)
+        refused.assert_called_once()
+        wait.assert_not_called()
+        self.assertEqual(
+            json.loads((self.state / "last-completed.json").read_bytes()), previous
+        )
+        self.inspect_copy(previous)
+
+    def test_retention_preserves_held_latest_unknown_and_unrelated_files(self):
+        early = datetime.now(timezone.utc) - timedelta(days=31)
+        with patch.object(documents, "now", return_value=early.isoformat()):
+            stale, escaped, held, uncertain, latest = (
+                self.state / self.copy()["generation"] for _ in range(5)
+            )
+        for directory in (stale, escaped, held, uncertain, latest):
+            for name in documents.PRIVATE_INVENTORIES:
+                p = directory / name
+                p.chmod(0o600)
+                os.utime(p, (early.timestamp(), early.timestamp()))
+        foreign = self.state / ("0" * 32)
+        foreign.mkdir(mode=0o700)
+        (foreign / "source.json").write_text("unknown")
+        other = stale / "operator-evidence.json"
+        other.write_text("preserve")
+        (held / "retain").touch()
+        (uncertain / "completed.json").unlink()
+        with tempfile.TemporaryDirectory() as outside:
+            moved = escaped.rename(Path(outside) / escaped.name)
+            escaped.symlink_to(moved, target_is_directory=True)
+            (stale / "source.json").unlink()
+            (stale / "source.json").symlink_to(other)
+            self.copy(retention=True)
+            self.assertTrue((moved / "inventory.json").exists())
+        self.assertFalse((stale / "inventory.json").exists())
+        self.assertFalse((stale / "acknowledged.jsonl").exists())
+        self.assertTrue((stale / "source.json").is_symlink())
+        self.assertEqual(other.read_text(), "preserve")
+        self.assertTrue((stale / "completed.json").exists())
+        self.assertEqual((foreign / "source.json").read_text(), "unknown")
+        for directory in (held, uncertain, latest):
+            self.assertTrue((directory / "inventory.json").exists())
+            restore.generation(self.client, ENV, RECOVERY, directory.name)
 
     def test_recovery_bytes_and_checksum_receipt(self):
         previous = self.copy()

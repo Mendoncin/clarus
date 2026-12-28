@@ -31,6 +31,34 @@ verificação de disponibilidade de todos os seus objetos. Proteja os
 inventários como dados operacionais privados. Publique para o host apenas
 o resumo sanitizado do último backup, conforme o diagnóstico.
 
+### Novas tentativas e retenção do executor
+
+A unidade `clarus-document-backup.service` permite até três novas tentativas
+após uma alteração concorrente da origem. Os intervalos são 30, 60 e 120
+segundos, dentro do limite de quatro horas da unidade. Cada tentativa relista
+a origem e usa uma geração nova com gravações condicionais. O executor mantém
+a trava durante os intervalos. Divergência de checksum ou metadata, erro de
+autorização, falha de gravação e interrupção terminam a execução. Confira o
+resumo da última geração concluída se as tentativas se esgotarem.
+
+Antes da cópia, sob a mesma trava, o executor aplica 30 dias de retenção aos
+inventários privados em `/var/lib/clarus-document-backup`. A poda exige
+diretório de geração com identidade de ambiente e buckets comprovada. Só
+`source.json`, `acknowledged.jsonl` e `inventory.json` regulares, privados e
+com mais de 30 dias são elegíveis. A última geração concluída, os recibos de
+início e conclusão, e as gerações com inventário final e sem recibo local
+coerente ficam preservados. O procedimento de restauração lê sua cópia
+independente de inventário e conclusão no bucket de recuperação.
+
+Se um inventário local for necessário para uma restauração, incidente ou
+operação pendente, o operador do executor deve criar `retain` dentro do
+diretório da geração **antes** de depender desse arquivo. Obtenha a trava
+exclusiva no `.lock` do diretório de estado durante a criação e a remoção da
+marca. Com essa trava, exporte a evidência para o dossiê privado da operação
+quando necessário. Remova `retain` depois de concluído o uso e de confirmada
+a preservação da evidência. Somente o executor e seus operadores autorizados
+devem ter acesso ao diretório de estado.
+
 ## Qualificação de restauração
 
 1. Controle os escritores e identifique ambiente, banco, release, migrations

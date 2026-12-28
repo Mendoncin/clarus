@@ -8,7 +8,9 @@ import hashlib
 import json
 import os
 import re
+import stat
 import tempfile
+import time
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone
@@ -19,6 +21,14 @@ FORMAT = "clarus.document-backup/1"
 MAX_DOCUMENT = 20 * 1024 * 1024
 MAX_INVENTORY = 64 * 1024 * 1024
 ENVIRONMENTS = {"staging", "production"}
+RETRY_DELAYS = (30, 60, 120)
+RETENTION_SECONDS = 30 * 24 * 60 * 60
+PRIVATE_INVENTORIES = ("source.json", "acknowledged.jsonl", "inventory.json")
+DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+class SourceChanged(ValueError):
+    """A concurrent source change invalidated this generation."""
 
 
 def now():
@@ -91,7 +101,79 @@ def read(client, bucket, key, limit, **conditions):
     return data, result
 
 
-def copy(client, environment, source, recovery, state):
+def private_file(directory, name):
+    entry = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    if (
+        stat.S_ISREG(entry.st_mode)
+        and entry.st_uid == os.geteuid()
+        and entry.st_nlink == 1
+        and entry.st_mode & 0o077 == 0
+    ):
+        return entry
+    raise ValueError("not a private executor file")
+
+
+def record(directory, name, identity):
+    private_file(directory, name)
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    with os.fdopen(fd, "rb") as stream:
+        data = json.loads(stream.read(4096))
+    if not isinstance(data, dict) or any(
+        data.get(key) != expected for key, expected in identity.items()
+    ):
+        raise ValueError("local generation identity mismatch")
+    return data
+
+
+def prune(state, identity):
+    """Remove only old private inventories, with the copy lock held."""
+    cutoff = time.time() - RETENTION_SECONDS
+    try:
+        latest = record(state, "last-completed.json", identity)["generation"]
+        if not re.fullmatch(r"[0-9a-f]{32}", latest):
+            return
+    except FileNotFoundError:
+        latest = None
+    except (KeyError, OSError, TypeError, ValueError):
+        return
+    for name in os.listdir(state):
+        if name == latest or not re.fullmatch(r"[0-9a-f]{32}", name):
+            continue
+        try:
+            directory = os.open(name, DIRECTORY, dir_fd=state)
+        except OSError:
+            continue
+        try:
+            status = os.fstat(directory)
+            if status.st_uid != os.geteuid() or status.st_mode & 0o077:
+                continue
+            entries = set(os.listdir(directory))
+            if "retain" in entries:
+                continue
+            header = record(directory, "started.json", {**identity, "generation": name})
+            started = datetime.fromisoformat(header["started_at"])
+            if started.tzinfo is None or started.timestamp() >= cutoff:
+                continue
+            if "inventory.json" in entries:
+                # Completion may have reached S3 before the local receipt. Keep
+                # the inventory in that case for independent reconciliation.
+                receipt = record(directory, "completed.json", header)
+                completed = datetime.fromisoformat(receipt["completed_at"])
+                if completed.tzinfo is None or completed.timestamp() >= cutoff:
+                    continue
+            for filename in PRIVATE_INVENTORIES:
+                try:
+                    if private_file(directory, filename).st_mtime < cutoff:
+                        os.unlink(filename, dir_fd=directory)
+                except (FileNotFoundError, ValueError):
+                    continue
+        except (FileNotFoundError, KeyError, TypeError, ValueError):
+            continue
+        finally:
+            os.close(directory)
+
+
+def copy(client, environment, source, recovery, state, *, retries=0, retention=False):
     if (
         environment not in ENVIRONMENTS
         or not source
@@ -99,13 +181,50 @@ def copy(client, environment, source, recovery, state):
         or source == recovery
     ):
         raise ValueError("invalid backup identity")
+    if retries not in range(len(RETRY_DELAYS) + 1):
+        raise ValueError("invalid backup retry limit")
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with (state / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return copy_generation(client, environment, source, recovery, state)
+    directory = os.open(state, DIRECTORY)
+    try:
+        status = os.fstat(directory)
+        if status.st_uid != os.geteuid() or status.st_mode & 0o077:
+            raise ValueError("backup state must be private to the executor")
+        lock = os.open(
+            ".lock",
+            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK,
+            0o600,
+            dir_fd=directory,
+        )
+        try:
+            status = os.fstat(lock)
+            if not stat.S_ISREG(status.st_mode) or status.st_nlink != 1:
+                raise ValueError("invalid backup lock")
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if retention:
+                prune(
+                    directory,
+                    dict(
+                        format=FORMAT,
+                        environment=environment,
+                        source=source,
+                        recovery=recovery,
+                    ),
+                )
+            for delay in RETRY_DELAYS[:retries]:
+                try:
+                    return copy_generation(client, environment, source, recovery, state)
+                except SourceChanged:
+                    time.sleep(delay)
+            return copy_generation(client, environment, source, recovery, state)
+        finally:
+            os.close(lock)
+    finally:
+        os.close(directory)
 
 
 def copy_generation(client, environment, source, recovery, state):
+    from botocore.exceptions import ClientError
+
     generation = uuid.uuid4().hex
     root = f"documents/{environment}/{generation}/"
     header = {
@@ -126,13 +245,18 @@ def copy_generation(client, environment, source, recovery, state):
     atomic_write(directory / "source.json", encode(listed))
     objects = []
     for key, (etag, size, modified) in sorted(listed.items()):
-        data, result = read(client, source, key, size, IfMatch=etag)
+        try:
+            data, result = read(client, source, key, size, IfMatch=etag)
+        except ClientError as error:
+            if error.response["Error"]["Code"] in {"NoSuchKey", "PreconditionFailed"}:
+                raise SourceChanged("source changed during copy") from None
+            raise
         if (
             len(data) != size
             or result["ETag"] != etag
             or result["LastModified"].isoformat() != modified
         ):
-            raise ValueError("source changed during copy")
+            raise SourceChanged("source changed during copy")
         metadata = result.get("Metadata", {})
         content_sha256 = digest(data)
         if (
@@ -167,7 +291,7 @@ def copy_generation(client, environment, source, recovery, state):
             progress.flush()
             os.fsync(progress.fileno())
     if inventory(client, source) != listed:
-        raise ValueError("source inventory changed during copy")
+        raise SourceChanged("source inventory changed during copy")
     manifest = {**header, "objects": objects}
     raw = encode(manifest)
     if len(raw) > MAX_INVENTORY:
@@ -193,6 +317,10 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument(
+        "--retries", type=int, choices=range(len(RETRY_DELAYS) + 1), default=0
+    )
+    parser.add_argument("--retain-30-days", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     try:
@@ -211,7 +339,15 @@ def main():
         ):
             raise ValueError("backup buckets do not match the environment")
         session = boto3.Session(profile_name=profile)
-        copy(session.client("s3"), environment, source, recovery, args.state)
+        copy(
+            session.client("s3"),
+            environment,
+            source,
+            recovery,
+            args.state,
+            retries=args.retries,
+            retention=args.retain_30_days,
+        )
     except (BotoCoreError, ClientError, OSError, ValueError, KeyError):
         parser.exit(1, "Document backup failed. Check private executor evidence.\n")
     print("Document backup completed")
